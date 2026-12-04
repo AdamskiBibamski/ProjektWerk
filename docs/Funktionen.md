@@ -1,0 +1,257 @@
+# ProjektWerk: alle Funktionen (Stand 0.6.0, Etappe 5)
+
+ProjektWerk begleitet Schülerprojekte im NIT-Unterricht (Klasse 8–11) nach **VDI 2222**, nach **Scrum** oder in einer Kombination aus beiden. Es läuft offline als Windows-App (Tauri) und braucht kein Konto. Die Oberfläche ist auf Deutsch, in du-Form, im Design „Ruhiger Messplatz“.
+
+Die Projektdaten stehen nur im Projektordner bzw. im Paket des Teams. Eine Ausnahme sind Notfall-Sicherung, Bewertungsraster und Leseliste, die lokal am PC liegen.
+
+---
+
+## 1. Grundaufbau
+
+| Bereich | Was es gibt |
+|---|---|
+| **Schrittleiste links** | ① Auftrag · ② Anforderungen · ③ Lösungsideen · ④ Umsetzung · ⑤ Prüfen · ⑥ Dokumentation. Wechsel mit `Alt+1…6`. Schritte, die zum Vorgehen nicht passen, sind ausgeblendet. |
+| **Fläche** | Arbeitsbereich des Schritts mit Teilreitern (z. B. ② Liste/Backlog, ③ Funktionen/Kasten/Bewertung). |
+| **Werkzeugleiste** | Aktionen des Schritts, teils mit Taste (A, F, V, N, T, R). |
+| **Rechte Leiste** | Reiter Eigenschaften (der gewählte Eintrag), Verlauf und Projektcheck. Klick auf den aktiven Schritt klappt die Leiste ein und aus. |
+| **Statuszeile** | Ampel des Projektchecks, wer gerade mitarbeitet, Speicherort und Speicherzustand, Anmeldename. |
+| **Hilfe (F1)** | Aufbau, Methodenerklärungen (Anforderungsliste, morphologischer Kasten, Board, Testplan, Bewertungsmatrix, Dokumentation) und Tastenkürzel. |
+
+### Vorgehen und Stufen
+
+- **Vorgehen:** nur VDI 2222, nur Scrum, oder kombiniert (VDI-Phasen mit Sprints). Die Lehrkraft kann einen Standard vorgeben.
+- **Stufen:**
+
+  | Stufe | Für | Was sie zeigt |
+  |---|---|---|
+  | Einstieg | Klasse 8 | Board mit 3 Spalten, Scrum-Begriffe zweisprachig („Sprint (Arbeitsabschnitt)“), Beispiele in den Feldern |
+  | Fortgeschritten | | 4 Spalten, Schätzung S/M/L, Fortschrittsbalken |
+  | Profi | Klasse 11 | dazu User Stories, Definition of Done, Messreihen |
+
+- Ein Wechsel von Stufe oder Vorgehen löscht keine Daten. Was nicht passt, wird nur ausgeblendet.
+
+---
+
+## 2. Die sechs Schritte
+
+### ① Auftrag (VDI: Planen)
+
+- Steckbrief: Thema, Problemstellung, Ziel in einem Satz, „Für wen?“.
+- **„Ist das machbar?“** (BP 2.2 (1)): Zeit, Material und Können jeweils mit ja/unsicher/nein, dazu eine Notiz.
+- **Team:**
+  - Namen, Klasse und Anmeldename
+  - Rolle (Teamleitung/Scrum Master), Zusatzaufgabe (Zeitwächter, Materialwart …)
+  - Stärken (BP 2.3 (6))
+  - „Mich eintragen“ übernimmt den Anmeldenamen.
+- **Teamvertrag** mit 3–5 Regeln.
+- **Termine:** Beginn, Phasen, Meilensteine, Abgabe; dazu die Sprintlänge.
+- **Kasten „Auftrag von eurer Lehrkraft“** bei Projekten aus einer Vorlage.
+- **Rückmeldungen der Lehrkraft** stehen oben. Neue sind markiert, bis jemand auf „Gelesen“ klickt; in der Schrittleiste zeigt ① dann einen Punkt.
+
+### ② Anforderungen (VDI: Planen)
+
+- **Anforderungsliste:**
+  - Fest- oder Wunschforderung, Text, Wert, Einheit, Prüfkriterium, Quelle
+  - Änderungsvermerk; sortieren (Festforderungen zuerst)
+- Anforderungen aus einer Vorlage können gesperrt sein; dann ändert sie nur die Lehrkraft.
+- **Backlog** (bei Scrum, Begriff „Aufgabenliste“ in Einstieg):
+  - Aufgaben oder User Stories, verknüpft mit Anforderungen
+  - die Reihenfolge ist die Wichtigkeit; Schätzung ab Fortgeschritten
+  - Definition of Done ab Profi
+  - Anforderungen gehen mit einem Klick in den Backlog.
+
+### ③ Lösungsideen (VDI: Konzipieren; nicht im reinen Scrum)
+
+- **Funktionen:** Gesamtfunktion und Teilfunktionen.
+- **Morphologischer Kasten:**
+  - je Funktion mehrere Teillösungen
+  - Varianten als farbige, nummerierte Linien durch den Kasten
+- **Bewertungsmatrix** (Nutzwertanalyse):
+  - Kriterien mit Gewicht (zusammen 100 %), 0–4 Punkte je Variante
+  - Ergebnis in %, beste Variante markiert
+  - Kriterien lassen sich aus den Wunschforderungen übernehmen.
+  - Aus der Vorlage können Gewichte oder Kriterien gesperrt sein.
+- **„Lösung festlegen“** mit Pflicht-Begründung.
+
+### ④ Umsetzung (VDI: Entwerfen und Bauen)
+
+- **Sprints** mit Ziel, Zeitraum und Phase: starten, abschließen, frühere Sprints ansehen.
+- **Board:**
+  - Arbeitspakete in Zu tun · In Bearbeitung · (Prüfen) · Erledigt
+  - mit Maus ziehen oder per Tastatur (`Umschalt+Pfeile`)
+- **Arbeitspaket:**
+  - Verantwortliche, verknüpfte Anforderungen, Größe, Notiz
+  - Teilschritte zum Abhaken, Fotos
+  - „seit“-Datum: Zu lange in Bearbeitung wird gemeldet.
+- **Tagebuch je Person und Tag:**
+  - Stand-up (Was habe ich gemacht? Was mache ich jetzt? Was hält mich auf?)
+  - Stundenabschluss mit Text und Foto
+- Bei „nur VDI 2222“ gibt es Arbeitspakete ohne Sprints.
+
+### ⑤ Prüfen (VDI: Ausarbeiten)
+
+- **Testplan gegen die Anforderungen:**
+  - Ist-Wert, Ergebnis (erfüllt/teilweise/nicht), Beleg, Datum, Fotos
+  - ab Profi eine Messreihe mit Diagramm
+- **Review** (Vorführen) und **Retro** (Rückblick: gut · schlecht · ändern wir) je Sprint, dazu die Frage, ob der Teamvertrag eingehalten wurde.
+- **Produktbewertung** nach BP 2.2 (13): Funktionalität, Materialeffizienz, Reparierbarkeit, ökologischer Fußabdruck; dazu Optimierungsansätze (BP 2.2 (12)).
+- „Nachbessern“ und „ändern wir“ werden mit einem Klick zu Arbeitspaketen.
+
+### ⑥ Dokumentation
+
+- **Vorschau Seite für Seite**, genau wie das PDF:
+  - Deckblatt, Inhalt mit Seitenzahlen
+  - Kapitel in der Reihenfolge des Vorgehens, Fußzeile „Seite n von N“
+- **Kapitel an und aus.** Pflichtkapitel aus der Vorlage; fehlt eins, steht „fehlt noch“ in der Doku.
+- **Ergänzen** (BP 2.2 (11)):
+  - Deckblatt (Untertitel, Schule, Lehrkraft, Titelfoto)
+  - Stückliste mit Werkstoff, Quelle, Kosten und Summe
+  - Zeichnungen, Schaltpläne und Datenblätter als Foto
+  - Programmcode (ab Fortgeschritten), Bedienungsanleitung
+- **Reflexion je Person**, getrennt nach Produkt und Prozess. Ändern kann sie nur die Person selbst (am eigenen Anmeldenamen).
+- **PDF:** offline mit jsPDF, IBM Plex ist eingebettet.
+- **Abgeben:**
+  - Paket `Klasse_Projekt.pwz` mit dem ganzen Projekt, `abgabe.json` und `Dokumentation.pdf`
+  - wird im Tauschordner vorgeschlagen; danach steht in ⑥ „Abgegeben am …“
+- **Abgabe-Sperre** (Vorlage, Lehrkraft oder Prüfungsmodus): PDF und Abgabe erst ohne Fehler im Projektcheck.
+
+---
+
+## 3. Projektcheck
+
+- Er prüft laufend, was fehlt oder nicht passt (rund 45 Prüfungen). Beispiele:
+  - Steckbrief, Machbarkeit, Team und Rollen, Teamvertrag, Termine
+  - Anforderungen ohne Wert oder Prüfkriterium
+  - Funktionen, Varianten, Gewichte ≠ 100 %, fehlende Begründung
+  - Backlog, Sprintziel, Review/Retro
+  - Arbeitspakete ohne Titel oder Verantwortliche, zu viel oder zu lange in Bearbeitung
+  - Tests ohne Ergebnis, leere Pflichtkapitel, fehlende Reflexion
+  - Meilensteine: wartet auf Freigabe, gebaut vor der Freigabe der Lösung, überfällig
+- Jeder Befund ist **Fehler** oder **Hinweis** und erklärt, warum er wichtig ist. Ein Klick springt zur Stelle.
+- Die Ampel in der Statuszeile und am Reiter zeigt die Anzahl.
+- Die Lehrkraft kann ganze Prüfgruppen abschalten, ebenso die Vorlage.
+
+---
+
+## 4. Speichern und Teamarbeit
+
+- **Projektordner** auf dem Tauschlaufwerk mit einer Datei je Eintrag. Geschrieben wird erst als temporäre Datei, dann umbenannt, sodass nie eine halbe Datei entsteht.
+- **Paket `.pwz`** zum Mitnehmen oder Abgeben.
+- **Rückgängig und Wiederholen** (`Strg+Z` / `Strg+Y`).
+- **Notfall-Sicherung** im Browser-Speicher (abschaltbar).
+- **Mehrere PCs an einem Projekt:**
+  - Der Ordner wird alle 5 s eingelesen, und 1,5 s nach jeder Änderung speichert ProjektWerk von selbst.
+  - Änderungen anderer werden Feld für Feld zusammengeführt. Eine Rückfrage kommt nur bei einem echten Widerspruch („meine Fassung / Fassung von Tim“).
+  - Doppelte Nummern von zwei PCs (z. B. zwei K-007) werden automatisch umnummeriert.
+  - Ohne Laufwerk wird weitergearbeitet („nicht verbunden · N Änderungen warten“).
+  - Verlauf im Team (wer hat was geändert), auch je Eintrag in den Eigenschaften.
+  - „Lena und Tim arbeiten mit“ in der Statuszeile.
+- **Fotos** werden beim Einfügen verkleinert (Standard 1600 px, JPEG) und liegen in `anhaenge/`.
+- **Laufwerk testen …:** prüft, ob ein Tauschordner zum gemeinsamen Arbeiten taugt.
+- Doppelklick auf `projekt.pw`, `.pwz` oder `.pwvorlage` öffnet die Datei. Es läuft immer nur ein Programmfenster.
+
+---
+
+## 5. Für die Lehrkraft
+
+Alles Folgende liegt hinter einer **PIN** (4–8 Ziffern). Nach der Eingabe bleibt der Zugang 15 Minuten offen; „Lehrkraft-Zugang sperren“ schließt ihn sofort.
+
+### Einstellungen
+
+- **Lernmodus** zeigt Hilfen und Beispiele. **Prüfungsmodus** blendet die Beispiele aus, und die Abgabe-Sperre gilt immer. Der aktuelle Modus steht als Chip in der Kopfzeile.
+- Abgabe-Sperre auch ohne Vorlage.
+- Prüfungen des Projektchecks lassen sich in 15 Gruppen einzeln abschalten.
+- Tauschordner der Klasse, Vorgehen für neue Projekte, PIN ändern.
+
+### Einstellungsdatei der Schul-IT
+
+- Die Datei heißt `projektwerk-einstellungen.json`. Sie liegt neben der exe, im Ressourcenordner oder in `%PUBLIC%\ProjektWerk`.
+- Sie gilt vor den Einstellungen am PC. Mit `"festgelegt": true` ändert die Lehrkraft am PC nichts mehr.
+- Schlüssel:
+
+  | Schlüssel | Bedeutung |
+  |---|---|
+  | `modus` | Lern- oder Prüfungsmodus |
+  | `pinHash` | PIN der Lehrkraft (als Hash) |
+  | `tauschordner` | Tauschordner der Klasse; ProjektWerk darf ihn ohne Rückfrage lesen und schreiben |
+  | `vorgehen` | Vorgehen für neue Projekte |
+  | `abgabeSperre` | Abgabe-Sperre an oder aus |
+  | `pruefungenAus` | abgeschaltete Prüfgruppen |
+  | `fotosMaxKantenlaenge` | größte Kantenlänge der Fotos |
+  | `notfallSicherung` | Notfall-Sicherung an oder aus |
+
+### Projektvorlagen
+
+- **Eingebaut:** Solarfahrzeug (Klasse 8, Einstieg) und Windkraftanlage (Klasse 11, Profi).
+- **Vorlagen-Editor:** eigene Vorlagen als `.pwvorlage`. Eine Vorlage enthält:
+  - Thema, Auftrag, Klasse, Stufe, Vorgehen, Sprintlänge
+  - „Fertig, wenn …“
+  - Phasen mit Wochen
+  - Meilensteine mit Bedingung und Freigabe, dazu die Abgabe
+  - vorgegebene und sperrbare Anforderungen
+  - Lösungsideen und Kriterien
+  - Pflichtkapitel, Abgabe-Sperre, abgeschaltete Prüfungen
+- **„Projekt aus Vorlage …“** findet Vorlagen im Tauschordner und im Unterordner `vorlagen`.
+- **Vorlagenfenster** im Projekt (links „Vorlage“):
+  - schwebt über der Fläche, ist einklappbar
+  - zeigt den Auftrag, „Fertig, wenn …“ (mit automatischen Punkten wie „Festforderungen erfüllt 2 von 3“) und die Meilensteine mit Häkchen
+  - Meilensteine mit Freigabe gibt die Lehrkraft mit der PIN frei.
+- **Meilenstein-Bedingungen:**
+  - Anforderungsliste vollständig, Backlog angelegt, Lösung festgelegt
+  - erstes Arbeitspaket erledigt, Sprint 1–4 abgeschlossen
+  - Festforderungen getestet, Produkt bewertet, Reflexion von allen, Dokumentation abgegeben
+
+### Klassenübersicht
+
+- Sie liest alle Projektordner im Ordner der Klasse und eine Ebene darunter. Der zuletzt gewählte Ordner bleibt auch nach einem Neustart gemerkt.
+- **Tabelle Team × Meilenstein:**
+  - Phase, Sprint, Arbeitspakete (zu tun · in Bearbeitung · erledigt)
+  - je Meilenstein: erreicht / wartet auf Freigabe / überfällig / offen
+  - Projektcheck, zuletzt aktiv (nur „heute“, „diese Woche“, „älter“), Zahl der Rückmeldungen
+- **Detail eines Teams:**
+  - **Überblick:** Steckbrief, Meilensteine mit Freigeben/Zurücknehmen, Team mit Belegen je Person (Tage mit Tagebuch, Einträge, erledigte Arbeitspakete, Reflexion), Projektcheck
+  - **Tagebuch je Person:** alle Stand-ups und Stundenabschlüsse, nur lesend
+  - **Rückmeldung an das Team:** auf das ganze Projekt, einen Meilenstein, eine Anforderung oder ein Arbeitspaket bezogen; wird in den Projektordner des Teams geschrieben
+  - **Bewertungsraster**
+- Die Übersicht schreibt nur bei Freigabe und Rückmeldung in den Ordner eines Teams und löscht nie etwas. Die Lehrkraft zählt nicht als Aktivität des Teams.
+
+### Bewertungsraster
+
+- Zeilen: Teilkompetenzen nach BP NIT **2.2 (1)–(13)** (Produkte entwickeln) und **2.3 (1)–(11)** (Projekte organisieren). Zeilen lassen sich einzeln an- und abwählen.
+- Zu jeder Zeile zeigt ProjektWerk **Belege aus dem Projekt**, fürs Team und, wo es passt, je Person.
+- **Stufen** vergibt die Lehrkraft für Team und Person: in Ansätzen, teilweise, überwiegend, vollständig. Dazu kommen Bemerkungen je Zeile und insgesamt.
+- **ProjektWerk rechnet keine Note.** Das Raster bleibt am PC der Lehrkraft, nicht im Ordner des Teams.
+- Export als **CSV** (Excel-tauglich) und als **PDF**.
+
+---
+
+## 6. Darstellung und Bedienung
+
+- Farbschemata **Dunkel**, **Hell** und **Hoher Kontrast (Beamer)**.
+- Größe 90–150 %, „Bewegung reduzieren“.
+- Alles ist mit der Tastatur bedienbar:
+
+  | Taste | Wirkung |
+  |---|---|
+  | `Strg+N` | neues Projekt |
+  | `Strg+O` | Projekt öffnen |
+  | `Strg+S` | speichern |
+  | `Strg+Z` / `Strg+Y` | rückgängig / wiederholen |
+  | `Alt+1…6` | Schritt wählen |
+  | `A` · `F` · `V` · `N` · `T` · `R` | neue Anforderung · Funktion · Variante · Arbeitspaket · Test · Reflexion |
+  | `Esc` | bricht ab |
+  | `F1` | Hilfe |
+
+- Dialoge statt Browser-Meldungen. Gefährliche Aktionen sind nie vorausgewählt.
+- „Über ProjektWerk“ listet die verwendeten Bibliotheken mit Lizenzen.
+- Zum Ausprobieren im Browser: `?testordner&konto=lena` und in einem zweiten Tab `&konto=tim`, wie zwei PCs am selben Tauschordner.
+
+---
+
+## 7. Noch nicht drin (Etappe 6)
+
+- Verknüpfung mit Maßwerk, RoboWerk und SimWerk (Anhänge, Stückliste); „Datei anhängen“ ist schon als Platzhalter sichtbar.
+- Einstiegsprojekt „Methode kennenlernen“ mit Rundgang.
+- Präsentationsansicht (BP 2.3 (11)).
+- Farbenblind-Theme, Audit bei 1024 × 640 und am Beamer.
+- Kurzanleitung für Schüler, Handreichung für Lehrkräfte, Hinweise für die Schul-IT.
