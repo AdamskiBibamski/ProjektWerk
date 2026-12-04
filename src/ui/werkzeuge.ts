@@ -23,7 +23,7 @@ export function werkzeugeImSchritt(s: Schritt, stufe: Stufe, vorgehen: Vorgehen 
     case 'anforderungen': return [
       { id: 'anforderung', symbol: 'plus', name: 'Neue Anforderung', taste: 'A' },
       { id: 'sortieren', symbol: 'sortieren', name: 'Sortieren: Festforderungen zuerst' },
-      ...(scrum ? [{ id: 'backlog' as const, symbol: 'backlog' as const, name: 'In den ' + begriff('backlog', stufe) + ' übernehmen', spaeter: 'Etappe 2' }] : []),
+      ...(scrum ? [{ id: 'backlog' as const, symbol: 'backlog' as const, name: 'In den ' + begriff('backlog', stufe) + ' übernehmen'}] : []),
     ];
     case 'loesung': return [
       { id: 'funktion', symbol: 'funktion', name: 'Funktion hinzufügen', taste: 'F' },
@@ -32,14 +32,14 @@ export function werkzeugeImSchritt(s: Schritt, stufe: Stufe, vorgehen: Vorgehen 
       { id: 'wunsch', symbol: 'uebernehmen', name: 'Kriterien aus Wunschforderungen übernehmen' },
     ];
     case 'umsetzung': return [
-      { id: 'karte', symbol: 'plus', name: 'Neues Arbeitspaket', taste: 'N', spaeter: 'Etappe 2' },
-      ...(scrum ? [{ id: 'standup' as const, symbol: 'standup' as const, name: begriff('standup', stufe), spaeter: 'Etappe 2' }] : []),
-      { id: 'foto', symbol: 'foto', name: 'Foto', spaeter: 'Etappe 2' },
+      { id: 'karte', symbol: 'plus', name: 'Neues Arbeitspaket', taste: 'N'},
+      ...(scrum ? [{ id: 'standup' as const, symbol: 'standup' as const, name: begriff('standup', stufe)}] : []),
+      { id: 'foto', symbol: 'foto', name: 'Foto'},
       { id: 'anhang', symbol: 'anhang', name: 'Datei anhängen (zum Beispiel aus Maßwerk)', spaeter: 'Etappe 6' },
     ];
     case 'pruefen': return [
-      { id: 'test', symbol: 'check', name: 'Test eintragen', taste: 'T', spaeter: 'Etappe 2' },
-      ...(scrum ? [{ id: 'review' as const, symbol: 'vorfuehren' as const, name: begriff('review', stufe), spaeter: 'Etappe 2' }, { id: 'retro' as const, symbol: 'rueckblick' as const, name: begriff('retro', stufe), spaeter: 'Etappe 2' }] : []),
+      { id: 'test', symbol: 'check', name: 'Test eintragen', taste: 'T'},
+      ...(scrum ? [{ id: 'review' as const, symbol: 'vorfuehren' as const, name: begriff('review', stufe)}, { id: 'retro' as const, symbol: 'rueckblick' as const, name: begriff('retro', stufe)}] : []),
     ];
     case 'doku': return [
       { id: 'kapitel', symbol: 'kapitel', name: 'Kapitel', spaeter: 'Etappe 4' },

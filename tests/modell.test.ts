@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { besteVarianten, datumLesbar, ergebnis, gewichtSumme, leeresProjekt, naechsteId, tageDazu, termineSortiert, varianteVollstaendig, type Projekt } from '../src/core/modell';
+import { anzeigeSpalte, besteVarianten, bilderImProjekt, datumLesbar, ergebnis, gewichtSumme, laufenderSprint, leereKarte, leererEintrag, leererSprint, leeresProjekt, naechsteId, phasen, spalten, sprintFortschritt, tageDazu, tagebuchVon, termineSortiert, testZu, varianteVollstaendig, type Projekt } from '../src/core/modell';
 import { dateienZuProjekt, metaLesen, ordnerName, projektZuInhalten, schreibplan, stabil, EINSTIEG } from '../src/core/ordner';
-import { entpacken, packen } from '../src/core/paket';
+import { entpacken, entpackenAlles, packen } from '../src/core/paket';
 import { verlauf } from '../src/core/verlauf';
 import { ampel, ampelText, loesungFestlegbar, pruefen } from '../src/core/check';
 import { ausVorlage } from '../src/core/vorlagen';
@@ -183,5 +183,74 @@ describe('Vorlage Solarfahrzeug', () => {
     expect(p.termine.find(t => t.titel === 'Phase Konzipieren')!.datum).toBe('2027-01-18');
     expect(p.anforderungen.every(a => a.gesperrt)).toBe(true);
     expect(gewichtSumme(p.loesung)).toBe(100);
+  });
+});
+
+describe('Etappe 2: Backlog, Sprints, Board, Tagebuch, Tests', () => {
+  const voll = (): Projekt => {
+    const p = ausVorlage('windkraftanlage', 'Wind Team Rot', '2027-01-11');
+    p.team = [{ id: 'P-01', name: 'Ali', klasse: '11', konto: '', rolle: 'scrumMaster', aufgabe: '', staerken: '' }];
+    p.backlog = [{ id: 'B-001', text: 'Rotor mit drei Blättern bauen', anforderungen: ['A-001'], groesse: 'M' }];
+    p.sprints = [{ ...leererSprint('S-1'), ziel: 'Rotor dreht sich', beginn: '2027-02-01', ende: '2027-02-14', status: 'laeuft', gut: [{ id: 'N-1', text: 'Gute Absprachen' }], vertrag: ['ja'] }];
+    p.karten = [{ ...leereKarte('K-001', 'Rotorblätter lasern'), spalte: 'inArbeit', sprint: 'S-1', verantwortlich: ['P-01'], backlog: 'B-001', haken: [{ text: 'Zeichnung', ok: true }], fotos: ['abcdef0123456789.jpg'], seit: '2027-02-01' }];
+    const tb = tagebuchVon(p, 'P-01', '2027-02-02');
+    tb.eintraege.push({ ...leererEintrag('standup', '2027-02-02T08:00:00Z'), heute: 'Blätter lasern' });
+    const t = testZu(p, 'A-001'); t.ist = '180 mm'; t.ergebnis = 'erfuellt'; t.messreihe = { x: 'Abstand in m', y: 'Leistung in W', werte: [['1', '0,8'], ['2', '0,3']] };
+    p.produkt.punkte.funktion = 3; p.produkt.ideen = [{ id: 'I-1', text: 'Leichtere Nabe' }];
+    return p;
+  };
+  it('alles übersteht Speichern und Öffnen', () => {
+    const p = voll();
+    const { dateien } = schreibplan(p, {}, 'x', 't');
+    expect(Object.keys(dateien)).toEqual(expect.arrayContaining(['backlog/B-001.json', 'karten/K-001.json', 'sprints/S-1.json', 'tagebuch/2027-02-02_P-01.json', 'tests/T-A-001.json', 'pruefen/produkt.json']));
+    const r = dateienZuProjekt(dateien);
+    expect(r.warnungen).toEqual([]);
+    expect(stabil(r.projekt)).toBe(stabil(p));
+  });
+  it('Spalten je Stufe: Einstieg ohne „Prüfen“', () => {
+    expect(spalten('einstieg').map(s => s.id)).toEqual(['zuTun', 'inArbeit', 'erledigt']);
+    expect(spalten('profi')).toHaveLength(4);
+    expect(anzeigeSpalte({ ...leereKarte('K-1'), spalte: 'pruefen' }, 'einstieg')).toBe('inArbeit');
+  });
+  it('Fortschritt und laufender Sprint', () => {
+    const p = voll();
+    expect(laufenderSprint(p)?.id).toBe('S-1');
+    expect(sprintFortschritt(p, 'S-1')).toEqual({ erledigt: 0, alle: 1 });
+    expect(bilderImProjekt(p)).toEqual(new Set(['abcdef0123456789.jpg']));
+  });
+  it('Phasen aus der Vorlage, VDI-Phasen ohne Vorlage, keine im reinen Scrum', () => {
+    expect(phasen(voll())[2]).toBe('Entwerfen, Bauen, Messen');
+    expect(phasen(neu())).toEqual(['Planen', 'Konzipieren', 'Entwerfen', 'Ausarbeiten']);
+    const s = neu(); s.vorgehen = 'scrum'; expect(phasen(s)).toEqual([]);
+  });
+  it('Projektcheck: Sprint vorbei, Festforderung nicht erfüllt, zu viel in Arbeit', () => {
+    const p = voll();
+    expect(pruefen(p, '2027-02-20').some(b => b.id === 'sp-ende-S-1')).toBe(true);
+    expect(pruefen(p, '2027-02-20').some(b => b.id === 'ka-alt-K-001')).toBe(true);
+    expect(pruefen(p, '2027-02-05').some(b => b.id === 'ka-alt-K-001')).toBe(false);
+    testZu(p, 'A-004').ergebnis = 'nicht';
+    expect(pruefen(p).find(b => b.id === 'test-f-A-004')?.art).toBe('fehler');
+    expect(pruefen(p).some(b => b.id === 'test-beleg-A-004')).toBe(true);
+    p.karten.push({ ...leereKarte('K-002', 'a'), spalte: 'inArbeit', verantwortlich: ['P-01'] }, { ...leereKarte('K-003', 'b'), spalte: 'pruefen', verantwortlich: ['P-01'] });
+    expect(pruefen(p).some(b => b.id === 'ka-viel-P-01')).toBe(true);
+    p.sprints[0].status = 'fertig';
+    const b = pruefen(p);
+    expect(b.some(x => x.id === 'sp-review-S-1')).toBe(true);
+    expect(b.some(x => x.id === 'sp-retro-S-1')).toBe(false);
+  });
+  it('Vorlage Windkraftanlage: Profi, Kriterien fest, Gewichte frei', () => {
+    const p = ausVorlage('windkraftanlage', 'W', '2027-01-11');
+    expect(p.stufe).toBe('profi');
+    expect(p.loesung.kriterienGesperrt).toBe(true);
+    expect(p.loesung.gewichteGesperrt).toBeFalsy();
+    expect(p.termine.find(t => t.art === 'abgabe')!.datum).toBe('2027-03-22');
+  });
+  it('Paket mit Fotos', () => {
+    const p = voll();
+    const { dateien } = schreibplan(p, {}, 'x', 't');
+    const bild = new Uint8Array([255, 216, 255, 1, 2, 3]);
+    const r = entpackenAlles(packen(dateien, { 'abcdef0123456789.jpg': bild, 'boese.exe': bild }));
+    expect(Object.keys(r.bilder)).toEqual(['abcdef0123456789.jpg']);
+    expect(Array.from(r.bilder['abcdef0123456789.jpg'])).toEqual(Array.from(bild));
   });
 });

@@ -2,7 +2,7 @@
  * Projektcheck (Konzept 5.7): das Gegenstück zu Maßwerks Prüfbericht. Befunde in Schülersprache mit „Warum?“ und
  * Sprungziel. Fehler (✕) halten die Abgabe auf, Hinweise (!) helfen. Rein, damit testbar.
  */
-import { ergebnis, gewichtSumme, nummer, varianteVollstaendig, type Machbar, type Projekt } from './modell';
+import { ergebnis, gewichtSumme, nummer, tageDazu, varianteVollstaendig, type Machbar, type Projekt } from './modell';
 import type { Schritt } from './schritte';
 
 export type BefundArt = 'fehler' | 'hinweis';
@@ -17,15 +17,17 @@ export interface Befund {
   schritt: Schritt;
   /** Eintrag im Schritt (Anforderung, Funktion, Variante …) oder Feld im Steckbrief */
   ziel?: string;
-  /** Unterreiter in ③ */
-  teil?: 'funktionen' | 'kasten' | 'bewertung';
+  /** Teil der Fläche: ② liste/backlog, ③ funktionen/kasten/bewertung, ⑤ testplan/review/retro/produkt */
+  teil?: string;
 }
 
 export type Ampel = 'gruen' | 'gelb' | 'rot';
 
 const offen = (w: string) => /…|\.\.\./.test(w);
+const datumKurz = (d: string) => d.split('-').reverse().slice(0, 2).join('.') + '.';
 
-export function pruefen(p: Projekt): Befund[] {
+/** `heute` (JJJJ-MM-TT) für Prüfungen mit Datum; leer = ohne sie */
+export function pruefen(p: Projekt, heute = ''): Befund[] {
   const b: Befund[] = [];
   const add = (x: Befund) => b.push(x);
   const sb = p.steckbrief;
@@ -85,6 +87,42 @@ export function pruefen(p: Projekt): Befund[] {
       }
     }
     if (l.gewaehlt && !l.begruendung.trim()) add({ id: 'loe-begr', art: 'fehler', titel: 'Die Begründung für eure Lösung fehlt.', warum: 'Eure Wahl muss nachvollziehbar sein. Schreibt, warum ihr euch so entschieden habt.', schritt: 'loesung', teil: 'bewertung' });
+  }
+
+  /* ② Backlog und ④ Umsetzung */
+  if (scrum) {
+    if (p.anforderungen.length && !p.backlog.length && !p.karten.length) add({ id: 'bl-leer', art: 'hinweis', titel: 'Euer Backlog (Aufgabenliste) ist leer.', warum: 'Aus dem Backlog nehmt ihr die Arbeitspakete für jeden Sprint. Übernehmt Anforderungen oder schreibt Aufgaben hinein.', schritt: 'anforderungen', teil: 'backlog' });
+    for (const sp of p.sprints) {
+      const name = `Sprint ${sp.id.replace(/^S-/, '')}`;
+      if (sp.status === 'laeuft') {
+        if (!sp.ziel.trim()) add({ id: 'sp-ziel-' + sp.id, art: 'hinweis', titel: `${name} hat kein Ziel.`, warum: 'Ein Ziel hilft euch, am Ende zu sagen, ob der Sprint geklappt hat.', schritt: 'umsetzung', ziel: 'sprintziel' });
+        if (heute && sp.ende && sp.ende < heute) add({ id: 'sp-ende-' + sp.id, art: 'hinweis', titel: `${name} ist seit ${datumKurz(sp.ende)} vorbei.`, warum: 'Schließt den Sprint ab, zeigt eure Ergebnisse und haltet den Rückblick, bevor ihr weitermacht.', schritt: 'umsetzung' });
+      }
+      if (sp.status === 'fertig') {
+        if (!sp.gezeigt.trim()) add({ id: 'sp-review-' + sp.id, art: 'hinweis', titel: `Zu ${name} fehlt das Vorführen (Review).`, warum: 'Im Review zeigt ihr, was fertig ist, und bekommt Rückmeldung für die nächsten Schritte.', schritt: 'pruefen', teil: 'review', ziel: sp.id });
+        if (!sp.gut.length && !sp.schlecht.length && !sp.aendern.length) add({ id: 'sp-retro-' + sp.id, art: 'hinweis', titel: `Zu ${name} fehlt der Rückblick (Retro).`, warum: 'Im Rückblick überlegt ihr, was gut lief und was ihr ändert. So wird jeder Sprint besser.', schritt: 'pruefen', teil: 'retro', ziel: sp.id });
+      }
+    }
+  }
+  const inArbeit = p.karten.filter(k => k.spalte === 'inArbeit' || k.spalte === 'pruefen');
+  for (const k of p.karten) {
+    const nr = nummer(k.id);
+    if (!k.titel.trim()) add({ id: 'ka-titel-' + k.id, art: 'hinweis', titel: `Arbeitspaket ${nr} hat keinen Titel.`, warum: 'Ein kurzer Titel sagt allen im Team, worum es geht.', schritt: 'umsetzung', ziel: k.id });
+    if ((k.spalte === 'inArbeit' || k.spalte === 'pruefen') && !k.verantwortlich.length) add({ id: 'ka-wer-' + k.id, art: 'hinweis', titel: `Bei Arbeitspaket ${nr} steht niemand als verantwortlich.`, warum: 'Wenn jemand dafür verantwortlich ist, wird es auch fertig.', schritt: 'umsetzung', ziel: k.id });
+    if (heute && k.spalte === 'inArbeit' && k.seit && tageDazu(k.seit, 14) <= heute) add({ id: 'ka-alt-' + k.id, art: 'hinweis', titel: `Arbeitspaket ${nr} liegt seit zwei Wochen in „In Bearbeitung“.`, warum: 'Vielleicht ist es zu groß. Teilt es in kleinere Arbeitspakete.', schritt: 'umsetzung', ziel: k.id });
+  }
+  for (const m of p.team) {
+    const n = inArbeit.filter(k => k.verantwortlich.includes(m.id)).length;
+    if (n > 2) add({ id: 'ka-viel-' + m.id, art: 'hinweis', titel: `${m.name || 'Eine Person'} hat ${n} Arbeitspakete gleichzeitig in Bearbeitung.`, warum: 'Wer an zu vielem gleichzeitig arbeitet, wird mit wenig fertig. Zwei sind eine gute Grenze.', schritt: 'umsetzung' });
+  }
+
+  /* ⑤ Prüfen */
+  for (const t of p.tests) {
+    const a = p.anforderungen.find(x => x.id === t.anforderung); if (!a) continue;
+    const nr = nummer(a.id);
+    if (a.art === 'F' && t.ergebnis === 'nicht') add({ id: 'test-f-' + a.id, art: 'fehler', titel: `Festforderung ${nr} ist im Test nicht erfüllt.`, warum: 'Eine Festforderung muss erfüllt sein, sonst ist das Produkt nicht fertig. Plant ein Arbeitspaket, um das zu ändern.', schritt: 'pruefen', teil: 'testplan', ziel: a.id });
+    if (a.art === 'F' && t.ergebnis === 'teilweise') add({ id: 'test-ft-' + a.id, art: 'hinweis', titel: `Festforderung ${nr} ist nur teilweise erfüllt.`, warum: 'Festforderungen müssen ganz erfüllt sein. Klärt mit eurer Lehrkraft, ob das reicht.', schritt: 'pruefen', teil: 'testplan', ziel: a.id });
+    if (t.ergebnis && !t.ist.trim() && !t.beleg.trim() && !t.fotos.length && !t.messreihe?.werte.length) add({ id: 'test-beleg-' + a.id, art: 'hinweis', titel: `Beim Test von Anforderung ${nr} fehlen Ist-Wert und Beleg.`, warum: 'Ein Ergebnis ohne Beleg kann niemand nachprüfen. Tragt den gemessenen Wert ein oder hängt ein Foto an.', schritt: 'pruefen', teil: 'testplan', ziel: a.id });
   }
   return b;
 }

@@ -6,7 +6,9 @@
 import { naechsteId, nummer, type Anforderung, type Art, type Projekt } from '../core/modell';
 import { esc } from '../core/text';
 import { Formular } from './formular';
-import { GESPERRT, type Kontext } from './kontext';
+import { backlogZeichnen } from './backlog';
+import { begriff } from '../core/begriffe';
+import { GESPERRT, teilreiter, type Kontext } from './kontext';
 import { symbolHtml } from './symbole';
 
 const ART: readonly (readonly [Art, string])[] = [['F', 'F'], ['W', 'W']];
@@ -57,8 +59,15 @@ export function anforderungenZeichnen(ziel: HTMLElement, k: Kontext): void {
     </tr>`;
   };
 
+  const mitBacklog = p.vorgehen !== 'vdi';
+  const reiter = mitBacklog ? teilreiter(f, k, [['liste', 'Anforderungsliste'], ['backlog', begriff('backlog', p.stufe)]], 'Teile der Anforderungen') : '';
+  if (mitBacklog && k.teil() === 'backlog') {
+    ziel.innerHTML = `<div class="blatt breit">${reiter}${backlogZeichnen(f, k)}</div>`;
+    f.anbinden(ziel);
+    return;
+  }
   const fest = p.anforderungen.filter(a => a.art === 'F').length;
-  ziel.innerHTML = `<div class="blatt breit">
+  ziel.innerHTML = `<div class="blatt breit">${reiter}
     ${lern ? `<p class="erklaerung box"><b>F</b> = Festforderung: muss unbedingt erfüllt sein, sonst ist das Produkt nicht fertig. <b>W</b> = Wunschforderung: soll möglichst gut erfüllt sein; daraus werden später eure Bewertungskriterien. Das <b>Prüfkriterium</b> sagt, wie ihr am Ende zeigt, dass die Anforderung erfüllt ist.</p>` : ''}
     ${p.anforderungen.length ? `<table class="tabelle anforderungen" aria-label="Anforderungsliste">
       <thead><tr><th class="nr">Nr.</th><th class="art" title="Festforderung oder Wunschforderung">F/W</th><th>Anforderung</th><th class="wert">Wert</th><th class="einheit">Einheit</th><th>Prüfkriterium</th></tr></thead>
@@ -87,6 +96,7 @@ export function anforderungEigenschaften(ziel: HTMLElement, k: Kontext, id: stri
     ${a.gesperrt ? `<p class="erklaerung">${symbolHtml('schloss', 13)} ${GESPERRT} Wert, Einheit und Prüfkriterium tragt ihr selbst ein.</p>` : ''}
     <label class="feld"><span>Quelle</span>${f.inp(`e-${a.id}-quelle`, a.quelle, v => k.aendern(`Quelle bei Anforderung ${nr}`, q => { anf(q, a.id).quelle = v.trim(); }), { max: 120, ph: 'z. B. Auftrag, Gespräch mit der Lehrkraft', gesperrt: a.gesperrt ? GESPERRT : undefined })}</label>
     <label class="feld"><span>Änderungsvermerk</span>${f.ta(`e-${a.id}-aenderung`, a.aenderung, v => k.aendern(`Änderungsvermerk bei Anforderung ${nr}`, q => { anf(q, a.id).aenderung = v.trim(); }), { zeilen: 2, max: 300, ph: 'Was wurde wann und warum geändert?' })}</label>
+    ${verknuepfungen(k, a.id)}
     <p class="zeilenknoepfe">
       ${f.knopf('e-hoch', `${symbolHtml('hoch', 15)}Nach oben`, () => anforderungVerschieben(k, a.id, -1), { aus: i === 0 })}
       ${f.knopf('e-runter', `${symbolHtml('runter', 15)}Nach unten`, () => anforderungVerschieben(k, a.id, 1), { aus: i === p.anforderungen.length - 1 })}
@@ -95,4 +105,17 @@ export function anforderungEigenschaften(ziel: HTMLElement, k: Kontext, id: stri
   </div>`;
   f.anbinden(ziel);
   return true;
+}
+
+/** Was an der Anforderung hängt: Backlog-Einträge, Arbeitspakete, Test */
+function verknuepfungen(k: Kontext, id: string): string {
+  const p = k.projekt();
+  const bl = p.backlog.filter(b => b.anforderungen.includes(id)); const ka = p.karten.filter(c => c.anforderungen.includes(id));
+  const t = p.tests.find(x => x.anforderung === id);
+  const erg = t?.ergebnis ? { erfuellt: '✓ erfüllt', teilweise: '~ teilweise erfüllt', nicht: '✕ nicht erfüllt' }[t.ergebnis] : '';
+  if (!bl.length && !ka.length && !erg) return '';
+  return `<p class="abschnitt-kopf">Verknüpft</p><ul class="hliste">
+    ${bl.length ? `<li>${esc(begriff('backlog', p.stufe))}: ${bl.map(b => `Eintrag ${p.backlog.indexOf(b) + 1}`).join(', ')}</li>` : ''}
+    ${ka.length ? `<li>Arbeitspakete: ${ka.map(c => nummer(c.id)).join(', ')}</li>` : ''}
+    ${erg ? `<li>Test: ${erg}</li>` : ''}</ul>`;
 }

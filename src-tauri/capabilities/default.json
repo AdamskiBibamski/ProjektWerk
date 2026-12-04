@@ -34,6 +34,14 @@
         { "path": "**/karten/*" },
         { "path": "**/sprints" },
         { "path": "**/sprints/*" },
+        { "path": "**/backlog" },
+        { "path": "**/backlog/*" },
+        { "path": "**/tests" },
+        { "path": "**/tests/*" },
+        { "path": "**/pruefen" },
+        { "path": "**/pruefen/*" },
+        { "path": "**/anhaenge" },
+        { "path": "**/anhaenge/*" },
         { "path": "**/tagebuch" },
         { "path": "**/tagebuch/*" }
       ]

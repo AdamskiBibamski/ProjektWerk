@@ -466,12 +466,13 @@ Jede Etappe endet wie in Maßwerk mit einer lauffähigen Windows-EXE (GitHub-Lau
 
 ### Etappe 2 · Scrum und Umsetzung (M)
 
-- [ ] Backlog, Verknüpfung mit Anforderungen
-- [ ] ④ Sprints, Board mit Maus und Tastatur, Stand-up, Stundenabschluss, Fotos
-- [ ] ⑤ Testplan, Review, Retro
-- [ ] Einstellung Vorgehensmodell: VDI / Scrum / kombiniert; Stufen Fortgeschritten und Profi
-- [ ] Vorlage **Windkraftanlage**
-- **Test:** ein Sprint der Windkraftanlage in Klasse 11
+- [x] Backlog, Verknüpfung mit Anforderungen
+- [x] ④ Sprints, Board mit Maus und Tastatur, Stand-up, Stundenabschluss, Fotos
+- [x] ⑤ Testplan, Review, Retro
+- [x] Einstellung Vorgehensmodell: VDI / Scrum / kombiniert; Stufen Fortgeschritten und Profi
+- [x] Vorlage **Windkraftanlage**
+- **Test:** ein Sprint der Windkraftanlage in Klasse 11 (im Browser durchgespielt; im Unterricht steht er aus)
+- Stand Etappe 2: Die Notfall-Sicherung enthält keine Fotos, nur die Verweise darauf; Fotos sind erst nach dem Speichern sicher. Datei anhängen (zum Beispiel aus Maßwerk) kommt mit Etappe 6. Die Phasen der Windkraft-Vorlage sind ein Vorschlag, bis die Lehrkraft sie im Vorlagen-Editor anpasst (Etappe 5).
 
 ### Etappe 3 · Team an mehreren PCs (L, das größte Risiko)
 

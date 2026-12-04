@@ -5,7 +5,8 @@
  *   projekt.pw                    Steckbrief, Team, Rollen, Vorgehen, Termine, Teamvertrag
  *   anforderungen/A-001.json      je Anforderung eine Datei
  *   loesung/funktionen.json, morph.json, bewertung.json
- *   karten/K-001.json, sprints/S-1.json, tagebuch/2026-12-07_lena.json
+ *   backlog/B-001.json, karten/K-001.json, sprints/S-1.json, tagebuch/2026-12-07_P-01.json
+ *   tests/T-A-001.json, pruefen/produkt.json, anhaenge/<Prüfsumme>.jpg (Fotos, Binärdateien)
  *
  * Jede Datei trägt `fassung` (zählt bei jeder Änderung hoch), `geaendertVon` (Windows-Anmeldename) und `geaendertAm`.
  * Beim Speichern wird nur geschrieben, was sich geändert hat (`schreibplan`). Rein und ohne Oberfläche, damit testbar;
@@ -14,13 +15,17 @@
 import { STUFEN, VORGEHEN, type Stufe, type Vorgehen } from './schritte';
 import {
   DATEIFORMAT, leereLoesung, leererSteckbrief,
-  type Anforderung, type Karte, type Kriterium, type Machbar, type Person, type Projekt, type Sprint, type Steckbrief,
-  type Tagebuch, type Termin, type TerminArt, type Variante,
+  leereKarte, leererSprint, leereProduktbewertung, PRODUKTKRITERIEN,
+  type Anforderung, type BacklogEintrag, type Einhaltung, type Ergebnis, type Haken, type Karte, type Kriterium, type Machbar,
+  type Notiz, type Person, type Produktbewertung, type Projekt, type Sprint, type Steckbrief, type Tagebuch, type Termin,
+  type TerminArt, type Test, type Variante,
 } from './modell';
 
 export const EINSTIEG = 'projekt.pw';
 /** Unterordner, die ProjektWerk verwaltet (nur hier wird beim Speichern auch gelöscht) */
-export const UNTERORDNER = ['anforderungen', 'loesung', 'karten', 'sprints', 'tagebuch'] as const;
+export const UNTERORDNER = ['anforderungen', 'loesung', 'backlog', 'karten', 'sprints', 'tagebuch', 'tests', 'pruefen'] as const;
+/** Ordner der Fotos; Fotos werden nie gelöscht, nur dazugeschrieben */
+export const ANHAENGE = 'anhaenge';
 const META = ['fassung', 'geaendertVon', 'geaendertAm'] as const;
 
 export type Dateien = Record<string, string>;
@@ -44,16 +49,20 @@ export function projektZuInhalten(p: Projekt): Record<string, Record<string, unk
   d[EINSTIEG] = {
     format: 'projektwerk', dateiformat: DATEIFORMAT, id: p.id, name: p.name, stufe: p.stufe, vorgehen: p.vorgehen,
     sprintlaenge: p.sprintlaenge, steckbrief: p.steckbrief, team: p.team, teamvertrag: p.teamvertrag, termine: p.termine,
-    vorlage: p.vorlage,
+    dod: p.dod, vorlage: p.vorlage,
   };
   p.anforderungen.forEach((a, pos) => { d[`anforderungen/${sicherDateiname(a.id)}.json`] = { ...a, pos }; });
   const l = p.loesung;
   d['loesung/funktionen.json'] = { gesamtfunktion: l.gesamtfunktion, funktionen: l.funktionen };
   d['loesung/morph.json'] = { teilloesungen: l.teilloesungen, varianten: l.varianten };
-  d['loesung/bewertung.json'] = { kriterien: l.kriterien, punkte: l.punkte, gewichteGesperrt: !!l.gewichteGesperrt, gewaehlt: l.gewaehlt, begruendung: l.begruendung };
+  d['loesung/bewertung.json'] = { kriterien: l.kriterien, punkte: l.punkte, gewichteGesperrt: !!l.gewichteGesperrt, kriterienGesperrt: !!l.kriterienGesperrt, gewaehlt: l.gewaehlt, begruendung: l.begruendung };
+  p.backlog.forEach((b, pos) => { d[`backlog/${sicherDateiname(b.id)}.json`] = { ...b, pos }; });
   p.karten.forEach((k, pos) => { d[`karten/${sicherDateiname(k.id)}.json`] = { ...k, pos }; });
-  for (const s of p.sprints) d[`sprints/${sicherDateiname(s.id)}.json`] = { ...s };
-  for (const t of p.tagebuch) d[`tagebuch/${sicherDateiname(t.datum + '_' + t.konto)}.json`] = { ...t };
+  for (const s of p.sprints) d[`sprints/${sicherDateiname(s.id)}.json`] = { ...s, pos: Number(/\d+/.exec(s.id)?.[0] ?? 0) };
+  for (const t of p.tagebuch) d[`tagebuch/${sicherDateiname(t.id)}.json`] = { ...t };
+  for (const t of p.tests) d[`tests/${sicherDateiname(t.id)}.json`] = { ...t };
+  const pr = p.produkt;
+  if (Object.keys(pr.punkte).length || Object.keys(pr.text).length || pr.ideen.length) d['pruefen/produkt.json'] = { ...pr };
   return d;
 }
 
@@ -148,17 +157,48 @@ export function dateienZuProjekt(d: Dateien): Gelesen {
   }
   const loesung = { ...leereLoesung(), gesamtfunktion: s(fu.gesamtfunktion, 200), funktionen, teilloesungen, varianten, kriterien, punkte,
     ...(be.gewichteGesperrt === true ? { gewichteGesperrt: true } : {}),
+    ...(be.kriterienGesperrt === true ? { kriterienGesperrt: true } : {}),
     gewaehlt: varianten.some(v => v.id === be.gewaehlt) ? s(be.gewaehlt) : null, begruendung: s(be.begruendung) };
 
+  const ids = (v: unknown) => liste(v).map(x => s(x, 40)).filter(Boolean);
+  const groesse = (v: unknown) => eins(v, ['', 'S', 'M', 'L'] as const, '');
+  const notizen = (v: unknown): Notiz[] => liste(v).map(obj).filter(x => s(x.id)).map(x => ({ id: s(x.id, 40), text: s(x.text, 500), ...(s(x.karte) ? { karte: s(x.karte, 40) } : {}) }));
+  const backlog = sortiert<BacklogEintrag>('backlog', o => s(o.id) ? { id: s(o.id, 40), text: s(o.text, 500), anforderungen: ids(o.anforderungen), groesse: groesse(o.groesse) } : null);
   const karten = sortiert<Karte>('karten', o => s(o.id) ? {
-    id: s(o.id, 40), titel: s(o.titel, 200), spalte: eins(o.spalte, ['zuTun', 'inArbeit', 'pruefen', 'erledigt'] as const, 'zuTun'),
-    sprint: s(o.sprint, 40), verantwortlich: liste(o.verantwortlich).map(x => s(x, 40)).filter(Boolean), anforderungen: liste(o.anforderungen).map(x => s(x, 40)).filter(Boolean),
+    ...leereKarte(s(o.id, 40), s(o.titel, 200)), spalte: eins(o.spalte, ['zuTun', 'inArbeit', 'pruefen', 'erledigt'] as const, 'zuTun'),
+    sprint: s(o.sprint, 40), verantwortlich: ids(o.verantwortlich), anforderungen: ids(o.anforderungen), backlog: s(o.backlog, 40),
+    groesse: groesse(o.groesse), notiz: s(o.notiz), haken: liste(o.haken).map(obj).map((h): Haken => ({ text: s(h.text, 200), ok: h.ok === true })).filter(h => h.text),
+    fotos: liste(o.fotos).map(x => s(x, 80)).filter(f => /^[0-9a-f]{8,64}\.jpg$/.test(f)), seit: s(o.seit, 10),
   } : null);
-  const sprints = sortiert<Sprint>('sprints', o => s(o.id) ? { id: s(o.id, 40), ziel: s(o.ziel, 300), beginn: s(o.beginn, 10), ende: s(o.ende, 10), phase: s(o.phase, 40) } : null);
-  const tagebuch = sortiert<Tagebuch>('tagebuch', o => s(o.id) ? {
-    id: s(o.id, 40), konto: s(o.konto, 80), datum: s(o.datum, 10),
-    eintraege: liste(o.eintraege).map(obj).map(e => ({ zeit: s(e.zeit, 30), text: s(e.text) })),
+  const EINH: readonly Einhaltung[] = ['', 'ja', 'teilweise', 'nein'];
+  const sprints = sortiert<Sprint>('sprints', o => s(o.id) ? {
+    ...leererSprint(s(o.id, 40)), ziel: s(o.ziel, 300), beginn: s(o.beginn, 10), ende: s(o.ende, 10), phase: s(o.phase, 80),
+    status: eins(o.status, ['geplant', 'laeuft', 'fertig'] as const, 'geplant'), gezeigt: s(o.gezeigt), rueckmeldung: s(o.rueckmeldung),
+    gut: notizen(o.gut), schlecht: notizen(o.schlecht), aendern: notizen(o.aendern), vertrag: liste(o.vertrag).map(v => eins(v, EINH, '')),
   } : null);
+  const tagebuch = sortiert<Tagebuch>('tagebuch', o => s(o.id) && s(o.person) ? {
+    id: s(o.id, 60), person: s(o.person, 40), datum: s(o.datum, 10),
+    eintraege: liste(o.eintraege).map(obj).map(e => ({
+      zeit: s(e.zeit, 30), art: eins(e.art, ['standup', 'abschluss'] as const, 'abschluss'),
+      gestern: s(e.gestern), heute: s(e.heute), hindernis: s(e.hindernis), text: s(e.text), foto: s(e.foto, 80),
+    })),
+  } : null);
+  const ERG: readonly Ergebnis[] = ['', 'erfuellt', 'teilweise', 'nicht'];
+  const tests = sortiert<Test>('tests', o => s(o.id) && s(o.anforderung) ? {
+    id: s(o.id, 60), anforderung: s(o.anforderung, 40), ist: s(o.ist, 200), ergebnis: eins(o.ergebnis, ERG, ''), beleg: s(o.beleg),
+    datum: s(o.datum, 10), fotos: liste(o.fotos).map(x => s(x, 80)).filter(f => /^[0-9a-f]{8,64}\.jpg$/.test(f)),
+    messreihe: o.messreihe && typeof o.messreihe === 'object' ? (() => {
+      const m = obj(o.messreihe);
+      return { x: s(m.x, 60), y: s(m.y, 60), werte: liste(m.werte).filter(Array.isArray).map(w => [s((w as unknown[])[0], 30), s((w as unknown[])[1], 30)] as [string, string]) };
+    })() : null,
+  } : null);
+  const pr = json('pruefen/produkt.json') || {};
+  const produkt: Produktbewertung = leereProduktbewertung();
+  for (const k of PRODUKTKRITERIEN) {
+    const w = obj(pr.punkte)[k.id]; if (typeof w === 'number' && w >= 0 && w <= 4) produkt.punkte[k.id] = Math.round(w);
+    const t = s(obj(pr.text)[k.id]); if (t) produkt.text[k.id] = t;
+  }
+  produkt.ideen = notizen(pr.ideen);
 
   const vorlage = obj(kopf.vorlage);
   const projekt: Projekt = {
@@ -172,7 +212,7 @@ export function dateienZuProjekt(d: Dateien): Gelesen {
     teamvertrag: liste(kopf.teamvertrag).map(x => s(x, 300)).filter(Boolean),
     termine: liste(kopf.termine).map(terminLesen).filter((x): x is Termin => !!x),
     anforderungen: sortiert('anforderungen', anforderungLesen),
-    loesung, karten, sprints, tagebuch,
+    loesung, backlog, dod: liste(kopf.dod).map(x => s(x, 200)).filter(Boolean), karten, sprints, tagebuch, tests, produkt,
     vorlage: s(vorlage.id) ? {
       id: s(vorlage.id, 40), name: s(vorlage.name, 120), auftrag: s(vorlage.auftrag),
       phasen: liste(vorlage.phasen).map(obj).map(ph => ({ name: s(ph.name, 80), wochen: n(ph.wochen, 1) })).filter(ph => ph.name),

@@ -1,0 +1,409 @@
+/**
+ * ④ Umsetzung (Konzept 5.4): Sprintleiste mit Ziel und Zeitraum, Board mit Arbeitspaketen (Maus: ziehen; Tastatur:
+ * Umschalt+Pfeile), Tagebuch mit Stand-up und Stundenabschluss. Im Vorgehen „nur VDI 2222“ ohne Sprints: eine Liste
+ * von Arbeitspaketen auf dem Board.
+ * Stufen: Einstieg drei Spalten ohne Schätzung und Fortschritt; Fortgeschritten vier Spalten mit Schätzung und
+ * Fortschrittsbalken; Profi dazu die Definition of Done als Häkchenliste.
+ */
+import { begriff } from '../core/begriffe';
+import {
+  anzeigeSpalte, datumLesbar, laufenderSprint, leereKarte, leererEintrag, leererSprint, naechsteId, nummer, phasen,
+  spalten, sprintFortschritt, sprintTage, tageDazu, tagebuchVon, termineSortiert,
+  type Groesse, type Karte, type Person, type Projekt, type Spalte, type Sprint,
+} from '../core/modell';
+import { esc } from '../core/text';
+import { bildUrl, fotoDrehen, fotosWaehlen } from './bilder';
+import { dialog } from './dialog';
+import { Formular } from './formular';
+import { teilreiter, type Kontext } from './kontext';
+import { GROESSEN } from './backlog';
+import { symbolHtml } from './symbole';
+
+const ka = (q: Projekt, id: string) => q.karten.find(x => x.id === id)!;
+const sp = (q: Projekt, id: string) => q.sprints.find(x => x.id === id)!;
+export const sprintName = (s: Sprint) => `Sprint ${s.id.replace(/^S-/, '')}`;
+const scrum = (p: Projekt) => p.vorgehen !== 'vdi';
+const kuerzel = (m: Person) => (m.name.trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2) || '?').toUpperCase();
+
+/** Person im Team, die am PC angemeldet ist (über Konto oder Namen) */
+export function ichImTeam(p: Projekt, anmeldung: string): Person | undefined {
+  const a = anmeldung.trim().toLowerCase(); if (!a) return undefined;
+  return p.team.find(m => m.konto.toLowerCase() === a || m.name.trim().toLowerCase() === a);
+}
+
+/** Sprint, der gezeigt wird: der gewählte, sonst der laufende, sonst der letzte */
+export function gezeigterSprint(k: Kontext): Sprint | undefined {
+  const p = k.projekt(); const id = k.sprintAnsicht();
+  return (id ? p.sprints.find(s => s.id === id) : undefined) ?? laufenderSprint(p) ?? p.sprints[p.sprints.length - 1];
+}
+
+/** Arbeitspakete auf dem Board: ohne Sprints alle; sonst die des gezeigten Sprints (beim laufenden auch die ohne Sprint) */
+function kartenImBoard(p: Projekt, s: Sprint | undefined): Karte[] {
+  if (!scrum(p) || !s) return p.karten;
+  return p.karten.filter(x => x.sprint === s.id || (s.status === 'laeuft' && !x.sprint));
+}
+
+/* ───────── Aktionen ───────── */
+
+export function karteNeu(k: Kontext, titel = ''): void {
+  const p = k.projekt(); const id = naechsteId('K', p.karten);
+  const s = scrum(p) ? (laufenderSprint(p)?.id ?? '') : '';
+  k.teilWaehlen('board');
+  k.aendern(`Neues Arbeitspaket ${nummer(id)}`, q => { q.karten.push({ ...leereKarte(id, titel), sprint: s, seit: k.heute() }); }, `ek-${id}-titel`);
+  k.waehlen(id); k.eigenschaftenZeigen();
+}
+
+/** Karte in eine Spalte setzen, optional vor eine andere Karte (Reihenfolge im Board = Reihenfolge im Projekt) */
+export function karteVerschieben(k: Kontext, id: string, spalte: Spalte, vor: string | null = null, fokus?: string): void {
+  const p = k.projekt(); const alt = p.karten.find(x => x.id === id); if (!alt) return;
+  const name = spalten('profi').find(s => s.id === spalte)!.name;
+  const was = alt.spalte === spalte ? `Arbeitspaket ${nummer(id)} umsortiert` : `Arbeitspaket ${nummer(id)} nach „${name}“`;
+  k.aendern(was, q => {
+    const i = q.karten.findIndex(x => x.id === id); const [c] = q.karten.splice(i, 1);
+    if (c.spalte !== spalte) { c.spalte = spalte; c.seit = k.heute(); }
+    let j = vor ? q.karten.findIndex(x => x.id === vor) : -1;
+    if (j < 0) { // ans Ende der Spalte: hinter die letzte Karte dieser Spalte
+      j = q.karten.length;
+      for (let n = q.karten.length - 1; n >= 0; n--) if (anzeigeSpalte(q.karten[n], q.stufe) === spalte) { j = n + 1; break; }
+    }
+    q.karten.splice(j, 0, c);
+  }, fokus);
+  if (spalte === 'erledigt' && alt.spalte !== 'erledigt') {
+    const offen = alt.haken.filter(h => !h.ok).length;
+    if (offen) k.meldung(`Arbeitspaket ${nummer(id)} ist erledigt, aber ${offen} ${offen === 1 ? 'Häkchen ist' : 'Häkchen sind'} noch offen.`);
+  }
+}
+
+/** Fotos an das gewählte Arbeitspaket hängen */
+export async function fotoAnKarte(k: Kontext, id: string): Promise<void> {
+  const namen = await fotosWaehlen(true); if (!namen.length) return;
+  k.aendern(namen.length === 1 ? `Foto an Arbeitspaket ${nummer(id)}` : `${namen.length} Fotos an Arbeitspaket ${nummer(id)}`, q => {
+    const c = ka(q, id); for (const n of namen) if (!c.fotos.includes(n)) c.fotos.push(n);
+  });
+}
+
+/* ───────── Zeichnen ───────── */
+
+export function umsetzungZeichnen(ziel: HTMLElement, k: Kontext): void {
+  const p = k.projekt(); const f = new Formular(); const teil = k.teil();
+  const reiter = teilreiter(f, k, [['board', scrum(p) ? 'Board' : 'Arbeitspakete'], ['tagebuch', 'Tagebuch']], 'Teile der Umsetzung');
+  ziel.innerHTML = `<div class="blatt breit">${reiter}${teil === 'tagebuch' ? tagebuch(k, f) : board(k, f)}</div>`;
+  f.anbinden(ziel);
+  if (teil !== 'tagebuch') boardAnbinden(ziel, k);
+}
+
+function sprintleiste(k: Kontext, f: Formular, s: Sprint | undefined): string {
+  const p = k.projekt(); const lern = k.lern();
+  if (!p.sprints.length) return `<div class="sprintleiste leer-sprint"><p class="leer-text">${lern ? `Ein ${esc(begriff('sprint', p.stufe))} dauert meist zwei Wochen. Ihr nehmt euch ein Ziel vor und holt dafür Arbeitspakete aus dem ${esc(begriff('backlog', p.stufe))}.` : 'Noch kein Sprint.'} Startet den ersten mit <span class="schluessel">Sprint starten</span>.</p></div>`;
+  const chips = p.sprints.map(x => f.knopf(`sp-${x.id}`, `${x.status === 'fertig' ? '✓ ' : x.status === 'laeuft' ? '● ' : ''}${esc(sprintName(x))}`, () => k.sprintAnsichtWaehlen(x.id),
+    { klasse: 'sprintchip' + (x.id === s?.id ? ' aktiv' : ''), gedrueckt: x.id === s?.id, titel: x.status === 'fertig' ? 'abgeschlossen' : x.status === 'laeuft' ? 'läuft' : 'geplant' })).join('');
+  if (!s) return `<div class="sprintleiste"><div class="sprintchips">${chips}</div></div>`;
+  const ph = phasen(p); const fort = sprintFortschritt(p, s.id); const zeigeFort = p.stufe !== 'einstieg';
+  const pct = fort.alle ? Math.round((fort.erledigt / fort.alle) * 100) : 0;
+  const zu = s.status === 'fertig' ? 'Abgeschlossen. Vorführen und Rückblick haltet ihr in Schritt 5 fest.' : '';
+  return `<div class="sprintleiste">
+    <div class="sprintchips" role="group" aria-label="Sprints">${chips}</div>
+    <div class="sprintfelder">
+      <label class="feld ziel" data-ziel="sprintziel"><span>Ziel</span>${f.inp('sprintziel', s.ziel, v => k.aendern(`Ziel von ${sprintName(s)}`, q => { sp(q, s.id).ziel = v.trim(); }), { max: 200, ph: lern ? 'z. B. Das Fahrgestell rollt.' : 'Was soll am Ende dieses Sprints fertig sein?' })}</label>
+      <label class="feld datum"><span>Beginn</span>${f.inp('sprintbeginn', s.beginn, v => k.aendern(`Beginn von ${sprintName(s)}`, q => { sp(q, s.id).beginn = v; }), { typ: 'date' })}</label>
+      <label class="feld datum"><span>Ende</span>${f.inp('sprintende', s.ende, v => k.aendern(`Ende von ${sprintName(s)}`, q => { sp(q, s.id).ende = v; }), { typ: 'date' })}</label>
+      ${ph.length ? `<label class="feld phase"><span>Phase</span>${f.sel('sprintphase', s.phase, [['', '–'], ...ph.map(x => [x, x] as const)], v => k.aendern(`Phase von ${sprintName(s)}`, q => { sp(q, s.id).phase = v; }))}</label>` : ''}
+    </div>
+    ${zeigeFort ? `<div class="fortschritt" title="${fort.erledigt} von ${fort.alle} Arbeitspaketen erledigt"><span class="balken"><i style="width:${pct}%"></i></span><span class="mono">${fort.erledigt} / ${fort.alle} erledigt</span></div>` : ''}
+    ${zu ? `<p class="leer-text">${zu}</p>` : ''}
+  </div>`;
+}
+
+function karteHtml(k: Kontext, c: Karte, gewaehlt: boolean): string {
+  const p = k.projekt();
+  const wer = c.verantwortlich.map(id => p.team.find(m => m.id === id)).filter((m): m is Person => !!m);
+  const haken = c.haken.length ? `<span class="kmarke" title="Häkchen">${symbolHtml('haken', 12)}${c.haken.filter(h => h.ok).length}/${c.haken.length}</span>` : '';
+  const fotos = c.fotos.length ? `<span class="kmarke" title="Fotos">${symbolHtml('foto', 12)}${c.fotos.length}</span>` : '';
+  const anf = c.anforderungen.length ? `<span class="kmarke" title="Anforderungen">${symbolHtml('anforderungen', 12)}${c.anforderungen.map(nummer).join(', ')}</span>` : '';
+  const gr = c.groesse && p.stufe !== 'einstieg' ? `<span class="kmarke groesse" title="Schätzung">${c.groesse}</span>` : '';
+  return `<article class="karte${gewaehlt ? ' gewaehlt' : ''}" draggable="true" tabindex="0" data-k="karte-${c.id}" data-ziel="${c.id}" data-karte="${c.id}"
+      aria-label="Arbeitspaket ${nummer(c.id)}: ${esc(c.titel || 'ohne Titel')}. Umschalt und Pfeiltasten verschieben.">
+    <p class="ktitel"><span class="mono knr">${nummer(c.id)}</span>${esc(c.titel) || '<i class="leer-text">ohne Titel</i>'}</p>
+    <p class="kfuss">${anf}${haken}${fotos}${gr}<span class="luecke"></span>${wer.map(m => `<span class="kopfchen" title="${esc(m.name)}">${esc(kuerzel(m))}</span>`).join('')}</p>
+  </article>`;
+}
+
+function board(k: Kontext, f: Formular): string {
+  const p = k.projekt(); const lern = k.lern(); const s = scrum(p) ? gezeigterSprint(k) : undefined;
+  const karten = kartenImBoard(p, s); const aus = k.auswahl();
+  const sp = spalten(p.stufe);
+  const kopf = scrum(p) ? sprintleiste(k, f, s) : '';
+  const spaltenHtml = sp.map(x => {
+    const liste = karten.filter(c => anzeigeSpalte(c, p.stufe) === x.id);
+    return `<section class="spalte" data-spalte="${x.id}" aria-label="${esc(x.name)}">
+      <h2 class="spaltenkopf"><span>${esc(x.name)}</span><span class="anzahl mono">${liste.length}</span></h2>
+      <div class="spalteninhalt">${liste.map(c => karteHtml(k, c, c.id === aus)).join('')}
+        ${x.id === 'zuTun' && !(s && s.status === 'fertig') ? f.knopf('k-neu', `${symbolHtml('plus', 15)}Arbeitspaket`, () => karteNeu(k), { klasse: 'knopf still kneu' }) : ''}</div>
+    </section>`;
+  }).join('');
+  return `${lern ? `<p class="erklaerung box">Jede Karte ist ein Arbeitspaket. Zieht sie mit der Maus in die nächste Spalte, wenn ihr damit anfangt oder fertig seid. Mit der Tastatur: Karte anwählen, dann <kbd>Umschalt</kbd> + <kbd>→</kbd>.</p>` : ''}
+    ${kopf}
+    <div class="board spalten-${sp.length}">${spaltenHtml}</div>`;
+}
+
+/** Ziehen mit der Maus, Tastatur auf den Karten, Klick wählt aus */
+function boardAnbinden(ziel: HTMLElement, k: Kontext): void {
+  const klick = ziel.onclick;
+  ziel.onclick = e => {
+    const c = (e.target as HTMLElement).closest<HTMLElement>('[data-karte]');
+    if (c && !(e.target as HTMLElement).closest('button')) { if (k.auswahl() !== c.dataset.karte) k.waehlen(c.dataset.karte!); markieren(ziel, c.dataset.karte!); return; }
+    klick?.call(ziel, e);
+  };
+  ziel.onkeydown = e => {
+    const c = (e.target as HTMLElement).closest<HTMLElement>('[data-karte]'); if (!c) return;
+    const id = c.dataset.karte!; const p = k.projekt();
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); k.waehlen(id); markieren(ziel, id); k.eigenschaftenZeigen(); return; }
+    if (!e.shiftKey || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+    e.preventDefault();
+    const sp = spalten(p.stufe).map(x => x.id); const karte = p.karten.find(x => x.id === id)!;
+    const jetzt = anzeigeSpalte(karte, p.stufe); const i = sp.indexOf(jetzt);
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      const j = i + (e.key === 'ArrowRight' ? 1 : -1); if (j < 0 || j >= sp.length) return;
+      karteVerschieben(k, id, sp[j], null, `karte-${id}`);
+    } else {
+      const imBoard = [...ziel.querySelectorAll<HTMLElement>(`[data-spalte="${jetzt}"] [data-karte]`)].map(x => x.dataset.karte!);
+      const n = imBoard.indexOf(id);
+      if (e.key === 'ArrowUp' && n > 0) karteVerschieben(k, id, jetzt, imBoard[n - 1], `karte-${id}`);
+      if (e.key === 'ArrowDown' && n < imBoard.length - 1) karteVerschieben(k, id, jetzt, imBoard[n + 2] ?? null, `karte-${id}`);
+    }
+  };
+  let gezogen = '';
+  ziel.ondragstart = e => {
+    const c = (e.target as HTMLElement).closest<HTMLElement>('[data-karte]'); if (!c) return;
+    gezogen = c.dataset.karte!; e.dataTransfer?.setData('text/plain', gezogen); if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
+    requestAnimationFrame(() => c.classList.add('zieht'));
+  };
+  const ort = (e: DragEvent) => {
+    const spalte = (e.target as HTMLElement).closest<HTMLElement>('[data-spalte]'); if (!spalte) return null;
+    const karten = [...spalte.querySelectorAll<HTMLElement>('[data-karte]')].filter(x => x.dataset.karte !== gezogen);
+    const vor = karten.find(x => { const r = x.getBoundingClientRect(); return e.clientY < r.top + r.height / 2; });
+    return { spalte, vor };
+  };
+  const marke = document.createElement('div'); marke.className = 'einfuegemarke';
+  ziel.ondragover = e => {
+    if (!gezogen) return; const o = ort(e); if (!o) return;
+    e.preventDefault(); if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+    const inhalt = o.spalte.querySelector('.spalteninhalt')!;
+    if (o.vor) inhalt.insertBefore(marke, o.vor); else inhalt.insertBefore(marke, inhalt.querySelector('.kneu'));
+    ziel.querySelectorAll('.spalte.ueber').forEach(x => x !== o.spalte && x.classList.remove('ueber')); o.spalte.classList.add('ueber');
+  };
+  ziel.ondragleave = e => { if (!ziel.contains(e.relatedTarget as Node)) { marke.remove(); ziel.querySelectorAll('.spalte.ueber').forEach(x => x.classList.remove('ueber')); } };
+  ziel.ondrop = e => {
+    const o = ort(e); const id = gezogen; gezogen = ''; marke.remove();
+    if (!o || !id) return; e.preventDefault();
+    karteVerschieben(k, id, o.spalte.dataset.spalte as Spalte, o.vor?.dataset.karte ?? null);
+  };
+  ziel.ondragend = () => { gezogen = ''; marke.remove(); ziel.querySelectorAll('.zieht, .spalte.ueber').forEach(x => x.classList.remove('zieht', 'ueber')); };
+}
+
+function markieren(ziel: HTMLElement, id: string) {
+  ziel.querySelectorAll('.karte.gewaehlt').forEach(x => x.classList.remove('gewaehlt'));
+  ziel.querySelector(`[data-karte="${CSS.escape(id)}"]`)?.classList.add('gewaehlt');
+}
+
+/* ───────── Tagebuch ───────── */
+
+function tagebuch(k: Kontext, f: Formular): string {
+  const p = k.projekt();
+  const name = (id: string) => p.team.find(m => m.id === id)?.name || 'Unbekannt';
+  const tage = [...new Set(p.tagebuch.map(t => t.datum))].sort().reverse();
+  const knoepfe = `<p class="zeilenknoepfe">${scrum(p) ? f.knopf('tb-standup', `${symbolHtml('standup', 15)}${esc(begriff('standup', p.stufe))}`, () => void standupDialog(k)) : ''}${f.knopf('tb-abschluss', `${symbolHtml('reflexion', 15)}Stundenabschluss`, () => void stundenabschlussDialog(k))}</p>`;
+  if (!tage.length) return `${knoepfe}<div class="leer"><p class="leer-titel">Das Tagebuch ist noch leer</p><p class="leer-text">${scrum(p) ? `Zu Beginn der Stunde haltet ihr den <span class="schluessel">${esc(begriff('standup', p.stufe))}</span>, am Ende schreibt jede und jeder einen <span class="schluessel">Stundenabschluss</span>.` : 'Am Ende der Stunde schreibt jede und jeder einen <span class="schluessel">Stundenabschluss</span>.'} Das ist euer Projekttagebuch für die Dokumentation.</p></div>`;
+  return `${knoepfe}<ol class="tagebuch">${tage.map(d => {
+    const eintraege = p.tagebuch.filter(t => t.datum === d).flatMap(t => t.eintraege.map(e => ({ t, e }))).sort((a, b) => a.e.zeit < b.e.zeit ? -1 : 1);
+    return `<li class="tag"><h2>${esc(datumLesbar(d))}</h2><ul>${eintraege.map(({ t, e }) => e.art === 'standup'
+      ? `<li class="eintrag"><span class="eart">${symbolHtml('standup', 13)}${esc(begriff('standup', p.stufe))}</span><b>${esc(name(t.person))}</b>
+          <dl><dt>Gemacht</dt><dd>${esc(e.gestern) || '–'}</dd><dt>Mache jetzt</dt><dd>${esc(e.heute) || '–'}</dd>${e.hindernis ? `<dt>Hält mich auf</dt><dd class="hindernis">${esc(e.hindernis)}</dd>` : ''}</dl></li>`
+      : `<li class="eintrag"><span class="eart">${symbolHtml('reflexion', 13)}Stundenabschluss</span><b>${esc(name(t.person))}</b><p>${esc(e.text)}</p>${e.foto && bildUrl(e.foto) ? `<img class="tbfoto" src="${bildUrl(e.foto)}" alt="Foto zum Stundenabschluss">` : ''}</li>`).join('')}</ul></li>`;
+  }).join('')}</ol>`;
+}
+
+/** Stand-up: drei Fragen je Person, wer fehlt, wird übersprungen */
+export async function standupDialog(k: Kontext): Promise<void> {
+  const p = k.projekt();
+  if (!p.team.length) { k.meldung('Tragt zuerst in Schritt 1 euer Team ein.'); return; }
+  const inhalt = `<p class="leer-text">Jede Person beantwortet kurz drei Fragen. Wer heute fehlt, bekommt ein Häkchen bei „fehlt heute“.</p>
+    <div class="standup">${p.team.map(m => `<fieldset class="su-person" data-person="${m.id}">
+      <legend><b>${esc(m.name || 'ohne Namen')}</b><label class="fehlt"><input type="checkbox" data-fehlt> fehlt heute</label></legend>
+      <label class="feld"><span>Was habe ich seit dem letzten Mal gemacht?</span><textarea rows="1" data-f="gestern" maxlength="300"></textarea></label>
+      <label class="feld"><span>Was mache ich jetzt?</span><textarea rows="1" data-f="heute" maxlength="300"></textarea></label>
+      <label class="feld"><span>Was hält mich auf?</span><textarea rows="1" data-f="hindernis" maxlength="300" placeholder="nichts"></textarea></label>
+    </fieldset>`).join('')}</div>`;
+  const antworten: { person: string; gestern: string; heute: string; hindernis: string }[] = [];
+  const d = dialog({
+    titel: begriff('standup', p.stufe), inhalt, abbruch: 'abbrechen', breite: 620, klasse: 'standup-dlg',
+    knoepfe: [{ wert: 'abbrechen', text: 'Abbrechen' }, { wert: 'ok', text: 'Eintragen', art: 'primaer' }],
+    pruefen: (_w, el) => {
+      antworten.length = 0;
+      el.querySelectorAll<HTMLElement>('.su-person').forEach(fs => {
+        if (fs.querySelector<HTMLInputElement>('[data-fehlt]')!.checked) return;
+        const w = (n: string) => fs.querySelector<HTMLTextAreaElement>(`[data-f="${n}"]`)!.value.trim();
+        if (w('gestern') || w('heute') || w('hindernis')) antworten.push({ person: fs.dataset.person!, gestern: w('gestern'), heute: w('heute'), hindernis: w('hindernis') });
+      });
+      return true;
+    },
+  });
+  const el = document.querySelector<HTMLDialogElement>('dialog.standup-dlg');
+  el?.querySelectorAll<HTMLInputElement>('[data-fehlt]').forEach(c => { c.onchange = () => c.closest('fieldset')!.classList.toggle('fehlt-heute', c.checked); });
+  el?.querySelector<HTMLTextAreaElement>('textarea')?.focus();
+  if (await d !== 'ok' || !antworten.length) return;
+  const zeit = new Date().toISOString();
+  k.aendern(begriff('standup', p.stufe), q => {
+    for (const a of antworten) tagebuchVon(q, a.person, k.heute()).eintraege.push({ ...leererEintrag('standup', zeit), gestern: a.gestern, heute: a.heute, hindernis: a.hindernis });
+  });
+  const hin = antworten.filter(a => a.hindernis && !/^(nichts|nix|-|–)$/i.test(a.hindernis)).length;
+  k.meldung(`${begriff('standup', p.stufe)} eingetragen.${hin ? ` ${hin} ${hin === 1 ? 'Person wird' : 'Personen werden'} aufgehalten: Der Scrum Master kümmert sich darum.` : ''}`);
+}
+
+/** Stundenabschluss: Was habe ich heute gemacht? Optional mit Foto */
+export async function stundenabschlussDialog(k: Kontext): Promise<void> {
+  const p = k.projekt();
+  if (!p.team.length) { k.meldung('Tragt zuerst in Schritt 1 euer Team ein.'); return; }
+  const ich = ichImTeam(p, k.person());
+  let foto = '';
+  const inhalt = `<label class="feld"><span>Wer?</span><select id="saPerson">${p.team.map(m => `<option value="${m.id}"${m.id === ich?.id ? ' selected' : ''}>${esc(m.name || 'ohne Namen')}</option>`).join('')}</select></label>
+    <label class="feld"><span>Was habe ich heute gemacht?</span><textarea id="saText" rows="3" maxlength="600" placeholder="z. B. Achshalter gebohrt und angeschraubt. Die Bohrung war zu eng, morgen nachbohren."></textarea></label>
+    <div class="sa-foto"><button type="button" class="knopf" id="saFoto">${symbolHtml('foto', 15)}Foto anhängen</button><span id="saVorschau"></span></div>
+    <p class="fehlertext" id="saFehler" role="alert" hidden></p>`;
+  let person = ''; let text = '';
+  const d = dialog({
+    titel: 'Stundenabschluss', inhalt, abbruch: 'abbrechen', breite: 480, klasse: 'abschluss-dlg', fokus: '#saText',
+    knoepfe: [{ wert: 'abbrechen', text: 'Abbrechen' }, { wert: 'ok', text: 'Eintragen', art: 'primaer' }],
+    pruefen: (_w, el) => {
+      person = el.querySelector<HTMLSelectElement>('#saPerson')!.value; text = el.querySelector<HTMLTextAreaElement>('#saText')!.value.trim();
+      if (!text) { const f = el.querySelector<HTMLElement>('#saFehler')!; f.textContent = 'Schreib in ein, zwei Sätzen, was du heute gemacht hast.'; f.hidden = false; return false; }
+      return true;
+    },
+  });
+  const el = document.querySelector<HTMLDialogElement>('dialog.abschluss-dlg')!;
+  el.querySelector<HTMLButtonElement>('#saFoto')!.onclick = async () => {
+    const n = await fotosWaehlen(false); if (!n.length) return;
+    foto = n[0]; el.querySelector('#saVorschau')!.innerHTML = `<img src="${bildUrl(foto)}" alt="gewähltes Foto">`;
+  };
+  if (await d !== 'ok') return;
+  k.aendern('Stundenabschluss', q => { tagebuchVon(q, person, k.heute()).eintraege.push({ ...leererEintrag('abschluss', new Date().toISOString()), text, foto }); });
+  k.meldung('Stundenabschluss eingetragen. Danke!');
+}
+
+/* ───────── Sprint starten und abschließen ───────── */
+
+const datumOk = (d: string) => /^\d{4}-\d{2}-\d{2}$/.test(d);
+
+/** Vorschlag für das Ende: feste Länge, sonst der nächste Termin nach Beginn (Ende der Phase), sonst zwei Wochen */
+function endeVorschlag(p: Projekt, beginn: string): string {
+  const t = sprintTage(p); if (t) return tageDazu(beginn, t - 1);
+  const n = termineSortiert(p.termine).find(x => x.datum && x.datum > beginn && x.art !== 'beginn');
+  return n ? n.datum : tageDazu(beginn, 13);
+}
+
+export async function sprintStartenDialog(k: Kontext): Promise<void> {
+  const p = k.projekt();
+  if (laufenderSprint(p)) { k.meldung('Es läuft schon ein Sprint. Schließt ihn zuerst ab.'); return; }
+  const beginn = k.heute(); const ph = phasen(p);
+  const offen = p.backlog.filter(b => !p.karten.some(c => c.backlog === b.id));
+  const reste = p.karten.filter(c => !c.sprint && c.spalte !== 'erledigt');
+  const phaseJetzt = (() => { // Phase aus den Terminen der Vorlage: letzte Phase, die vor heute beginnt
+    const t = termineSortiert(p.termine).filter(x => x.art === 'phase' && x.datum && x.datum <= beginn);
+    const n = t.length ? t[t.length - 1].titel : ''; return ph.find(x => n.includes(x)) ?? ph[0] ?? '';
+  })();
+  const inhalt = `<label class="feld"><span>Ziel des Sprints</span><input id="ssZiel" type="text" maxlength="200" placeholder="Was soll am Ende fertig sein? z. B. Der Rotor dreht sich im Wind."></label>
+    <div class="raster2"><label class="feld"><span>Beginn</span><input id="ssBeginn" type="date" value="${beginn}"></label><label class="feld"><span>Ende</span><input id="ssEnde" type="date" value="${endeVorschlag(p, beginn)}"></label></div>
+    ${ph.length ? `<label class="feld"><span>Phase (VDI 2222)</span><select id="ssPhase">${ph.map(x => `<option${x === phaseJetzt ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></label>` : ''}
+    <fieldset class="wahlgruppe"><legend>Aus dem ${esc(begriff('backlog', p.stufe))} aufs Board holen</legend>
+      ${offen.length ? `<div class="holliste">${offen.map((b, i) => `<label class="hol"><input type="checkbox" value="${b.id}"${i < 5 ? ' checked' : ''}><span class="mono">${p.backlog.indexOf(b) + 1}</span><span>${esc(b.text || 'ohne Text')}</span>${b.groesse && p.stufe !== 'einstieg' ? `<span class="chip">${b.groesse}</span>` : ''}</label>`).join('')}</div>`
+        : '<p class="leer-text">Im Backlog liegt nichts, was noch nicht auf dem Board ist. Ihr könnt Arbeitspakete auch direkt auf dem Board anlegen.</p>'}
+      ${reste.length ? `<p class="leer-text klein">Dazu kommen ${reste.length} unfertige Arbeitspakete aus dem letzten Sprint.</p>` : ''}
+    </fieldset>
+    <p class="fehlertext" id="ssFehler" role="alert" hidden></p>`;
+  let werte = { ziel: '', beginn: '', ende: '', phase: '', hol: [] as string[] };
+  const w = await dialog({
+    titel: `${sprintName(leererSprint(naechsteId('S', p.sprints, 1)))} starten`, inhalt, abbruch: 'abbrechen', breite: 560, fokus: '#ssZiel',
+    knoepfe: [{ wert: 'abbrechen', text: 'Abbrechen' }, { wert: 'ok', text: 'Sprint starten', art: 'primaer' }],
+    pruefen: (_w, d) => {
+      const v = (s: string) => d.querySelector<HTMLInputElement>(s)?.value.trim() ?? '';
+      werte = { ziel: v('#ssZiel'), beginn: v('#ssBeginn'), ende: v('#ssEnde'), phase: v('#ssPhase'), hol: [...d.querySelectorAll<HTMLInputElement>('.hol input:checked')].map(x => x.value) };
+      const f = d.querySelector<HTMLElement>('#ssFehler')!;
+      const fehler = !werte.ziel ? 'Gebt dem Sprint ein Ziel: Was soll am Ende fertig sein?' : !datumOk(werte.beginn) || !datumOk(werte.ende) ? 'Wählt Beginn und Ende.' : werte.ende < werte.beginn ? 'Das Ende liegt vor dem Beginn.' : '';
+      if (fehler) { f.textContent = fehler; f.hidden = false; return false; }
+      return true;
+    },
+  });
+  if (w !== 'ok') return;
+  const id = naechsteId('S', p.sprints, 1);
+  k.aendern(`${sprintName(leererSprint(id))} gestartet`, q => {
+    q.sprints.push({ ...leererSprint(id), ziel: werte.ziel, beginn: werte.beginn, ende: werte.ende, phase: werte.phase, status: 'laeuft' });
+    for (const c of q.karten) if (!c.sprint && c.spalte !== 'erledigt') c.sprint = id;
+    for (const bid of werte.hol) {
+      const b = q.backlog.find(x => x.id === bid); if (!b) continue;
+      q.karten.push({ ...leereKarte(naechsteId('K', q.karten), b.text), sprint: id, anforderungen: [...b.anforderungen], backlog: b.id, groesse: b.groesse, seit: werte.beginn,
+        haken: q.stufe === 'profi' ? q.dod.map(t => ({ text: t, ok: false })) : [] });
+    }
+  });
+  k.sprintAnsichtWaehlen(id); k.teilWaehlen('board');
+  k.meldung(`${sprintName(leererSprint(id))} läuft. Verteilt die Arbeitspakete: Wer macht was?`);
+}
+
+export async function sprintAbschliessenDialog(k: Kontext): Promise<void> {
+  const p = k.projekt(); const s = laufenderSprint(p); if (!s) return;
+  const fort = sprintFortschritt(p, s.id); const offen = fort.alle - fort.erledigt;
+  const inhalt = `<p><b>${esc(sprintName(s))}</b>${s.ziel ? `: ${esc(s.ziel)}` : ''}</p>
+    <p>${fort.erledigt} von ${fort.alle} Arbeitspaketen sind erledigt.${offen ? ` Die ${offen} unfertigen wandern in den nächsten Sprint.` : ''}</p>
+    <p class="leer-text">Danach zeigt ihr in Schritt 5 eure Ergebnisse (${esc(begriff('review', p.stufe))}) und haltet den ${esc(begriff('retro', p.stufe))} fest.</p>`;
+  const w = await dialog({ titel: 'Sprint abschließen', inhalt, abbruch: 'abbrechen', breite: 460, knoepfe: [{ wert: 'abbrechen', text: 'Abbrechen' }, { wert: 'ok', text: 'Abschließen', art: 'primaer' }] });
+  if (w !== 'ok') return;
+  k.aendern(`${sprintName(s)} abgeschlossen`, q => {
+    sp(q, s.id).status = 'fertig';
+    for (const c of q.karten) if (c.sprint === s.id && c.spalte !== 'erledigt') c.sprint = '';
+  });
+  k.springen('pruefen', 'review', null); k.sprintAnsichtWaehlen(s.id);
+  k.meldung(`${sprintName(s)} abgeschlossen. Haltet jetzt fest, was ihr vorgeführt habt.`);
+}
+
+/* ───────── Eigenschaften des Arbeitspakets ───────── */
+
+export function karteEigenschaften(ziel: HTMLElement, k: Kontext, id: string): boolean {
+  const p = k.projekt(); const c = p.karten.find(x => x.id === id); if (!c) return false;
+  const f = new Formular(); const nr = nummer(c.id); const lern = k.lern();
+  const setze = (was: string, fn: (x: Karte, v: string) => void) => (v: string) => k.aendern(was, q => fn(ka(q, id), v));
+  const sp = spalten(p.stufe);
+  const anfOpt = [['', '+ Anforderung'] as const, ...p.anforderungen.filter(a => !c.anforderungen.includes(a.id)).map(a => [a.id, `${nummer(a.id)} ${a.text.slice(0, 36)}`] as const)];
+  const sprintOpt = [['', 'ohne Sprint'] as const, ...p.sprints.map(s => [s.id, `${sprintName(s)}${s.status === 'fertig' ? ' (abgeschlossen)' : ''}`] as const)];
+  const haken = c.haken.map((h, i) => `<li>${f.knopf(`ek-${id}-h${i}`, h.ok ? symbolHtml('haken', 13) : '', () => k.aendern(h.ok ? 'Häkchen entfernt' : 'Häkchen gesetzt', q => { ka(q, id).haken[i].ok = !h.ok; }), { klasse: 'haken', gedrueckt: h.ok, label: h.text || `Punkt ${i + 1}` })}
+      ${f.inp(`ek-${id}-ht${i}`, h.text, v => k.aendern('Teilschritt geändert', q => { if (v.trim()) ka(q, id).haken[i].text = v.trim(); else ka(q, id).haken.splice(i, 1); }), { max: 200, label: `Teilschritt ${i + 1}` })}
+      ${f.sym(`ek-${id}-hw${i}`, 'loeschen', 'Teilschritt löschen', () => k.aendern('Teilschritt gelöscht', q => { ka(q, id).haken.splice(i, 1); }))}</li>`).join('');
+  const dodFehlt = p.stufe === 'profi' && p.dod.some(t => !c.haken.some(h => h.text === t));
+  ziel.innerHTML = `<div class="eigenschaften">
+    <p class="eig-kopf"><b>Arbeitspaket ${nr}</b><span class="chip">${esc(sp.find(x => x.id === anzeigeSpalte(c, p.stufe))!.name)}</span></p>
+    <label class="feld"><span>Titel</span>${f.inp(`ek-${id}-titel`, c.titel, setze(`Titel von Arbeitspaket ${nr}`, (x, v) => { x.titel = v.trim(); }), { max: 200, ph: lern ? 'z. B. Rahmen zusägen' : 'Was ist zu tun?' })}</label>
+    <div class="feld"><span>Verantwortlich</span>${p.team.length ? `<span class="personen">${p.team.map(m => f.knopf(`ek-${id}-p-${m.id}`, esc(m.name || 'ohne Namen'), () => k.aendern(`Verantwortlich bei Arbeitspaket ${nr}`, q => {
+      const x = ka(q, id); x.verantwortlich = x.verantwortlich.includes(m.id) ? x.verantwortlich.filter(y => y !== m.id) : [...x.verantwortlich, m.id];
+    }), { klasse: 'chip waehlbar', gedrueckt: c.verantwortlich.includes(m.id) })).join('')}</span>` : '<span class="leer-text klein">Tragt in Schritt 1 euer Team ein.</span>'}</div>
+    <div class="raster2">
+      <label class="feld"><span>Spalte</span>${f.sel(`ek-${id}-spalte`, anzeigeSpalte(c, p.stufe), sp.map(x => [x.id, x.name] as const), v => karteVerschieben(k, id, v as Spalte))}</label>
+      ${p.stufe !== 'einstieg' ? `<label class="feld"><span>Größe (Schätzung)</span>${f.sel(`ek-${id}-gr`, c.groesse, GROESSEN, setze('Schätzung geändert', (x, v) => { x.groesse = v as Groesse; }))}</label>` : ''}
+    </div>
+    ${scrum(p) ? `<label class="feld"><span>${esc(begriff('sprint', p.stufe))}</span>${f.sel(`ek-${id}-sprint`, c.sprint, sprintOpt, setze(`Sprint von Arbeitspaket ${nr}`, (x, v) => { x.sprint = v; }))}</label>` : ''}
+    <div class="feld"><span>Anforderungen</span><span class="verweise">${c.anforderungen.map(a => `<span class="chip verweis">Anf. ${nummer(a)}${f.knopf(`ek-${id}-a-${a}`, '×', () => k.aendern('Verknüpfung gelöst', q => { ka(q, id).anforderungen = ka(q, id).anforderungen.filter(x => x !== a); }), { klasse: 'chip-weg', label: `Verknüpfung mit Anforderung ${nummer(a)} lösen` })}</span>`).join('')}
+      ${anfOpt.length > 1 ? f.sel(`ek-${id}-anf`, '', anfOpt, v => { if (v) k.aendern('Mit Anforderung verknüpft', q => { ka(q, id).anforderungen.push(v); }); }, { klasse: 'klein-sel', label: 'Mit Anforderung verknüpfen' }) : ''}</span></div>
+    <label class="feld"><span>Notiz</span>${f.ta(`ek-${id}-notiz`, c.notiz, setze(`Notiz bei Arbeitspaket ${nr}`, (x, v) => { x.notiz = v.trim(); }), { zeilen: 2, max: 1000, ph: 'Material, Maße, Absprachen …' })}</label>
+    <div class="feld"><span>${p.stufe === 'profi' ? 'Teilschritte und Definition of Done' : 'Teilschritte'}</span>
+      ${c.haken.length ? `<ul class="hakenliste">${haken}</ul>` : ''}
+      <p class="zeilenknoepfe">${f.knopf(`ek-${id}-hneu`, `${symbolHtml('plus', 15)}Teilschritt`, () => { const i = c.haken.length; k.aendern('Teilschritt hinzugefügt', q => { ka(q, id).haken.push({ text: '', ok: false }); }, `ek-${id}-ht${i}`); })}
+      ${dodFehlt ? f.knopf(`ek-${id}-dod`, 'Definition of Done übernehmen', () => k.aendern('Definition of Done übernommen', q => { const x = ka(q, id); for (const t of q.dod) if (!x.haken.some(h => h.text === t)) x.haken.push({ text: t, ok: false }); })) : ''}</p></div>
+    <div class="feld"><span>Fotos</span>
+      ${c.fotos.length ? `<div class="fotos">${c.fotos.map((n, i) => `<figure>${bildUrl(n) ? `<img src="${bildUrl(n)}" alt="Foto ${i + 1}">` : '<span class="fehlt leer-text klein">fehlt</span>'}
+        <figcaption>${f.sym(`ek-${id}-fd${i}`, 'drehen', 'Um 90° drehen', () => void fotoDrehen(n).then(neu => { if (neu !== n) k.aendern('Foto gedreht', q => { ka(q, id).fotos[i] = neu; }); }), { klasse: 'drehen' })}${f.sym(`ek-${id}-fw${i}`, 'loeschen', 'Foto entfernen', () => k.aendern('Foto entfernt', q => { ka(q, id).fotos.splice(i, 1); }))}</figcaption></figure>`).join('')}</div>` : ''}
+      <p class="zeilenknoepfe">${f.knopf(`ek-${id}-foto`, `${symbolHtml('foto', 15)}Foto hinzufügen`, () => void fotoAnKarte(k, id))}</p></div>
+    <p class="zeilenknoepfe">${f.knopf(`ek-${id}-weg`, `${symbolHtml('loeschen', 15)}Arbeitspaket löschen`, () => {
+      k.aendern(`Arbeitspaket ${nr} gelöscht`, q => { q.karten = q.karten.filter(x => x.id !== id); });
+      k.waehlen(null); k.meldung(`Arbeitspaket ${nr} gelöscht. Strg+Z holt es zurück.`);
+    }, { klasse: 'knopf gefahr' })}</p>
+  </div>`;
+  f.anbinden(ziel);
+  return true;
+}

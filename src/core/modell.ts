@@ -2,8 +2,8 @@
  * Datenmodell eines Projekts (Konzept Abschnitt 6). Ein Projekt ist ein Objekt im Speicher; `ordner.ts` zerlegt es in
  * den Projektordner mit einer kleinen Datei je Eintrag. Rein und ohne Oberfläche, damit testbar.
  *
- * Etappe 1 füllt Auftrag, Anforderungen und Lösungsideen. Arbeitspakete (`Karte`), Sprints und Tagebuch stehen schon
- * im Modell und im Ordner, damit sich das Dateiformat mit Etappe 2 nicht mehr ändert.
+ * Etappe 1: Auftrag, Anforderungen, Lösungsideen. Etappe 2: Backlog, Sprints mit Review und Retro, Arbeitspakete
+ * (`Karte`), Tagebuch (Stand-up, Stundenabschluss), Testplan, Produktbewertung, Fotos.
  */
 import type { Stufe, Vorgehen } from './schritte';
 
@@ -94,17 +94,113 @@ export interface Loesung {
   punkte: Record<string, Record<string, number>>;
   /** Kriterien und Gewichte aus der Vorlage: das Team vergibt nur Punkte */
   gewichteGesperrt?: boolean;
+  /** nur die Kriterien aus der Vorlage: das Team legt die Gewichte selbst fest */
+  kriterienGesperrt?: boolean;
   /** festgelegte Lösung (Variante) und Begründung */
   gewaehlt: string | null;
   begruendung: string;
 }
 
-/** Arbeitspaket auf dem Board (Etappe 2) */
-export interface Karte { id: string; titel: string; spalte: 'zuTun' | 'inArbeit' | 'pruefen' | 'erledigt'; sprint: string; verantwortlich: string[]; anforderungen: string[] }
-/** Sprint (Etappe 2) */
-export interface Sprint { id: string; ziel: string; beginn: string; ende: string; phase: string }
-/** Tagebuch je Person und Tag (Etappe 2): nur diese Person schreibt */
-export interface Tagebuch { id: string; konto: string; datum: string; eintraege: { zeit: string; text: string }[] }
+/** Eintrag im Backlog (Aufgabenliste): einfache Aufgabe oder User Story „Als … möchte ich …, damit …“ */
+export interface BacklogEintrag {
+  id: string;
+  text: string;
+  /** zugehörige Anforderungen */
+  anforderungen: string[];
+  /** Schätzung (ab Stufe Fortgeschritten): klein, mittel, groß */
+  groesse: Groesse;
+}
+export type Groesse = '' | 'S' | 'M' | 'L';
+
+export type Spalte = 'zuTun' | 'inArbeit' | 'pruefen' | 'erledigt';
+export interface Haken { text: string; ok: boolean }
+
+/** Arbeitspaket auf dem Board (Begriff des Bildungsplans, im Code „Karte“) */
+export interface Karte {
+  id: string;
+  titel: string;
+  spalte: Spalte;
+  /** Sprint, leer = keinem Sprint zugeordnet (oder Vorgehen ohne Sprints) */
+  sprint: string;
+  /** Kennungen der Personen im Team */
+  verantwortlich: string[];
+  anforderungen: string[];
+  /** aus diesem Backlog-Eintrag entstanden */
+  backlog: string;
+  groesse: Groesse;
+  notiz: string;
+  /** Häkchenliste (Teilschritte bzw. Definition of Done) */
+  haken: Haken[];
+  /** Fotos (Namen in anhaenge/) */
+  fotos: string[];
+  /** Datum, seit dem die Karte in ihrer Spalte liegt */
+  seit: string;
+}
+
+export interface Notiz { id: string; text: string; /** daraus entstandenes Arbeitspaket */ karte?: string }
+export type Einhaltung = '' | 'ja' | 'teilweise' | 'nein';
+
+export interface Sprint {
+  id: string;
+  ziel: string;
+  beginn: string;
+  ende: string;
+  /** Phase nach VDI 2222, leer im reinen Scrum */
+  phase: string;
+  status: 'geplant' | 'laeuft' | 'fertig';
+  /** Review (Vorführen): was gezeigt wurde, Rückmeldung des Product Owners */
+  gezeigt: string;
+  rueckmeldung: string;
+  /** Retro (Rückblick): gut · schlecht · ändern wir; dazu: an den Teamvertrag gehalten? */
+  gut: Notiz[];
+  schlecht: Notiz[];
+  aendern: Notiz[];
+  vertrag: Einhaltung[];
+}
+
+export type EintragArt = 'standup' | 'abschluss';
+export interface TagebuchEintrag {
+  zeit: string;
+  art: EintragArt;
+  /** Stand-up: Was habe ich gemacht? Was mache ich jetzt? Was hält mich auf? */
+  gestern: string;
+  heute: string;
+  hindernis: string;
+  /** Stundenabschluss: Was habe ich heute gemacht? */
+  text: string;
+  foto: string;
+}
+/** Tagebuch je Person und Tag (eine Datei, Etappe 3: nur diese Person schreibt sie) */
+export interface Tagebuch { id: string; person: string; datum: string; eintraege: TagebuchEintrag[] }
+
+export type Ergebnis = '' | 'erfuellt' | 'teilweise' | 'nicht';
+/** Test einer Anforderung im Testplan: Soll steht in der Anforderung */
+export interface Test {
+  id: string;
+  anforderung: string;
+  ist: string;
+  ergebnis: Ergebnis;
+  beleg: string;
+  datum: string;
+  fotos: string[];
+  /** Messreihe als Beleg (Stufe Profi): Spaltennamen und Wertepaare */
+  messreihe: { x: string; y: string; werte: [string, string][] } | null;
+}
+
+/** Produktbewertung nach BP 2.2 (13) */
+export const PRODUKTKRITERIEN = [
+  { id: 'funktion', name: 'Funktionalität', frage: 'Erfüllt das Produkt seinen Zweck?' },
+  { id: 'material', name: 'Materialeffizienz', frage: 'Wurde Material sparsam eingesetzt?' },
+  { id: 'reparatur', name: 'Reparierbarkeit', frage: 'Lassen sich Teile tauschen oder reparieren?' },
+  { id: 'oeko', name: 'Ökologischer Fußabdruck', frage: 'Wie umweltfreundlich sind Material, Herstellung und Betrieb?' },
+] as const;
+export type ProduktKriterium = typeof PRODUKTKRITERIEN[number]['id'];
+export interface Produktbewertung {
+  punkte: Partial<Record<ProduktKriterium, number>>;
+  text: Partial<Record<ProduktKriterium, string>>;
+  /** Optimierungsansätze (BP 2.2 (12)), können Arbeitspakete werden */
+  ideen: Notiz[];
+}
 
 export interface VorlageInfo {
   id: string;
@@ -129,13 +225,19 @@ export interface Projekt {
   termine: Termin[];
   anforderungen: Anforderung[];
   loesung: Loesung;
+  backlog: BacklogEintrag[];
+  /** Definition of Done des Teams (Stufe Profi) */
+  dod: string[];
   karten: Karte[];
   sprints: Sprint[];
   tagebuch: Tagebuch[];
+  tests: Test[];
+  produkt: Produktbewertung;
   vorlage: VorlageInfo | null;
 }
 
 export const leererSteckbrief = (): Steckbrief => ({ thema: '', problem: '', ziel: '', fuerWen: '', machbarZeit: '', machbarMaterial: '', machbarKoennen: '', machbarNotiz: '' });
+export const leereProduktbewertung = (): Produktbewertung => ({ punkte: {}, text: {}, ideen: [] });
 export const leereLoesung = (): Loesung => ({ gesamtfunktion: '', funktionen: [], teilloesungen: [], varianten: [], kriterien: [], punkte: {}, gewaehlt: null, begruendung: '' });
 
 /** Zufällige Kennung für das Projekt (keine Personendaten) */
@@ -149,7 +251,7 @@ export function leeresProjekt(kopf: { name: string; stufe: Stufe; vorgehen: Vorg
   return {
     id, name: kopf.name, stufe: kopf.stufe, vorgehen: kopf.vorgehen, sprintlaenge: kopf.stufe === 'einstieg' ? 'phase' : 'fest',
     steckbrief: leererSteckbrief(), team: [], teamvertrag: [], termine: [], anforderungen: [], loesung: leereLoesung(),
-    karten: [], sprints: [], tagebuch: [], vorlage: null,
+    backlog: [], dod: [], karten: [], sprints: [], tagebuch: [], tests: [], produkt: leereProduktbewertung(), vorlage: null,
   };
 }
 
@@ -227,3 +329,59 @@ export function datumLesbar(datum: string): string {
 /** Termine nach Datum, offene ans Ende */
 export const termineSortiert = (t: readonly Termin[]): Termin[] =>
   [...t].sort((a, b) => (a.datum || '9999') < (b.datum || '9999') ? -1 : (a.datum || '9999') > (b.datum || '9999') ? 1 : 0);
+
+/* ───────── Umsetzung ───────── */
+
+/** Spalten des Boards je Stufe: Einstieg drei (wie im Glossar des Bildungsplans), sonst vier */
+export function spalten(stufe: Stufe): { id: Spalte; name: string }[] {
+  const alle: { id: Spalte; name: string }[] = [{ id: 'zuTun', name: 'Zu tun' }, { id: 'inArbeit', name: 'In Bearbeitung' }, { id: 'pruefen', name: 'Prüfen' }, { id: 'erledigt', name: 'Erledigt' }];
+  return stufe === 'einstieg' ? alle.filter(s => s.id !== 'pruefen') : alle;
+}
+/** Spalte, in der eine Karte angezeigt wird (im Einstieg liegt „Prüfen“ bei „In Bearbeitung“) */
+export const anzeigeSpalte = (k: Karte, stufe: Stufe): Spalte => stufe === 'einstieg' && k.spalte === 'pruefen' ? 'inArbeit' : k.spalte;
+
+export const laufenderSprint = (p: Projekt): Sprint | undefined => p.sprints.find(s => s.status === 'laeuft');
+
+/** Fortschritt eines Sprints: erledigte und alle Karten */
+export function sprintFortschritt(p: Projekt, sprint: string): { erledigt: number; alle: number } {
+  const k = p.karten.filter(x => x.sprint === sprint);
+  return { erledigt: k.filter(x => x.spalte === 'erledigt').length, alle: k.length };
+}
+
+/** Phasen des Projekts: aus der Vorlage, sonst die vier Phasen nach VDI 2222; im reinen Scrum keine */
+export function phasen(p: Projekt): string[] {
+  if (p.vorgehen === 'scrum') return [];
+  if (p.vorlage?.phasen.length) return p.vorlage.phasen.map(x => x.name);
+  return ['Planen', 'Konzipieren', 'Entwerfen', 'Ausarbeiten'];
+}
+
+/** Länge eines neuen Sprints in Tagen nach der Einstellung; null = frei bzw. bis zum Ende der Phase */
+export const sprintTage = (p: Projekt): number | null => p.sprintlaenge === 'fest' ? 14 : null;
+
+export const leererSprint = (id: string): Sprint => ({ id, ziel: '', beginn: '', ende: '', phase: '', status: 'geplant', gezeigt: '', rueckmeldung: '', gut: [], schlecht: [], aendern: [], vertrag: [] });
+export const leereKarte = (id: string, titel = ''): Karte => ({ id, titel, spalte: 'zuTun', sprint: '', verantwortlich: [], anforderungen: [], backlog: '', groesse: '', notiz: '', haken: [], fotos: [], seit: '' });
+export const leererEintrag = (art: EintragArt, zeit: string): TagebuchEintrag => ({ zeit, art, gestern: '', heute: '', hindernis: '', text: '', foto: '' });
+
+/** Tagebuch einer Person an einem Tag holen oder anlegen */
+export function tagebuchVon(p: Projekt, person: string, datum: string): Tagebuch {
+  const id = `${datum}_${person}`;
+  let t = p.tagebuch.find(x => x.id === id);
+  if (!t) { t = { id, person, datum, eintraege: [] }; p.tagebuch.push(t); }
+  return t;
+}
+
+/** Test zu einer Anforderung holen oder anlegen */
+export function testZu(p: Projekt, anforderung: string): Test {
+  let t = p.tests.find(x => x.anforderung === anforderung);
+  if (!t) { t = { id: `T-${anforderung}`, anforderung, ist: '', ergebnis: '', beleg: '', datum: '', fotos: [], messreihe: null }; p.tests.push(t); }
+  return t;
+}
+
+/** Alle Bildnamen, auf die das Projekt verweist */
+export function bilderImProjekt(p: Projekt): Set<string> {
+  const b = new Set<string>();
+  for (const k of p.karten) k.fotos.forEach(f => b.add(f));
+  for (const t of p.tests) t.fotos.forEach(f => b.add(f));
+  for (const t of p.tagebuch) for (const e of t.eintraege) if (e.foto) b.add(e.foto);
+  return b;
+}

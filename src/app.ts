@@ -2,12 +2,14 @@
  * Oberfläche von ProjektWerk: Kopfzeile, Schrittleiste ①–⑥, Kopf der Fläche mit der einen Hauptaktion,
  * Werkzeug- und Optionsleiste, rechte Leiste mit Reitern, Statuszeile, Startbild und Dialoge. Aufbau und Bedienregeln
  * nach Maßwerk (docs/Konzept.md Abschnitt 3). Etappe 1: ① Auftrag, ② Anforderungen, ③ Lösungsideen, Speichern als
- * Projektordner und Paket, Rückgängig, Projektcheck, Notfall-Sicherung, Vorlage Solarfahrzeug.
+ * Projektordner und Paket, Rückgängig, Projektcheck, Notfall-Sicherung. Etappe 2: Backlog, ④ Umsetzung mit Sprints,
+ * Board und Tagebuch, ⑤ Prüfen mit Testplan, Review, Retro und Produktbewertung, Fotos.
  */
 import { befehlsliste } from './core/befehle';
 import { ampel, ampelText, loesungFestlegbar, pruefen, type Befund } from './core/check';
 import { einstellungenLesen, FARBSCHEMATA, GROESSEN, type Einstellungen } from './core/einstellungen';
-import { ergebnis, besteVarianten, leeresProjekt, tageDazu, varianteVollstaendig, type Projekt } from './core/modell';
+import { begriff } from './core/begriffe';
+import { bilderImProjekt, ergebnis, besteVarianten, laufenderSprint, leeresProjekt, tageDazu, varianteVollstaendig, type Projekt } from './core/modell';
 import { dateienZuProjekt, schreibplan, type Dateien } from './core/ordner';
 import { neuesProjekt, unterzeile, NAME_MAX } from './core/projekt';
 import { SCHRITTE, STUFEN, VORGEHEN, schrittInfo, schrittNachWechsel, schrittSichtbar, schrittZurZiffer, type Schritt, type Stufe, type Vorgehen } from './core/schritte';
@@ -20,12 +22,16 @@ import * as speicher from './speicher';
 import type { Ort } from './speicher';
 import { anforderungEigenschaften, anforderungenSortieren, anforderungenZeichnen, anforderungNeu, zeileGewaehlt } from './ui/anforderungen';
 import { auftragZeichnen, personHinzufuegen, terminHinzufuegen } from './ui/auftrag';
+import { backlogNeu, inDenBacklog } from './ui/backlog';
+import { alleBilder, alsGespeichert, bilderSetzen, neueBilder } from './ui/bilder';
 import { dialog, dialogOffen, frage } from './ui/dialog';
 import { Formular } from './ui/formular';
-import type { Kontext, LoesungTeil } from './ui/kontext';
+import type { Kontext } from './ui/kontext';
 import { funktionNeu, kriterienAusWunsch, kriteriumNeu, linienZeichnen, loesungZeichnen, TEILE, varianteEigenschaften, varianteNeu } from './ui/loesung';
 import { alleMenusSchliessen, menuAnmelden } from './ui/menue';
+import { pruefenTeile, pruefenZeichnen, testEigenschaften, testEintragen } from './ui/pruefen';
 import { symbol, symbolHtml, type SymbolName } from './ui/symbole';
+import { fotoAnKarte, karteEigenschaften, karteNeu, sprintAbschliessenDialog, sprintStartenDialog, standupDialog, stundenabschlussDialog, umsetzungZeichnen } from './ui/umsetzung';
 import { werkzeugeImSchritt, type WerkzeugId } from './ui/werkzeuge';
 
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector(sel) as T;
@@ -53,15 +59,19 @@ interface Zustand {
   einstellungen: Einstellungen;
   person: string;
   auswahl: string | null;
-  teil: LoesungTeil;
+  /** gewählter Teil der Fläche je Schritt */
+  teile: Record<Schritt, string>;
+  /** Sprint, der in ④ und ⑤ gezeigt wird; null = der laufende bzw. letzte */
+  sprintAnsicht: string | null;
   variante: string | null;
   befunde: Befund[];
 }
+function teileAnfang(): Record<Schritt, string> { return { auftrag: '', anforderungen: 'liste', loesung: 'funktionen', umsetzung: 'board', pruefen: 'testplan', doku: '' }; }
 const z: Zustand = {
   projekt: null, ort: null, alt: {}, geaendert: false, gespeichertUm: '',
   schritt: 'auftrag', leisteOffen: true, reiter: null, hilfe: false,
   merk: merkLesen(lsLesen(SPEICHER.leiste)), einstellungen: einstellungenLesen(lsLesen(SPEICHER.einstellungen)), person: '',
-  auswahl: null, teil: 'funktionen', variante: null, befunde: [],
+  auswahl: null, teile: teileAnfang(), sprintAnsicht: null, variante: null, befunde: [],
 };
 const befehle = befehlsliste();
 const verlauf = neuerVerlauf<Projekt>();
@@ -130,8 +140,18 @@ const kontext: Kontext = {
   lern: () => stufe() === 'einstieg',
   person: () => z.person,
   meldung,
-  teil: () => z.teil,
-  teilWaehlen(t) { if (z.teil !== t) { z.teil = t; neuZeichnen(); } },
+  teil: () => z.teile[z.schritt],
+  teilWaehlen(t) { if (z.teile[z.schritt] !== t) { z.teile[z.schritt] = t; neuZeichnen(); } },
+  sprintAnsicht: () => z.sprintAnsicht,
+  sprintAnsichtWaehlen(id) { z.sprintAnsicht = id; neuZeichnen(); },
+  heute: () => heute(),
+  springen(schritt, teil, auswahl) {
+    if (teil) z.teile[schritt] = teil;
+    if (schritt !== z.schritt) schrittWaehlen(schritt);
+    if (auswahl !== undefined) z.auswahl = auswahl;
+    neuZeichnen();
+  },
+  eigenschaftenZeigen() { z.leisteOffen = true; z.hilfe = false; z.reiter = 'auswahl'; leisteZeichnen(); },
   variante: () => z.variante,
   varianteWaehlen(id) { z.variante = id; neuZeichnen(); },
 };
@@ -164,7 +184,7 @@ function einstellungenAnwenden() {
   document.querySelectorAll<HTMLElement>('[data-groesse]').forEach(b => b.setAttribute('aria-checked', String(Number(b.dataset.groesse) === e.groesse)));
   $('#mBewegung').setAttribute('aria-checked', String(e.wenigBewegung));
   lsSchreiben(SPEICHER.einstellungen, JSON.stringify(e));
-  if (z.projekt && z.schritt === 'loesung' && z.teil === 'kasten') neuZeichnen();
+  if (z.projekt && z.schritt === 'loesung' && z.teile.loesung === 'kasten') neuZeichnen();
 }
 
 /* ───────── Kopfzeile ───────── */
@@ -240,6 +260,16 @@ const AKTIONEN: Partial<Record<WerkzeugId, () => void>> = {
   variante: () => varianteNeu(kontext),
   kriterium: () => kriteriumNeu(kontext),
   wunsch: () => kriterienAusWunsch(kontext),
+  backlog: () => { z.teile.anforderungen = 'liste'; inDenBacklog(kontext); },
+  karte: () => karteNeu(kontext),
+  standup: () => void standupDialog(kontext),
+  foto: () => {
+    const id = z.auswahl && z.projekt?.karten.some(c => c.id === z.auswahl) ? z.auswahl : null;
+    if (id) void fotoAnKarte(kontext, id); else void stundenabschlussDialog(kontext);
+  },
+  test: () => testEintragen(kontext),
+  review: () => kontext.teilWaehlen('review'),
+  retro: () => kontext.teilWaehlen('retro'),
 };
 
 function flaecheZeichnen() {
@@ -251,14 +281,21 @@ function flaecheZeichnen() {
   if (p && info.hauptaktion) {
     const b = document.createElement('button');
     b.className = 'knopf primaer'; b.textContent = info.hauptaktion;
-    if (z.schritt === 'anforderungen') { b.title = 'Neue Anforderung (A)'; b.onclick = () => anforderungNeu(kontext); }
+    if (z.schritt === 'anforderungen' && z.teile.anforderungen === 'backlog' && p.vorgehen !== 'vdi') { b.textContent = 'Neuer Eintrag'; b.title = `Neuer Eintrag im ${begriff('backlog', p.stufe)}`; b.onclick = () => backlogNeu(kontext); }
+    else if (z.schritt === 'anforderungen') { b.title = 'Neue Anforderung (A)'; b.onclick = () => anforderungNeu(kontext); }
+    else if (z.schritt === 'umsetzung') {
+      if (p.vorgehen === 'vdi') { b.textContent = 'Neues Arbeitspaket'; b.title = 'Neues Arbeitspaket (N)'; b.onclick = () => karteNeu(kontext); }
+      else if (laufenderSprint(p)) { b.textContent = 'Sprint abschließen …'; b.title = 'Sprint beenden; danach Vorführen und Rückblick in Schritt 5'; b.onclick = () => void sprintAbschliessenDialog(kontext); }
+      else { b.textContent = 'Sprint starten …'; b.title = 'Ziel festlegen und Arbeitspakete aus dem Backlog holen'; b.onclick = () => void sprintStartenDialog(kontext); }
+    }
+    else if (z.schritt === 'pruefen') { b.title = 'Zum nächsten Test ohne Ergebnis (T)'; b.onclick = () => testEintragen(kontext); }
     else if (z.schritt === 'loesung') {
       const ok = loesungFestlegbar(p);
       if (p.loesung.gewaehlt) b.textContent = 'Lösung ändern …';
       b.disabled = !ok.ok; b.title = ok.ok ? 'Variante festlegen und die Wahl begründen' : ok.grund;
       b.onclick = () => void loesungFestlegenDialog();
     } else {
-      b.disabled = true; b.title = `${info.hauptaktion}: kommt mit ${z.schritt === 'doku' ? 'Etappe 4' : 'Etappe 2'} des Projektplans`;
+      b.disabled = true; b.title = `${info.hauptaktion}: kommt mit Etappe 4 des Projektplans`;
     }
     haupt.appendChild(b);
   }
@@ -267,7 +304,7 @@ function flaecheZeichnen() {
   for (const w of werkzeugeImSchritt(z.schritt, stufe(), vorgehen())) {
     const b = document.createElement('button');
     const fn = AKTIONEN[w.id];
-    const gesperrt = (w.id === 'kriterium' || w.id === 'wunsch') && !!p?.loesung.gewichteGesperrt;
+    const gesperrt = (w.id === 'kriterium' || w.id === 'wunsch') && !!(p?.loesung.gewichteGesperrt || p?.loesung.kriterienGesperrt);
     b.className = 'symbolknopf'; b.disabled = !fn || !!w.spaeter || gesperrt;
     b.title = `${w.name}${w.taste ? ' (' + w.taste + ')' : ''}${w.spaeter ? `: kommt mit ${w.spaeter} des Projektplans` : gesperrt ? ': Kriterien kommen aus der Vorlage' : ''}`;
     b.setAttribute('aria-label', w.name);
@@ -280,7 +317,7 @@ function flaecheZeichnen() {
   optionenZeichnen();
 
   const fl = $('#arbeitsflaeche');
-  fl.classList.toggle('mit-blatt', !!p && ['auftrag', 'anforderungen', 'loesung'].includes(z.schritt));
+  fl.classList.toggle('mit-blatt', !!p && z.schritt !== 'doku');
   if (!p) {
     fl.onchange = null; fl.onclick = null;
     fl.innerHTML = `<div class="leer"><p class="leer-titel">Noch kein Projekt geöffnet</p><p class="leer-text">Lege ein <span class="schluessel">neues Projekt</span> an oder öffne euer Team-Projekt über <span class="schluessel">Datei</span>.</p><button class="knopf primaer" id="leerNeu">${symbolHtml('plus')}Neues Projekt</button></div>`;
@@ -291,9 +328,11 @@ function flaecheZeichnen() {
     case 'auftrag': auftragZeichnen(fl, kontext); break;
     case 'anforderungen': anforderungenZeichnen(fl, kontext); break;
     case 'loesung': loesungZeichnen(fl, kontext); break;
+    case 'umsetzung': umsetzungZeichnen(fl, kontext); break;
+    case 'pruefen': pruefenZeichnen(fl, kontext); break;
     default:
       fl.onchange = null; fl.onclick = null;
-      fl.innerHTML = `<div class="leer"><p class="leer-titel">${esc(info.name)}</p><p class="leer-text">${esc(info.inhalt)}</p><p class="leer-text klein">Dieser Schritt kommt mit ${z.schritt === 'doku' ? 'Etappe 4' : 'Etappe 2'} des Projektplans.</p></div>`;
+      fl.innerHTML = `<div class="leer"><p class="leer-titel">${esc(info.name)}</p><p class="leer-text">${esc(info.inhalt)}</p><p class="leer-text klein">Dieser Schritt kommt mit Etappe 4 des Projektplans.</p></div>`;
   }
 }
 
@@ -304,15 +343,21 @@ function optionenZeichnen() {
   let text = '';
   switch (z.schritt) {
     case 'auftrag': text = 'Tippt in ein Feld, um es zu ändern. Was ihr eintragt, zählt beim Verlassen des Feldes. Speichern mit Strg+S.'; break;
-    case 'anforderungen': text = z.auswahl ? 'Anforderung ausgewählt: Quelle, Verschieben und Löschen stehen rechts unter Eigenschaften.' : 'Neue Anforderung mit A. Eine Zeile anklicken zeigt rechts ihre Eigenschaften.'; break;
+    case 'anforderungen': text = z.teile.anforderungen === 'backlog' && p.vorgehen !== 'vdi' ? 'Oben steht das Wichtigste: Mit den Pfeilen sortiert ihr. Das Board-Symbol legt einen Eintrag als Arbeitspaket in Schritt 4.' : z.auswahl ? 'Anforderung ausgewählt: Quelle, Verschieben und Löschen stehen rechts unter Eigenschaften.' : 'Neue Anforderung mit A. Eine Zeile anklicken zeigt rechts ihre Eigenschaften.'; break;
     case 'loesung': {
       const ok = loesungFestlegbar(p);
-      text = z.teil === 'funktionen' ? 'Neue Funktion mit F. Die Reihenfolge ist auch die der Zeilen im morphologischen Kasten.'
-        : z.teil === 'kasten' ? (z.variante ? 'Je Zeile mit dem Haken eine Idee für die gewählte Variante wählen. Esc beendet die Auswahl.' : 'Neue Variante mit V. Eine Variante anklicken, um ihre Ideen zu wählen.')
+      text = z.teile.loesung === 'funktionen' ? 'Neue Funktion mit F. Die Reihenfolge ist auch die der Zeilen im morphologischen Kasten.'
+        : z.teile.loesung === 'kasten' ? (z.variante ? 'Je Zeile mit dem Haken eine Idee für die gewählte Variante wählen. Esc beendet die Auswahl.' : 'Neue Variante mit V. Eine Variante anklicken, um ihre Ideen zu wählen.')
         : (p.loesung.gewaehlt ? 'Die Lösung ist festgelegt. Ihr könnt sie mit „Lösung ändern …“ neu festlegen.' : ok.ok ? 'Fertig bewertet? Dann legt oben eure Lösung fest.' : `Lösung festlegen geht, sobald gilt: ${ok.grund}`);
       break;
     }
-    default: text = 'Kein Werkzeug gewählt. Die Werkzeuge dieses Schritts kommen mit der nächsten Etappe.';
+    case 'umsetzung': text = z.teile.umsetzung === 'tagebuch' ? 'Das Tagebuch füllt sich mit Stand-up und Stundenabschluss. Es wird Teil eurer Dokumentation.'
+      : z.auswahl ? 'Arbeitspaket ausgewählt: Details rechts unter Eigenschaften. Umschalt+Pfeile verschieben es, Esc hebt die Auswahl auf.'
+      : 'Neues Arbeitspaket mit N. Karten mit der Maus ziehen oder anwählen und mit Umschalt+Pfeilen verschieben.'; break;
+    case 'pruefen': text = z.teile.pruefen === 'testplan' ? 'Neuer Test mit T. Eine Zeile anklicken zeigt rechts Datum, Fotos und Messreihe.'
+      : z.teile.pruefen === 'produkt' ? 'Bewertet das fertige Produkt. Optimierungsansätze können Arbeitspakete werden.'
+      : 'Oben wählt ihr den Sprint. Was ihr ändern wollt, wird mit dem Board-Symbol ein Arbeitspaket.'; break;
+    default: text = 'Die Dokumentation kommt mit Etappe 4 des Projektplans.';
   }
   opt.innerHTML = `<span class="ohinweis">${esc(text)}</span>`;
 }
@@ -372,7 +417,9 @@ function reiterInhalt(r: ReiterId, ziel: HTMLElement) {
     case 'auswahl':
       if (!p) { ziel.innerHTML = '<div class="leer klein"><p class="leer-titel">Kein Projekt</p></div>'; return; }
       if (z.schritt === 'anforderungen' && z.auswahl && anforderungEigenschaften(ziel, kontext, z.auswahl)) return;
-      if (z.schritt === 'loesung' && z.teil === 'kasten' && z.variante && varianteEigenschaften(ziel, kontext, z.variante)) return;
+      if (z.schritt === 'loesung' && z.teile.loesung === 'kasten' && z.variante && varianteEigenschaften(ziel, kontext, z.variante)) return;
+      if (z.schritt === 'umsetzung' && z.auswahl && karteEigenschaften(ziel, kontext, z.auswahl)) return;
+      if (z.schritt === 'pruefen' && z.teile.pruefen === 'testplan' && z.auswahl && testEigenschaften(ziel, kontext, z.auswahl)) return;
       projektEigenschaften(ziel, p);
       return;
     case 'verlauf': verlaufZeichnen(ziel); return;
@@ -397,7 +444,7 @@ function projektEigenschaften(ziel: HTMLElement, p: Projekt) {
       z.schritt = schrittNachWechsel(z.schritt, v as Vorgehen);
     })}</label>
     <p class="erklaerung">Ein Wechsel von Stufe oder Vorgehen verliert keine Daten. Was im neuen Vorgehen nicht vorkommt, ist nur ausgeblendet.</p>
-    <p class="leer-text klein">Wählt auf der Fläche eine Anforderung oder Variante aus, dann stehen hier ihre Eigenschaften.</p>
+    <p class="leer-text klein">Wählt auf der Fläche eine Anforderung, Variante, ein Arbeitspaket oder einen Test aus, dann stehen hier die Eigenschaften.</p>
   </div>`;
   f.anbinden(ziel);
 }
@@ -424,7 +471,7 @@ function checkZeichnen(ziel: HTMLElement) {
   const sortiert = [...b].sort((x, y) => (x.art === 'fehler' ? 0 : 1) - (y.art === 'fehler' ? 0 : 1));
   ziel.innerHTML = `<div class="befunde">${sortiert.map((x, i) => `<button class="befund ${x.art}" data-i="${i}">
       <span class="befund-zeichen" aria-hidden="true">${x.art === 'fehler' ? '✕' : '!'}</span>
-      <span><span class="befund-titel">${esc(x.titel)}</span><span class="befund-text">${esc(x.warum)}</span><span class="befund-ort">${schrittInfo(x.schritt).nr} ${esc(schrittInfo(x.schritt).name)}${x.teil ? ' · ' + esc(TEILE.find(t => t[0] === x.teil)![1]) : ''}</span></span>
+      <span><span class="befund-titel">${esc(x.titel)}</span><span class="befund-text">${esc(x.warum)}</span><span class="befund-ort">${schrittInfo(x.schritt).nr} ${esc(schrittInfo(x.schritt).name)}${x.teil ? ' · ' + esc(teilName(x.teil)) : ''}</span></span>
     </button>`).join('')}</div>`;
   ziel.onclick = e => {
     const el = (e.target as HTMLElement).closest<HTMLElement>('[data-i]'); if (!el) return;
@@ -432,11 +479,22 @@ function checkZeichnen(ziel: HTMLElement) {
   };
 }
 
+function teilName(t: string): string {
+  const p = z.projekt;
+  const n: Record<string, string> = { liste: 'Anforderungsliste', backlog: p ? begriff('backlog', p.stufe) : 'Backlog', board: 'Board', tagebuch: 'Tagebuch' };
+  return n[t] ?? TEILE.find(x => x[0] === t)?.[1] ?? (p ? pruefenTeile(p).find(x => x[0] === t)?.[1] : '') ?? t;
+}
+
 /** Klick auf einen Befund: Schritt, Teil und Stelle zeigen */
 function springen(b: Befund) {
-  if (b.teil) z.teil = b.teil;
+  const p = z.projekt;
+  if (b.teil) z.teile[b.schritt] = b.teil;
+  if (b.ziel?.startsWith('S-')) z.sprintAnsicht = b.ziel;
+  const karte = b.ziel && p?.karten.find(c => c.id === b.ziel);
+  if (karte && karte.sprint) z.sprintAnsicht = karte.sprint;
+  if (b.schritt === 'umsetzung') z.teile.umsetzung = 'board';
   if (b.schritt !== z.schritt) schrittWaehlen(b.schritt); else allesZeichnen();
-  if (b.schritt === 'anforderungen' && b.ziel) { z.auswahl = b.ziel; allesZeichnen(); }
+  if ((b.schritt === 'anforderungen' || karte || (b.schritt === 'pruefen' && b.teil === 'testplan')) && b.ziel) { z.auswahl = b.ziel; allesZeichnen(); }
   if (b.teil === 'kasten' && b.ziel?.startsWith('V-')) { z.variante = b.ziel; allesZeichnen(); }
   const fl = $('#arbeitsflaeche');
   const el = b.ziel ? fl.querySelector<HTMLElement>(`[data-ziel="${CSS.escape(b.ziel)}"]`) ?? fl.querySelector<HTMLElement>(`[data-k="sb-${CSS.escape(b.ziel)}"]`) : null;
@@ -457,6 +515,8 @@ function hilfeInhalt(): string {
     <p class="hkopf">Methoden</p>
     <p><b>Anforderungsliste:</b> Jede Anforderung ist eine Fest- (F) oder Wunschforderung (W), mit Wert und Prüfkriterium. Festforderungen müssen erfüllt sein, Wunschforderungen werden zu Bewertungskriterien.</p>
     <p><b>Morphologischer Kasten:</b> Zeilen sind die Funktionen, in jede Zeile kommen mehrere Ideen. Eine Variante nimmt aus jeder Zeile eine Idee.</p>
+    <p><b>Board:</b> Jede Karte ist ein Arbeitspaket. Sie wandert von „Zu tun“ über „In Bearbeitung“ nach „Erledigt“. Ein Sprint ist ein Arbeitsabschnitt von etwa zwei Wochen mit einem Ziel.</p>
+    <p><b>Testplan:</b> Jede Anforderung wird mit ihrem Prüfkriterium getestet. Ist-Wert und Beleg zeigen, dass sie erfüllt ist.</p>
     <p><b>Bewertungsmatrix:</b> Kriterien mit Gewicht (zusammen 100 %), je Variante 0 bis 4 Punkte. Das Ergebnis zeigt, wie gut eine Variante insgesamt passt. Die Wahl begründet ihr.</p>
     <p class="hkopf">Tasten</p>
     <dl class="htasten">
@@ -466,6 +526,9 @@ function hilfeInhalt(): string {
       <dt><kbd>Strg</kbd> + <kbd>O</kbd></dt><dd>Projekt öffnen</dd>
       <dt><kbd>Strg</kbd> + <kbd>N</kbd></dt><dd>neues Projekt</dd>
       <dt><kbd>A</kbd> · <kbd>F</kbd> · <kbd>V</kbd></dt><dd>neue Anforderung · Funktion · Variante (außerhalb von Feldern)</dd>
+      <dt><kbd>N</kbd> · <kbd>T</kbd></dt><dd>neues Arbeitspaket · Test eintragen</dd>
+      <dt><kbd>Umschalt</kbd> + <kbd>←</kbd> <kbd>→</kbd></dt><dd>Arbeitspaket in die Spalte daneben</dd>
+      <dt><kbd>Umschalt</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Arbeitspaket in der Spalte nach oben oder unten</dd>
       <dt><kbd>Esc</kbd></dt><dd>bricht ab und schließt Menüs</dd>
       <dt><kbd>F1</kbd></dt><dd>Hilfe auf und zu</dd>
     </dl>
@@ -482,7 +545,7 @@ function leisteUmschalten() {
   z.leisteOffen = !z.leisteOffen;
   z.merk = zustandMerken(z.merk, z.schritt, { offen: z.leisteOffen }); lsSchreiben(SPEICHER.leiste, JSON.stringify(z.merk));
   leisteZeichnen();
-  if (z.schritt === 'loesung' && z.teil === 'kasten' && z.projekt) linienZeichnen($('#arbeitsflaeche'), z.projekt.loesung);
+  if (z.schritt === 'loesung' && z.teile.loesung === 'kasten' && z.projekt) linienZeichnen($('#arbeitsflaeche'), z.projekt.loesung);
 }
 
 function hilfeUmschalten() {
@@ -502,12 +565,15 @@ function statusZeichnen() {
   const ort = !p ? 'Kein Projektordner' : z.ort ? `${speicher.ortName(z.ort)}${z.geaendert ? ' · nicht gespeichert' : ''}` : 'Nur auf diesem PC, noch nicht gespeichert';
   $('#stOrt').innerHTML = `${symbolHtml(z.ort?.art === 'paket' ? 'paket' : 'ordner', 13)}<span>${esc(ort)}</span>`;
   $('#stOrt').title = z.ort && z.ort.art !== 'download' ? z.ort.pfad : '';
+  ($('#stAbschluss') as HTMLButtonElement).hidden = !p;
   $('#stPerson').innerHTML = z.person ? `${symbolHtml('person', 13)}<span>${esc(z.person)}</span>` : '';
   $('#stPerson').title = z.person ? 'Windows-Anmeldename: steht bei deinen Änderungen' : '';
 }
 
 function allesZeichnen() {
-  z.befunde = z.projekt ? pruefen(z.projekt) : [];
+  z.befunde = z.projekt ? pruefen(z.projekt, heute()) : [];
+  if (z.projekt && z.sprintAnsicht && !z.projekt.sprints.some(s => s.id === z.sprintAnsicht)) z.sprintAnsicht = null;
+  if (z.projekt && z.auswahl && z.schritt === 'umsetzung' && !z.projekt.karten.some(c => c.id === z.auswahl)) z.auswahl = null;
   if (z.projekt && z.variante && !z.projekt.loesung.varianten.some(v => v.id === z.variante)) z.variante = null;
   if (z.projekt && z.auswahl && z.schritt === 'anforderungen' && !z.projekt.anforderungen.some(a => a.id === z.auswahl)) z.auswahl = null;
   kopfZeichnen(); schrittleisteZeichnen(); flaecheZeichnen(); leisteZeichnen(); statusZeichnen();
@@ -518,7 +584,7 @@ function allesZeichnen() {
 /** Projekt übernehmen (neu, geöffnet, wiederhergestellt) */
 function projektSetzen(p: Projekt, ort: Ort | null, alt: Dateien, geaendert: boolean) {
   z.projekt = p; z.ort = ort; z.alt = alt; z.geaendert = geaendert; z.gespeichertUm = '';
-  z.auswahl = null; z.variante = null; z.teil = 'funktionen';
+  z.auswahl = null; z.variante = null; z.teile = teileAnfang(); z.sprintAnsicht = null;
   verlauf.leeren();
   if (!geaendert) lsLoeschen(SPEICHER.notfall); else notfallPlanen();
   schrittWaehlen(schrittNachWechsel('auftrag', p.vorgehen));
@@ -538,7 +604,7 @@ async function speichern(): Promise<boolean> {
     if (!isTauri()) {
       const plan = schreibplan(p, z.alt, z.person, jetzt());
       const name = z.ort?.art === 'download' ? z.ort.name : `${p.name.replace(/[^\p{L}\p{N}_-]+/gu, '_')}.pwz`;
-      speicher.herunterladen(name, plan.dateien);
+      speicher.herunterladen(name, plan.dateien, fotosImProjekt());
       gespeichert({ art: 'download', name }, plan.dateien, 'Als Paket heruntergeladen. In der Windows-App speichert ProjektWerk in den Projektordner.');
       return true;
     }
@@ -546,8 +612,8 @@ async function speichern(): Promise<boolean> {
   }
   try {
     const plan = schreibplan(p, z.alt, z.person, jetzt());
-    if (z.ort.art === 'ordner') await speicher.ordnerSchreiben(z.ort.pfad, plan.schreiben, plan.loeschen);
-    else await speicher.paketSchreiben(z.ort.pfad, plan.dateien);
+    if (z.ort.art === 'ordner') await speicher.ordnerSchreiben(z.ort.pfad, plan.schreiben, plan.loeschen, neueBilder());
+    else await speicher.paketSchreiben(z.ort.pfad, plan.dateien, fotosImProjekt());
     const n = Object.keys(plan.schreiben).length + plan.loeschen.length;
     gespeichert(z.ort, plan.dateien, n ? `Gespeichert (${n} ${n === 1 ? 'Datei' : 'Dateien'} geändert).` : 'Gespeichert. Es war nichts zu ändern.');
     return true;
@@ -564,7 +630,7 @@ async function speichernUnter(): Promise<boolean> {
     const ordner = await speicher.neuenOrdnerWaehlen(p.name);
     if (!ordner) return false;
     const plan = schreibplan(p, {}, z.person, jetzt());
-    await speicher.ordnerSchreiben(ordner, plan.schreiben, []);
+    await speicher.ordnerSchreiben(ordner, plan.schreiben, [], fotosImProjekt());
     gespeichert({ art: 'ordner', pfad: ordner }, plan.dateien, `Projektordner „${speicher.ortName({ art: 'ordner', pfad: ordner })}“ angelegt und gespeichert.`);
     return true;
   } catch (e) { await speicherFehler(e); return false; }
@@ -573,15 +639,23 @@ async function speichernUnter(): Promise<boolean> {
 async function alsPaketSpeichern(): Promise<void> {
   const p = z.projekt; if (!p) return;
   const plan = schreibplan(p, z.alt, z.person, jetzt());
-  if (!isTauri()) { speicher.herunterladen(`${p.name.replace(/[^\p{L}\p{N}_-]+/gu, '_')}.pwz`, plan.dateien); meldung('Paket heruntergeladen.'); return; }
+  if (!isTauri()) { speicher.herunterladen(`${p.name.replace(/[^\p{L}\p{N}_-]+/gu, '_')}.pwz`, plan.dateien, fotosImProjekt()); meldung('Paket heruntergeladen.'); return; }
   try {
     const ziel = await speicher.paketZielWaehlen(p.name); if (!ziel) return;
-    await speicher.paketSchreiben(ziel, plan.dateien);
+    await speicher.paketSchreiben(ziel, plan.dateien, fotosImProjekt());
     meldung(`Paket „${speicher.ortName({ art: 'paket', pfad: ziel })}“ gespeichert. Weiter gespeichert wird ${z.ort ? 'wie bisher' : 'noch nicht'}.`);
   } catch (e) { await speicherFehler(e); }
 }
 
+/** Fotos, auf die das Projekt verweist (für Pakete; im Ordner bleiben auch alte Fotos liegen) */
+function fotosImProjekt() {
+  const alle = alleBilder(); const b: Record<string, Uint8Array> = {};
+  if (z.projekt) for (const n of bilderImProjekt(z.projekt)) if (alle[n]) b[n] = alle[n];
+  return b;
+}
+
 function gespeichert(ort: Ort, dateien: Dateien, text: string) {
+  alsGespeichert();
   z.ort = ort; z.alt = dateien; z.geaendert = false; z.gespeichertUm = uhrzeit(jetzt());
   lsLoeschen(SPEICHER.notfall);
   allesZeichnen(); meldung(text);
@@ -605,7 +679,7 @@ async function oeffnen(): Promise<void> {
       await oeffnenPfad(pfad, false);
     } else {
       const r = await speicher.hochladen(); if (!r) return;
-      geladen(r.dateien, r.ort);
+      geladen(r.dateien, r.ort, r.bilder);
     }
   } catch (e) { await oeffnenFehler(e); }
 }
@@ -616,12 +690,14 @@ async function oeffnenPfad(pfad: string, fragen = true): Promise<void> {
   if (/\.pwvorlage$/i.test(pfad)) { meldung('Vorlagen als Datei (.pwvorlage) kommen mit Etappe 5. Die Vorlage Solarfahrzeug ist eingebaut: Datei › Projektvorlage starten.'); return; }
   try {
     const r = await speicher.dateiLesen(pfad);
-    geladen(r.dateien, r.ort);
+    geladen(r.dateien, r.ort, r.bilder);
   } catch (e) { await oeffnenFehler(e); }
 }
 
-function geladen(dateien: Dateien, ort: Ort) {
+function geladen(dateien: Dateien, ort: Ort, bilder: Record<string, Uint8Array>) {
   const { projekt, warnungen } = dateienZuProjekt(dateien);
+  // aus einem Paket kommen die Fotos neu in einen Ordner; aus einem Ordner liegen sie schon dort
+  bilderSetzen(bilder, ort.art === 'ordner');
   projektSetzen(projekt, ort, dateien, false);
   if (warnungen.length) void dialog({
     titel: 'Projekt geöffnet, mit Lücken', abbruch: 'ok', breite: 480,
@@ -642,7 +718,7 @@ async function oeffnenFehler(e: unknown) {
 /* ───────── Dialoge ───────── */
 const radios = (name: string, liste: readonly { id: string; zeile1: string; zeile2: string }[], gewaehlt: string) =>
   liste.map(e => `<label class="wahl"><input type="radio" name="${name}" value="${esc(e.id)}"${e.id === gewaehlt ? ' checked' : ''}><span><b>${esc(e.zeile1)}</b><small>${esc(e.zeile2)}</small></span></label>`).join('');
-const heute = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+function heute(): string { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
 /** nächster Montag (oder heute, wenn Montag) */
 const naechsterMontag = () => { const h = heute(); const wt = new Date(h + 'T12:00:00').getDay(); return tageDazu(h, (8 - wt) % 7); };
 
@@ -669,6 +745,7 @@ async function neuesProjektDialog(): Promise<void> {
   });
   const neu = ergebnis;
   if (w !== 'anlegen' || !neu) return;
+  bilderSetzen({}, true);
   projektSetzen(neu, null, {}, true);
   meldung(`Projekt „${neu.name}“ angelegt. Speichern mit Strg+S.`);
 }
@@ -678,7 +755,7 @@ async function vorlageDialog(): Promise<void> {
   const v = VORLAGEN[0];
   const inhalt = `
     <fieldset class="wahlgruppe"><legend>Vorlage</legend>${radios('vlId', VORLAGEN.map(x => ({ id: x.id, zeile1: `${x.name} · ${x.klasse}`, zeile2: `${x.auftrag} ${x.dauer}.` })), v.id)}
-      <p class="leer-text klein">Die Windkraftanlage (Klasse 11) kommt mit Etappe 2, eigene Vorlagen der Lehrkraft mit Etappe 5.</p></fieldset>
+      <p class="leer-text klein">Eigene Vorlagen der Lehrkraft kommen mit Etappe 5.</p></fieldset>
     <label class="feld"><span>Name des Projekts</span><input id="vlName" type="text" maxlength="${NAME_MAX}" value="${esc(v.name)} Team " autocomplete="off"></label>
     <label class="feld"><span>Projektbeginn</span><input id="vlBeginn" type="date" value="${naechsterMontag()}"></label>
     <p class="leer-text klein">Aus dem Beginn ergeben sich Phasen, Meilensteine und Abgabe. Ihr könnt sie später ändern.</p>
@@ -699,6 +776,7 @@ async function vorlageDialog(): Promise<void> {
   });
   const neu = ergebnis;
   if (w !== 'starten' || !neu) return;
+  bilderSetzen({}, true);
   projektSetzen(neu, null, {}, true);
   meldung(`„${neu.name}“ aus der Vorlage angelegt. Speichern mit Strg+S.`);
 }
@@ -757,13 +835,13 @@ async function startbild(): Promise<void> {
   const w = await p;
   if (aktion === 'oeffnen') await oeffnen();
   else if (aktion === 'vorlage') await vorlageDialog();
-  else if (aktion === 'notfall' && notfall) { projektSetzen(notfall.projekt, notfall.ort, notfall.alt || {}, true); meldung(`„${notfall.projekt.name}“ wiederhergestellt. Speichert jetzt mit Strg+S.`); }
+  else if (aktion === 'notfall' && notfall) { bilderSetzen({}, true); projektSetzen(notfall.projekt, notfall.ort, notfall.alt || {}, true); meldung(`„${notfall.projekt.name}“ wiederhergestellt. Speichert jetzt mit Strg+S.`); }
   else if (w === 'neu') await neuesProjektDialog();
 }
 
 async function ueberDialog(): Promise<void> {
   const inhalt = `
-    <p><b>ProjektWerk 0.2</b> (Etappe 1: Auftrag, Anforderungen, Lösungsideen). Schülerprojekte nach VDI 2222 und Scrum planen, umsetzen und dokumentieren. Teil der Werk-Familie mit Maßwerk und RoboWerk.</p>
+    <p><b>ProjektWerk 0.3</b> (Etappe 2: dazu Backlog, Umsetzung mit Sprints und Board, Prüfen). Schülerprojekte nach VDI 2222 und Scrum planen, umsetzen und dokumentieren. Teil der Werk-Familie mit Maßwerk und RoboWerk.</p>
     <p>Freie Software unter der GNU General Public License, Version 3 oder später. Läuft offline, ohne Konto und ohne Cloud.</p>
     <p class="hkopf">Verwendete Bibliotheken</p>
     <div id="biblListe" class="bibl"><p class="leer-text">Wird geladen …</p></div>`;
@@ -849,7 +927,7 @@ function tastenAnmelden() {
 /* ───────── Fenster schließen ───────── */
 async function schliessenAnmelden() {
   window.addEventListener('beforeunload', e => { if (z.geaendert && !isTauri()) { e.preventDefault(); } });
-  window.addEventListener('resize', () => { if (z.projekt && z.schritt === 'loesung' && z.teil === 'kasten') linienZeichnen($('#arbeitsflaeche'), z.projekt.loesung); });
+  window.addEventListener('resize', () => { if (z.projekt && z.schritt === 'loesung' && z.teile.loesung === 'kasten') linienZeichnen($('#arbeitsflaeche'), z.projekt.loesung); });
   if (!isTauri()) return;
   try {
     const { getCurrentWindow } = await import('@tauri-apps/api/window');
@@ -879,7 +957,14 @@ export async function appStarten(): Promise<void> {
   schrittWaehlen('auftrag');
   void schliessenAnmelden();
   const fl = $('#arbeitsflaeche');
-  fl.addEventListener('focusin', e => { if (z.projekt && z.schritt === 'anforderungen') zeileGewaehlt(fl, kontext, e.target as HTMLElement); });
+  fl.addEventListener('focusin', e => {
+    if (!z.projekt) return;
+    if ((z.schritt === 'anforderungen' && z.teile.anforderungen !== 'backlog') || (z.schritt === 'pruefen' && z.teile.pruefen === 'testplan')) zeileGewaehlt(fl, kontext, e.target as HTMLElement);
+  });
+  fl.addEventListener('click', e => {
+    if (z.projekt && z.schritt === 'pruefen' && z.teile.pruefen === 'testplan' && !(e.target as HTMLElement).closest('button,input,select,textarea')) zeileGewaehlt(fl, kontext, e.target as HTMLElement);
+  });
+  $('#stAbschluss').onclick = () => { if (z.projekt) void stundenabschlussDialog(kontext); };
 
   z.person = await anmeldename();
   statusZeichnen();

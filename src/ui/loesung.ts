@@ -38,7 +38,7 @@ export function varianteNeu(k: Kontext): void {
 
 export function kriteriumNeu(k: Kontext): void {
   const l = k.projekt().loesung;
-  if (l.gewichteGesperrt) { k.meldung(GESPERRT); return; }
+  if (l.gewichteGesperrt || l.kriterienGesperrt) { k.meldung(GESPERRT); return; }
   const id = naechsteId('K', l.kriterien, 2);
   k.teilWaehlen('bewertung');
   k.aendern('Neues Kriterium', p => { p.loesung.kriterien.push({ id, text: '', gewicht: 0 }); }, `k-${id}-text`);
@@ -47,7 +47,7 @@ export function kriteriumNeu(k: Kontext): void {
 /** Wunschforderungen als Kriterien übernehmen (die noch nicht da sind); Gewichte gleich verteilt, wenn alle neu sind */
 export function kriterienAusWunsch(k: Kontext): void {
   const p = k.projekt(); const l = p.loesung;
-  if (l.gewichteGesperrt) { k.meldung(GESPERRT); return; }
+  if (l.gewichteGesperrt || l.kriterienGesperrt) { k.meldung(GESPERRT); return; }
   const neu = p.anforderungen.filter(a => a.art === 'W' && a.text.trim() && !l.kriterien.some(c => c.anforderung === a.id));
   if (!neu.length) { k.meldung(p.anforderungen.some(a => a.art === 'W') ? 'Alle Wunschforderungen sind schon Kriterien.' : 'Es gibt noch keine Wunschforderungen. Legt sie in Schritt 2 an.'); return; }
   k.teilWaehlen('bewertung');
@@ -63,7 +63,7 @@ export function kriterienAusWunsch(k: Kontext): void {
 }
 
 export function loesungZeichnen(ziel: HTMLElement, k: Kontext): void {
-  const f = new Formular(); const teil = k.teil();
+  const f = new Formular(); const teil = k.teil() as LoesungTeil;
   const reiter = `<div class="teilreiter" role="tablist" aria-label="Teile der Lösungsideen">${TEILE.map(([t, name], i) =>
     f.knopf(`teil-${t}`, `<span class="mono">${String.fromCharCode(97 + i)}</span> ${esc(name)}`, () => k.teilWaehlen(t), { klasse: 'teil' + (t === teil ? ' aktiv' : ''), gedrueckt: t === teil })).join('')}</div>`;
   const inhalt = teil === 'funktionen' ? funktionen(k, f) : teil === 'kasten' ? kasten(k, f) : bewertung(k, f);
@@ -157,13 +157,14 @@ function bewertung(k: Kontext, f: Formular): string {
   const p = k.projekt(); const l = p.loesung; const lern = k.lern();
   const voll = l.varianten.filter(v => varianteVollstaendig(l, v));
   if (!voll.length) return `<div class="leer"><p class="leer-titel">Noch keine vollständige Variante</p><p class="leer-text">Bewertet werden Varianten aus dem <span class="schluessel">b Morphologischen Kasten</span>, bei denen für jede Funktion eine Idee gewählt ist.</p></div>`;
-  const g = l.gewichteGesperrt ? GESPERRT : undefined;
+  const g = l.gewichteGesperrt || l.kriterienGesperrt ? GESPERRT : undefined;
+  const gw = l.gewichteGesperrt ? GESPERRT : undefined;
   const summe = gewichtSumme(l); const summeOk = Math.abs(summe - 100) < 0.01;
   const beste = besteVarianten(l);
-  const kopf = `<tr><th>Kriterium</th><th class="zahl">Gewicht</th>${voll.map(v => `<th class="zahl"><span class="vmarke v${farbe(l, v.id)}">${v.id.slice(2)}</span>${esc(v.name)}</th>`).join('')}<th></th></tr>`;
+  const kopf = `<tr><th>Kriterium</th><th class="zahl">Gewicht in %</th>${voll.map(v => `<th class="zahl"><span class="vmarke v${farbe(l, v.id)}">${v.id.slice(2)}</span>${esc(v.name)}</th>`).join('')}<th class="aktion"></th></tr>`;
   const zeilen = l.kriterien.map(c => `<tr data-ziel="${c.id}">
     <td>${f.inp(`k-${c.id}-text`, c.text, v => k.aendern('Kriterium geändert', q => { kr(q, c.id).text = v.trim(); }), { max: 200, label: 'Kriterium', gesperrt: g, ph: lern ? 'z. B. möglichst leicht' : '' })}</td>
-    <td class="zahl">${f.inp(`k-${c.id}-gewicht`, c.gewicht, v => k.aendern('Gewicht geändert', q => { const n = Number(v.replace(',', '.')); kr(q, c.id).gewicht = Number.isFinite(n) ? Math.max(0, Math.min(100, n)) : 0; }), { typ: 'number', min: 0, schritt: 5, label: 'Gewicht in Prozent', gesperrt: g, klasse: 'kurz' })}<span class="einheit">%</span></td>
+    <td class="zahl">${f.inp(`k-${c.id}-gewicht`, c.gewicht, v => k.aendern('Gewicht geändert', q => { const n = Number(v.replace(',', '.')); kr(q, c.id).gewicht = Number.isFinite(n) ? Math.max(0, Math.min(100, n)) : 0; }), { typ: 'number', min: 0, schritt: 5, label: 'Gewicht in Prozent', gesperrt: gw, klasse: 'kurz' })}</td>
     ${voll.map(v => `<td class="zahl">${f.sel(`k-${c.id}-${v.id}`, String(l.punkte[v.id]?.[c.id] ?? ''), PUNKTE, w => k.aendern('Punkte vergeben', q => {
       const pk = (q.loesung.punkte[v.id] ||= {}); if (w === '') delete pk[c.id]; else pk[c.id] = Number(w);
     }), { label: `Punkte für ${v.name}: ${c.text}`, klasse: 'kurz' })}</td>`).join('')}
@@ -178,7 +179,7 @@ function bewertung(k: Kontext, f: Formular): string {
   }).join('')}<td></td></tr>`;
   const gew = l.gewaehlt ? l.varianten.find(v => v.id === l.gewaehlt) : undefined;
   return `${lern ? `<p class="erklaerung box">Vergebt für jede Variante und jedes Kriterium 0 bis ${PUNKTE_MAX} Punkte: ${PUNKTE_TEXT.map((t, i) => `${i} = ${t}`).join(', ')}. Das Gewicht sagt, wie wichtig ein Kriterium ist; alle zusammen ergeben 100 %.</p>` : ''}
-    ${g ? `<p class="erklaerung">${symbolHtml('schloss', 13)} Kriterien und Gewichte kommen aus der Vorlage. Ihr vergebt die Punkte und begründet eure Wahl.</p>` : ''}
+    ${gw ? `<p class="erklaerung">${symbolHtml('schloss', 13)} Kriterien und Gewichte kommen aus der Vorlage. Ihr vergebt die Punkte und begründet eure Wahl.</p>` : g ? `<p class="erklaerung">${symbolHtml('schloss', 13)} Die Kriterien kommen aus der Vorlage. Die Gewichte legt ihr selbst fest; begründet sie in eurer Begründung.</p>` : ''}
     <table class="tabelle bewertung"><thead>${kopf}</thead><tbody>${zeilen}</tbody><tfoot>${fuss}</tfoot></table>
     ${g ? '' : `<p class="zeilenknoepfe">${f.knopf('k-neu', `${symbolHtml('plus', 15)}Kriterium hinzufügen`, () => kriteriumNeu(k))}${f.knopf('k-wunsch', `${symbolHtml('uebernehmen', 15)}Aus Wunschforderungen übernehmen`, () => kriterienAusWunsch(k))}</p>`}
     ${l.varianten.length > voll.length ? `<p class="leer-text">${l.varianten.length - voll.length} ${l.varianten.length - voll.length === 1 ? 'Variante ist' : 'Varianten sind'} noch unvollständig und fehlen hier.</p>` : ''}

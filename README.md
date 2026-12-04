@@ -5,16 +5,21 @@ Werkzeug zur Verwaltung und Dokumentation von Schülerprojekten nach **VDI 2222*
 - Konzept, Featureset und Projektplan: [`docs/Konzept.md`](docs/Konzept.md)
 - Bezug zum Bildungsplan NIT: [`docs/Bildungsplan_NIT.md`](docs/Bildungsplan_NIT.md)
 
-## Stand: Etappe 1
+## Stand: Etappe 2
 
 - **① Auftrag:** Steckbrief, „Ist das machbar?“, Team mit Rollen, Aufgaben und Stärken, Teamvertrag, Termine, Sprintlänge
 - **② Anforderungen:** Anforderungsliste mit Fest- und Wunschforderung, Wert, Einheit, Prüfkriterium, Quelle, Änderungsvermerk
 - **③ Lösungsideen:** Funktionen, morphologischer Kasten mit Varianten, Bewertungsmatrix, „Lösung festlegen“ mit Begründung
 - **Projektcheck** in der rechten Leiste und als Ampel in der Statuszeile, Klick springt zur Stelle
 - **Speichern** als Projektordner (eine Datei je Eintrag) und als Paket `.pwz`, Rückgängig/Wiederholen, Notfall-Sicherung
-- **Vorlage Solarfahrzeug** (Klasse 8, Stufe Einstieg)
+- **② Backlog** (bei Scrum): Aufgaben oder User Stories, verknüpft mit Anforderungen, Reihenfolge = Wichtigkeit, Schätzung ab Fortgeschritten, Definition of Done (Profi)
+- **④ Umsetzung:** Sprints mit Ziel, Zeitraum und Phase, Board mit Ziehen und Tastatur (Umschalt+Pfeile), Arbeitspakete mit Verantwortlichen, Teilschritten und Fotos, Tagebuch mit Stand-up und Stundenabschluss; bei „nur VDI 2222“ Arbeitspakete ohne Sprints
+- **⑤ Prüfen:** Testplan gegen die Anforderungen (Ist, Ergebnis, Beleg, Fotos, Messreihe ab Profi), Review und Retro je Sprint, Produktbewertung nach BP 2.2 (13) mit Optimierungsansätzen; Nachbessern und „ändern wir“ werden mit einem Klick Arbeitspakete
+- **Stufen:** Einstieg 3 Spalten, zweisprachige Scrum-Begriffe; Fortgeschritten 4 Spalten, Schätzung, Fortschrittsbalken; Profi dazu User Stories, Definition of Done, Messreihen
+- **Vorlagen** Solarfahrzeug (Klasse 8, Einstieg) und Windkraftanlage (Klasse 11, Profi)
+- Fotos werden beim Einfügen verkleinert (1600 px, JPEG) und liegen in `anhaenge/`
 
-Schritte ④–⑥ kommen mit Etappe 2 und 4.
+Schritt ⑥ Dokumentation kommt mit Etappe 4.
 
 ## Entwickeln
 

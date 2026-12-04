@@ -3,8 +3,8 @@
  * erst als temporäre Datei geschrieben und dann umbenannt, damit ein Abbruch nie eine halbe Datei hinterlässt; dazu
  * `.pwz`. Im Browser (Entwicklung) nur `.pwz` zum Herunterladen und Hochladen.
  */
-import { EINSTIEG, UNTERORDNER, ordnerName, type Dateien } from './core/ordner';
-import { entpacken, packen } from './core/paket';
+import { ANHAENGE, EINSTIEG, UNTERORDNER, ordnerName, type Dateien } from './core/ordner';
+import { bildnameOk, entpackenAlles, packen, type Bilder } from './core/paket';
 import { isTauri } from './platform';
 
 export type Ort =
@@ -39,10 +39,15 @@ async function sicherSchreiben(ziel: string, inhalt: string | Uint8Array): Promi
   await f.rename(tmp, ziel);
 }
 
-/** Geänderte Dateien in den Projektordner schreiben, Entferntes löschen */
-export async function ordnerSchreiben(ordner: string, schreiben: Dateien, loeschen: string[]): Promise<void> {
+/** Geänderte Dateien in den Projektordner schreiben, Entferntes löschen; neue Fotos dazuschreiben (Fotos nie löschen) */
+export async function ordnerSchreiben(ordner: string, schreiben: Dateien, loeschen: string[], bilder: Bilder = {}): Promise<void> {
   const f = await fs();
   if (!(await f.exists(ordner))) await f.mkdir(ordner, { recursive: true });
+  const neueBilder = Object.keys(bilder).filter(bildnameOk);
+  if (neueBilder.length) {
+    const d = verbinden(ordner, ANHAENGE); if (!(await f.exists(d))) await f.mkdir(d, { recursive: true });
+    for (const n of neueBilder) { const ziel = verbinden(d, n); if (!(await f.exists(ziel))) await sicherSchreiben(ziel, bilder[n]); }
+  }
   const unter = new Set(Object.keys(schreiben).filter(p => p.includes('/')).map(p => p.split('/')[0]));
   for (const u of unter) { const d = verbinden(ordner, u); if (!(await f.exists(d))) await f.mkdir(d, { recursive: true }); }
   // projekt.pw zuletzt: Wer mitten im Speichern öffnet, findet nie einen Einstieg, der auf Fehlendes zeigt
@@ -51,8 +56,8 @@ export async function ordnerSchreiben(ordner: string, schreiben: Dateien, loesch
   for (const p of loeschen) { const d = verbinden(ordner, p); if (await f.exists(d)) await f.remove(d); }
 }
 
-/** Alle Dateien eines Projektordners lesen */
-export async function ordnerLesen(ordner: string): Promise<Dateien> {
+/** Alle Dateien eines Projektordners lesen, dazu die Fotos */
+export async function ordnerLesen(ordner: string): Promise<{ dateien: Dateien; bilder: Bilder }> {
   const f = await fs();
   const d: Dateien = {};
   d[EINSTIEG] = await f.readTextFile(verbinden(ordner, EINSTIEG));
@@ -64,25 +69,28 @@ export async function ordnerLesen(ordner: string): Promise<Dateien> {
       d[`${u}/${e.name}`] = await f.readTextFile(verbinden(pfad, e.name));
     }
   }
-  return d;
+  const bilder: Bilder = {};
+  const anh = verbinden(ordner, ANHAENGE);
+  if (await f.exists(anh)) for (const e of await f.readDir(anh)) if (e.isFile && bildnameOk(e.name)) bilder[e.name] = await f.readFile(verbinden(anh, e.name));
+  return { dateien: d, bilder };
 }
 
 /** Datei `projekt.pw` oder `.pwz` lesen; Ergebnis mit dem Ort, an dem später gespeichert wird */
-export async function dateiLesen(pfad: string): Promise<{ dateien: Dateien; ort: Ort }> {
+export async function dateiLesen(pfad: string): Promise<{ dateien: Dateien; bilder: Bilder; ort: Ort }> {
   if (/\.pwz$/i.test(pfad)) {
     const f = await fs();
-    return { dateien: entpacken(await f.readFile(pfad)), ort: { art: 'paket', pfad } };
+    return { ...entpackenAlles(await f.readFile(pfad)), ort: { art: 'paket', pfad } };
   }
   if (/\.pw$/i.test(pfad)) {
     const ordner = elternOrdner(pfad);
-    return { dateien: await ordnerLesen(ordner), ort: { art: 'ordner', pfad: ordner } };
+    return { ...(await ordnerLesen(ordner)), ort: { art: 'ordner', pfad: ordner } };
   }
   throw new Error('Diese Datei kann ProjektWerk nicht öffnen. Öffne projekt.pw im Projektordner oder ein Paket (.pwz).');
 }
 
 /** Paket schreiben */
-export async function paketSchreiben(pfad: string, dateien: Dateien): Promise<void> {
-  await sicherSchreiben(pfad, packen(dateien));
+export async function paketSchreiben(pfad: string, dateien: Dateien, bilder: Bilder = {}): Promise<void> {
+  await sicherSchreiben(pfad, packen(dateien, bilder));
 }
 
 /** Ordner wählen, in dem der Projektordner angelegt wird; Ergebnis: Pfad des neuen Projektordners oder null */
@@ -111,21 +119,21 @@ export async function paketZielWaehlen(name: string): Promise<string | null> {
 
 /* ───────── Browser (Entwicklung) ───────── */
 
-export function herunterladen(name: string, dateien: Dateien): void {
-  const blob = new Blob([packen(dateien) as BlobPart], { type: 'application/zip' });
+export function herunterladen(name: string, dateien: Dateien, bilder: Bilder = {}): void {
+  const blob = new Blob([packen(dateien, bilder) as BlobPart], { type: 'application/zip' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = name;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 
-export function hochladen(): Promise<{ dateien: Dateien; ort: Ort } | null> {
+export function hochladen(): Promise<{ dateien: Dateien; bilder: Bilder; ort: Ort } | null> {
   return new Promise((resolve, reject) => {
     const i = document.createElement('input');
     i.type = 'file'; i.accept = '.pwz';
     i.onchange = async () => {
       const f = i.files?.[0]; if (!f) { resolve(null); return; }
-      try { resolve({ dateien: entpacken(new Uint8Array(await f.arrayBuffer())), ort: { art: 'download', name: f.name } }); } catch (e) { reject(e); }
+      try { resolve({ ...entpackenAlles(new Uint8Array(await f.arrayBuffer())), ort: { art: 'download', name: f.name } }); } catch (e) { reject(e); }
     };
     i.oncancel = () => resolve(null);
     i.click();
