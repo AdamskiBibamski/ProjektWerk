@@ -4,6 +4,7 @@
  */
 import type { Projekt } from '../core/modell';
 import type { Schritt, Stufe } from '../core/schritte';
+import { symbolHtml, type SymbolName } from './symbole';
 
 export type LoesungTeil = 'funktionen' | 'kasten' | 'bewertung';
 
@@ -39,9 +40,15 @@ export interface Kontext {
 /** Hinweis aus der Vorlage für gesperrte Felder */
 export const GESPERRT = 'Aus der Vorlage eurer Lehrkraft: nur sie ändert das.';
 
-/** Teilreiter oben auf der Fläche (wie in ③) */
+/** Symbol je Teil der Fläche */
+const TEIL_SYMBOL: Record<string, SymbolName> = {
+  liste: 'anforderungen', backlog: 'backlog', funktionen: 'funktion', kasten: 'kasten', bewertung: 'bewertung',
+  board: 'umsetzung', tagebuch: 'tagebuch', testplan: 'pruefen', review: 'vorfuehren', retro: 'rueckblick', produkt: 'produkt',
+};
+
+/** Teilreiter oben auf der Fläche: Symbol und Name, der aktive mit Petrol-Strich */
 export function teilreiter(f: { knopf(k: string, inhalt: string, fn: () => void, o?: { klasse?: string; gedrueckt?: boolean }): string }, k: Kontext, teile: readonly (readonly [string, string])[], label: string): string {
   const t = k.teil();
-  return `<div class="teilreiter" role="tablist" aria-label="${label}">${teile.map(([id, name], i) =>
-    f.knopf(`teil-${id}`, `<span class="mono">${String.fromCharCode(97 + i)}</span> ${name}`, () => k.teilWaehlen(id), { klasse: 'teil' + (id === t ? ' aktiv' : ''), gedrueckt: id === t })).join('')}</div>`;
+  return `<div class="teilreiter" role="tablist" aria-label="${label}">${teile.map(([id, name]) =>
+    f.knopf(`teil-${id}`, `${TEIL_SYMBOL[id] ? symbolHtml(TEIL_SYMBOL[id], 15) : ''}<span>${name}</span>`, () => k.teilWaehlen(id), { klasse: 'teil' + (id === t ? ' aktiv' : ''), gedrueckt: id === t })).join('')}</div>`;
 }

@@ -6,7 +6,7 @@
 import { besteVarianten, ergebnis, gewichtSumme, naechsteId, PUNKTE_MAX, varianteVollstaendig, type Loesung, type Projekt, type Variante } from '../core/modell';
 import { esc } from '../core/text';
 import { Formular } from './formular';
-import { GESPERRT, type Kontext, type LoesungTeil } from './kontext';
+import { GESPERRT, teilreiter, type Kontext, type LoesungTeil } from './kontext';
 import { symbolHtml } from './symbole';
 
 export const TEILE: readonly (readonly [LoesungTeil, string])[] = [['funktionen', 'Funktionen'], ['kasten', 'Morphologischer Kasten'], ['bewertung', 'Bewertung']];
@@ -64,8 +64,7 @@ export function kriterienAusWunsch(k: Kontext): void {
 
 export function loesungZeichnen(ziel: HTMLElement, k: Kontext): void {
   const f = new Formular(); const teil = k.teil() as LoesungTeil;
-  const reiter = `<div class="teilreiter" role="tablist" aria-label="Teile der Lösungsideen">${TEILE.map(([t, name], i) =>
-    f.knopf(`teil-${t}`, `<span class="mono">${String.fromCharCode(97 + i)}</span> ${esc(name)}`, () => k.teilWaehlen(t), { klasse: 'teil' + (t === teil ? ' aktiv' : ''), gedrueckt: t === teil })).join('')}</div>`;
+  const reiter = teilreiter(f, k, TEILE.map(([t, n]) => [t, esc(n)] as const), 'Teile der Lösungsideen');
   const inhalt = teil === 'funktionen' ? funktionen(k, f) : teil === 'kasten' ? kasten(k, f) : bewertung(k, f);
   ziel.innerHTML = `<div class="blatt breit">${reiter}${inhalt}</div>`;
   f.anbinden(ziel);
