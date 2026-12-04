@@ -1,0 +1,476 @@
+# ProjektWerk: Konzept, Featureset und Projektplan
+
+*Entwurf vom 04.12.2026. Vorbild für Steuerung und Bedienung ist Maßwerk 0.26 (`docs/Bedienkonzept.md`, `docs/Schul-IT.md`, `docs/Konzept_Aufgabenmodus.md`), Gestaltung nach dem Designsystem „Ruhiger Messplatz“ der Werk-Familie.*
+
+**In einem Satz:** ProjektWerk führt Schülerteams durch ein Technikprojekt, nach VDI 2221 oder nach Scrum oder beides zusammen. Es dokumentiert dabei, wer was wann gemacht hat, und macht am Ende aus dieser Arbeit die Projektdokumentation. Alles läuft offline, ohne Konto und ohne Cloud.
+
+---
+
+## 1. Meine Gedanken vorweg
+
+### 1.1 Worum es eigentlich geht
+
+Ein Projektwerkzeug für die Schule scheitert selten an fehlenden Funktionen. Es scheitert an drei Dingen:
+
+1. **Die Doku entsteht erst am Ende.** Sie wird dann aus dem Gedächtnis nachgeschrieben und ist nicht ehrlich. ProjektWerk muss die Doku **nebenbei** entstehen lassen: Was im Board, im Tagebuch und in der Bewertungsmatrix steht, *ist* schon die Doku.
+2. **Die Methode bleibt ein Plakat.** VDI 2221 und Scrum werden erklärt, aber nicht gelebt. ProjektWerk muss die Methode **in die Bedienung legen**. Die Leiste links *ist* das Vorgehensmodell, ein Sprint *ist* ein Zeitraum mit Ziel, eine Anforderung *ist* das, was am Ende geprüft wird.
+3. **Die Lehrkraft sieht zu wenig und zu spät.** Sie braucht ohne Dateisuche einen Überblick: Welches Team hängt, wer trägt bei, welche Phase ist erreicht.
+
+Daraus folgt der Grundsatz, der in Maßwerk „Die Bemaßung ist das Lernziel“ heißt:
+
+> **Das methodische Vorgehen ist das Lernziel.** Jede Funktion dient dem Verstehen von „Was soll es können, wie lösen wir es, hat es geklappt?“, nicht der Verwaltung.
+
+### 1.2 VDI 2221 und Scrum sind kein Gegensatz
+
+Die beiden Modelle beantworten verschiedene Fragen:
+
+| | VDI 2221 | Scrum |
+|---|---|---|
+| Frage | **Was** tun wir in welcher Reihenfolge, damit ein gutes technisches Produkt entsteht? | **Wie** organisiert sich das Team in kurzen Takten? |
+| Stärke im Unterricht | Anforderungsliste, Lösungssuche (morphologischer Kasten), begründete Auswahl (Bewertungsmatrix) | Selbstorganisation, sichtbarer Fortschritt, Reflexion (Retro), kurze Rückmeldeschleifen |
+| Schwäche im Unterricht | wird leicht zum Wasserfall, Teams „planen“ wochenlang ohne Ergebnis | ohne Fachmethode fehlt die ingenieurmäßige Lösungsfindung, „wir bauen einfach los“ |
+
+**Empfehlung:** Ein Modell mit drei Einstellungen.
+
+- **VDI 2221:** Phasen als Leitplanke, ohne Sprints.
+- **Scrum:** Backlog, Sprints, Board, Review, Retro, ohne VDI-Methoden.
+- **Kombiniert (Standard):** Die VDI-Phasen geben die großen Meilensteine vor, **innerhalb** jeder Phase arbeitet das Team in Sprints. Das Bindeglied ist die **Anforderung**: Sie steht in der Anforderungsliste (VDI), sie erzeugt Einträge im Backlog (Scrum), sie ist Teil der Definition of Done, und in ⑤ wird gegen sie getestet.
+
+Für Scrum in der Schule gibt es mit **eduScrum** schon eine erprobte Anpassung (Lehrkraft als Product Owner, Team-Board, Definition of Fun). Daran würde ich mich bei den Rollen und Begriffen orientieren, nicht am Scrum Guide für Firmen.
+
+**Zur Norm:** Nach meinem Stand wurden VDI 2221 (1993) und VDI 2222 Blatt 1 im Jahr 2019 durch **VDI 2221 Blatt 1 und 2 (2019)** abgelöst. Die neue Fassung beschreibt Aktivitäten statt einer starren Folge. In Schulbüchern und Lehrplänen steht aber meist noch das klassische Vierphasenmodell **Planen/Klären → Konzipieren → Entwerfen → Ausarbeiten** mit den sieben Arbeitsschritten. Ich würde das Vierphasenmodell als Standard nehmen, weil die Schüler es aus dem Unterricht kennen, und die Begriffe in der Hilfe der Norm von 2019 zuordnen. **Bitte prüfe das gegen deinen Lehrplan und den aktuellen Normtext.** Ich habe den Normtext hier nicht vorliegen.
+
+### 1.3 Die schwierigste Frage: Teamarbeit ohne Server
+
+Maßwerk ist ein Programm für eine Person an einem PC. ProjektWerk ist ein Programm für **ein Team an drei bis fünf PCs**, offline, ohne Konto. Das ist die eigentliche Architekturentscheidung, alles andere ist Fleißarbeit.
+
+| Variante | Wie | Für | Gegen |
+|---|---|---|---|
+| A · Eine Datei je Team auf dem Tauschlaufwerk | `.pwz` wie Maßwerks `.mwz` | einfach, bekannt | zwei PCs speichern gleichzeitig → einer verliert seine Arbeit |
+| **B · Projektordner auf dem Tauschlaufwerk (Empfehlung)** | ein Ordner je Team, **eine kleine Datei je Ding** (Karte, Anforderung, Tagebucheintrag, Foto) | Tagebuch kann nie kollidieren (jede Person schreibt nur eigene Dateien); Karten kollidieren selten und werden erkannt; Lehrkraft liest alle Ordner | Laufwerk muss erreichbar sein; braucht eine saubere Erkennung von Konflikten |
+| C · Lehrkraft-Laptop als Server im Schulnetz | ProjektWerk startet einen kleinen Server | echtes Mehrbenutzer-Arbeiten live | Firewall, Schul-IT, Ausfall des Laptops legt die Klasse lahm; widerspricht „ohne Hürden“ |
+| D · Ein Team-PC, die anderen zeigen nur an | eine Person „führt Protokoll“ | kein Konflikt | die anderen tragen nicht selbst bei, Einzelleistung unsichtbar |
+
+**Empfehlung B**, mit diesen Regeln:
+
+- Jede Datei trägt eine Fassungsnummer und den Windows-Anmeldenamen der letzten Änderung. Beim Speichern prüft ProjektWerk, ob die Datei inzwischen jemand anders geändert hat. Wenn ja, fragt es mit `frage()` nach („Lena hat diese Karte vor 2 Minuten geändert. Ihre Fassung übernehmen oder deine behalten?“) und überschreibt nie stillschweigend.
+- Der Ordner wird alle paar Sekunden neu eingelesen. Änderungen anderer erscheinen ruhig, ohne Animation, mit einem Punkt am betroffenen Reiter (Maßwerk-Regel „Auswählen springt nicht“).
+- **Ohne Laufwerk geht nichts verloren:** ProjektWerk arbeitet dann lokal weiter, zeigt in der Statuszeile „nicht verbunden · 3 Änderungen warten“ in Bernstein und gleicht später ab.
+- Für Abgabe, USB-Stick und Lernplattform gibt es zusätzlich die gepackte Einzeldatei **`.pwz`** (ZIP des Ordners, `fflate` wie in Maßwerk).
+
+Das ist bewusst schlicht. Echte gleichzeitige Bearbeitung (wie Google Docs) bräuchte einen Server oder CRDT-Bibliotheken; für Schülerteams, die meist an *verschiedenen* Karten arbeiten, ist das zu viel Technik für wenig Gewinn. **Was ich auf einem Schul-PC noch nicht weiß:** ob Tauri mit `\\server\…`-Freigaben und der Rechteregel zuverlässig arbeitet. Das steht in Maßwerk ebenfalls als offen (`Schul-IT.md`, Abschnitt Lernstand). Deshalb ist es die erste Messung im Plan (Etappe 0).
+
+### 1.4 Bewertung und Datenschutz
+
+Sobald ein Werkzeug sichtbar macht, wer wie viel beiträgt, wird es zur Bewertungsgrundlage. Das ist gewollt, braucht aber klare Grenzen:
+
+- **Sichtbar statt gemessen.** ProjektWerk zeigt Beiträge (Tagebuch, erledigte Karten, Fotos), aber **keine Punktzahl je Person**. Zahlen wie „12 Karten erledigt“ verleiten zu falschen Schlüssen (eine schwere Karte gegen zehn leichte). Die Bewertung macht die Lehrkraft mit einem Bewertungsraster, ProjektWerk liefert die Belege.
+- **Keine versteckte Überwachung.** Schüler sehen immer, was die Lehrkraft sieht (gleiche Daten, andere Ansicht). Keine Zeitstempel auf die Minute in der Lehrkraft-Ansicht, nur „heute / diese Woche“.
+- **Daten von Minderjährigen:** Namen, Fotos (Prototypen, keine Gesichter, Hinweis beim Einfügen), Selbstauskünfte in der Retro. Alles bleibt im Schulnetz. Löschen am Schuljahresende muss mit einem Klick gehen (Lehrkraft-Ansicht › „Projekte archivieren oder löschen“).
+- Wie Maßwerk: keine Netzwerkzugriffe außer auf den Projektordner, keine Telemetrie, keine Konten.
+
+### 1.5 Was ich bewusst weglasse
+
+- **Gantt-Diagramme mit Abhängigkeiten.** In der Schule zu schwer, und sie widersprechen Scrum. Stattdessen eine einfache **Zeitleiste** mit Phasen, Sprints und Terminen.
+- **Story Points und Velocity in Zahlen.** Für Klasse 8–10 reicht eine grobe Schätzung (klein / mittel / groß, oder Unterrichtsstunden).
+- **Chat.** Die Teams sitzen nebeneinander. Kommentare an Karten reichen.
+- **Eigener Zeichen- oder CAD-Teil.** Dafür gibt es Maßwerk. ProjektWerk **verknüpft** `.mwz`-Dateien und liest daraus Stückliste und Vorschaubild.
+
+---
+
+## 2. Zielgruppe und Einsatz
+
+- **Schülerinnen und Schüler der Klassen 8–13** im Fach Technik, NwT oder in Projektkursen. Teams aus 2–5 Personen, Projekte über 6–20 Doppelstunden.
+- **Lehrkraft:** gibt Thema, Rahmen und Termine vor (Projektvorlage), ist im kombinierten Modell und in Scrum der **Product Owner** (eduScrum), sieht die Klassenübersicht, bewertet.
+- **Schul-IT:** verteilt das Programm und eine Einstellungsdatei, legt den Tauschordner fest.
+- **Umgebung:** Windows-Schul-PCs ohne Admin-Rechte, Netzlaufwerk, Beamer. Offline.
+
+---
+
+## 3. Bedienung: übernommen aus Maßwerk
+
+Die folgenden Regeln gelten unverändert, weil sie sich in Maßwerk im Unterricht bewährt haben. Abschnittsnummern verweisen auf `masswerk/docs/Bedienkonzept.md`.
+
+### 3.1 Aufbau des Fensters
+
+```
+┌───────────────────────────────────────────────────────────────────────────────────┐
+│ ■ ProjektWerk │ Datei ▾  Speichern   Solarboot · Team Blau       ● verbunden   ··· │ Kopfzeile 46 px
+│               │          Sprint 2 von 4 · Phase Entwerfen        Lernmodus ▾        │
+├──────┬────────────────────────────────────────────────────────────┬───────────────┤
+│ ①    │ Kopf der Fläche: Sprint ▾  Filter  Ansicht      [ Sprint abschließen ] │ Reiter │ Leiste 40 px
+│Auftrag├────────────────────────────────────────────────────────────┤ Karte │
+│ ②  ✓ │ Werkzeugleiste: Neue Karte · Anforderung · Foto · Stand-up  │ Verlauf│
+│Anford.│ Optionsleiste: „Karte 7 · Verschieben ① Spalte ② Ablegen ×“ │ Projekt-│
+│ ③  ✓ ├────────────────────────────────────────────────────────────┤ check │
+│Lösung │                                                            │        │
+│ ④  ● │     Arbeitsfläche (Board, Liste, Matrix … je Schritt)       │        │
+│Umsetz.│                                                            │        │
+│ ⑤    │                                                            │        │
+│Prüfen │                                                            │        │
+│ ⑥    │                                                            │        │
+│ Doku │                                                            │        │
+│──────│                                                            │        │
+│Vorlage│                                                           │        │
+│ Hilfe├────────────────────────────────────────────────────────────┴────────┤
+│      │ Statuszeile: 2 Hinweise im Projektcheck · zuletzt abgeglichen 10:42 · Lena, Tim online │
+└──────┴───────────────────────────────────────────────────────────────────────────┘
+```
+
+| Ort | Wofür, und nur dafür (Maßwerk-Grundsatz „Jede Information hat genau einen Ort“) |
+|---|---|
+| **Kopfzeile** | Logo, Datei ▾, Speichern, Projektname mit Unterzeile (Team, Sprint, Phase), „nicht gespeichert“ bzw. „nicht verbunden“ ruhig in Bernstein, Lern-/Prüfungsmodus, Menü ··· (Farbschema, Beamer, Lehrkraft) |
+| **Schrittleiste links** | Wo sind wir im Projekt (①–⑥). Haken zeigen den Stand. Klick auf den aktiven Schritt klappt die rechte Leiste auf und zu. Darunter **Vorlage** (die Projektaufgabe der Lehrkraft) und **Hilfe** |
+| **Kopf der Fläche** | Auswahl (z. B. Sprint), Filter, Ansicht, rechts die **eine Petrol-Hauptaktion** des Schritts |
+| **Werkzeugleiste** | welche Werkzeuge es in diesem Schritt gibt; Symbol, Name im Tooltip mit Taste |
+| **Optionsleiste** | was ich gerade tue: laufender Befehl mit nummerierten Schritten, oder die Aktionen der Auswahl |
+| **Arbeitsfläche** | das Arbeitsobjekt des Schritts (Liste, Kasten, Matrix, Board, Testplan, Doku-Vorschau) |
+| **Rechte Leiste mit Reitern** | Eigenschaften der Auswahl, Verlauf, Projektcheck; einklappbar auf 48 px; bei neuer Auswahl nur ein Punkt am Reiter, kein Springen |
+| **Statuszeile** | Ampel als Kurzform, Abgleich mit dem Projektordner, wer aus dem Team gerade arbeitet |
+
+### 3.2 Übernommene Regeln
+
+| Regel aus Maßwerk | In ProjektWerk |
+|---|---|
+| **Befehlsverwaltung** (`befehle.ts`): ein Befehl läuft, Start eines anderen beendet ihn vollständig, Esc bricht immer ab | Karte verschieben, Anforderung verknüpfen, Bewertung eintragen, Foto zuschneiden |
+| Nach Abschluss zurück zu **Auswählen**, das Neue ist gewählt, Meldung mit **Rückgängig** | neue Karte, neue Anforderung, Tagebucheintrag |
+| Mehrere nacheinander nur mit **Umschalt** | mehrere Karten anlegen, mehrere Anforderungen |
+| **Wert zuerst**: Fokus im Feld, Enter übernimmt, Esc bricht ab | Titel einer Karte, Gewichtung, Punkte in der Bewertungsmatrix |
+| **Eine Petrol-Hauptaktion** je Ansicht, Grün ist keine Knopffarbe | siehe Tabelle in 4 |
+| **`frage()`** statt `confirm()`, gefährliche Aktion nie vorausgewählt, Enter speichert | Karte löschen, Sprint abbrechen, fremde Änderung überschreiben |
+| **Startdialog** (eine Spalte 560 px): Frage, zwei Kacheln, eine Hauptaktion, „Zuletzt geöffnet“, Notfall-Sicherung oben in Bernstein | Kacheln „Team-Projekt öffnen“ und „Projektvorlage starten“, Hauptaktion „Neues Projekt“ |
+| **Projektcheck** wie der Prüfbericht: Ampel, Befunde in Schülersprache mit „Warum?“, Klick springt hin | siehe 5.7 |
+| **Lern- und Prüfungsmodus**, PIN, Einstellungsdatei der Schul-IT, `festgelegt` | Lernmodus: Hilfen, Methodenerklärungen, Beispiele. Prüfungsmodus (z. B. bewertete Projektphase): keine Beispiele, Abgabe-Sperre |
+| **Aufgabenfenster** schwebend, einklappbar, Ziel-Kasten, „Fertig, wenn …“ | Projektvorlage der Lehrkraft mit Meilensteinen (siehe 5.8) |
+| **Haken an den Schritten**, Nummern bleiben fest, auch wenn Schritte ausgeblendet sind | Scrum-Modus blendet ③ aus, die Nummern bleiben |
+| **Tastatur**: Menüs mit Pfeiltasten, alles per Tab erreichbar, Kürzel im Tooltip und in der Hilfe | Board ohne Maus bedienbar: Karte wählen, Strg+Pfeil verschiebt in die Nachbarspalte |
+| **Single-Instance**, Dateizuordnung, Doppelklick öffnet im laufenden Fenster | `.pwz`, Projektordner über `projekt.pw` |
+| **Notfall-Sicherung** im lokalen Speicher | gilt auch, wenn das Laufwerk weg ist |
+| Rechte der App eng gefasst (`capabilities/default.json`) | Lesen und Schreiben nur im gewählten Projektordner, im Tauschordner aus der Einstellungsdatei und im App-Datenordner |
+
+---
+
+## 4. Die sechs Schritte
+
+Die Leiste links ist das Vorgehensmodell. Die Nummern bleiben in allen Modi gleich.
+
+| Schritt | VDI-Phase (Vierphasenmodell) | Scrum | Arbeitsfläche | Werkzeuge | Hauptaktion (Petrol) |
+|---|---|---|---|---|---|
+| **① Auftrag** | Planen/Klären | Produktvision | Projektsteckbrief: Thema, Problem, Ziel, Team, Rollen, Termine | Rolle vergeben, Termin | – (in Vorlagen: „Auftrag annehmen“) |
+| **② Anforderungen** | Klären: Anforderungsliste | Product Backlog | Anforderungsliste (Fest-/Wunschforderung, Wert, Prüfkriterium); im kombinierten Modell daneben das Backlog | Neue Anforderung, In Backlog übernehmen, Sortieren | „Neue Anforderung“ |
+| **③ Lösungsideen** | Konzipieren: Funktionen, Lösungsprinzipien, Auswahl | (nicht im reinen Scrum) | drei Reiter auf der Fläche: Funktionen · Morphologischer Kasten · Bewertung | Funktion, Teillösung, Kombination, Bewertung | „Lösung festlegen“ |
+| **④ Umsetzung** | Entwerfen, Ausarbeiten | Sprints, Board, Stand-up | Board (Offen · In Arbeit · Prüfen · Fertig), darüber das Sprintziel | Neue Karte, Stand-up, Foto, Maßwerk-Datei | „Sprint starten“ bzw. „Sprint abschließen“ |
+| **⑤ Prüfen** | Prüfen gegen die Anforderungsliste | Sprint Review, Retrospektive | Testplan: jede Anforderung mit Ergebnis; Review-Notizen; Retro-Tafel | Test eintragen, Foto/Messwert, Retro-Karte | „Test eintragen“ |
+| **⑥ Dokumentation** | Ausarbeiten: Produktdokumentation | Inkrement | Vorschau der Doku-Seiten, Kapitel an/aus, Reflexion | Kapitel, Deckblatt, Reflexion | „PDF speichern“ bzw. in Vorlagen „Abgeben …“ |
+
+**Kombiniertes Modell:** Die Phasen erscheinen als Bänder in der Zeitleiste. Ein Sprint gehört zu einer Phase. Der Übergang von Konzipieren zu Entwerfen ist ein **Meilenstein**, den die Lehrkraft freigeben kann (Einstellung je Vorlage). So wird verhindert, dass ein Team ohne begründete Lösungswahl losbaut.
+
+---
+
+## 5. Featureset
+
+Priorität: **P1** = für die erste Unterrichtsversion nötig, **P2** = bald danach, **P3** = später oder nur bei Bedarf.
+
+### 5.1 Projekt und Team (①)
+
+| Funktion | Prio |
+|---|---|
+| Projektsteckbrief: Titel, Thema, Problemstellung, Ziel in einem Satz, Zeitraum, Bild | P1 |
+| Team aus 2–5 Personen; Name und Klasse frei eingetragen, dazu der Windows-Anmeldename (automatisch, wie bei Maßwerks Abgabe) | P1 |
+| Rollen: Scrum Master, Teammitglied, Product Owner (= Lehrkraft); zusätzlich frei: Zeitwächter, Materialwart, Protokoll | P1 |
+| Teamvertrag (eduScrum „Definition of Fun“): 3–5 Regeln, die das Team selbst formuliert | P2 |
+| Termine: Projektbeginn, Meilensteine, Abgabe; aus der Vorlage übernommen, sperrbar | P1 |
+| Zeitleiste: Phasen, Sprints, Termine, heute | P2 |
+
+### 5.2 Anforderungen und Backlog (②)
+
+| Funktion | Prio |
+|---|---|
+| Anforderungsliste nach VDI: Nr., Anforderung, **F**est- oder **W**unschforderung, Wert mit Einheit, Prüfkriterium („Wie prüfen wir das?“), Quelle, Änderungsvermerk | P1 |
+| Gliederung nach Hauptmerkmalen (Geometrie, Kräfte, Energie, Stoff, Sicherheit, Kosten, Termine …) als Hilfe im Lernmodus | P2 |
+| Backlog: Einträge als „Als … möchte ich …, damit …“ **oder** einfache Aufgabe; Reihenfolge per Ziehen und Tastatur | P1 |
+| Verknüpfung Anforderung ↔ Backlog-Einträge ↔ Karten ↔ Tests (in beide Richtungen sichtbar) | P1 |
+| Definition of Done für das Team, als Häkchenliste an jeder Karte | P2 |
+| Schätzung: klein / mittel / groß oder Unterrichtsstunden | P2 |
+
+### 5.3 Lösungsideen (③, VDI)
+
+| Funktion | Prio |
+|---|---|
+| Funktionsliste: Gesamtfunktion und Teilfunktionen als einfache Liste (Verb + Substantiv: „Energie speichern“) | P1 |
+| Funktionsstruktur als Kästchen mit Stoff-, Energie- und Signalfluss | P3 |
+| **Morphologischer Kasten**: Teilfunktionen als Zeilen, Teillösungen als Spalten, Skizze oder Foto je Teillösung, Kombinationen als Linienzug in eigener Farbe | P1 |
+| **Bewertungsmatrix** (gewichtete Punktbewertung / Nutzwertanalyse): Kriterien mit Gewicht (Summe 100 %), Punkte 0–4, Ergebnis je Variante, begründete Wahl als Pflichtfeld | P1 |
+| Kriterien aus den Wunschforderungen übernehmen; Festforderungen als Ausschluss („erfüllt nicht → fällt raus“) | P2 |
+| Paarweiser Vergleich zur Bestimmung der Gewichte | P3 |
+
+### 5.4 Umsetzung: Sprints und Board (④)
+
+| Funktion | Prio |
+|---|---|
+| Sprint mit Ziel, Zeitraum (in Doppelstunden oder Daten), Phase | P1 |
+| Board mit vier Spalten, Karten mit Titel, Verantwortlichen, Anforderung, Schätzung, Häkchenliste, Kommentaren, Anhängen | P1 |
+| Grenze „in Arbeit je Person“ (Standard 2) als Hinweis, nicht als Sperre | P2 |
+| **Stand-up in einer Minute** (Stundenbeginn): drei Fragen, je Person ein Eintrag, landet im Projekttagebuch | P1 |
+| **Stundenabschluss** (Stundenende): „Was habe ich heute gemacht?“, optional Foto; ein Klick aus der Statuszeile | P1 |
+| Burndown oder einfacher: „Sprintziel: 4 von 7 Karten fertig“ als Balken | P2 |
+| Fotos (Prototyp, Skizze, Aufbau) mit Zuschneiden und Drehen; lokal verkleinert, damit der Ordner klein bleibt | P1 |
+| Maßwerk-Dateien (`.mwz`) verknüpfen: Vorschaubild, Stückliste, Öffnen in Maßwerk | P2 |
+| RoboWerk-, SimWerk-Dateien verknüpfen (nur Öffnen, Name, Datum) | P3 |
+| Material- und Kostenliste (Stückliste des Projekts), aus Maßwerk übernehmbar | P2 |
+
+### 5.5 Prüfen, Review, Retro (⑤)
+
+| Funktion | Prio |
+|---|---|
+| Testplan aus der Anforderungsliste: je Anforderung Soll, Ist, erfüllt / teilweise / nicht, Beleg (Foto, Messwert) | P1 |
+| Sprint Review: was wurde gezeigt, Rückmeldung des Product Owners, neue Backlog-Einträge daraus | P1 |
+| Retrospektive: Tafel mit drei Spalten (gut · schlecht · ändern wir), Maßnahmen werden Karten im nächsten Sprint | P1 |
+| Stimmungsbarometer je Person (anonym im Team) | P3 |
+
+### 5.6 Dokumentation (⑥)
+
+| Funktion | Prio |
+|---|---|
+| **Projektdokumentation als PDF** (jsPDF, wie Maßwerk): Deckblatt, Steckbrief, Anforderungsliste, Funktionen, morphologischer Kasten, Bewertung, Sprints mit Board-Stand, Tagebuch, Testplan, Stückliste, Fotos, Reflexion | P1 |
+| Kapitel an/aus, Reihenfolge fest nach Vorgehensmodell; Vorschau Seite für Seite | P1 |
+| Reflexion je Person (eigener Text, nur vom Autor änderbar) | P1 |
+| Abgabe in den Tauschordner (`Team_Projekt.pwz` mit Block `abgabe`), wie Maßwerk | P1 |
+| Export als Markdown/HTML für die Lernplattform | P3 |
+| Plakat- oder Präsentationsansicht für die Abschlusspräsentation am Beamer | P3 |
+
+### 5.7 Projektcheck (rechte Leiste, Ampel in der Statuszeile)
+
+Das Gegenstück zu Maßwerks Prüfbericht: Befunde in Schülersprache, mit „Warum?“, Klick springt zur Stelle. Fehler rot, Hinweise bernstein, erfüllt grün **mit Zeichen** (✕ ! ✓), nie nur Farbe.
+
+Beispiele:
+
+| Befund | Art | Warum? |
+|---|---|---|
+| „Anforderung 4 hat kein Prüfkriterium.“ | Hinweis | Ohne Prüfkriterium könnt ihr am Ende nicht zeigen, dass euer Produkt sie erfüllt. |
+| „In der Bewertungsmatrix ergeben die Gewichte 90 % statt 100 %.“ | Fehler | Sonst zählen manche Kriterien mehr, als ihr wollt. |
+| „Festforderung 2 ist im Test nicht erfüllt.“ | Fehler | Eine Festforderung muss erfüllt sein, sonst ist das Produkt nicht fertig. |
+| „Der Sprint hat kein Ziel.“ | Hinweis | Ein Ziel hilft euch, am Ende zu sagen, ob der Sprint geklappt hat. |
+| „Tim hat seit drei Stunden keinen Eintrag im Tagebuch.“ | Hinweis, nur im Team sichtbar | Das Tagebuch zeigt später, was jede und jeder beigetragen hat. |
+| „Karte 9 liegt seit zwei Wochen in ‚In Arbeit‘.“ | Hinweis | Vielleicht ist sie zu groß. Teilt sie in kleinere Karten. |
+
+Die Lehrkraft kann einzelne Prüfungen abschalten und eine **Abgabe-Sperre** setzen (wie Maßwerks Export-Sperre): PDF und Abgabe erst, wenn keine roten Befunde mehr da sind.
+
+### 5.8 Projektvorlagen der Lehrkraft (wie Maßwerks Aufgabenmodus)
+
+| Funktion | Prio |
+|---|---|
+| Vorlage erstellen: Thema, Auftragstext, Termine, Vorgehensmodell, vorgegebene Anforderungen (sperrbar), Pflichtkapitel der Doku, Bewertungsraster | P1 |
+| Schwebendes **Vorlagenfenster** wie Maßwerks Aufgabenfenster: Ziel-Kasten, „Fertig, wenn …“, Meilensteine mit Häkchen aus dem Projektcheck | P1 |
+| Meilensteine freigeben (z. B. „Konzept abgenommen“) mit PIN am Schüler-PC oder in der Klassenübersicht | P2 |
+| Vorlagen als Datei verteilen (`.pwvorlage`) und als Themenpaket | P2 |
+| Mitgelieferte Vorlagen: z. B. Solarboot, Wasserrakete, Lampe, Brücke, Roboterauftrag (mit Bezug zu Maßwerk, Fachwerk und RoboWerk) | P2 |
+| Einstiegsprojekt „Methode kennenlernen“: kleines Projekt in 2 Doppelstunden mit Mitmach-Rundgang | P2 |
+
+### 5.9 Lehrkraft-Ansicht (Klassenübersicht)
+
+Eigener Modus hinter der PIN (wie in Maßwerk „Zwei Modi“, hier: **Team** und **Klasse**).
+
+| Funktion | Prio |
+|---|---|
+| Liest alle Projektordner im Tauschordner der Klasse, **nur lesend** | P1 |
+| Tabelle Team × Meilenstein: Phase, Sprint, Ampel des Projektchecks, letzte Aktivität (heute / diese Woche / älter) | P1 |
+| Detail eines Teams: alle Schritte nur lesend, Tagebuch je Person | P1 |
+| Rückmeldung an ein Team (Kommentar an Karte oder Anforderung, erscheint beim Team mit Punkt am Reiter) | P2 |
+| Bewertungsraster je Team und Person mit Verweis auf Belege; Export als CSV und PDF | P2 |
+| Meilensteine freigeben | P2 |
+| Am Schuljahresende archivieren (`.pwz`) oder löschen | P2 |
+
+### 5.10 Allgemein
+
+| Funktion | Prio |
+|---|---|
+| Farbschemata Dunkel, Hell, Hoher Kontrast (Beamer), Farbenblind (Okabe-Ito); Beamer-Vergrößerung getrennt | P1 (Farbenblind P2) |
+| Schriftgröße der Oberfläche einstellbar | P1 |
+| Rückgängig/Wiederholen je Projekt | P1 |
+| Hilfe mit Methodenkarten (Anforderungsliste, morphologischer Kasten, Bewertungsmatrix, Sprint, Retro), Tastenkürzeln, Begriffen | P1 |
+| Mitmach-Rundgang beim ersten Start | P2 |
+| Einstellungsdatei `projektwerk-einstellungen.json` (gleiche Suchorte und Schlüsselart wie Maßwerk) | P1 |
+| Über ProjektWerk und verwendete Bibliotheken (Lizenzliste, erzeugt per Skript) | P1 |
+
+---
+
+## 6. Datenmodell und Dateien
+
+### 6.1 Projektordner
+
+```
+\\server\tausch\9b\projektwerk\
+└── Solarboot_Team-Blau\
+    ├── projekt.pw                 Steckbrief, Team, Rollen, Modell, Termine, Fassung
+    ├── anforderungen\A-001.json   je Anforderung eine Datei
+    ├── backlog\B-001.json
+    ├── karten\K-001.json          Karte mit Spalte, Sprint, Verknüpfungen, Kommentaren
+    ├── sprints\S-1.json
+    ├── loesung\funktionen.json, morph.json, bewertung.json
+    ├── tests\T-001.json
+    ├── tagebuch\2026-12-07_lena.json   je Person und Tag: nur diese Person schreibt
+    ├── reflexion\lena.json
+    ├── anhaenge\<hash>.jpg, <hash>.mwz
+    └── verlauf\<zeit>_<konto>.json     Protokoll jeder Änderung (für Verlauf und Rückgängig)
+```
+
+- Jede JSON-Datei hat `fassung`, `geaendertVon`, `geaendertAm`. Schreiben erfolgt über eine temporäre Datei und Umbenennen, damit ein Abbruch nie eine halbe Datei hinterlässt.
+- Kennungen sind kurz und lesbar (`K-014`), damit man im Gespräch „Karte 14“ sagen kann. Bei gleichzeitigem Anlegen auf zwei PCs bekommt die Kennung einen Zusatz aus dem Konto, die Anzeige bleibt kurz.
+- `projekt.pw` ist die Datei, die man per Doppelklick öffnet (Dateizuordnung im Installer).
+
+### 6.2 Dateiendungen
+
+| Endung | Inhalt | Zuordnung |
+|---|---|---|
+| `projekt.pw` | Einstieg in einen Projektordner | ja |
+| `.pwz` | gepacktes Projekt (Abgabe, Archiv, USB), auch mit Block `abgabe` | ja |
+| `.pwvorlage` | Projektvorlage der Lehrkraft | ja |
+| `.pwpaket` | Themenpaket mit mehreren Vorlagen | nein |
+
+### 6.3 Einstellungsdatei der Schul-IT
+
+Gleiche Suchorte wie Maßwerk (neben der EXE, dann `C:\Users\Public\ProjektWerk\`). Erste Schlüssel:
+
+```json
+{
+  "modus": "lernen",
+  "pinHash": "…",
+  "festgelegt": false,
+  "tauschordner": "\\\\server\\tausch",
+  "vorgehen": "kombiniert",
+  "abgabeSperre": true,
+  "fotosMaxKantenlaenge": 1600,
+  "notfallSicherung": true
+}
+```
+
+---
+
+## 7. Technik
+
+Gleiche Grundlage wie Maßwerk, damit Wissen, Skripte und Build-Abläufe wiederverwendet werden können.
+
+| Bereich | Wahl | Grund |
+|---|---|---|
+| Hülle | **Tauri 2** (WebView2), NSIS pro Benutzer, MSI, portable EXE | wie Maßwerk, keine Admin-Rechte |
+| Oberfläche | TypeScript + Vite, **ohne Framework**, Kern in `src/core/` (testbar, ohne DOM), Oberfläche in `src/ui/` | wie Maßwerk; ein Board und Listen brauchen kein React |
+| Tests | Vitest, Kern zuerst | wie Maßwerk |
+| Dateien | `@tauri-apps/plugin-fs`, `plugin-dialog`, `plugin-single-instance`; Rechte eng in `capabilities/default.json` | wie Maßwerk |
+| Beobachten des Ordners | Einlesen in festen Abständen (z. B. 5 s); Dateiwächter auf Netzlaufwerken ist unzuverlässig | robust auf SMB-Freigaben |
+| PDF | jsPDF, Schriften IBM Plex lokal | wie Maßwerk |
+| ZIP | fflate | wie Maßwerk |
+| Bilder | im WebView verkleinern (Canvas), JPEG | keine native Bibliothek nötig |
+| Symbole | Lucide als Inline-SVG, lokal | Designsystem (Maßwerk hat hier noch eigene SVGs) |
+| Gemeinsame Teile | `frage()`, `esc()`, Befehlsverwaltung, Seitenleiste mit Reitern, Schwebefenster, Einstellungen, Startdialog | aus Maßwerk übernehmen, langfristig ein gemeinsames Paket der Werk-Familie |
+| Rust-Seite | nur Startdatei, Single-Instance, Windows-Anmeldename, sicheres Schreiben (temp + rename) | so wenig nativer Code wie möglich |
+
+**Gemeinsames Paket der Werk-Familie:** Maßwerk, RoboWerk und ProjektWerk bauen inzwischen dieselben Bausteine jeweils neu (Kopfzeile, `frage()`, Startdialog, Seitenleiste, Einstellungsdatei, Lehrkraft-PIN, Farbschemata). Ich würde für ProjektWerk die Teile zunächst aus Maßwerk **kopieren und angleichen** und erst danach entscheiden, ob ein gemeinsames Paket (`werk-grundlagen`) die Pflege lohnt. Ein gemeinsames Paket zu früh bremst beide Projekte.
+
+---
+
+## 8. Projektplan
+
+Jede Etappe endet wie in Maßwerk mit einer lauffähigen Windows-EXE (GitHub-Lauf von Hand) und einem kurzen Test. Aufwände sind grob als S / M / L angegeben, nicht in Wochen, weil sie von deiner verfügbaren Zeit abhängen.
+
+### Etappe 0 · Grundgerüst und Messung (S)
+
+- [ ] Projekt mit Tauri 2, TypeScript, Vite, Vitest; Designsystem-Variablen, Schriften lokal, Lucide
+- [ ] Kopfzeile, Schrittleiste ①–⑥, rechte Leiste mit Reitern, Statuszeile (leer), `frage()`, Startdialog
+- [ ] Windows-Build über GitHub Actions (von Hand), Dateizuordnung, Single-Instance
+- [ ] **Messung auf einem Schul-PC:** Ordner auf dem Netzlaufwerk anlegen, von zwei PCs gleichzeitig Dateien schreiben, Einlesen alle 5 s, Verhalten bei getrenntem Laufwerk. Ergebnis entscheidet endgültig über Variante B (1.3)
+
+### Etappe 1 · Ein Team, ein PC, VDI-Grundlage (M)
+
+- [ ] Datenmodell im Kern mit Tests (Projekt, Anforderung, Karte, Sprint, Tagebuch), Speichern als Projektordner und als `.pwz`
+- [ ] ① Auftrag: Steckbrief, Team, Rollen, Termine
+- [ ] ② Anforderungsliste
+- [ ] ③ Funktionsliste, morphologischer Kasten, Bewertungsmatrix
+- [ ] Projektcheck mit den ersten Befunden
+- [ ] Rückgängig, Notfall-Sicherung
+- **Test:** eine Lerngruppe macht die Konzeptphase eines Projekts an je einem PC pro Team
+
+### Etappe 2 · Scrum und Umsetzung (M)
+
+- [ ] Backlog, Verknüpfung mit Anforderungen
+- [ ] ④ Sprints, Board mit Maus und Tastatur, Stand-up, Stundenabschluss, Fotos
+- [ ] ⑤ Testplan, Review, Retro
+- [ ] Einstellung Vorgehensmodell: VDI / Scrum / kombiniert
+- **Test:** ein Sprint im Unterricht
+
+### Etappe 3 · Team an mehreren PCs (L, das größte Risiko)
+
+- [ ] Projektordner auf dem Tauschlaufwerk, Einlesen, Fassungen, Erkennen von Konflikten, Rückfrage
+- [ ] Arbeiten ohne Laufwerk und späterer Abgleich
+- [ ] Wer arbeitet gerade (aus den letzten Änderungen, kein Dienst)
+- [ ] Verlauf je Karte
+- **Test:** ein Team mit vier PCs über zwei Doppelstunden; danach Protokoll aller Konflikte
+
+### Etappe 4 · Dokumentation und Abgabe (M)
+
+- [ ] ⑥ PDF der Projektdokumentation mit allen Kapiteln, Vorschau
+- [ ] Reflexion je Person
+- [ ] Abgabe in den Tauschordner, Abgabe-Sperre
+- **Test:** erste echte Projektdokumentation einer Gruppe
+
+### Etappe 5 · Lehrkraft (M)
+
+- [ ] Einstellungsdatei, PIN, Lern- und Prüfungsmodus
+- [ ] Projektvorlagen mit Vorlagenfenster und Meilensteinen
+- [ ] Klassenübersicht (nur lesen), Detailansicht, Rückmeldung an Teams
+- [ ] Bewertungsraster mit Export
+- **Test:** eine ganze Projektphase mit Klassenübersicht am Lehrkraft-PC
+
+### Etappe 6 · Werk-Familie und Feinschliff (M)
+
+- [ ] Verknüpfung mit Maßwerk (Vorschau, Stückliste), RoboWerk, SimWerk
+- [ ] Mitgelieferte Vorlagen und Einstiegsprojekt mit Rundgang
+- [ ] Farbenblind-Theme, Audit bei 1024 × 640 und am Beamer, Kontrastmessung
+- [ ] Kurzanleitung für Schüler, Handreichung für Lehrkräfte, Hinweise für die Schul-IT
+
+### Version 1.0
+
+- [ ] Pilot mit 1–2 Lerngruppen über ein ganzes Projekt, Rückmeldungen eingearbeitet
+- [ ] Code-Signatur (gleiche Entscheidung wie in Maßwerk)
+
+**Reihenfolge begründet:** Etappe 1 ist ohne alles andere im Unterricht nutzbar (ein PC je Team reicht für die Konzeptphase). Die Mehrbenutzer-Frage (Etappe 3) kommt erst, wenn klar ist, welche Daten wirklich gebraucht werden, aber die **Messung** dazu steht ganz am Anfang, weil sie das Datenformat bestimmt.
+
+---
+
+## 9. Offene Entscheidungen
+
+| # | Frage | Empfehlung | Alternativen |
+|---|---|---|---|
+| 1 | Teamarbeit an mehreren PCs | **Projektordner mit einer Datei je Ding** (1.3, B) | eine Datei je Team · Lehrkraft-Laptop als Server · ein Protokoll-PC je Team |
+| 2 | Standard-Vorgehensmodell | **kombiniert** | nur VDI · nur Scrum · Lehrkraft wählt je Vorlage (zusätzlich ohnehin möglich) |
+| 3 | VDI-Fassung | **Vierphasenmodell** aus dem Unterricht, in der Hilfe auf VDI 2221:2019 bezogen | nur die Fassung 2019 |
+| 4 | Rollen | eduScrum: Lehrkraft = Product Owner, Scrum Master aus dem Team | Product Owner aus dem Team |
+| 5 | Einzelbeiträge sichtbar | Belege ja, **keine Zahl je Person** | Statistik je Person · gar nicht |
+| 6 | Konzeptfreigabe vor dem Bauen | je Vorlage einstellbar, Standard aus | immer Pflicht |
+| 7 | Klassenstufe | 8–13, Texte auf Klasse 8 ausgelegt | 7–10 wie Maßwerk |
+| 8 | Name | **ProjektWerk** (Wortmarke `Projekt<span>Werk</span>`, Zeichen: Kanban-Spalten mit Haken) | – |
+| 9 | Gemeinsames Paket der Werk-Familie | erst kopieren, nach Etappe 5 entscheiden | sofort gemeinsames Paket |
+
+---
+
+## 10. Anti-Ziele
+
+Diese Ergebnisse wären ein Fehlschlag, auch wenn alles technisch läuft:
+
+- Zwei Schüler speichern gleichzeitig und einer verliert seine Arbeit, ohne es zu merken.
+- Die Doku muss am Ende trotzdem in Word nachgeschrieben werden.
+- Ein Team verbringt mehr Zeit mit dem Pflegen des Boards als mit dem Projekt. Ein Stand-up dauert länger als eine Minute je Person.
+- Die Lehrkraft muss Dateien einzeln öffnen, um zu sehen, wie weit die Klasse ist.
+- Schülerinnen und Schüler fühlen sich überwacht oder sehen nicht, was die Lehrkraft sieht.
+- Bei 1024 × 640 ist das Board nicht bedienbar.
+- Methodenbegriffe stehen ohne Erklärung da („Velocity“, „Inkrement“, „Lösungsprinzip“).
+
+---
+
+## 11. Was ich von dir brauche
+
+1. **Entscheidung zu Frage 1** (Teamarbeit). Davon hängt das Datenformat ab.
+2. **Klassenstufe und typische Projektdauer** in deinem Unterricht. Davon hängen Texte, Sprintlänge und die Zahl der Methoden ab.
+3. **Welche VDI-Fassung und welche Methoden** im Lehrplan stehen. Im Bildungsplan NwT bzw. Technik steht vermutlich eine Auswahl, die ich nicht kenne.
+4. **Ein bis zwei echte Projektthemen** aus deinem Unterricht für die ersten Vorlagen.
+5. **Ob ein Schul-PC mit Netzlaufwerk** für die Messung in Etappe 0 verfügbar ist.
