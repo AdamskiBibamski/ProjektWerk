@@ -105,10 +105,10 @@ export async function dateiSpeichernUnter(name: string, daten: Uint8Array, art: 
   return ziel;
 }
 /** Einen Ordner wählen (darf danach gelesen und geschrieben werden); im Browser null */
-export async function ordnerWaehlen(titel: string): Promise<string | null> {
+export async function ordnerWaehlen(titel: string, start = ''): Promise<string | null> {
   if (!isTauri()) return null;
   const { open } = await dlg();
-  const o = await open({ directory: true, recursive: true, title: titel });
+  const o = await open({ directory: true, recursive: true, title: titel, ...(start ? { defaultPath: start } : {}) });
   return !o || Array.isArray(o) ? null : o;
 }
 /** Ordner über dem Projektordner (dort liegt meist der Tauschordner der Klasse) */
@@ -194,13 +194,17 @@ export const dateizugriff = isTauri;
 
 /* ───────── Klassenübersicht (Lehrkraft) ───────── */
 
-/** Projektordner (mit projekt.pw) in einem Ordner und eine Ebene tiefer (zum Beispiel Klasse/Team/); im Browser die Testordner */
+/**
+ * Projektordner (mit projekt.pw) in einem Ordner und eine Ebene tiefer (zum Beispiel Klasse/Team/); im Browser die
+ * Testordner. Ist der Ordner selbst nicht lesbar (fehlt oder nicht freigegeben), gibt es einen Fehler.
+ */
 export async function projekteIn(ordner: string): Promise<string[]> {
   if (!isTauri()) return testOrdner();
   const f = await fs(); const lw = laufwerk(); const r: string[] = [];
   if (await lw.istProjekt(ordner).catch(() => false)) return [ordner];
   const unter = async (d: string): Promise<string[]> => { try { return (await f.readDir(d)).filter(e => e.isDirectory && !e.name.startsWith('.')).map(e => verbinden(d, e.name)); } catch { return []; } };
-  for (const a of await unter(ordner)) {
+  const oben = (await f.readDir(ordner)).filter(e => e.isDirectory && !e.name.startsWith('.')).map(e => verbinden(ordner, e.name));
+  for (const a of oben) {
     if (await lw.istProjekt(a).catch(() => false)) { r.push(a); continue; }
     for (const b of await unter(a)) if (await lw.istProjekt(b).catch(() => false)) r.push(b);
   }

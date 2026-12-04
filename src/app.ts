@@ -55,7 +55,7 @@ import { werkzeugeImSchritt, type WerkzeugId } from './ui/werkzeuge';
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector(sel) as T;
 
 /* ───────── Speicher am PC (Einstellungen, gemerkte Leiste, Notfall-Sicherung) ───────── */
-const SPEICHER = { einstellungen: 'projektwerk-einstellungen-v1', leiste: 'projektwerk-seitenleiste-v1', notfall: 'projektwerk-notfall-v1', lehrkraft: 'projektwerk-lehrkraft-v1', vorlagenfenster: 'projektwerk-vorlagenfenster-v1', bewertung: 'projektwerk-bewertung-v1', gelesen: 'projektwerk-gelesen-v1' };
+const SPEICHER = { einstellungen: 'projektwerk-einstellungen-v1', leiste: 'projektwerk-seitenleiste-v1', notfall: 'projektwerk-notfall-v1', lehrkraft: 'projektwerk-lehrkraft-v1', vorlagenfenster: 'projektwerk-vorlagenfenster-v1', bewertung: 'projektwerk-bewertung-v1', gelesen: 'projektwerk-gelesen-v1', klassenordner: 'projektwerk-klassenordner-v1' };
 const lsLesen = (k: string): string | null => { try { return localStorage.getItem(k); } catch { return null; } };
 const lsSchreiben = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* voller oder gesperrter Speicher: nur nicht merken */ } };
 const lsLoeschen = (k: string) => { try { localStorage.removeItem(k); } catch { /* egal */ } };
@@ -1420,19 +1420,30 @@ async function teamSchreiben(ordner: string, was: string, fn: (p: Projekt) => vo
   }
 }
 
+/** Ordner der Klasse im Dialog wählen und merken (der Dialog gibt ihn frei, auch nach einem Neustart) */
+async function klassenordnerWaehlen(start: string): Promise<string | null> {
+  const o = await speicher.ordnerWaehlen('Ordner der Klasse wählen (darin die Projektordner der Teams)', start);
+  if (o) lsSchreiben(SPEICHER.klassenordner, o);
+  return o;
+}
+
 async function klassenuebersichtOeffnen(): Promise<void> {
   if (!(await lehrkraftAusweisen('Die Klassenübersicht ist für die Lehrkraft.'))) return;
-  let ordner = lehr().tauschordner;
-  if (isTauri() && !ordner) {
-    ordner = await speicher.ordnerWaehlen('Ordner der Klasse wählen (darin die Projektordner der Teams)') ?? '';
-    if (!ordner) return;
+  // zuletzt gewählter Ordner der Klasse, sonst der Tauschordner; ist keiner da oder lesbar, einmal im Dialog wählen
+  let ordner = (isTauri() && lsLesen(SPEICHER.klassenordner)) || lehr().tauschordner;
+  let start: KlassenDaten | null = null;
+  if (ordner || !isTauri()) {
+    meldung('Die Projektordner werden gelesen …');
+    try { start = await klasseLaden(ordner); } catch { start = null; }
   }
-  meldung('Die Projektordner werden gelesen …');
-  let start: KlassenDaten;
-  try { start = await klasseLaden(ordner); } catch (e) { meldung(`Der Ordner ist nicht lesbar: ${e instanceof Error ? e.message : String(e)}`); return; }
+  if (!start) {
+    const neu = await klassenordnerWaehlen(ordner); if (!neu) return;
+    ordner = neu;
+    try { start = await klasseLaden(ordner); } catch (e) { meldung(`Der Ordner ist nicht lesbar: ${e instanceof Error ? e.message : String(e)}`); return; }
+  }
   await klassenuebersicht(start, {
     laden: klasseLaden,
-    ordnerWaehlen: () => isTauri() ? speicher.ordnerWaehlen('Ordner der Klasse wählen (darin die Projektordner der Teams)') : Promise.resolve(null),
+    ordnerWaehlen: async () => { if (!isTauri()) return null; const o = await klassenordnerWaehlen(ordner); if (o) ordner = o; return o; },
     freigeben: async (t, id, frei) => {
       const x = t.projekt.termine.find(y => y.id === id); if (!x) return null;
       if (!frei && !(await frage('Freigabe zurücknehmen?', `„${x.titel}“ von ${t.projekt.name} gilt dann wieder als nicht freigegeben.`, 'Zurücknehmen'))) return null;
