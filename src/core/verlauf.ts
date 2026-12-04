@@ -14,6 +14,8 @@ export interface Verlauf<T> {
   /** Beschreibungen der Änderungen, neueste zuerst (für den Reiter „Verlauf“) */
   eintraege(): { was: string; zeit: string }[];
   leeren(): void;
+  /** alle gemerkten Stände anpassen (Änderungen anderer im Team kommen dazu, damit Rückgängig sie nicht zurücknimmt) */
+  umschreiben(fn: (stand: T) => T): void;
 }
 
 export function verlauf<T>(max = 200): Verlauf<T> {
@@ -39,5 +41,9 @@ export function verlauf<T>(max = 200): Verlauf<T> {
     kannVor: () => vor.length > 0,
     eintraege: () => rueck.map(s => ({ was: s.was, zeit: s.zeit })).reverse(),
     leeren() { rueck = []; vor = []; },
+    umschreiben(fn) {
+      const neu = (x: Schritt) => ({ ...x, vorher: kopie(fn(JSON.parse(x.vorher) as T)) });
+      rueck = rueck.map(neu); vor = vor.map(neu);
+    },
   };
 }

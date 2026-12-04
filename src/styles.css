@@ -633,3 +633,31 @@ button.haken[aria-pressed="true"] { background: var(--accent-flaeche); border-co
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 body.wenig-bewegung *, body.wenig-bewegung *::before, body.wenig-bewegung *::after { animation: none !important; transition: none !important; }
+
+/* ───────── Etappe 3: Projektordner im Team ───────── */
+/* Punkt an einem Schritt: dort hat jemand anders etwas geändert */
+.schritt.neu::after { content: ''; position: absolute; top: 7px; right: 14px; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--accent); box-shadow: 0 0 0 2px var(--rail-bg); }
+/* Statuszeile: nicht verbunden (Bernstein), Rückfrage, wer arbeitet mit */
+#stOrt.getrennt { color: var(--hinweis-text); }
+#stOrt.getrennt svg { color: var(--hinweis); }
+.statusknopf.rueckfrage { color: var(--hinweis-text); border-color: var(--hinweis); background: var(--hinweis-bg); font-weight: 600; }
+.statusknopf.rueckfrage:hover { color: var(--text); border-color: var(--hinweis); }
+#stTeam { color: var(--text2); }
+#stTeam svg { color: var(--accent-text); }
+/* Verlauf im Team */
+.verlaufsliste.team li { align-items: baseline; }
+.verlaufsliste.team li > span:last-child { min-width: 0; overflow-wrap: anywhere; color: var(--text2); }
+.verlaufsliste.team li b { color: var(--text); font-weight: 600; }
+.verlaufsliste li.tag { display: block; margin-top: 8px; padding-bottom: 2px; border-bottom: 1px solid var(--border); font-size: var(--fs-1); font-weight: 700; color: var(--text3); }
+.verlaufsliste li.tag:first-child { margin-top: 0; }
+.verlaufsliste.lang li { grid-template-columns: 92px 1fr; }
+.verlaufsliste.lang .mono { white-space: nowrap; }
+/* Rückfrage bei zwei Fassungen */
+.tabelle.konflikt { margin: 10px 0; table-layout: fixed; }
+.tabelle.konflikt th:first-child, .tabelle.konflikt td.feld { width: 120px; }
+.tabelle.konflikt td.text { padding-bottom: 9px; overflow-wrap: anywhere; white-space: pre-wrap; }
+.tabelle.konflikt td.feld { color: var(--text2); font-weight: 600; }
+/* Laufwerktest */
+.testausgabe { margin-top: 10px; height: 260px; overflow: auto; padding: 10px 12px; background: var(--bg); border: 1px solid var(--border);
+  border-radius: var(--radius-md); font: var(--fs-2)/1.55 var(--mono); color: var(--text2); white-space: pre-wrap; }

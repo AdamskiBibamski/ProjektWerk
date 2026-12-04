@@ -3,22 +3,17 @@
  * erst als temporäre Datei geschrieben und dann umbenannt, damit ein Abbruch nie eine halbe Datei hinterlässt; dazu
  * `.pwz`. Im Browser (Entwicklung) nur `.pwz` zum Herunterladen und Hochladen.
  */
-import { ANHAENGE, EINSTIEG, UNTERORDNER, ordnerName, type Dateien } from './core/ordner';
-import { bildnameOk, entpackenAlles, packen, type Bilder } from './core/paket';
+import { ANHAENGE, EINSTIEG, ordnerName, type Dateien } from './core/ordner';
+import { entpackenAlles, packen, type Bilder } from './core/paket';
 import { isTauri } from './platform';
+import { laufwerk, sicherSchreiben, verbinden, type Stand } from './laufwerk';
+
+export { verbinden };
 
 export type Ort =
   | { art: 'ordner'; pfad: string }
   | { art: 'paket'; pfad: string }
   | { art: 'download'; name: string };
-
-const trenner = (p: string) => p.includes('\\') ? '\\' : '/';
-export const verbinden = (a: string, ...teile: string[]): string => {
-  const t = trenner(a); let r = a.replace(/[\\/]+$/, '');
-  for (const x of teile) r += t + x.split('/').join(t);
-  return r;
-};
-const elternOrdner = (p: string) => p.replace(/[\\/][^\\/]*$/, '');
 
 /** Ort für Menschen: Ordner- oder Dateiname */
 export function ortName(o: Ort | null): string {
@@ -30,53 +25,27 @@ export function ortName(o: Ort | null): string {
 /* ───────── Tauri ───────── */
 
 const fs = () => import('@tauri-apps/plugin-fs');
+const elternOrdner = (p: string) => p.replace(/[\\/][^\\/]*$/, '');
 const dlg = () => import('@tauri-apps/plugin-dialog');
-
-async function sicherSchreiben(ziel: string, inhalt: string | Uint8Array): Promise<void> {
-  const f = await fs();
-  const tmp = ziel + '.tmp';
-  if (typeof inhalt === 'string') await f.writeTextFile(tmp, inhalt); else await f.writeFile(tmp, inhalt);
-  await f.rename(tmp, ziel);
-}
 
 /** Geänderte Dateien in den Projektordner schreiben, Entferntes löschen; neue Fotos dazuschreiben (Fotos nie löschen) */
 export async function ordnerSchreiben(ordner: string, schreiben: Dateien, loeschen: string[], bilder: Bilder = {}): Promise<void> {
-  const f = await fs();
-  if (!(await f.exists(ordner))) await f.mkdir(ordner, { recursive: true });
-  const neueBilder = Object.keys(bilder).filter(bildnameOk);
-  if (neueBilder.length) {
-    const d = verbinden(ordner, ANHAENGE); if (!(await f.exists(d))) await f.mkdir(d, { recursive: true });
-    for (const n of neueBilder) { const ziel = verbinden(d, n); if (!(await f.exists(ziel))) await sicherSchreiben(ziel, bilder[n]); }
-  }
-  const unter = new Set(Object.keys(schreiben).filter(p => p.includes('/')).map(p => p.split('/')[0]));
-  for (const u of unter) { const d = verbinden(ordner, u); if (!(await f.exists(d))) await f.mkdir(d, { recursive: true }); }
-  // projekt.pw zuletzt: Wer mitten im Speichern öffnet, findet nie einen Einstieg, der auf Fehlendes zeigt
-  const reihe = Object.keys(schreiben).sort((a, b) => (a === EINSTIEG ? 1 : 0) - (b === EINSTIEG ? 1 : 0));
-  for (const p of reihe) await sicherSchreiben(verbinden(ordner, p), schreiben[p]);
-  for (const p of loeschen) { const d = verbinden(ordner, p); if (await f.exists(d)) await f.remove(d); }
+  await laufwerk().schreiben(ordner, schreiben, loeschen, bilder);
 }
 
-/** Alle Dateien eines Projektordners lesen, dazu die Fotos */
-export async function ordnerLesen(ordner: string): Promise<{ dateien: Dateien; bilder: Bilder }> {
-  const f = await fs();
-  const d: Dateien = {};
-  d[EINSTIEG] = await f.readTextFile(verbinden(ordner, EINSTIEG));
-  for (const u of UNTERORDNER) {
-    const pfad = verbinden(ordner, u);
-    if (!(await f.exists(pfad))) continue;
-    for (const e of await f.readDir(pfad)) {
-      if (!e.isFile || !e.name.endsWith('.json')) continue;
-      d[`${u}/${e.name}`] = await f.readTextFile(verbinden(pfad, e.name));
-    }
-  }
-  const bilder: Bilder = {};
-  const anh = verbinden(ordner, ANHAENGE);
-  if (await f.exists(anh)) for (const e of await f.readDir(anh)) if (e.isFile && bildnameOk(e.name)) bilder[e.name] = await f.readFile(verbinden(anh, e.name));
-  return { dateien: d, bilder };
+/** Alle Dateien eines Projektordners lesen (Projekt und Verlauf), dazu die Fotos und den Stand fürs spätere Einlesen */
+export async function ordnerLesen(ordner: string): Promise<{ dateien: Dateien; bilder: Bilder; stand: Stand }> {
+  const lw = laufwerk();
+  if (!(await lw.istProjekt(ordner))) throw new Error('In diesem Ordner liegt kein ProjektWerk-Projekt (projekt.pw fehlt).');
+  const stand = await lw.stand(ordner);
+  const pfade = Object.keys(stand);
+  const dateien = await lw.texteLesen(ordner, pfade.filter(p => !p.startsWith(ANHAENGE + '/')));
+  const bilder = await lw.bilderLesen(ordner, pfade.filter(p => p.startsWith(ANHAENGE + '/')).map(p => p.slice(ANHAENGE.length + 1)));
+  return { dateien, bilder, stand };
 }
 
 /** Datei `projekt.pw` oder `.pwz` lesen; Ergebnis mit dem Ort, an dem später gespeichert wird */
-export async function dateiLesen(pfad: string): Promise<{ dateien: Dateien; bilder: Bilder; ort: Ort }> {
+export async function dateiLesen(pfad: string): Promise<{ dateien: Dateien; bilder: Bilder; ort: Ort; stand?: Stand }> {
   if (/\.pwz$/i.test(pfad)) {
     const f = await fs();
     return { ...entpackenAlles(await f.readFile(pfad)), ort: { art: 'paket', pfad } };

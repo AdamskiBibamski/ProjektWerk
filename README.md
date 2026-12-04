@@ -5,7 +5,7 @@ Werkzeug zur Verwaltung und Dokumentation von Schülerprojekten nach **VDI 2222*
 - Konzept, Featureset und Projektplan: [`docs/Konzept.md`](docs/Konzept.md)
 - Bezug zum Bildungsplan NIT: [`docs/Bildungsplan_NIT.md`](docs/Bildungsplan_NIT.md)
 
-## Stand: Etappe 2
+## Stand: Etappe 3
 
 - **① Auftrag:** Steckbrief, „Ist das machbar?“, Team mit Rollen, Aufgaben und Stärken, Teamvertrag, Termine, Sprintlänge
 - **② Anforderungen:** Anforderungsliste mit Fest- und Wunschforderung, Wert, Einheit, Prüfkriterium, Quelle, Änderungsvermerk
@@ -18,6 +18,7 @@ Werkzeug zur Verwaltung und Dokumentation von Schülerprojekten nach **VDI 2222*
 - **Stufen:** Einstieg 3 Spalten, zweisprachige Scrum-Begriffe; Fortgeschritten 4 Spalten, Schätzung, Fortschrittsbalken; Profi dazu User Stories, Definition of Done, Messreihen
 - **Vorlagen** Solarfahrzeug (Klasse 8, Einstieg) und Windkraftanlage (Klasse 11, Profi)
 - Fotos werden beim Einfügen verkleinert (1600 px, JPEG) und liegen in `anhaenge/`
+- **Team an mehreren PCs** (Etappe 3): Projektordner im Tauschordner, alle 5 s eingelesen, automatisch gespeichert; Änderungen anderer werden Feld für Feld zusammengeführt, nur bei echtem Widerspruch kommt eine Rückfrage. Ohne Laufwerk wird weitergearbeitet („nicht verbunden · N Änderungen warten“). Verlauf im Team und je Arbeitspaket, „wer arbeitet mit“ in der Statuszeile. Menü › „Laufwerk testen …“ prüft einen Tauschordner
 
 Schritt ⑥ Dokumentation kommt mit Etappe 4.
 
@@ -31,7 +32,7 @@ npm install
 npm run dev
 ```
 
-Im Browser unter http://localhost:1420 (ohne Dateizugriff) oder als Desktop-App mit `npm run tauri dev`.
+Im Browser unter http://localhost:1420 (ohne Dateizugriff) oder als Desktop-App mit `npm run tauri dev`. Teamarbeit im Browser ausprobieren: http://localhost:1420/?testordner&konto=lena und in einem zweiten Tab `?testordner&konto=tim` (ein gemeinsamer Testordner im Speicher des Browsers).
 
 ```bash
 npm test

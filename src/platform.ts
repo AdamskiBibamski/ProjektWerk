@@ -15,7 +15,10 @@ export async function startDatei(): Promise<string | null> {
 
 /** Windows-Anmeldename; im Browser leer */
 export async function anmeldename(): Promise<string> {
-  if (!isTauri()) return '';
+  if (!isTauri()) {
+    // im Browser zum Testen: ?konto=lena spielt den Windows-Anmeldenamen
+    try { return (new URLSearchParams(location.search).get('konto') || '').replace(/[^\p{L}\p{N}._-]+/gu, '').slice(0, 40); } catch { return ''; }
+  }
   try {
     const { invoke } = await import('@tauri-apps/api/core');
     return await invoke<string>('anmeldename');

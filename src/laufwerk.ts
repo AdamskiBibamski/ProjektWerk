@@ -1,0 +1,140 @@
+/**
+ * Zugriff auf einen Projektordner (Konzept 1.3): lesen, schreiben und „was hat sich geändert?“ fürs Einlesen alle paar
+ * Sekunden. In der Windows-App über Tauri auf dem (Netz-)Laufwerk. Im Browser gibt es zum Entwickeln und Testen einen
+ * Testordner im Speicher des Browsers (Adresse mit `?testordner`): Zwei Browser-Tabs verhalten sich dann wie zwei PCs
+ * am selben Tauschordner.
+ *
+ * Jede Datei wird erst unter einem eigenen temporären Namen geschrieben und dann umbenannt. Der Name enthält eine
+ * Zufallszahl, damit zwei PCs, die gleichzeitig dieselbe Datei schreiben, sich nicht die halbe Datei überschreiben.
+ */
+import { ANHAENGE, EINSTIEG, UNTERORDNER, type Dateien } from './core/ordner';
+import { bildnameOk, type Bilder } from './core/paket';
+import { VERLAUF } from './core/teamverlauf';
+import { isTauri } from './platform';
+
+/** Pfad → Stempel (Änderungszeit und Größe); ändert sich der Stempel, wird die Datei neu gelesen */
+export type Stand = Record<string, string>;
+
+export interface Laufwerk {
+  /** Stempel aller Dateien, die ProjektWerk im Ordner verwaltet (Projekt, Verlauf, Fotos) */
+  stand(ordner: string): Promise<Stand>;
+  texteLesen(ordner: string, pfade: readonly string[]): Promise<Dateien>;
+  bilderLesen(ordner: string, namen: readonly string[]): Promise<Bilder>;
+  /** schreiben, löschen; Fotos nur dazu, nie überschreiben oder löschen; `projekt.pw` zuletzt */
+  schreiben(ordner: string, schreiben: Dateien, loeschen: readonly string[], bilder: Bilder): Promise<void>;
+  /** gibt es den Ordner mit projekt.pw? */
+  istProjekt(ordner: string): Promise<boolean>;
+}
+
+const ORDNER = [...UNTERORDNER, VERLAUF];
+const zufall = () => Math.random().toString(36).slice(2, 8);
+const reihe = (d: Dateien) => Object.keys(d).sort((a, b) => (a === EINSTIEG ? 1 : 0) - (b === EINSTIEG ? 1 : 0));
+
+/* ───────── Tauri ───────── */
+
+const trenner = (p: string) => p.includes('\\') ? '\\' : '/';
+export const verbinden = (a: string, ...teile: string[]): string => {
+  const t = trenner(a); let r = a.replace(/[\\/]+$/, '');
+  for (const x of teile) r += t + x.split('/').join(t);
+  return r;
+};
+const fs = () => import('@tauri-apps/plugin-fs');
+
+export async function sicherSchreiben(ziel: string, inhalt: string | Uint8Array): Promise<void> {
+  const f = await fs();
+  const tmp = `${ziel}.${zufall()}.tmp`;
+  if (typeof inhalt === 'string') await f.writeTextFile(tmp, inhalt); else await f.writeFile(tmp, inhalt);
+  try { await f.rename(tmp, ziel); } catch (e) { try { await f.remove(tmp); } catch { /* egal */ } throw e; }
+}
+
+export const tauriLaufwerk: Laufwerk = {
+  async stand(ordner) {
+    const f = await fs(); const st: Stand = {};
+    const stempel = async (pfad: string) => { const i = await f.stat(pfad); return `${i.mtime ? +new Date(i.mtime) : 0}|${i.size}`; };
+    st[EINSTIEG] = await stempel(verbinden(ordner, EINSTIEG));
+    for (const u of [...ORDNER, ANHAENGE]) {
+      const d = verbinden(ordner, u);
+      if (!(await f.exists(d))) continue;
+      for (const e of await f.readDir(d)) {
+        if (!e.isFile) continue;
+        if (u === ANHAENGE ? !bildnameOk(e.name) : !e.name.endsWith('.json')) continue;
+        try { st[`${u}/${e.name}`] = await stempel(verbinden(d, e.name)); } catch { st[`${u}/${e.name}`] = '?'; /* gerade umbenannt: wird neu gelesen, gilt aber nicht als gelöscht */ }
+      }
+    }
+    return st;
+  },
+  async texteLesen(ordner, pfade) {
+    const f = await fs(); const d: Dateien = {};
+    for (const p of pfade) { try { d[p] = await f.readTextFile(verbinden(ordner, p)); } catch { /* inzwischen gelöscht */ } }
+    return d;
+  },
+  async bilderLesen(ordner, namen) {
+    const f = await fs(); const b: Bilder = {};
+    for (const n of namen) if (bildnameOk(n)) { try { b[n] = await f.readFile(verbinden(ordner, ANHAENGE, n)); } catch { /* fehlt */ } }
+    return b;
+  },
+  async schreiben(ordner, schreiben, loeschen, bilder) {
+    const f = await fs();
+    if (!(await f.exists(ordner))) await f.mkdir(ordner, { recursive: true });
+    const neu = Object.keys(bilder).filter(bildnameOk);
+    if (neu.length) {
+      const d = verbinden(ordner, ANHAENGE); if (!(await f.exists(d))) await f.mkdir(d, { recursive: true });
+      for (const n of neu) { const z = verbinden(d, n); if (!(await f.exists(z))) await sicherSchreiben(z, bilder[n]); }
+    }
+    for (const u of new Set(Object.keys(schreiben).filter(p => p.includes('/')).map(p => p.split('/')[0]))) {
+      const d = verbinden(ordner, u); if (!(await f.exists(d))) await f.mkdir(d, { recursive: true });
+    }
+    for (const p of reihe(schreiben)) await sicherSchreiben(verbinden(ordner, p), schreiben[p]);
+    for (const p of loeschen) { const d = verbinden(ordner, p); if (await f.exists(d)) await f.remove(d); }
+  },
+  async istProjekt(ordner) { const f = await fs(); return f.exists(verbinden(ordner, EINSTIEG)); },
+};
+
+/* ───────── Testordner im Browser ───────── */
+
+const TEST = 'projektwerk-testordner:';
+const testSchluessel = (ordner: string, pfad: string) => `${TEST}${ordner}/${pfad}`;
+const b64 = (d: Uint8Array) => { let s = ''; for (const x of d) s += String.fromCharCode(x); return btoa(s); };
+const unb64 = (s: string) => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+/** Testordner können „nicht erreichbar“ geschaltet werden (zum Prüfen von „nicht verbunden“) */
+export const testWeg = (): boolean => localStorage.getItem(TEST + '!weg') === '1';
+const pruefen = () => { if (testWeg()) throw new Error('Der Testordner ist nicht erreichbar (zum Testen abgeschaltet).'); };
+
+export const testLaufwerk: Laufwerk = {
+  async stand(ordner) {
+    pruefen(); const st: Stand = {}; const vor = `${TEST}${ordner}/`;
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i)!; if (!k.startsWith(vor) || k.endsWith('#stempel')) continue;
+      st[k.slice(vor.length)] = localStorage.getItem(k + '#stempel') || '0';
+    }
+    return st;
+  },
+  async texteLesen(ordner, pfade) {
+    pruefen(); const d: Dateien = {};
+    for (const p of pfade) { const v = localStorage.getItem(testSchluessel(ordner, p)); if (v !== null) d[p] = v; }
+    return d;
+  },
+  async bilderLesen(ordner, namen) {
+    pruefen(); const b: Bilder = {};
+    for (const n of namen) { const v = localStorage.getItem(testSchluessel(ordner, `${ANHAENGE}/${n}`)); if (v !== null) b[n] = unb64(v); }
+    return b;
+  },
+  async schreiben(ordner, schreiben, loeschen, bilder) {
+    pruefen();
+    const setze = (p: string, v: string) => { const k = testSchluessel(ordner, p); localStorage.setItem(k, v); localStorage.setItem(k + '#stempel', `${Date.now()}|${zufall()}`); };
+    for (const [n, d] of Object.entries(bilder)) if (bildnameOk(n) && localStorage.getItem(testSchluessel(ordner, `${ANHAENGE}/${n}`)) === null) setze(`${ANHAENGE}/${n}`, b64(d));
+    for (const p of reihe(schreiben)) setze(p, schreiben[p]);
+    for (const p of loeschen) { const k = testSchluessel(ordner, p); localStorage.removeItem(k); localStorage.removeItem(k + '#stempel'); }
+  },
+  async istProjekt(ordner) { return localStorage.getItem(testSchluessel(ordner, EINSTIEG)) !== null; },
+};
+
+/** Namen der Testordner im Browser */
+export function testOrdner(): string[] {
+  const o = new Set<string>();
+  for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i)!; if (k.startsWith(TEST) && k.endsWith('/' + EINSTIEG)) o.add(k.slice(TEST.length, -EINSTIEG.length - 1)); }
+  return [...o].sort();
+}
+
+export const testModus = (): boolean => !isTauri() && typeof location !== 'undefined' && new URLSearchParams(location.search).has('testordner');
+export const laufwerk = (): Laufwerk => isTauri() ? tauriLaufwerk : testLaufwerk;

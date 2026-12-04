@@ -2,6 +2,7 @@
  * Was die Flächen der Schritte von der App brauchen. Die Flächen zeichnen nur und melden Änderungen; Rückgängig,
  * Speichern, Projektcheck und Neuzeichnen regelt app.ts an einer Stelle.
  */
+import { esc } from '../core/text';
 import type { Projekt } from '../core/modell';
 import type { Schritt, Stufe } from '../core/schritte';
 import { symbolHtml, type SymbolName } from './symbole';
@@ -35,6 +36,16 @@ export interface Kontext {
   /** Variante, für die im morphologischen Kasten gewählt wird */
   variante(): string | null;
   varianteWaehlen(id: string | null): void;
+  /** wer hat diesen Eintrag (K-003, A-001 …) wann geändert, neueste zuerst; `wer` ist schon der Name im Team */
+  verlaufZu(id: string): { zeit: string; wer: string; was: string }[];
+}
+
+/** Abschnitt „Verlauf“ in den Eigenschaften eines Eintrags */
+export function verlaufAbschnitt(e: readonly { zeit: string; wer: string; was: string }[]): string {
+  if (!e.length) return '';
+  const wann = (iso: string) => { const d = new Date(iso); return isNaN(+d) ? '' : `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}. ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+  const zeilen = e.slice(0, 12).map(x => `<li><span class="mono">${wann(x.zeit)}</span><span><b>${esc(x.wer)}</b> ${esc(x.was)}</span></li>`).join('');
+  return `<div class="feld"><span>Verlauf</span><ol class="verlaufsliste team lang">${zeilen}</ol>${e.length > 12 ? `<p class="leer-text klein">und ${e.length - 12} ältere Änderungen</p>` : ''}</div>`;
 }
 
 /** Hinweis aus der Vorlage für gesperrte Felder */

@@ -476,11 +476,16 @@ Jede Etappe endet wie in Maßwerk mit einer lauffähigen Windows-EXE (GitHub-Lau
 
 ### Etappe 3 · Team an mehreren PCs (L, das größte Risiko)
 
-- [ ] **Vorher: Messung auf einem Schul-PC** (zurückgestellt, 1.3): Ordner auf dem Netzlaufwerk, zwei PCs schreiben gleichzeitig, Einlesen alle 5 s, getrenntes Laufwerk
-- [ ] Projektordner auf dem Tauschlaufwerk, Einlesen, Fassungen, Erkennen von Konflikten, Rückfrage
-- [ ] Arbeiten ohne Laufwerk und späterer Abgleich
-- [ ] Wer arbeitet gerade (aus den letzten Änderungen, kein Dienst)
-- [ ] Verlauf je Karte
+- [x] **Werkzeug für die Messung:** Menü › „Laufwerk testen …“ schreibt, überschreibt, liest und listet Testdateien im gewählten Ordner, misst die Zeiten und schaut 30 s lang alle 5 s, ob andere PCs mittesten; Ergebnis als Text zum Kopieren für die Schul-IT
+- [ ] **Messung auf einem Schul-PC** (zurückgestellt, 1.3): mit diesem Werkzeug auf zwei PCs gleichzeitig im Tauschordner, dazu einmal das Netzkabel ziehen
+- [x] Projektordner auf dem Tauschlaufwerk: Einlesen alle 5 s (nur Dateien mit neuem Stempel), Fassungen, Abgleich mit drei Ständen (Basis, meiner, Laufwerk) Feld für Feld und Eintrag für Eintrag; nur wenn beide dasselbe Feld verschieden geändert haben, gibt es eine Rückfrage („Zwei Fassungen“), nie stillschweigendes Überschreiben; „Später“ lässt die Datei auf dem Laufwerk unverändert
+- [x] Gleichzeitig angelegte Einträge mit derselben Nummer: der eigene bekommt die nächste freie Nummer, Verweise wandern mit; Tagebücher werden immer vereinigt
+- [x] Änderungen anderer erscheinen ruhig (nicht während man in einem Feld schreibt), mit einem Punkt am betroffenen Schritt; Rückgängig nimmt sie nicht zurück
+- [x] Arbeiten ohne Laufwerk und späterer Abgleich: Statuszeile „nicht verbunden · 3 Änderungen warten“ in Bernstein, gespeichert wird, sobald das Laufwerk wieder da ist
+- [x] Wer arbeitet gerade (aus den letzten Änderungen im Verlauf, kein Dienst): „Lena und Tim arbeiten mit“ in der Statuszeile
+- [x] Verlauf im Team (Ordner `verlauf/`, je Tag, Konto und PC eine Datei, daher ohne Konflikte) im Reiter „Verlauf“ und je Arbeitspaket in den Eigenschaften
+- [x] **Neu entschieden:** Im Projektordner speichert ProjektWerk 1,5 s nach jeder Änderung von selbst, sonst sähen die anderen sie nicht; Strg+S speichert sofort und stellt offene Rückfragen
+- [x] Zum Ausprobieren ohne Netzlaufwerk: im Browser `?testordner&konto=lena` und in einem zweiten Tab `&konto=tim` (zwei „PCs“ an einem Testordner)
 - **Test:** ein Team mit vier PCs über zwei Doppelstunden; danach Protokoll aller Konflikte
 
 ### Etappe 4 · Dokumentation und Abgabe (M)

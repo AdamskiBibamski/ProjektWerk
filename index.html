@@ -48,6 +48,8 @@
         <button role="menuitemcheckbox" id="mBewegung" aria-checked="false">Bewegung reduzieren</button>
         <button role="menuitem" id="mHilfe">Hilfe<kbd>F1</kbd></button>
         <hr>
+        <button role="menuitem" id="mLaufwerk" title="Prüft, ob Lesen und Schreiben im Tauschordner klappt und ob sich zwei PCs sehen">Laufwerk testen …</button>
+        <hr>
         <button role="menuitem" id="mLehrkraft" disabled title="Kommt mit Etappe 5 des Projektplans">Einstellungen für die Lehrkraft …</button>
         <hr>
         <button role="menuitem" id="mUeber">Über ProjektWerk und verwendete Bibliotheken …</button>
@@ -80,6 +82,8 @@
     <span class="ampel" id="stCheck"></span>
     <span class="luecke"></span>
     <button class="statusknopf" id="stAbschluss" type="button" title="Was habe ich heute gemacht? Eintrag ins Projekttagebuch" hidden>Stundenabschluss</button>
+    <span id="stTeam" hidden></span>
+    <button class="statusknopf rueckfrage" id="stKonflikt" type="button" title="Jemand hat dieselben Felder anders geändert. Klicken, um zu entscheiden." hidden></button>
     <span id="stOrt"></span>
     <span id="stPerson" class="mono"></span>
   </footer>

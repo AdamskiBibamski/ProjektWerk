@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Rechte des Hauptfensters: Dateidialoge; gelesen und geschrieben werden nur Projektordner (projekt.pw und die Unterordner, die ProjektWerk verwaltet) und Pakete (.pwz), dazu Ordner, die im Dialog gewählt wurden; Fenster erst nach der Rückfrage zu ungespeicherten Änderungen schließen",
+  "description": "Rechte des Hauptfensters: Dateidialoge; gelesen und geschrieben werden nur Projektordner (projekt.pw und die Unterordner, die ProjektWerk verwaltet, mit temporären Dateien beim Schreiben), Pakete (.pwz) und der Ordner des Laufwerktests, dazu Ordner, die im Dialog gewählt wurden; Fenster erst nach der Rückfrage zu ungespeicherten Änderungen schließen",
   "windows": [
     "main"
   ],
@@ -14,6 +14,7 @@
     "fs:allow-read-file",
     "fs:allow-read-dir",
     "fs:allow-exists",
+    "fs:allow-stat",
     "fs:allow-write-text-file",
     "fs:allow-write-file",
     "fs:allow-mkdir",
@@ -22,28 +23,84 @@
     {
       "identifier": "fs:scope",
       "allow": [
-        { "path": "**/projekt.pw" },
-        { "path": "**/projekt.pw.tmp" },
-        { "path": "**/*.pwz" },
-        { "path": "**/*.pwz.tmp" },
-        { "path": "**/anforderungen" },
-        { "path": "**/anforderungen/*" },
-        { "path": "**/loesung" },
-        { "path": "**/loesung/*" },
-        { "path": "**/karten" },
-        { "path": "**/karten/*" },
-        { "path": "**/sprints" },
-        { "path": "**/sprints/*" },
-        { "path": "**/backlog" },
-        { "path": "**/backlog/*" },
-        { "path": "**/tests" },
-        { "path": "**/tests/*" },
-        { "path": "**/pruefen" },
-        { "path": "**/pruefen/*" },
-        { "path": "**/anhaenge" },
-        { "path": "**/anhaenge/*" },
-        { "path": "**/tagebuch" },
-        { "path": "**/tagebuch/*" }
+        {
+          "path": "**/projekt.pw"
+        },
+        {
+          "path": "**/projekt.pw.*.tmp"
+        },
+        {
+          "path": "**/*.pwz"
+        },
+        {
+          "path": "**/*.pwz.*.tmp"
+        },
+        {
+          "path": "**/anforderungen"
+        },
+        {
+          "path": "**/anforderungen/*"
+        },
+        {
+          "path": "**/loesung"
+        },
+        {
+          "path": "**/loesung/*"
+        },
+        {
+          "path": "**/backlog"
+        },
+        {
+          "path": "**/backlog/*"
+        },
+        {
+          "path": "**/karten"
+        },
+        {
+          "path": "**/karten/*"
+        },
+        {
+          "path": "**/sprints"
+        },
+        {
+          "path": "**/sprints/*"
+        },
+        {
+          "path": "**/tagebuch"
+        },
+        {
+          "path": "**/tagebuch/*"
+        },
+        {
+          "path": "**/tests"
+        },
+        {
+          "path": "**/tests/*"
+        },
+        {
+          "path": "**/pruefen"
+        },
+        {
+          "path": "**/pruefen/*"
+        },
+        {
+          "path": "**/anhaenge"
+        },
+        {
+          "path": "**/anhaenge/*"
+        },
+        {
+          "path": "**/verlauf"
+        },
+        {
+          "path": "**/verlauf/*"
+        },
+        {
+          "path": "**/projektwerk-laufwerktest"
+        },
+        {
+          "path": "**/projektwerk-laufwerktest/*"
+        }
       ]
     }
   ]

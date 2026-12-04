@@ -15,7 +15,7 @@ import { esc } from '../core/text';
 import { bildUrl, fotoDrehen, fotosWaehlen } from './bilder';
 import { dialog } from './dialog';
 import { Formular } from './formular';
-import { teilreiter, type Kontext } from './kontext';
+import { teilreiter, verlaufAbschnitt, type Kontext } from './kontext';
 import { GROESSEN } from './backlog';
 import { symbolHtml } from './symbole';
 
@@ -399,6 +399,7 @@ export function karteEigenschaften(ziel: HTMLElement, k: Kontext, id: string): b
       ${c.fotos.length ? `<div class="fotos">${c.fotos.map((n, i) => `<figure>${bildUrl(n) ? `<img src="${bildUrl(n)}" alt="Foto ${i + 1}">` : '<span class="fehlt leer-text klein">fehlt</span>'}
         <figcaption>${f.sym(`ek-${id}-fd${i}`, 'drehen', 'Um 90° drehen', () => void fotoDrehen(n).then(neu => { if (neu !== n) k.aendern('Foto gedreht', q => { ka(q, id).fotos[i] = neu; }); }), { klasse: 'drehen' })}${f.sym(`ek-${id}-fw${i}`, 'loeschen', 'Foto entfernen', () => k.aendern('Foto entfernt', q => { ka(q, id).fotos.splice(i, 1); }))}</figcaption></figure>`).join('')}</div>` : ''}
       <p class="zeilenknoepfe">${f.knopf(`ek-${id}-foto`, `${symbolHtml('foto', 15)}Foto hinzufügen`, () => void fotoAnKarte(k, id))}</p></div>
+    ${verlaufAbschnitt(k.verlaufZu(id))}
     <p class="zeilenknoepfe">${f.knopf(`ek-${id}-weg`, `${symbolHtml('loeschen', 15)}Arbeitspaket löschen`, () => {
       k.aendern(`Arbeitspaket ${nr} gelöscht`, q => { q.karten = q.karten.filter(x => x.id !== id); });
       k.waehlen(null); k.meldung(`Arbeitspaket ${nr} gelöscht. Strg+Z holt es zurück.`);

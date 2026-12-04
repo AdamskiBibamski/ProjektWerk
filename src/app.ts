@@ -3,29 +3,35 @@
  * Werkzeug- und Optionsleiste, rechte Leiste mit Reitern, Statuszeile, Startbild und Dialoge. Aufbau und Bedienregeln
  * nach Maßwerk (docs/Konzept.md Abschnitt 3). Etappe 1: ① Auftrag, ② Anforderungen, ③ Lösungsideen, Speichern als
  * Projektordner und Paket, Rückgängig, Projektcheck, Notfall-Sicherung. Etappe 2: Backlog, ④ Umsetzung mit Sprints,
- * Board und Tagebuch, ⑤ Prüfen mit Testplan, Review, Retro und Produktbewertung, Fotos.
+ * Board und Tagebuch, ⑤ Prüfen mit Testplan, Review, Retro und Produktbewertung, Fotos. Etappe 3: Projektordner im
+ * Team (einlesen, abgleichen, automatisch speichern, Rückfragen, Verlauf im Team).
  */
 import { befehlsliste } from './core/befehle';
 import { ampel, ampelText, loesungFestlegbar, pruefen, type Befund } from './core/check';
 import { einstellungenLesen, FARBSCHEMATA, GROESSEN, type Einstellungen } from './core/einstellungen';
 import { begriff } from './core/begriffe';
-import { bilderImProjekt, ergebnis, besteVarianten, laufenderSprint, leeresProjekt, tageDazu, varianteVollstaendig, type Projekt } from './core/modell';
-import { dateienZuProjekt, schreibplan, type Dateien } from './core/ordner';
+import { bilderImProjekt, nummer, ergebnis, besteVarianten, laufenderSprint, leeresProjekt, tageDazu, varianteVollstaendig, type Projekt } from './core/modell';
+import { abgleichen, dateienEinsetzen, dateiName, istProjektdatei, kennungUmbenennen, konfliktLoesen, ohneMeta, parse, schrittDerDatei, type Konflikt } from './core/abgleich';
+import { ANHAENGE, dateienZuProjekt, ordnerName, schreibplan, type Dateien } from './core/ordner';
 import { neuesProjekt, unterzeile, NAME_MAX } from './core/projekt';
 import { SCHRITTE, STUFEN, VORGEHEN, schrittInfo, schrittNachWechsel, schrittSichtbar, schrittZurZiffer, type Schritt, type Stufe, type Vorgehen } from './core/schritte';
 import { BREIT_AB, REITER_NAME, REITER_TITEL, merkLesen, reiterImSchritt, zustandBeimBetreten, zustandMerken, type LeistenMerk, type ReiterId } from './core/seitenleiste';
+import { betroffen, fingerabdruck, nameZuKonto, verlaufAnhaengen, verlaufDatei, verlaufLesen, werArbeitet, zielDerDatei, type VerlaufEintrag } from './core/teamverlauf';
 import { esc } from './core/text';
 import { verlauf as neuerVerlauf } from './core/verlauf';
 import { VORLAGEN, ausVorlage } from './core/vorlagen';
 import { anmeldename, beiDateiVonAussen, isTauri, startDatei } from './platform';
+import { laufwerk, testModus, testOrdner, type Stand } from './laufwerk';
 import * as speicher from './speicher';
 import type { Ort } from './speicher';
 import { anforderungEigenschaften, anforderungenSortieren, anforderungenZeichnen, anforderungNeu, zeileGewaehlt } from './ui/anforderungen';
 import { auftragZeichnen, personHinzufuegen, terminHinzufuegen } from './ui/auftrag';
 import { backlogNeu, inDenBacklog } from './ui/backlog';
-import { alleBilder, alsGespeichert, bilderSetzen, neueBilder } from './ui/bilder';
+import { alleBilder, alsGespeichert, bilderDazu, bilderSetzen, neueBilder } from './ui/bilder';
 import { dialog, dialogOffen, frage } from './ui/dialog';
 import { Formular } from './ui/formular';
+import { konfliktFragen } from './ui/konflikt';
+import { laufwerkTesten } from './ui/laufwerktest';
 import type { Kontext } from './ui/kontext';
 import { funktionNeu, kriterienAusWunsch, kriteriumNeu, linienZeichnen, loesungZeichnen, TEILE, varianteEigenschaften, varianteNeu } from './ui/loesung';
 import { alleMenusSchliessen, menuAnmelden } from './ui/menue';
@@ -65,6 +71,24 @@ interface Zustand {
   sprintAnsicht: string | null;
   variante: string | null;
   befunde: Befund[];
+  /* Projektordner im Team (Etappe 3) */
+  /** Dateitexte (Projekt und Verlauf), wie dieser PC sie zuletzt auf dem Laufwerk gelesen oder geschrieben hat */
+  platte: Dateien;
+  /** Stempel dazu: ändert sich einer, wird die Datei neu gelesen */
+  stand: Stand;
+  verbunden: boolean;
+  /** Dateien, die jemand anders anders geändert hat; Rückfrage steht aus */
+  konflikte: Konflikt[];
+  /** Schritte mit Änderungen anderer, die man noch nicht angesehen hat */
+  neu: Set<Schritt>;
+  /** eigene Änderungen, die noch nicht im Verlauf auf dem Laufwerk stehen */
+  offen: VerlaufEintrag[];
+  /** Verlauf aller PCs aus dem Ordner `verlauf/`, neueste zuerst */
+  team: VerlaufEintrag[];
+  speichert: boolean;
+  /** zählt Änderungen; so merkt Speichern, ob während des Schreibens etwas dazukam */
+  zaehler: number;
+  gespeichertBei: number;
 }
 function teileAnfang(): Record<Schritt, string> { return { auftrag: '', anforderungen: 'liste', loesung: 'funktionen', umsetzung: 'board', pruefen: 'testplan', doku: '' }; }
 const z: Zustand = {
@@ -72,7 +96,12 @@ const z: Zustand = {
   schritt: 'auftrag', leisteOffen: true, reiter: null, hilfe: false,
   merk: merkLesen(lsLesen(SPEICHER.leiste)), einstellungen: einstellungenLesen(lsLesen(SPEICHER.einstellungen)), person: '',
   auswahl: null, teile: teileAnfang(), sprintAnsicht: null, variante: null, befunde: [],
+  platte: {}, stand: {}, verbunden: true, konflikte: [], neu: new Set(), offen: [], team: [], speichert: false, zaehler: 0, gespeichertBei: 0,
 };
+/** Kennung dieses PCs (für den Dateinamen im Verlauf), einmal gewürfelt und gemerkt */
+const PC_ID = (() => { let id = lsLesen('projektwerk-pc-v1'); if (!id) { id = Math.random().toString(36).slice(2, 8); lsSchreiben('projektwerk-pc-v1', id); } return id; })();
+/** Projektordner, in dem mehrere PCs zugleich arbeiten können (Windows-App, im Browser der Testordner) */
+const ordnerModus = (): boolean => z.ort?.art === 'ordner' && (isTauri() || testModus());
 const befehle = befehlsliste();
 const verlauf = neuerVerlauf<Projekt>();
 const vorgehen = () => z.projekt?.vorgehen ?? 'kombiniert';
@@ -111,23 +140,33 @@ function neuZeichnen(fokus?: string) {
 
 function aendern(was: string, fn: (p: Projekt) => void, fokus?: string) {
   if (!z.projekt) return;
+  const vorher = fingerabdruck(z.projekt);
   verlauf.merken(z.projekt, was);
   fn(z.projekt);
-  z.geaendert = true;
-  notfallPlanen();
+  geaendertMerken(was, vorher);
   neuZeichnen(fokus);
+}
+
+/** nach jeder Änderung: Verlaufseintrag (welche Einträge betroffen sind), Notfall-Sicherung, im Team automatisch speichern */
+function geaendertMerken(was: string, vorher: Record<string, string>) {
+  z.geaendert = true; z.zaehler++;
+  const ziele = betroffen(vorher, fingerabdruck(z.projekt!));
+  if (ziele.length) { z.offen.push({ zeit: jetzt(), wer: z.person, was, ziele }); if (z.offen.length > 500) z.offen.splice(0, z.offen.length - 500); }
+  notfallPlanen(); autoPlanen();
 }
 
 function rueckgaengig() {
   if (!z.projekt) return;
+  const vorher = fingerabdruck(z.projekt);
   const r = verlauf.rueckgaengig(z.projekt); if (!r) return;
-  z.projekt = r.stand; z.geaendert = true; notfallPlanen(); neuZeichnen();
+  z.projekt = r.stand; geaendertMerken(`Rückgängig: ${r.was}`, vorher); neuZeichnen();
   meldung(`Rückgängig: ${r.was}`);
 }
 function wiederholen() {
   if (!z.projekt) return;
+  const vorher = fingerabdruck(z.projekt);
   const r = verlauf.wiederholen(z.projekt); if (!r) return;
-  z.projekt = r.stand; z.geaendert = true; notfallPlanen(); neuZeichnen();
+  z.projekt = r.stand; geaendertMerken(`Wiederholt: ${r.was}`, vorher); neuZeichnen();
   meldung(`Wiederholt: ${r.was}`);
 }
 
@@ -154,7 +193,11 @@ const kontext: Kontext = {
   eigenschaftenZeigen() { z.leisteOffen = true; z.hilfe = false; z.reiter = 'auswahl'; leisteZeichnen(); },
   variante: () => z.variante,
   varianteWaehlen(id) { z.variante = id; neuZeichnen(); },
+  verlaufZu: id => alleVerlauf().filter(e => e.ziele.includes(id)).map(e => ({ ...e, wer: e.wer === z.person ? 'du' : nameZuKonto(z.projekt, e.wer) })),
 };
+
+/** eigener (noch nicht gespeicherter) und gemeinsamer Verlauf, neueste zuerst */
+const alleVerlauf = (): VerlaufEintrag[] => [...z.offen].reverse().concat(z.team);
 
 /* ───────── Notfall-Sicherung (Konzept 3.2): ungespeicherte Arbeit im Speicher des PCs ───────── */
 let notfallTimer = 0;
@@ -192,7 +235,7 @@ function kopfZeichnen() {
   const p = z.projekt;
   $('#projName').textContent = p ? p.name : 'Kein Projekt geöffnet';
   $('#projSub').textContent = p ? unterzeile(p) + (p.vorlage ? ` · Vorlage ${p.vorlage.name}` : '') : 'Lege über Datei ein neues Projekt an';
-  $('#ungespeichert').hidden = !p || !z.geaendert;
+  $('#ungespeichert').hidden = !p || !z.geaendert || (ordnerModus() && z.verbunden);
   const kannSpeichern = !!p;
   ($('#kSpeichern') as HTMLButtonElement).disabled = !kannSpeichern;
   ($('#mSpeichern') as HTMLButtonElement).disabled = !kannSpeichern;
@@ -233,6 +276,9 @@ function schrittleisteZeichnen() {
     b.hidden = !schrittSichtbar(id, vorgehen());
     b.setAttribute('aria-current', id === z.schritt ? 'step' : 'false');
     b.setAttribute('aria-pressed', String(id === z.schritt));
+    const neu = z.neu.has(id) && id !== z.schritt;
+    b.classList.toggle('neu', neu);
+    b.title = `${schrittInfo(id).titel} (Alt+${schrittInfo(id).nr})${neu ? ' · Neues von anderen im Team' : ''}`;
   });
   $('#lHilfe').setAttribute('aria-pressed', String(z.hilfe));
 }
@@ -242,7 +288,7 @@ function schrittWaehlen(s: Schritt, perKlick = false) {
   if (perKlick && s === z.schritt) { leisteUmschalten(); return; }
   befehle.alleBeenden();
   if (s !== z.schritt) z.auswahl = null;
-  z.schritt = s; z.hilfe = false;
+  z.schritt = s; z.hilfe = false; z.neu.delete(s);
   const r = reiterImSchritt(s, { hilfe: false });
   const st = zustandBeimBetreten(z.merk, s, r, { breit: window.innerWidth >= BREIT_AB });
   z.leisteOffen = st.offen; z.reiter = st.reiter;
@@ -450,12 +496,28 @@ function projektEigenschaften(ziel: HTMLElement, p: Projekt) {
 }
 
 function verlaufZeichnen(ziel: HTMLElement) {
-  const e = verlauf.eintraege();
   const gesp = z.ort ? `Gespeichert in <b>${esc(speicher.ortName(z.ort))}</b>${z.gespeichertUm ? ` um ${esc(z.gespeichertUm)}` : ''}.` : 'Noch nicht gespeichert.';
+  const knoepfe = `<p class="zeilenknoepfe"><button class="knopf" id="vRueck"${verlauf.kannRueck() ? '' : ' disabled'}>${symbolHtml('rueck', 15)}Rückgängig</button><button class="knopf" id="vVor"${verlauf.kannVor() ? '' : ' disabled'}>${symbolHtml('vor', 15)}Wiederholen</button></p>`;
+  let liste: string;
+  if (ordnerModus()) {
+    // Verlauf im Team: wer hat wann was geändert, nach Tagen
+    const e = alleVerlauf().slice(0, 120); let tag = ''; const zeilen: string[] = [];
+    for (const x of e) {
+      const d = new Date(x.zeit); const t = isNaN(+d) ? '' : d.toLocaleDateString('de-DE', { weekday: 'long', day: '2-digit', month: '2-digit' });
+      if (t !== tag) { tag = t; zeilen.push(`<li class="tag">${esc(t)}</li>`); }
+      const wer = x.wer === z.person ? 'du' : nameZuKonto(z.projekt, x.wer);
+      zeilen.push(`<li><span class="mono">${uhrzeit(x.zeit)}</span><span><b>${esc(wer)}</b> ${esc(x.was)}</span></li>`);
+    }
+    liste = e.length ? `<p class="hkopf">Wer hat was geändert</p><ol class="verlaufsliste team">${zeilen.join('')}</ol>`
+      : '<div class="leer klein"><p class="leer-titel">Noch keine Änderungen</p><p class="leer-text">Hier steht, wer im Team wann was geändert hat.</p></div>';
+  } else {
+    const e = verlauf.eintraege();
+    liste = e.length ? `<p class="hkopf">In dieser Sitzung</p><ol class="verlaufsliste">${e.slice(0, 60).map(x => `<li><span class="mono">${uhrzeit(x.zeit)}</span><span>${esc(x.was)}</span></li>`).join('')}</ol>`
+      : `<div class="leer klein"><p class="leer-titel">Noch keine Änderungen</p><p class="leer-text">Hier steht, was ihr geändert habt. Im Projektordner steht hier auch, wer im Team was geändert hat.</p></div>`;
+  }
   ziel.innerHTML = `<div class="verlauf">
-    <p class="leer-text">${gesp}${z.geaendert ? ' Seitdem gibt es Änderungen.' : ''}</p>
-    <p class="zeilenknoepfe"><button class="knopf" id="vRueck"${verlauf.kannRueck() ? '' : ' disabled'}>${symbolHtml('rueck', 15)}Rückgängig</button><button class="knopf" id="vVor"${verlauf.kannVor() ? '' : ' disabled'}>${symbolHtml('vor', 15)}Wiederholen</button></p>
-    ${e.length ? `<p class="hkopf">In dieser Sitzung</p><ol class="verlaufsliste">${e.slice(0, 60).map(x => `<li><span class="mono">${uhrzeit(x.zeit)}</span>${esc(x.was)}</li>`).join('')}</ol>` : '<div class="leer klein"><p class="leer-titel">Noch keine Änderungen</p><p class="leer-text">Hier steht, was ihr geändert habt. Wer im Team wann was geändert hat, kommt mit Etappe 3.</p></div>'}
+    <p class="leer-text">${gesp}${z.geaendert && !ordnerModus() ? ' Seitdem gibt es Änderungen.' : ''}</p>
+    ${knoepfe}${liste}
   </div>`;
   ziel.querySelector<HTMLButtonElement>('#vRueck')!.onclick = rueckgaengig;
   ziel.querySelector<HTMLButtonElement>('#vVor')!.onclick = wiederholen;
@@ -562,9 +624,23 @@ function statusZeichnen() {
     ? `<span class="punkt ${a === 'rot' ? 'fehler' : a === 'gelb' ? 'hinweis' : 'ok'}" aria-hidden="true"></span>${esc(ampelText(z.befunde))}`
     : 'Kein Projekt';
   $('#stCheck').title = 'Öffnet den Projektcheck';
-  const ort = !p ? 'Kein Projektordner' : z.ort ? `${speicher.ortName(z.ort)}${z.geaendert ? ' · nicht gespeichert' : ''}` : 'Nur auf diesem PC, noch nicht gespeichert';
+  const team = p && ordnerModus();
+  const warten = z.offen.length || (z.geaendert ? 1 : 0);
+  const ort = !p ? 'Kein Projektordner'
+    : team && !z.verbunden ? `nicht verbunden${warten ? ` · ${warten} ${warten === 1 ? 'Änderung wartet' : 'Änderungen warten'}` : ''}`
+    : team ? `${speicher.ortName(z.ort)} · ${z.speichert ? 'speichert …' : z.zaehler !== z.gespeichertBei ? 'gleich gespeichert' : 'gespeichert'}`
+    : z.ort ? `${speicher.ortName(z.ort)}${z.geaendert ? ' · nicht gespeichert' : ''}` : 'Nur auf diesem PC, noch nicht gespeichert';
   $('#stOrt').innerHTML = `${symbolHtml(z.ort?.art === 'paket' ? 'paket' : 'ordner', 13)}<span>${esc(ort)}</span>`;
-  $('#stOrt').title = z.ort && z.ort.art !== 'download' ? z.ort.pfad : '';
+  $('#stOrt').classList.toggle('getrennt', !!team && !z.verbunden);
+  $('#stOrt').title = team && !z.verbunden ? 'Das Laufwerk ist gerade nicht erreichbar. Du kannst weiterarbeiten: Deine Änderungen werden gespeichert, sobald es wieder da ist.'
+    : z.ort && z.ort.art !== 'download' ? z.ort.pfad : '';
+  const k = $<HTMLButtonElement>('#stKonflikt');
+  k.hidden = !team || !z.konflikte.length;
+  k.textContent = z.konflikte.length === 1 ? '1 Rückfrage' : `${z.konflikte.length} Rückfragen`;
+  const wer = team ? werArbeitet(z.team, jetzt(), z.person).map(x => nameZuKonto(p, x)) : [];
+  $('#stTeam').hidden = !wer.length;
+  $('#stTeam').innerHTML = wer.length ? `${symbolHtml('team', 13)}<span>${esc(wer.length === 1 ? `${wer[0]} arbeitet mit` : `${wer.slice(0, -1).join(', ')} und ${wer[wer.length - 1]} arbeiten mit`)}</span>` : '';
+  $('#stTeam').title = 'Hat in den letzten 10 Minuten im Projektordner etwas geändert';
   ($('#stAbschluss') as HTMLButtonElement).hidden = !p;
   $('#stPerson').innerHTML = z.person ? `${symbolHtml('person', 13)}<span>${esc(z.person)}</span>` : '';
   $('#stPerson').title = z.person ? 'Windows-Anmeldename: steht bei deinen Änderungen' : '';
@@ -582,8 +658,10 @@ function allesZeichnen() {
 /* ───────── Projekt laden, speichern ───────── */
 
 /** Projekt übernehmen (neu, geöffnet, wiederhergestellt) */
-function projektSetzen(p: Projekt, ort: Ort | null, alt: Dateien, geaendert: boolean) {
+function projektSetzen(p: Projekt, ort: Ort | null, alt: Dateien, geaendert: boolean, platte: Dateien = {}, stand: Stand = {}) {
   z.projekt = p; z.ort = ort; z.alt = alt; z.geaendert = geaendert; z.gespeichertUm = '';
+  z.platte = { ...platte }; z.stand = { ...stand }; z.team = verlaufLesen(platte); z.verbunden = true;
+  z.konflikte = []; z.neu.clear(); z.offen = []; z.zaehler = geaendert ? 1 : 0; z.gespeichertBei = 0;
   z.auswahl = null; z.variante = null; z.teile = teileAnfang(); z.sprintAnsicht = null;
   verlauf.leeren();
   if (!geaendert) lsLoeschen(SPEICHER.notfall); else notfallPlanen();
@@ -600,7 +678,9 @@ const jetzt = () => new Date().toISOString();
 
 async function speichern(): Promise<boolean> {
   const p = z.projekt; if (!p) return false;
+  if (ordnerModus()) return ordnerSpeichern(false);
   if (!z.ort || z.ort.art === 'download') {
+    if (testModus()) return testordnerAnlegen();
     if (!isTauri()) {
       const plan = schreibplan(p, z.alt, z.person, jetzt());
       const name = z.ort?.art === 'download' ? z.ort.name : `${p.name.replace(/[^\p{L}\p{N}_-]+/gu, '_')}.pwz`;
@@ -629,11 +709,187 @@ async function speichernUnter(): Promise<boolean> {
   try {
     const ordner = await speicher.neuenOrdnerWaehlen(p.name);
     if (!ordner) return false;
-    const plan = schreibplan(p, {}, z.person, jetzt());
-    await speicher.ordnerSchreiben(ordner, plan.schreiben, [], fotosImProjekt());
-    gespeichert({ art: 'ordner', pfad: ordner }, plan.dateien, `Projektordner „${speicher.ortName({ art: 'ordner', pfad: ordner })}“ angelegt und gespeichert.`);
-    return true;
+    return await ordnerAnlegen(ordner);
   } catch (e) { await speicherFehler(e); return false; }
+}
+
+/** Projektordner neu anlegen: alle Dateien, dazu der Verlauf dieser Sitzung */
+async function ordnerAnlegen(ordner: string): Promise<boolean> {
+  const p = z.projekt!;
+  const plan = schreibplan(p, {}, z.person, jetzt());
+  const schreiben = { ...plan.schreiben }; const n = z.offen.length;
+  if (n) schreiben[verlaufDatei(heute(), z.person, PC_ID)] = verlaufAnhaengen(undefined, z.offen);
+  await speicher.ordnerSchreiben(ordner, schreiben, [], fotosImProjekt());
+  z.platte = schreiben; z.stand = {}; z.offen.splice(0, n); z.team = verlaufLesen(z.platte); z.verbunden = true; z.gespeichertBei = z.zaehler;
+  gespeichert({ art: 'ordner', pfad: ordner }, plan.dateien, `Projektordner „${speicher.ortName({ art: 'ordner', pfad: ordner })}“ angelegt und gespeichert.${ordnerModus() ? ' Ab jetzt speichert ProjektWerk von selbst.' : ''}`);
+  return true;
+}
+
+/** Im Browser: Projekt in einen Testordner legen (zum Ausprobieren mit zwei Tabs) */
+async function testordnerAnlegen(): Promise<boolean> {
+  const basis = ordnerName(z.projekt!.name); let name = basis;
+  for (let i = 2; testOrdner().includes(name); i++) name = `${basis}_${i}`;
+  try { return await ordnerAnlegen(name); } catch (e) { await speicherFehler(e); return false; }
+}
+
+/* ───────── Projektordner im Team: einlesen, abgleichen, speichern (Konzept 1.3) ───────── */
+
+/** Einlesen und Speichern laufen nie gleichzeitig, sonst könnte ein alter Lesestand ein frisches Schreiben überdecken */
+let sperre: Promise<unknown> = Promise.resolve(); let beschaeftigt = 0;
+function exklusiv<T>(fn: () => Promise<T>): Promise<T> {
+  beschaeftigt++;
+  const r = sperre.then(fn, fn).finally(() => { beschaeftigt--; });
+  sperre = r.catch(() => undefined);
+  return r;
+}
+
+/** Was hat sich im Ordner geändert? Nur Dateien mit neuem Stempel werden gelesen. Ergebnis: ob es Neues gibt */
+async function einlesen(ordner: string): Promise<boolean> {
+  const lw = laufwerk();
+  const st = await lw.stand(ordner);
+  if (st['projekt.pw'] === undefined) throw new Error('Im Projektordner fehlt projekt.pw.');
+  const texte = Object.keys(st).filter(x => !x.startsWith(ANHAENGE + '/') && st[x] !== z.stand[x]);
+  const fotos = Object.keys(st).filter(x => x.startsWith(ANHAENGE + '/') && z.stand[x] === undefined);
+  const weg = Object.keys(z.platte).filter(x => st[x] === undefined);
+  const gelesen = texte.length ? await lw.texteLesen(ordner, texte) : {};
+  const bilder = fotos.length ? await lw.bilderLesen(ordner, fotos.map(x => x.slice(ANHAENGE.length + 1))) : {};
+  let neu = false;
+  for (const x of weg) { delete z.platte[x]; delete z.stand[x]; neu = true; }
+  // nicht lesbar (gerade umbenannt): Stempel nicht merken, beim nächsten Mal noch einmal
+  for (const x of texte) { if (gelesen[x] === undefined) continue; if (z.platte[x] !== gelesen[x]) neu = true; z.platte[x] = gelesen[x]; z.stand[x] = st[x]; }
+  for (const n of Object.keys(bilder)) { z.stand[`${ANHAENGE}/${n}`] = st[`${ANHAENGE}/${n}`]; neu = true; }
+  bilderDazu(bilder);
+  if (neu) z.team = verlaufLesen(z.platte);
+  return neu;
+}
+
+/** Änderungen anderer übernehmen; Konflikte merken (gefragt wird beim Speichern mit Strg+S oder über die Statuszeile) */
+function abgleichAnwenden(): void {
+  const p = z.projekt; if (!p) return;
+  const r = abgleichen(z.alt, p, z.platte);
+  const bekannt = new Set(z.konflikte.map(k => k.datei));
+  z.konflikte = r.konflikte;
+  const neueKonflikte = r.konflikte.filter(k => !bekannt.has(k.datei));
+  if (r.vonPlatte.length || r.umbenannt.length) {
+    // Rückgängig soll die Änderungen anderer nicht zurücknehmen: auch die gemerkten Stände bekommen sie
+    for (const [a, b] of r.umbenannt) verlauf.umschreiben(x => kennungUmbenennen(x, a, b));
+    const ein = Object.fromEntries(r.vonPlatte.map(d => [d, ohneMeta(parse(r.basis[d])) ?? null]));
+    if (r.vonPlatte.length) verlauf.umschreiben(x => ({ ...dateienEinsetzen(x, ein), id: x.id }));
+    z.projekt = r.projekt;
+    for (const [a, b] of r.umbenannt) {
+      if (z.auswahl === a) z.auswahl = b;
+      // auch die Beschreibung („Neues Arbeitspaket 2“) bekommt die neue Nummer
+      for (const e of z.offen) if (e.ziele.includes(a)) { e.ziele = e.ziele.map(x => x === a ? b : x); e.was = e.was.replace(new RegExp(`(\\D)${nummer(a)}(?!\\d)`), `$1${nummer(b)}`); }
+    }
+    for (const d of r.vonPlatte) { const s = schrittDerDatei(d); if (s && s !== z.schritt) z.neu.add(s); }
+    if (r.umbenannt.length) meldung(r.umbenannt.map(([a, b]) => `${a} gab es schon auf einem anderen PC: deins heißt jetzt ${b}.`).join(' '));
+  }
+  z.alt = r.basis;
+  if (neueKonflikte.length) {
+    const k = neueKonflikte[0];
+    meldung(`${nameZuKonto(z.projekt, k.wer)} hat ${dateiName(k.datei, z.projekt!)} auch geändert. Unten rechts auf „Rückfrage“ klicken.`);
+  }
+  if (r.vonPlatte.length || r.umbenannt.length) ruhigZeichnen(); else { statusZeichnen(); kopfZeichnen(); }
+}
+
+/**
+ * Neu zeichnen, aber nicht, während jemand in einem Feld schreibt (Text getippt, noch nicht übernommen): dann erst,
+ * wenn das Feld verlassen wird. Steht der Fokus nur in einem Feld, wird sofort gezeichnet und der Fokus bleibt.
+ */
+let ruhigWartet = false;
+function ruhigZeichnen() {
+  const a = document.activeElement as HTMLInputElement | HTMLTextAreaElement | null;
+  const tippt = a && a.matches('input:not([type=checkbox]):not([type=radio]):not([type=button]), textarea') && a.closest('#arbeitsflaeche, #seiteninhalt') && a.value !== a.defaultValue;
+  if (!tippt) { neuZeichnen(); return; }
+  schrittleisteZeichnen(); statusZeichnen(); kopfZeichnen();
+  if (ruhigWartet) return;
+  ruhigWartet = true;
+  a.addEventListener('focusout', () => { ruhigWartet = false; neuZeichnen(); }, { once: true });
+}
+
+/** Alle 5 Sekunden: Ordner einlesen, Neues übernehmen, Wartendes speichern */
+async function pollen(): Promise<void> {
+  if (!z.projekt || !ordnerModus() || beschaeftigt || dialogOffen()) return;
+  const ordner = (z.ort as { pfad: string }).pfad; const warWeg = !z.verbunden;
+  await exklusiv(async () => {
+    try {
+      const neu = await einlesen(ordner);
+      z.verbunden = true;
+      if (neu) abgleichAnwenden();
+      if (warWeg) meldung('Das Laufwerk ist wieder erreichbar.');
+    } catch { z.verbunden = false; }
+  });
+  if (z.verbunden && z.zaehler !== z.gespeichertBei) await ordnerSpeichern(true);
+  statusZeichnen(); kopfZeichnen();
+}
+
+let autoTimer = 0;
+/** Im Projektordner speichert ProjektWerk kurz nach jeder Änderung von selbst, damit die anderen sie sehen */
+function autoPlanen() {
+  if (!ordnerModus()) return;
+  clearTimeout(autoTimer);
+  autoTimer = window.setTimeout(() => { if (dialogOffen()) { autoPlanen(); return; } void ordnerSpeichern(true); }, 1500);
+}
+
+/**
+ * Speichern im Projektordner: erst einlesen und abgleichen, dann bei Konflikten nachfragen (nicht beim automatischen
+ * Speichern), dann nur geänderte Dateien schreiben und den Verlauf dieses PCs ergänzen. Dateien mit offener Rückfrage
+ * werden nicht geschrieben: So wird nie stillschweigend überschrieben.
+ */
+function ordnerSpeichern(still: boolean): Promise<boolean> {
+  return exklusiv(async () => {
+    if (!z.projekt || !z.ort || z.ort.art !== 'ordner') return false;
+    const ordner = z.ort.pfad; const zaehler = z.zaehler;
+    z.speichert = true; if (!still) statusZeichnen();
+    try {
+      await einlesen(ordner);
+      abgleichAnwenden();
+      if (!still && z.konflikte.length) {
+        let p = z.projekt!; let basis = z.alt; const offen = [...z.konflikte]; const bleiben: Konflikt[] = [];
+        for (let i = 0; i < offen.length; i++) {
+          const k = offen[i]; const name = nameZuKonto(p, k.wer);
+          const a = await konfliktFragen(k, p, name, i + 1, offen.length);
+          if (a === 'spaeter') { bleiben.push(k); continue; }
+          ({ projekt: p, basis } = konfliktLoesen(p, basis, k, a));
+          z.offen.push({ zeit: jetzt(), wer: z.person, was: `${a === 'mein' ? 'eigene Fassung behalten' : `Fassung von ${name} übernommen`}: ${dateiName(k.datei, p)}`, ziele: [zielDerDatei(k.datei)] });
+        }
+        z.projekt = p; z.alt = basis; z.konflikte = bleiben;
+      }
+      const p = z.projekt!;
+      const ausgenommen = new Set(z.konflikte.map(k => k.datei));
+      const plan = schreibplan(p, z.alt, z.person, jetzt());
+      for (const d of ausgenommen) { delete plan.schreiben[d]; if (z.alt[d] === undefined) delete plan.dateien[d]; else plan.dateien[d] = z.alt[d]; }
+      const loeschen = plan.loeschen.filter(d => !ausgenommen.has(d));
+      const schreiben = { ...plan.schreiben }; const n = z.offen.length;
+      const vd = verlaufDatei(heute(), z.person, PC_ID);
+      if (n) schreiben[vd] = verlaufAnhaengen(z.platte[vd], z.offen.slice(0, n));
+      const bilder = neueBilder();
+      if (Object.keys(schreiben).length || loeschen.length || Object.keys(bilder).length) await laufwerk().schreiben(ordner, schreiben, loeschen, bilder);
+      // Geschriebenes ist die neue Basis; die Stempel dazu holt das nächste Einlesen
+      alsGespeichert();
+      z.alt = plan.dateien;
+      for (const [d, t] of Object.entries(schreiben)) { z.platte[d] = t; delete z.stand[d]; }
+      for (const d of loeschen) { delete z.platte[d]; delete z.stand[d]; }
+      z.offen.splice(0, n); z.team = verlaufLesen(z.platte);
+      z.verbunden = true; z.gespeichertBei = zaehler; z.gespeichertUm = uhrzeit(jetzt());
+      z.geaendert = z.zaehler !== zaehler || z.konflikte.length > 0;
+      if (!z.geaendert) lsLoeschen(SPEICHER.notfall);
+      if (!still) {
+        const anzahl = Object.keys(plan.schreiben).length + loeschen.length;
+        meldung((anzahl ? `Gespeichert (${anzahl} ${anzahl === 1 ? 'Datei' : 'Dateien'} geändert).` : 'Gespeichert. Es war nichts zu ändern.')
+          + (z.konflikte.length ? ` ${z.konflikte.length === 1 ? 'Eine Rückfrage wartet' : `${z.konflikte.length} Rückfragen warten`}: Diese Dateien bleiben, wie sie auf dem Laufwerk sind.` : ''));
+      }
+      ruhigZeichnen();
+      return true;
+    } catch (e) {
+      z.verbunden = false;
+      if (z.projekt) lsSchreiben(SPEICHER.notfall, JSON.stringify({ zeit: jetzt(), projekt: z.projekt, ort: z.ort, alt: z.alt }));
+      if (!still) meldung(`Das Laufwerk ist nicht erreichbar (${e instanceof Error ? e.message : String(e)}). Deine Änderungen warten und werden gespeichert, sobald es wieder da ist.`);
+      return false;
+    } finally {
+      z.speichert = false; statusZeichnen(); kopfZeichnen();
+    }
+  });
 }
 
 async function alsPaketSpeichern(): Promise<void> {
@@ -678,6 +934,7 @@ async function oeffnen(): Promise<void> {
       const pfad = await speicher.oeffnenWaehlen(); if (!pfad) return;
       await oeffnenPfad(pfad, false);
     } else {
+      if (testModus()) { await testordnerOeffnen(); return; }
       const r = await speicher.hochladen(); if (!r) return;
       geladen(r.dateien, r.ort, r.bilder);
     }
@@ -690,15 +947,33 @@ async function oeffnenPfad(pfad: string, fragen = true): Promise<void> {
   if (/\.pwvorlage$/i.test(pfad)) { meldung('Vorlagen als Datei (.pwvorlage) kommen mit Etappe 5. Die Vorlage Solarfahrzeug ist eingebaut: Datei › Projektvorlage starten.'); return; }
   try {
     const r = await speicher.dateiLesen(pfad);
-    geladen(r.dateien, r.ort, r.bilder);
+    geladen(r.dateien, r.ort, r.bilder, r.stand);
   } catch (e) { await oeffnenFehler(e); }
 }
 
-function geladen(dateien: Dateien, ort: Ort, bilder: Record<string, Uint8Array>) {
-  const { projekt, warnungen } = dateienZuProjekt(dateien);
+/** Im Browser: Projekt aus einem Testordner öffnen */
+async function testordnerOeffnen(): Promise<void> {
+  const liste = testOrdner();
+  if (!liste.length) { meldung('Im Testordner liegt noch kein Projekt. Lege eins an und speichere es mit Strg+S.'); return; }
+  let wahl = '';
+  const w = await dialog({
+    titel: 'Projekt im Testordner öffnen', abbruch: 'abbrechen', breite: 460,
+    inhalt: `<fieldset class="wahlgruppe"><legend>Projektordner</legend>${radios('toName', liste.map(n => ({ id: n, zeile1: n, zeile2: 'Testordner im Browser: wie ein Tauschordner, den alle Tabs sehen' })), liste[0])}</fieldset>`,
+    knoepfe: [{ wert: 'abbrechen', text: 'Abbrechen' }, { wert: 'oeffnen', text: 'Öffnen', art: 'primaer' }],
+    pruefen: (_w, d) => { wahl = d.querySelector<HTMLInputElement>('input[name="toName"]:checked')?.value || ''; return !!wahl; },
+  });
+  if (w !== 'oeffnen' || !wahl) return;
+  const r = await speicher.ordnerLesen(wahl);
+  geladen(r.dateien, { art: 'ordner', pfad: wahl }, r.bilder, r.stand);
+}
+
+function geladen(dateien: Dateien, ort: Ort, bilder: Record<string, Uint8Array>, stand?: Stand) {
+  const projektDateien = Object.fromEntries(Object.entries(dateien).filter(([k]) => istProjektdatei(k)));
+  const { projekt, warnungen } = dateienZuProjekt(projektDateien);
   // aus einem Paket kommen die Fotos neu in einen Ordner; aus einem Ordner liegen sie schon dort
   bilderSetzen(bilder, ort.art === 'ordner');
-  projektSetzen(projekt, ort, dateien, false);
+  if (ort.art === 'ordner') projektSetzen(projekt, ort, projektDateien, false, dateien, stand ?? {});
+  else projektSetzen(projekt, ort, projektDateien, false);
   if (warnungen.length) void dialog({
     titel: 'Projekt geöffnet, mit Lücken', abbruch: 'ok', breite: 480,
     inhalt: `<p>Einige Dateien im Projektordner waren nicht lesbar und fehlen jetzt:</p><ul class="hliste">${warnungen.map(w => `<li>${esc(w)}</li>`).join('')}</ul><p>Beim nächsten Speichern werden sie nicht überschrieben.</p>`,
@@ -841,7 +1116,7 @@ async function startbild(): Promise<void> {
 
 async function ueberDialog(): Promise<void> {
   const inhalt = `
-    <p><b>ProjektWerk 0.3</b> (Etappe 2: dazu Backlog, Umsetzung mit Sprints und Board, Prüfen). Schülerprojekte nach VDI 2222 und Scrum planen, umsetzen und dokumentieren. Teil der Werk-Familie mit Maßwerk und RoboWerk.</p>
+    <p><b>ProjektWerk 0.4</b> (Etappe 3: dazu Teamarbeit an mehreren PCs im Projektordner). Schülerprojekte nach VDI 2222 und Scrum planen, umsetzen und dokumentieren. Teil der Werk-Familie mit Maßwerk und RoboWerk.</p>
     <p>Freie Software unter der GNU General Public License, Version 3 oder später. Läuft offline, ohne Konto und ohne Cloud.</p>
     <p class="hkopf">Verwendete Bibliotheken</p>
     <div id="biblListe" class="bibl"><p class="leer-text">Wird geladen …</p></div>`;
@@ -877,6 +1152,8 @@ function menusAufbauen() {
   $('#mStart').onclick = () => void startbild();
   $('#mHilfe').onclick = () => hilfeUmschalten();
   $('#mUeber').onclick = () => void ueberDialog();
+  $('#mLaufwerk').onclick = () => void laufwerkTesten(PC_ID, z.person);
+  $('#stKonflikt').onclick = () => void ordnerSpeichern(false);
   $('#stCheck').onclick = () => { z.leisteOffen = true; z.hilfe = false; reiterWaehlen('check'); };
 }
 
@@ -968,6 +1245,8 @@ export async function appStarten(): Promise<void> {
 
   z.person = await anmeldename();
   statusZeichnen();
+  window.setInterval(() => void pollen(), 5000);
+  window.addEventListener('focus', () => void pollen());
 
   void beiDateiVonAussen(pfad => void oeffnenPfad(pfad));
   const datei = await startDatei();

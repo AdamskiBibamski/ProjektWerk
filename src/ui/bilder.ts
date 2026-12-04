@@ -21,6 +21,8 @@ export function bilderSetzen(b: Bilder, alleGespeichert: boolean): void {
   Object.assign(bilder, b);
   if (alleGespeichert) for (const k of Object.keys(b)) gespeichert.add(k);
 }
+/** Fotos, die andere PCs in den Projektordner gelegt haben, dazunehmen */
+export function bilderDazu(b: Bilder): void { for (const [k, v] of Object.entries(b)) { if (!bilder[k]) bilder[k] = v; gespeichert.add(k); } }
 export const alleBilder = (): Bilder => bilder;
 /** Fotos, die noch nicht im Projektordner liegen */
 export function neueBilder(): Bilder { const n: Bilder = {}; for (const [k, v] of Object.entries(bilder)) if (!gespeichert.has(k)) n[k] = v; return n; }
