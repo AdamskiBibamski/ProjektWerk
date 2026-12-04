@@ -12,7 +12,7 @@ export type WerkzeugId =
   | 'funktion' | 'variante' | 'kriterium' | 'wunsch'
   | 'karte' | 'standup' | 'foto' | 'anhang'
   | 'test' | 'review' | 'retro'
-  | 'kapitel' | 'deckblatt' | 'reflexion';
+  | 'kapitel' | 'deckblatt' | 'plan' | 'reflexion' | 'pdf';
 
 export interface Werkzeug { id: WerkzeugId; symbol: SymbolName; name: string; taste?: string; spaeter?: string }
 
@@ -42,9 +42,11 @@ export function werkzeugeImSchritt(s: Schritt, stufe: Stufe, vorgehen: Vorgehen 
       ...(scrum ? [{ id: 'review' as const, symbol: 'vorfuehren' as const, name: begriff('review', stufe)}, { id: 'retro' as const, symbol: 'rueckblick' as const, name: begriff('retro', stufe)}] : []),
     ];
     case 'doku': return [
-      { id: 'kapitel', symbol: 'kapitel', name: 'Kapitel', spaeter: 'Etappe 4' },
-      { id: 'deckblatt', symbol: 'vorlage', name: 'Deckblatt', spaeter: 'Etappe 4' },
-      { id: 'reflexion', symbol: 'reflexion', name: 'Reflexion', spaeter: 'Etappe 4' },
+      { id: 'kapitel', symbol: 'kapitel', name: 'Kapitel an und aus' },
+      { id: 'deckblatt', symbol: 'vorlage', name: 'Deckblatt' },
+      { id: 'plan', symbol: 'foto', name: 'Zeichnung oder Plan hinzufügen' },
+      { id: 'reflexion', symbol: 'reflexion', name: 'Reflexion schreiben', taste: 'R' },
+      { id: 'pdf', symbol: 'speichern', name: 'PDF speichern' },
     ];
   }
 }

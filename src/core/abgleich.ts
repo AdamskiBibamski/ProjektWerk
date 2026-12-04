@@ -142,7 +142,7 @@ export function dateienEinsetzen(p: Projekt, aenderung: Record<string, Obj | nul
 }
 
 /** Nur Projektdateien (keine Fotos, kein Verlauf) */
-export const istProjektdatei = (pfad: string): boolean => pfad === EINSTIEG || /^(anforderungen|loesung|backlog|karten|sprints|tagebuch|tests|pruefen)\/[^/]+\.json$/.test(pfad);
+export const istProjektdatei = (pfad: string): boolean => pfad === EINSTIEG || /^(anforderungen|loesung|backlog|karten|sprints|tagebuch|tests|pruefen|doku|reflexion)\/[^/]+\.json$/.test(pfad);
 
 /**
  * Abgleich: `basis` und `platte` sind Dateitexte (mit Metadaten), `lokal` das Projekt im Speicher.
@@ -267,11 +267,12 @@ export function wertKurz(v: unknown): string {
 }
 
 /** Welchem Schritt gehört eine Datei? (für den Punkt in der Schrittleiste) */
-export function schrittDerDatei(pfad: string): 'auftrag' | 'anforderungen' | 'loesung' | 'umsetzung' | 'pruefen' | null {
+export function schrittDerDatei(pfad: string): 'auftrag' | 'anforderungen' | 'loesung' | 'umsetzung' | 'pruefen' | 'doku' | null {
   if (pfad === EINSTIEG) return 'auftrag';
   if (/^(anforderungen|backlog)\//.test(pfad)) return 'anforderungen';
   if (pfad.startsWith('loesung/')) return 'loesung';
   if (/^(karten|sprints|tagebuch)\//.test(pfad)) return 'umsetzung';
   if (/^(tests|pruefen)\//.test(pfad)) return 'pruefen';
+  if (/^(doku|reflexion)\//.test(pfad)) return 'doku';
   return null;
 }

@@ -4,10 +4,13 @@
  * nach Maßwerk (docs/Konzept.md Abschnitt 3). Etappe 1: ① Auftrag, ② Anforderungen, ③ Lösungsideen, Speichern als
  * Projektordner und Paket, Rückgängig, Projektcheck, Notfall-Sicherung. Etappe 2: Backlog, ④ Umsetzung mit Sprints,
  * Board und Tagebuch, ⑤ Prüfen mit Testplan, Review, Retro und Produktbewertung, Fotos. Etappe 3: Projektordner im
- * Team (einlesen, abgleichen, automatisch speichern, Rückfragen, Verlauf im Team).
+ * Team (einlesen, abgleichen, automatisch speichern, Rückfragen, Verlauf im Team). Etappe 4: ⑥ Dokumentation mit
+ * Vorschau, PDF, Reflexion und Abgabe in den Tauschordner (mit Abgabe-Sperre).
  */
 import { befehlsliste } from './core/befehle';
-import { ampel, ampelText, loesungFestlegbar, pruefen, type Befund } from './core/check';
+import { abgabeGesperrt, ampel, ampelText, loesungFestlegbar, pdfGesperrt, pruefen, type Befund } from './core/check';
+import { abgabeName, pdfName } from './core/doku';
+import { packen } from './core/paket';
 import { einstellungenLesen, FARBSCHEMATA, GROESSEN, type Einstellungen } from './core/einstellungen';
 import { begriff } from './core/begriffe';
 import { bilderImProjekt, nummer, ergebnis, besteVarianten, laufenderSprint, leeresProjekt, tageDazu, varianteVollstaendig, type Projekt } from './core/modell';
@@ -29,6 +32,7 @@ import { auftragZeichnen, personHinzufuegen, terminHinzufuegen } from './ui/auft
 import { backlogNeu, inDenBacklog } from './ui/backlog';
 import { alleBilder, alsGespeichert, bilderDazu, bilderSetzen, neueBilder } from './ui/bilder';
 import { dialog, dialogOffen, frage } from './ui/dialog';
+import { DOKU_TEILE, dokuEigenschaften, dokuPdf, dokuZeichnen, planDazu } from './ui/doku';
 import { Formular } from './ui/formular';
 import { konfliktFragen } from './ui/konflikt';
 import { laufwerkTesten } from './ui/laufwerktest';
@@ -90,7 +94,7 @@ interface Zustand {
   zaehler: number;
   gespeichertBei: number;
 }
-function teileAnfang(): Record<Schritt, string> { return { auftrag: '', anforderungen: 'liste', loesung: 'funktionen', umsetzung: 'board', pruefen: 'testplan', doku: '' }; }
+function teileAnfang(): Record<Schritt, string> { return { auftrag: '', anforderungen: 'liste', loesung: 'funktionen', umsetzung: 'board', pruefen: 'testplan', doku: 'vorschau' }; }
 const z: Zustand = {
   projekt: null, ort: null, alt: {}, geaendert: false, gespeichertUm: '',
   schritt: 'auftrag', leisteOffen: true, reiter: null, hilfe: false,
@@ -240,6 +244,8 @@ function kopfZeichnen() {
   ($('#kSpeichern') as HTMLButtonElement).disabled = !kannSpeichern;
   ($('#mSpeichern') as HTMLButtonElement).disabled = !kannSpeichern;
   ($('#mPaket') as HTMLButtonElement).disabled = !kannSpeichern;
+  ($('#mPdf') as HTMLButtonElement).disabled = !p;
+  ($('#mAbgabe') as HTMLButtonElement).disabled = !p;
   ($('#kRueck') as HTMLButtonElement).disabled = !p || !verlauf.kannRueck();
   ($('#kVor') as HTMLButtonElement).disabled = !p || !verlauf.kannVor();
   document.title = p ? `${z.geaendert ? '● ' : ''}${p.name} – ProjektWerk` : 'ProjektWerk';
@@ -316,6 +322,11 @@ const AKTIONEN: Partial<Record<WerkzeugId, () => void>> = {
   test: () => testEintragen(kontext),
   review: () => kontext.teilWaehlen('review'),
   retro: () => kontext.teilWaehlen('retro'),
+  kapitel: () => { kontext.teilWaehlen('vorschau'); kontext.eigenschaftenZeigen(); },
+  deckblatt: () => kontext.teilWaehlen('ergaenzen'),
+  plan: () => { z.teile.doku = 'ergaenzen'; void planDazu(kontext); },
+  reflexion: () => kontext.teilWaehlen('reflexion'),
+  pdf: () => void pdfSpeichern(),
 };
 
 function flaecheZeichnen() {
@@ -340,8 +351,14 @@ function flaecheZeichnen() {
       if (p.loesung.gewaehlt) b.textContent = 'Lösung ändern …';
       b.disabled = !ok.ok; b.title = ok.ok ? 'Variante festlegen und die Wahl begründen' : ok.grund;
       b.onclick = () => void loesungFestlegenDialog();
-    } else {
-      b.disabled = true; b.title = `${info.hauptaktion}: kommt mit Etappe 4 des Projektplans`;
+    } else if (z.schritt === 'doku') {
+      // mit Vorlage der Lehrkraft geht es um die Abgabe, sonst um das PDF
+      const grund = p.vorlage ? abgabeGesperrt(p, z.befunde) : pdfGesperrt(p, z.befunde);
+      b.textContent = p.vorlage ? (p.doku.abgegeben ? 'Erneut abgeben …' : 'Abgeben …') : 'PDF speichern …';
+      b.title = grund ?? (p.vorlage ? 'Projekt mit Dokumentation als Paket in den Tauschordner abgeben' : 'Dokumentation als PDF speichern');
+      if (grund) b.setAttribute('aria-disabled', 'true');
+      b.classList.toggle('gesperrt', !!grund);
+      b.onclick = () => void (p.vorlage ? abgeben() : pdfSpeichern());
     }
     haupt.appendChild(b);
   }
@@ -363,7 +380,7 @@ function flaecheZeichnen() {
   optionenZeichnen();
 
   const fl = $('#arbeitsflaeche');
-  fl.classList.toggle('mit-blatt', !!p && z.schritt !== 'doku');
+  fl.classList.toggle('mit-blatt', !!p);
   if (!p) {
     fl.onchange = null; fl.onclick = null;
     fl.innerHTML = `<div class="leer"><p class="leer-titel">Noch kein Projekt geöffnet</p><p class="leer-text">Lege ein <span class="schluessel">neues Projekt</span> an oder öffne euer Team-Projekt über <span class="schluessel">Datei</span>.</p><button class="knopf primaer" id="leerNeu">${symbolHtml('plus')}Neues Projekt</button></div>`;
@@ -376,9 +393,7 @@ function flaecheZeichnen() {
     case 'loesung': loesungZeichnen(fl, kontext); break;
     case 'umsetzung': umsetzungZeichnen(fl, kontext); break;
     case 'pruefen': pruefenZeichnen(fl, kontext); break;
-    default:
-      fl.onchange = null; fl.onclick = null;
-      fl.innerHTML = `<div class="leer"><p class="leer-titel">${esc(info.name)}</p><p class="leer-text">${esc(info.inhalt)}</p><p class="leer-text klein">Dieser Schritt kommt mit Etappe 4 des Projektplans.</p></div>`;
+    case 'doku': dokuZeichnen(fl, kontext); break;
   }
 }
 
@@ -403,7 +418,14 @@ function optionenZeichnen() {
     case 'pruefen': text = z.teile.pruefen === 'testplan' ? 'Neuer Test mit T. Eine Zeile anklicken zeigt rechts Datum, Fotos und Messreihe.'
       : z.teile.pruefen === 'produkt' ? 'Bewertet das fertige Produkt. Optimierungsansätze können Arbeitspakete werden.'
       : 'Oben wählt ihr den Sprint. Was ihr ändern wollt, wird mit dem Board-Symbol ein Arbeitspaket.'; break;
-    default: text = 'Die Dokumentation kommt mit Etappe 4 des Projektplans.';
+    case 'doku': {
+      const t = z.teile.doku;
+      const grund = p.vorlage ? abgabeGesperrt(p, z.befunde) : pdfGesperrt(p, z.befunde);
+      text = t === 'reflexion' ? 'Jede und jeder schreibt die eigene Reflexion. Nur die Person selbst kann sie ändern.'
+        : t === 'ergaenzen' ? 'Was nicht schon in den Schritten steht: Deckblatt, Stückliste, Zeichnungen, Programmcode, Bedienungsanleitung.'
+        : grund ? `Noch nicht fertig: ${grund}` : 'So sieht euer PDF aus. Welche Kapitel hineinkommen, wählt ihr rechts unter Eigenschaften.';
+      break;
+    }
   }
   opt.innerHTML = `<span class="ohinweis">${esc(text)}</span>`;
 }
@@ -466,6 +488,7 @@ function reiterInhalt(r: ReiterId, ziel: HTMLElement) {
       if (z.schritt === 'loesung' && z.teile.loesung === 'kasten' && z.variante && varianteEigenschaften(ziel, kontext, z.variante)) return;
       if (z.schritt === 'umsetzung' && z.auswahl && karteEigenschaften(ziel, kontext, z.auswahl)) return;
       if (z.schritt === 'pruefen' && z.teile.pruefen === 'testplan' && z.auswahl && testEigenschaften(ziel, kontext, z.auswahl)) return;
+      if (z.schritt === 'doku') { dokuEigenschaften(ziel, kontext); return; }
       projektEigenschaften(ziel, p);
       return;
     case 'verlauf': verlaufZeichnen(ziel); return;
@@ -543,7 +566,7 @@ function checkZeichnen(ziel: HTMLElement) {
 
 function teilName(t: string): string {
   const p = z.projekt;
-  const n: Record<string, string> = { liste: 'Anforderungsliste', backlog: p ? begriff('backlog', p.stufe) : 'Backlog', board: 'Board', tagebuch: 'Tagebuch' };
+  const n: Record<string, string> = { liste: 'Anforderungsliste', backlog: p ? begriff('backlog', p.stufe) : 'Backlog', board: 'Board', tagebuch: 'Tagebuch', ...Object.fromEntries(DOKU_TEILE) };
   return n[t] ?? TEILE.find(x => x[0] === t)?.[1] ?? (p ? pruefenTeile(p).find(x => x[0] === t)?.[1] : '') ?? t;
 }
 
@@ -579,6 +602,7 @@ function hilfeInhalt(): string {
     <p><b>Morphologischer Kasten:</b> Zeilen sind die Funktionen, in jede Zeile kommen mehrere Ideen. Eine Variante nimmt aus jeder Zeile eine Idee.</p>
     <p><b>Board:</b> Jede Karte ist ein Arbeitspaket. Sie wandert von „Zu tun“ über „In Bearbeitung“ nach „Erledigt“. Ein Sprint ist ein Arbeitsabschnitt von etwa zwei Wochen mit einem Ziel.</p>
     <p><b>Testplan:</b> Jede Anforderung wird mit ihrem Prüfkriterium getestet. Ist-Wert und Beleg zeigen, dass sie erfüllt ist.</p>
+    <p><b>Dokumentation:</b> Was ihr in den Schritten eintragt, ist schon eure Doku. In ⑥ ergänzt ihr Deckblatt, Stückliste, Pläne und Bedienungsanleitung, jede Person schreibt ihre Reflexion. Die Vorschau zeigt genau das PDF.</p>
     <p><b>Bewertungsmatrix:</b> Kriterien mit Gewicht (zusammen 100 %), je Variante 0 bis 4 Punkte. Das Ergebnis zeigt, wie gut eine Variante insgesamt passt. Die Wahl begründet ihr.</p>
     <p class="hkopf">Tasten</p>
     <dl class="htasten">
@@ -903,6 +927,80 @@ async function alsPaketSpeichern(): Promise<void> {
   } catch (e) { await speicherFehler(e); }
 }
 
+/* ───────── ⑥ PDF und Abgabe ───────── */
+const nurName = (pfad: string) => pfad.split(/[\\/]/).pop() || pfad;
+async function gesperrtZeigen(titel: string, grund: string): Promise<void> {
+  const w = await dialog({
+    titel, abbruch: 'ok', breite: 460,
+    inhalt: `<p>${esc(grund)}</p><p>Was noch fehlt, zeigt der Projektcheck rechts.</p>`,
+    knoepfe: [{ wert: 'ok', text: 'Schließen' }, { wert: 'check', text: 'Projektcheck zeigen', art: 'primaer' }],
+  });
+  if (w === 'check') { z.leisteOffen = true; z.hilfe = false; reiterWaehlen('check'); }
+}
+
+async function dokuFehler(titel: string, e: unknown): Promise<void> {
+  await dialog({
+    titel, abbruch: 'ok', breite: 460,
+    inhalt: `<p>Das hat nicht geklappt.</p><p class="leer-text mono">${esc(e instanceof Error ? e.message : String(e))}</p>`,
+    knoepfe: [{ wert: 'ok', text: 'Verstanden', art: 'primaer' }],
+  });
+}
+
+async function pdfSpeichern(): Promise<void> {
+  const p = z.projekt; if (!p) return;
+  const grund = pdfGesperrt(p, z.befunde);
+  if (grund) return gesperrtZeigen('PDF noch gesperrt', grund);
+  try {
+    meldung('Das PDF wird erstellt …');
+    const pdf = await dokuPdf(p);
+    const ziel = await speicher.dateiSpeichernUnter(pdfName(p), pdf, { name: 'PDF', endung: 'pdf' }, z.ort?.art === 'ordner' ? z.ort.pfad : '');
+    if (ziel) meldung(`PDF „${nurName(ziel)}“ gespeichert.`);
+  } catch (e) { await dokuFehler('PDF speichern', e); }
+}
+
+/**
+ * Abgabe (Konzept 5.6): das ganze Projekt als Paket mit `abgabe.json` und der Dokumentation als PDF, vorgeschlagen im
+ * Ordner über dem Projektordner (dem Tauschordner der Klasse). Vorher wird gespeichert.
+ */
+async function abgeben(): Promise<void> {
+  const p0 = z.projekt; if (!p0) return;
+  const grund = abgabeGesperrt(p0, z.befunde);
+  if (grund) return gesperrtZeigen('Abgeben geht noch nicht', grund);
+  const hinweise = z.befunde.length;
+  const w = await dialog({
+    titel: p0.doku.abgegeben ? 'Erneut abgeben' : 'Abgeben', abbruch: 'nein', breite: 480,
+    inhalt: `<p>Ihr gebt <b>${esc(p0.name)}</b> als Paket <span class="mono">${esc(abgabeName(p0))}</span> ab: das ganze Projekt mit Fotos und die Dokumentation als PDF.</p>
+      ${hinweise ? `<p>Der Projektcheck hat noch ${hinweise} ${hinweise === 1 ? 'Hinweis' : 'Hinweise'}. Ihr könnt trotzdem abgeben.</p>` : ''}
+      ${p0.doku.abgegeben ? `<p>Ihr habt schon abgegeben. Die neue Abgabe ersetzt die alte, wenn ihr denselben Namen wählt.</p>` : ''}
+      <p>Wählt im nächsten Fenster den Abgabeordner eurer Lehrkraft.</p>`,
+    knoepfe: [{ wert: 'nein', text: 'Abbrechen' }, { wert: 'ja', text: 'Weiter …', art: 'primaer' }],
+  });
+  if (w !== 'ja') return;
+  if (z.ort && z.ort.art !== 'download' && z.geaendert && !(await speichern())) return;
+  const p = z.projekt!;
+  try {
+    meldung('Die Abgabe wird vorbereitet …');
+    const pdf = await dokuPdf(p);
+    const zeit = jetzt(); const von = nameZuKonto(p, z.person);
+    const q: Projekt = structuredClone(p); q.doku.abgegeben = { zeit, von, datei: abgabeName(p) };
+    const f = z.befunde.filter(b => b.art === 'fehler').length;
+    const info = {
+      format: 'projektwerk-abgabe', version: 1, zeit, von, projekt: p.name, kennung: p.id,
+      vorlage: p.vorlage?.id ?? null, team: p.team.map(m => ({ name: m.name, klasse: m.klasse })),
+      projektcheck: { fehler: f, hinweise: z.befunde.length - f },
+    };
+    const daten = packen(schreibplan(q, {}, z.person, zeit).dateien, fotosImProjekt(), {
+      'abgabe.json': new TextEncoder().encode(JSON.stringify(info, null, 2) + '\n'),
+      'Dokumentation.pdf': pdf,
+    });
+    const ordner = z.ort && (z.ort.art === 'ordner' || z.ort.art === 'paket') ? speicher.elternVon(z.ort.pfad) : '';
+    const ziel = await speicher.dateiSpeichernUnter(abgabeName(p), daten, { name: 'ProjektWerk-Abgabe', endung: 'pwz' }, ordner);
+    if (!ziel) return;
+    aendern('Abgegeben', x => { x.doku.abgegeben = { zeit, von, datei: nurName(ziel) }; });
+    meldung(`Abgegeben als „${nurName(ziel)}“.`);
+  } catch (e) { await dokuFehler('Abgeben', e); }
+}
+
 /** Fotos, auf die das Projekt verweist (für Pakete; im Ordner bleiben auch alte Fotos liegen) */
 function fotosImProjekt() {
   const alle = alleBilder(); const b: Record<string, Uint8Array> = {};
@@ -1116,7 +1214,7 @@ async function startbild(): Promise<void> {
 
 async function ueberDialog(): Promise<void> {
   const inhalt = `
-    <p><b>ProjektWerk 0.4</b> (Etappe 3: dazu Teamarbeit an mehreren PCs im Projektordner). Schülerprojekte nach VDI 2222 und Scrum planen, umsetzen und dokumentieren. Teil der Werk-Familie mit Maßwerk und RoboWerk.</p>
+    <p><b>ProjektWerk 0.5</b> (Etappe 4: dazu Dokumentation als PDF, Reflexion und Abgabe). Schülerprojekte nach VDI 2222 und Scrum planen, umsetzen und dokumentieren. Teil der Werk-Familie mit Maßwerk und RoboWerk.</p>
     <p>Freie Software unter der GNU General Public License, Version 3 oder später. Läuft offline, ohne Konto und ohne Cloud.</p>
     <p class="hkopf">Verwendete Bibliotheken</p>
     <div id="biblListe" class="bibl"><p class="leer-text">Wird geladen …</p></div>`;
@@ -1146,6 +1244,8 @@ function menusAufbauen() {
   $('#mVorlage').onclick = () => void vorlageDialog();
   $('#mSpeichern').onclick = () => void speichern();
   $('#mPaket').onclick = () => void alsPaketSpeichern();
+  $('#mPdf').onclick = () => void pdfSpeichern();
+  $('#mAbgabe').onclick = () => void abgeben();
   $('#kSpeichern').onclick = () => void speichern();
   $('#kRueck').onclick = rueckgaengig;
   $('#kVor').onclick = wiederholen;

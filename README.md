@@ -5,7 +5,7 @@ Werkzeug zur Verwaltung und Dokumentation von Schülerprojekten nach **VDI 2222*
 - Konzept, Featureset und Projektplan: [`docs/Konzept.md`](docs/Konzept.md)
 - Bezug zum Bildungsplan NIT: [`docs/Bildungsplan_NIT.md`](docs/Bildungsplan_NIT.md)
 
-## Stand: Etappe 3
+## Stand: Etappe 4
 
 - **① Auftrag:** Steckbrief, „Ist das machbar?“, Team mit Rollen, Aufgaben und Stärken, Teamvertrag, Termine, Sprintlänge
 - **② Anforderungen:** Anforderungsliste mit Fest- und Wunschforderung, Wert, Einheit, Prüfkriterium, Quelle, Änderungsvermerk
@@ -20,7 +20,7 @@ Werkzeug zur Verwaltung und Dokumentation von Schülerprojekten nach **VDI 2222*
 - Fotos werden beim Einfügen verkleinert (1600 px, JPEG) und liegen in `anhaenge/`
 - **Team an mehreren PCs** (Etappe 3): Projektordner im Tauschordner, alle 5 s eingelesen, automatisch gespeichert; Änderungen anderer werden Feld für Feld zusammengeführt, nur bei echtem Widerspruch kommt eine Rückfrage. Ohne Laufwerk wird weitergearbeitet („nicht verbunden · N Änderungen warten“). Verlauf im Team und je Arbeitspaket, „wer arbeitet mit“ in der Statuszeile. Menü › „Laufwerk testen …“ prüft einen Tauschordner
 
-Schritt ⑥ Dokumentation kommt mit Etappe 4.
+- **⑥ Dokumentation** (Etappe 4): Vorschau Seite für Seite, genau wie das PDF (Deckblatt, Inhalt, Kapitel nach Vorgehen, Fußzeile); Kapitel an und aus, Pflichtkapitel aus der Vorlage; Ergänzen von Deckblatt, Stückliste mit Kosten, Zeichnungen und Plänen, Programmcode und Bedienungsanleitung; Reflexion je Person (Produkt und Prozess, nur die Person selbst ändert sie). Datei › „Dokumentation als PDF …“ und „Abgeben …“ (Paket mit `abgabe.json` und PDF in den Tauschordner), Abgabe-Sperre der Vorlage. Das PDF entsteht offline mit jsPDF, IBM Plex ist eingebettet
 
 ## Entwickeln
 

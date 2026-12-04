@@ -55,6 +55,7 @@ export const GESPERRT = 'Aus der Vorlage eurer Lehrkraft: nur sie ändert das.';
 const TEIL_SYMBOL: Record<string, SymbolName> = {
   liste: 'anforderungen', backlog: 'backlog', funktionen: 'funktion', kasten: 'kasten', bewertung: 'bewertung',
   board: 'umsetzung', tagebuch: 'tagebuch', testplan: 'pruefen', review: 'vorfuehren', retro: 'rueckblick', produkt: 'produkt',
+  vorschau: 'doku', ergaenzen: 'kapitel', reflexion: 'reflexion',
 };
 
 /** Teilreiter oben auf der Fläche: Symbol und Name, der aktive mit Petrol-Strich */

@@ -100,6 +100,24 @@
         },
         {
           "path": "**/projektwerk-laufwerktest/*"
+        },
+        {
+          "path": "**/doku"
+        },
+        {
+          "path": "**/doku/*"
+        },
+        {
+          "path": "**/reflexion"
+        },
+        {
+          "path": "**/reflexion/*"
+        },
+        {
+          "path": "**/*.pdf"
+        },
+        {
+          "path": "**/*.pdf.*.tmp"
         }
       ]
     }

@@ -7,6 +7,7 @@
  *   loesung/funktionen.json, morph.json, bewertung.json
  *   backlog/B-001.json, karten/K-001.json, sprints/S-1.json, tagebuch/2026-12-07_P-01.json
  *   tests/T-A-001.json, pruefen/produkt.json, anhaenge/<Prüfsumme>.jpg (Fotos, Binärdateien)
+ *   doku/doku.json (Kapitel, Deckblatt, Stückliste, Pläne, Code, Bedienungsanleitung), reflexion/P-01.json (je Person)
  *
  * Jede Datei trägt `fassung` (zählt bei jeder Änderung hoch), `geaendertVon` (Windows-Anmeldename) und `geaendertAm`.
  * Beim Speichern wird nur geschrieben, was sich geändert hat (`schreibplan`). Rein und ohne Oberfläche, damit testbar;
@@ -14,16 +15,16 @@
  */
 import { STUFEN, VORGEHEN, type Stufe, type Vorgehen } from './schritte';
 import {
-  DATEIFORMAT, leereLoesung, leererSteckbrief,
+  DATEIFORMAT, leereDoku, leereLoesung, leererSteckbrief,
   leereKarte, leererSprint, leereProduktbewertung, PRODUKTKRITERIEN,
   type Anforderung, type BacklogEintrag, type Einhaltung, type Ergebnis, type Haken, type Karte, type Kriterium, type Machbar,
   type Notiz, type Person, type Produktbewertung, type Projekt, type Sprint, type Steckbrief, type Tagebuch, type Termin,
-  type TerminArt, type Test, type Variante,
+  type TerminArt, type Test, type Variante, type Doku, type PlanArt, type Reflexion,
 } from './modell';
 
 export const EINSTIEG = 'projekt.pw';
 /** Unterordner, die ProjektWerk verwaltet (nur hier wird beim Speichern auch gelöscht) */
-export const UNTERORDNER = ['anforderungen', 'loesung', 'backlog', 'karten', 'sprints', 'tagebuch', 'tests', 'pruefen'] as const;
+export const UNTERORDNER = ['anforderungen', 'loesung', 'backlog', 'karten', 'sprints', 'tagebuch', 'tests', 'pruefen', 'doku', 'reflexion'] as const;
 /** Ordner der Fotos; Fotos werden nie gelöscht, nur dazugeschrieben */
 export const ANHAENGE = 'anhaenge';
 const META = ['fassung', 'geaendertVon', 'geaendertAm'] as const;
@@ -63,6 +64,8 @@ export function projektZuInhalten(p: Projekt): Record<string, Record<string, unk
   for (const t of p.tests) d[`tests/${sicherDateiname(t.id)}.json`] = { ...t };
   const pr = p.produkt;
   if (Object.keys(pr.punkte).length || Object.keys(pr.text).length || pr.ideen.length) d['pruefen/produkt.json'] = { ...pr };
+  if (stabil(p.doku) !== stabil(leereDoku())) d['doku/doku.json'] = { ...p.doku };
+  for (const r of p.reflexionen) if (r.produkt || r.prozess) d[`reflexion/${sicherDateiname(r.person)}.json`] = { ...r };
   return d;
 }
 
@@ -200,6 +203,21 @@ export function dateienZuProjekt(d: Dateien): Gelesen {
   }
   produkt.ideen = notizen(pr.ideen);
 
+  const dk = json('doku/doku.json') || {};
+  const PLANARTEN: readonly PlanArt[] = ['zeichnung', 'schaltplan', 'datenblatt', 'sonstiges'];
+  const ab = obj(dk.abgegeben);
+  const doku: Doku = {
+    ...leereDoku(),
+    kapitel: Object.fromEntries(Object.entries(obj(dk.kapitel)).filter(([, v]) => typeof v === 'boolean').map(([k, v]) => [k.slice(0, 40), v as boolean])),
+    untertitel: s(dk.untertitel, 200), schule: s(dk.schule, 200), lehrkraft: s(dk.lehrkraft, 120), titelbild: /^[0-9a-f]{8,64}\.jpg$/.test(s(dk.titelbild, 80)) ? s(dk.titelbild, 80) : '',
+    stueckliste: liste(dk.stueckliste).map(obj).filter(t => s(t.id)).map(t => ({ id: s(t.id, 40), benennung: s(t.benennung, 200), anzahl: s(t.anzahl, 20), material: s(t.material, 120), quelle: s(t.quelle, 120), kosten: s(t.kosten, 20) })),
+    plaene: liste(dk.plaene).map(obj).filter(x => s(x.id)).map(x => ({ id: s(x.id, 40), titel: s(x.titel, 200), art: eins(x.art, PLANARTEN, 'zeichnung'), foto: /^[0-9a-f]{8,64}\.jpg$/.test(s(x.foto, 80)) ? s(x.foto, 80) : '' })),
+    code: s(dk.code, 60000), bedienung: s(dk.bedienung, 20000),
+    abgegeben: s(ab.zeit) ? { zeit: s(ab.zeit, 40), von: s(ab.von, 80), datei: s(ab.datei, 200) } : null,
+  };
+  const reflexionen: Reflexion[] = imOrdner('reflexion').map(p => json(p)).filter((o): o is Record<string, unknown> => !!o && !!s(o.person))
+    .map(o => ({ person: s(o.person, 40), produkt: s(o.produkt, 5000), prozess: s(o.prozess, 5000) }));
+
   const vorlage = obj(kopf.vorlage);
   const projekt: Projekt = {
     id: s(kopf.id, 40) || 'ohne-id',
@@ -216,7 +234,10 @@ export function dateienZuProjekt(d: Dateien): Gelesen {
     vorlage: s(vorlage.id) ? {
       id: s(vorlage.id, 40), name: s(vorlage.name, 120), auftrag: s(vorlage.auftrag),
       phasen: liste(vorlage.phasen).map(obj).map(ph => ({ name: s(ph.name, 80), wochen: n(ph.wochen, 1) })).filter(ph => ph.name),
+      ...(Array.isArray(vorlage.pflichtkapitel) ? { pflichtkapitel: liste(vorlage.pflichtkapitel).map(x => s(x, 40)).filter(Boolean) } : {}),
+      ...(vorlage.abgabeSperre === true ? { abgabeSperre: true } : {}),
     } : null,
+    doku, reflexionen,
   };
   return { projekt, warnungen };
 }

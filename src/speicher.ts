@@ -86,6 +86,27 @@ export async function paketZielWaehlen(name: string): Promise<string | null> {
   return p || null;
 }
 
+/**
+ * Datei (PDF oder Abgabe-Paket) speichern: in der App über den Speichern-Dialog, im Browser als Download.
+ * `ordner` schlägt den Ort vor (zum Beispiel den Tauschordner über dem Projektordner). Ergebnis: Pfad oder Dateiname,
+ * null bei Abbruch.
+ */
+export async function dateiSpeichernUnter(name: string, daten: Uint8Array, art: { name: string; endung: string }, ordner = ''): Promise<string | null> {
+  if (!isTauri()) {
+    const blob = new Blob([daten as BlobPart], { type: art.endung === 'pdf' ? 'application/pdf' : 'application/zip' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    return name;
+  }
+  const { save } = await dlg();
+  const ziel = await save({ title: `${art.name} speichern`, defaultPath: ordner ? verbinden(ordner, name) : name, filters: [{ name: art.name, extensions: [art.endung] }] });
+  if (!ziel) return null;
+  await sicherSchreiben(ziel, daten);
+  return ziel;
+}
+/** Ordner über dem Projektordner (dort liegt meist der Tauschordner der Klasse) */
+export const elternVon = (pfad: string): string => elternOrdner(pfad);
+
 /* ───────── Browser (Entwicklung) ───────── */
 
 export function herunterladen(name: string, dateien: Dateien, bilder: Bilder = {}): void {

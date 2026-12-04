@@ -490,9 +490,12 @@ Jede Etappe endet wie in Maßwerk mit einer lauffähigen Windows-EXE (GitHub-Lau
 
 ### Etappe 4 · Dokumentation und Abgabe (M)
 
-- [ ] ⑥ PDF der Projektdokumentation mit allen Kapiteln, Vorschau
-- [ ] Reflexion je Person
-- [ ] Abgabe in den Tauschordner, Abgabe-Sperre
+- [x] ⑥ PDF der Projektdokumentation mit allen Kapiteln (Deckblatt, Inhalt mit Seitenzahlen, Kapitel nach Vorgehen, Fußzeile „Seite n von N“), offline mit jsPDF und eingebettetem IBM Plex; die Vorschau zeigt Seite für Seite genau das PDF (ein Seitensatz für beide)
+- [x] Kapitel an und aus (rechts unter Eigenschaften), Pflichtkapitel aus der Vorlage; leere Pflichtkapitel stehen mit „fehlt noch“ in der Doku und als Hinweis im Projektcheck
+- [x] Ergänzen nach BP 2.2 (11): Deckblatt (Untertitel, Schule, Lehrkraft, Foto), Stückliste mit Kosten und Summe, Zeichnungen, Schaltpläne und Datenblätter als Foto, Programmcode (ab Fortgeschritten), Bedienungsanleitung
+- [x] Reflexion je Person, getrennt nach Produkt und Prozess; ändern kann sie nur die Person am eigenen Anmeldenamen (ohne Anmeldenamen im Team: jede und jeder); Hinweis im Projektcheck, sobald Tests Ergebnisse haben oder die Abgabe in zwei Wochen ist
+- [x] Abgabe als Paket `Klasse_Projekt.pwz` mit `abgabe.json` (Zeit, wer, Team, Stand des Projektchecks) und `Dokumentation.pdf`, vorgeschlagen im Ordner über dem Projektordner (Tauschordner); vorher wird gespeichert, danach steht „Abgegeben am …“ in ⑥
+- [x] Abgabe-Sperre der Vorlage: PDF und Abgabe erst ohne Fehler im Projektcheck; Abgabe außerdem erst, wenn kein Pflichtkapitel leer ist. Die Hauptaktion sagt, warum, und führt zum Projektcheck
 - **Test:** erste echte Projektdokumentation einer Gruppe
 
 ### Etappe 5 · Lehrkraft (M)

@@ -54,7 +54,8 @@ function solarfahrzeug(name: string, beginn: string): Projekt {
     { name: 'Planen', wochen: 1 }, { name: 'Konzipieren', wochen: 2 },
     { name: 'Entwerfen und Bauen', wochen: 4 }, { name: 'Ausarbeiten und Wettfahrt', wochen: 1 },
   ];
-  p.vorlage = { id: v.id, name: v.name, auftrag: v.auftrag, phasen };
+  // Pflichtkapitel nach Konzept 5.11
+  p.vorlage = { id: v.id, name: v.name, auftrag: v.auftrag, phasen, pflichtkapitel: ['anforderungen', 'loesung', 'fotos', 'tests', 'bedienung', 'reflexion'], abgabeSperre: true };
   p.sprintlaenge = 'fest';
   p.steckbrief.thema = 'Solarfahrzeug';
   p.termine = termineAus(beginn, phasen, [
@@ -100,7 +101,7 @@ function windkraftanlage(name: string, beginn: string): Projekt {
     { name: 'Planen', wochen: 1 }, { name: 'Konzipieren', wochen: 2 },
     { name: 'Entwerfen, Bauen, Messen', wochen: 6 }, { name: 'Ausarbeiten und Präsentieren', wochen: 1 },
   ];
-  p.vorlage = { id: v.id, name: v.name, auftrag: v.auftrag, phasen };
+  p.vorlage = { id: v.id, name: v.name, auftrag: v.auftrag, phasen, pflichtkapitel: ['auftrag', 'anforderungen', 'loesung', 'umsetzung', 'tagebuch', 'stueckliste', 'tests', 'produkt', 'bedienung', 'fotos', 'reflexion'], abgabeSperre: true };
   p.sprintlaenge = 'fest';
   p.steckbrief.thema = 'Windkraftanlage';
   p.termine = termineAus(beginn, phasen, [

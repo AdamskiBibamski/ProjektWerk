@@ -10,8 +10,10 @@ export type Bilder = Record<string, Uint8Array>;
 /** Erlaubter Name eines Fotos: Prüfsumme und .jpg */
 export const bildnameOk = (n: string): boolean => /^[0-9a-f]{8,64}\.jpg$/.test(n);
 
-export function packen(d: Dateien, bilder: Bilder = {}): Uint8Array {
+/** `extra`: weitere Dateien (Abgabe: abgabe.json, Dokumentation als PDF) */
+export function packen(d: Dateien, bilder: Bilder = {}, extra: Record<string, Uint8Array> = {}): Uint8Array {
   const z: Record<string, Uint8Array | [Uint8Array, { level: 0 }]> = {};
+  for (const [pfad, inhalt] of Object.entries(extra)) z[pfad] = inhalt;
   for (const [pfad, inhalt] of Object.entries(d)) z[pfad] = strToU8(inhalt);
   // JPEG ist schon gepackt: nur ablegen
   for (const [name, daten] of Object.entries(bilder)) if (bildnameOk(name)) z[`${ANHAENGE}/${name}`] = [daten, { level: 0 }];

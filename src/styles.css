@@ -530,7 +530,7 @@ button.befund:hover { border-color: var(--border2); }
 .ktitel { font-size: var(--fs-2); line-height: 1.4; overflow-wrap: anywhere; }
 .knr { color: var(--text3); font-size: var(--fs-1); margin-right: 6px; }
 .kfuss { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 20px; }
-.kmarke { display: inline-flex; align-items: center; gap: 3px; font: 500 var(--fs-1) var(--mono); color: var(--text3); }
+.kmarke { font-family: var(--sans); display: inline-flex; align-items: center; gap: 3px; font: 500 var(--fs-1) var(--mono); color: var(--text3); }
 .kmarke.groesse { border: 1px solid var(--border2); border-radius: var(--radius-sm); padding: 0 4px; }
 .kopfchen { width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center; background: var(--accent-bg); color: var(--accent-text); border: 1px solid var(--accent-border); font: 600 10px var(--sans); margin-left: -4px; }
 .kneu { align-self: flex-start; color: var(--text3); }
@@ -661,3 +661,67 @@ body.wenig-bewegung *, body.wenig-bewegung *::before, body.wenig-bewegung *::aft
 /* Laufwerktest */
 .testausgabe { margin-top: 10px; height: 260px; overflow: auto; padding: 10px 12px; background: var(--bg); border: 1px solid var(--border);
   border-radius: var(--radius-md); font: var(--fs-2)/1.55 var(--mono); color: var(--text2); white-space: pre-wrap; }
+
+/* ───────── ⑥ Dokumentation ───────── */
+.hinweisbox, .okbox { display: flex; align-items: flex-start; gap: 9px; padding: 9px 12px; border-radius: var(--radius-md); font-size: var(--fs-2); line-height: 1.45; }
+.hinweisbox { background: var(--hinweis-bg); border: 1px solid var(--hinweis); color: var(--text); }
+.hinweisbox svg { color: var(--hinweis-text); flex: none; margin-top: 2px; }
+.okbox { background: var(--ok-bg); border: 1px solid var(--ok-border); color: var(--text); }
+.okbox svg { color: var(--ok-text); flex: none; margin-top: 2px; }
+.knopf.primaer.gesperrt { opacity: .55; }
+
+/* Vorschau: Seiten wie Papier auf dem Tisch, genau die Seiten des PDFs */
+.vorschau { display: flex; flex-direction: column; align-items: center; gap: 22px; padding: 4px 0 24px; }
+.vorschau-kopf { align-self: stretch; font-size: var(--fs-1); color: var(--text3); }
+.dokuseite-huelle { position: relative; width: min(100%, 760px); scroll-margin-top: 12px; }
+.dokuseite { display: block; width: 100%; height: auto; aspect-ratio: 210 / 297; background: #fff;
+  box-shadow: 0 1px 2px rgba(0,0,0,.18), 0 6px 18px rgba(0,0,0,.14); border-radius: 1px; }
+.seitennr { position: absolute; left: -38px; top: 0; width: 28px; text-align: right; font-family: var(--mono); font-size: var(--fs-1); color: var(--text3); }
+@media (max-width: 900px) { .seitennr { left: auto; right: 6px; top: 6px; background: var(--surf); padding: 0 4px; width: auto; } }
+
+/* Kapitel an und aus (Eigenschaften) */
+.kapitelliste { list-style: none; display: flex; flex-direction: column; border-top: 1px solid var(--border); }
+.kapitelliste li { display: flex; align-items: flex-start; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--border); }
+.kapitelliste li.aus .kapitel-an b { color: var(--text3); font-weight: 500; }
+.kapitel-an { display: flex; align-items: flex-start; gap: 8px; flex: 1; min-width: 0; cursor: pointer; }
+.eigenschaften .kapitel-an input[type=checkbox] { width: 15px; height: 15px; min-height: 0; padding: 0; margin: 1px 0 0; border: 0; background: none; accent-color: var(--accent); flex: none; }
+.kapitel-an input:disabled { cursor: default; }
+.kapitel-an > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.kapitel-an b { font-weight: 600; font-size: var(--fs-2); }
+.kapitel-an small { font-size: var(--fs-1); color: var(--text3); line-height: 1.35; }
+.kapitel-rechts { display: flex; align-items: center; gap: 4px; flex: none; }
+.kapitel-rechts .still { height: 22px; padding: 0 6px; font-family: var(--mono); font-size: var(--fs-1); }
+.kmarke { font-family: var(--sans); display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  font-size: var(--fs-1); font-weight: 600; color: var(--text3); white-space: nowrap; }
+.kmarke.pflicht { color: var(--accent-text); border-color: var(--accent-border); background: var(--accent-bg); }
+.kmarke.fehlt { color: var(--hinweis-text); border-color: var(--hinweis); background: var(--hinweis-bg); }
+
+/* Ergänzen: Deckblatt, Stückliste, Pläne, Code */
+.titelbilder { display: flex; flex-wrap: wrap; gap: 8px; }
+.titelbild { width: 96px; height: 72px; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surf2);
+  overflow: hidden; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; color: var(--text3); font-size: var(--fs-1); }
+.titelbild img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.titelbild:hover { border-color: var(--border2); }
+.titelbild[aria-pressed="true"] { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+.stueckliste th.nr, .stueckliste td.nr { width: 46px; color: var(--text3); font-family: var(--mono); font-size: var(--fs-1); }
+.stueckliste td.nr { padding-top: 9px; }
+.stueckliste .schmal { width: 80px; }
+.stueckliste th.kosten, .stueckliste td.kosten { width: 112px; }
+.stueckliste th.rechts { text-align: right; padding-right: 13px; }
+.stueckliste td.kosten.text { text-align: right; padding-right: 13px; padding-left: 4px; }
+.blatt input.rechts { text-align: right; font-family: var(--mono); }
+.blatt input.mitte { text-align: center; }
+.stueckliste tfoot td { border-bottom: 0; }
+.plaene { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.plan { display: flex; flex-direction: column; gap: 8px; padding: 8px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surf2); }
+.plan figure { position: relative; margin: 0; aspect-ratio: 4 / 3; background: var(--surf3); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.plan img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
+.plan figcaption { position: absolute; top: 4px; right: 4px; display: flex; gap: 2px; background: var(--surf); border-radius: var(--radius-sm); }
+.plan-felder { display: grid; grid-template-columns: 1fr 120px; gap: 8px; }
+.blatt textarea.code { font-family: var(--mono); font-size: var(--fs-1); line-height: 1.5; tab-size: 2; white-space: pre; overflow-x: auto; max-height: 420px; }
+
+/* Reflexion */
+.reflexion h2 { display: flex; align-items: center; gap: 8px; }
+.reflexion .konto { font-size: var(--fs-1); font-weight: 400; color: var(--text3); }
+.reflexion .schloss { display: inline-flex; color: var(--text3); }
+.reflexion.fremd { background: var(--surf2); }

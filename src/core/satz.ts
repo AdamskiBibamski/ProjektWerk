@@ -1,0 +1,273 @@
+/**
+ * Seitensatz für die Projektdokumentation (Konzept 5.6): Text, Tabellen, Bilder und Diagramme werden auf A4-Seiten
+ * verteilt. Ergebnis ist eine Liste von Zeichenbefehlen je Seite in Millimetern. Daraus zeichnet `ui/pdf.ts` das PDF
+ * und die Vorschau zeigt dieselben Seiten als SVG. So sieht die Vorschau Seite für Seite aus wie das PDF.
+ * Die Breite von Text misst eine Funktion von außen (im Programm jsPDF mit IBM Plex). Rein, damit testbar.
+ */
+
+export type Schrift = 'sans' | 'fett' | 'kursiv' | 'mono';
+export type Ausrichtung = 'l' | 'm' | 'r';
+
+export type Op =
+  | { t: 'text'; x: number; y: number; s: number; f: Schrift; text: string; farbe: string; a: Ausrichtung }
+  | { t: 'linie'; x1: number; y1: number; x2: number; y2: number; b: number; farbe: string }
+  | { t: 'flaeche'; x: number; y: number; w: number; h: number; farbe: string }
+  | { t: 'bild'; name: string; x: number; y: number; w: number; h: number };
+
+export interface Seite { ops: Op[] }
+
+/** Breite eines Texts in mm bei Schriftgröße `s` (pt) */
+export type Messen = (text: string, f: Schrift, s: number) => number;
+export interface Mass { b: number; h: number }
+
+export const A4 = { b: 210, h: 297 };
+export const RAND = { l: 22, r: 20, o: 20, u: 24 };
+export const FARBE = { text: '#1a1d21', grau: '#5d6175', hell: '#8a8f9c', linie: '#c9ced6', kopf: '#eef0f5', akzent: '#1f8288', fehlt: '#b7791f' };
+const PT = 0.3528;
+
+export interface Spalte { titel: string; b: number; a?: Ausrichtung; f?: Schrift }
+export type Zelle = string | { text: string; f?: Schrift; farbe?: string };
+
+export class Satz {
+  seiten: Seite[] = [];
+  y = RAND.o;
+  readonly links = RAND.l;
+  readonly breite = A4.b - RAND.l - RAND.r;
+  readonly unten = A4.h - RAND.u;
+  constructor(private readonly messen: Messen) { this.neueSeite(); }
+
+  get seite(): Seite { return this.seiten[this.seiten.length - 1]; }
+  get seitenNr(): number { return this.seiten.length; }
+  op(o: Op): void { this.seite.ops.push(o); }
+
+  neueSeite(): void { this.seiten.push({ ops: [] }); this.y = RAND.o; }
+  /** passt `h` mm noch auf die Seite? Sonst neue Seite */
+  platz(h: number): void { if (this.y + h > this.unten && this.y > RAND.o + 0.1) this.neueSeite(); }
+  abstand(mm: number): void { this.y += mm; }
+
+  zeilenhoehe = (s: number) => s * PT * 1.38;
+  m = (t: string, f: Schrift, s: number) => this.messen(t, f, s);
+
+  /** Text in Zeilen umbrechen; Absätze bleiben, zu lange Wörter werden geteilt */
+  umbrechen(text: string, breite: number, f: Schrift, s: number): string[] {
+    const out: string[] = [];
+    for (const absatz of text.replace(/\r/g, '').replace(/\t/g, '    ').split('\n')) {
+      if (f === 'mono') { out.push(...this.hart(absatz, breite, f, s)); continue; }
+      if (!absatz.trim()) { out.push(''); continue; }
+      let zeile = '';
+      for (let w of absatz.trim().split(/ +/)) {
+        const probe = zeile ? `${zeile} ${w}` : w;
+        if (this.m(probe, f, s) <= breite) { zeile = probe; continue; }
+        if (zeile) out.push(zeile);
+        zeile = '';
+        if (this.m(w, f, s) > breite) { const teile = this.hart(w, breite, f, s); w = teile.pop() ?? ''; out.push(...teile); }
+        zeile = w;
+      }
+      out.push(zeile);
+    }
+    return out;
+  }
+  /** zeichenweise umbrechen (Programmcode, sehr lange Wörter) */
+  private hart(t: string, breite: number, f: Schrift, s: number): string[] {
+    const out: string[] = [];
+    while (this.m(t, f, s) > breite && t.length > 1) {
+      let lo = 1, hi = t.length - 1;
+      while (lo < hi) { const mid = Math.ceil((lo + hi) / 2); if (this.m(t.slice(0, mid), f, s) <= breite) lo = mid; else hi = mid - 1; }
+      out.push(t.slice(0, lo)); t = t.slice(lo);
+    }
+    out.push(t);
+    return out;
+  }
+
+  /** Grundlinie der ersten Zeile, wenn die Zeile bei `oben` beginnt */
+  grundlinie = (oben: number, s: number) => oben + (this.zeilenhoehe(s) - s * PT) / 2 + s * PT * 0.8;
+
+  /** Absatz mit Umbruch über Seiten */
+  text(t: string, o: { s?: number; f?: Schrift; farbe?: string; einzug?: number; nach?: number; a?: Ausrichtung } = {}): void {
+    const s = o.s ?? 10, f = o.f ?? 'sans', einzug = o.einzug ?? 0, lh = this.zeilenhoehe(s);
+    const zeilen = this.umbrechen(t, this.breite - einzug, f, s);
+    for (const z of zeilen) {
+      this.platz(lh);
+      if (z) {
+        const x = o.a === 'm' ? this.links + einzug + (this.breite - einzug) / 2 : o.a === 'r' ? this.links + this.breite : this.links + einzug;
+        this.op({ t: 'text', x, y: this.grundlinie(this.y, s), s, f, text: z, farbe: o.farbe ?? FARBE.text, a: o.a ?? 'l' });
+      }
+      this.y += lh;
+    }
+    this.y += o.nach ?? 2;
+  }
+
+  /** Aufzählung mit Punkt */
+  punkte(liste: readonly string[], o: { s?: number } = {}): void {
+    const s = o.s ?? 10, lh = this.zeilenhoehe(s), ein = 5;
+    for (const e of liste) {
+      const zeilen = this.umbrechen(e, this.breite - ein, 'sans', s);
+      zeilen.forEach((z, i) => {
+        this.platz(lh);
+        if (i === 0) this.op({ t: 'text', x: this.links + 1, y: this.grundlinie(this.y, s), s, f: 'sans', text: '•', farbe: FARBE.akzent, a: 'l' });
+        this.op({ t: 'text', x: this.links + ein, y: this.grundlinie(this.y, s), s, f: 'sans', text: z, farbe: FARBE.text, a: 'l' });
+        this.y += lh;
+      });
+    }
+    this.y += 2;
+  }
+
+  /** Überschrift; bleibt mit dem Folgenden zusammen (nie allein unten auf der Seite) */
+  ueberschrift(t: string, ebene: 1 | 2 | 3): void {
+    const s = ebene === 1 ? 17 : ebene === 2 ? 12.5 : 10.5;
+    const vor = ebene === 1 ? 0 : ebene === 2 ? 5 : 3;
+    if (this.y > RAND.o + 0.1) this.y += vor;
+    this.platz(this.zeilenhoehe(s) + 28);
+    for (const z of this.umbrechen(t, this.breite, 'fett', s)) {
+      this.op({ t: 'text', x: this.links, y: this.grundlinie(this.y, s), s, f: 'fett', text: z, farbe: ebene === 3 ? FARBE.text : FARBE.akzent, a: 'l' });
+      this.y += this.zeilenhoehe(s);
+    }
+    if (ebene === 1) { this.y += 1; this.op({ t: 'linie', x1: this.links, y1: this.y, x2: this.links + this.breite, y2: this.y, b: 0.5, farbe: FARBE.akzent }); this.y += 5; }
+    else this.y += ebene === 2 ? 1.5 : 1;
+  }
+
+  /** Zweispaltige Liste „Bezeichnung: Wert“ */
+  felder(paare: readonly [string, string][], o: { breiteLinks?: number } = {}): void {
+    const s = 10, lh = this.zeilenhoehe(s), bl = o.breiteLinks ?? 42;
+    for (const [k, v] of paare) {
+      const zl = this.umbrechen(k, bl - 3, 'fett', s);
+      const zr = v.trim() ? this.umbrechen(v, this.breite - bl, 'sans', s) : ['–'];
+      const n = Math.max(zl.length, zr.length);
+      if (n * lh < 40) this.platz(n * lh);
+      for (let i = 0; i < n; i++) {
+        this.platz(lh);
+        if (zl[i]) this.op({ t: 'text', x: this.links, y: this.grundlinie(this.y, s), s, f: 'fett', text: zl[i], farbe: FARBE.grau, a: 'l' });
+        if (zr[i]) this.op({ t: 'text', x: this.links + bl, y: this.grundlinie(this.y, s), s, f: 'sans', text: zr[i], farbe: v.trim() ? FARBE.text : FARBE.hell, a: 'l' });
+        this.y += lh;
+      }
+      this.y += 1.2;
+    }
+    this.y += 2;
+  }
+
+  /**
+   * Tabelle: Kopf grau hinterlegt und auf jeder neuen Seite wiederholt; Kopf und Zellen haben denselben Innenabstand,
+   * damit alles bündig steht. Zu lange Zeilen werden über Seiten geteilt.
+   */
+  tabelle(spalten: readonly Spalte[], zeilen: readonly (readonly Zelle[])[], o: { s?: number; letzteFett?: boolean } = {}): void {
+    const s = o.s ?? 8.8, lh = this.zeilenhoehe(s), pad = 1.8, padY = 1.3;
+    const summe = spalten.reduce((a, c) => a + c.b, 0);
+    const w = spalten.map(c => c.b / summe * this.breite);
+    const xs = w.map((_, i) => this.links + w.slice(0, i).reduce((a, b) => a + b, 0));
+    const xText = (i: number, a: Ausrichtung) => a === 'r' ? xs[i] + w[i] - pad : a === 'm' ? xs[i] + w[i] / 2 : xs[i] + pad;
+    const kopfZeilen = spalten.map((c, i) => this.umbrechen(c.titel, w[i] - 2 * pad, 'fett', s));
+    const kopfH = Math.max(...kopfZeilen.map(z => z.length)) * lh + 2 * padY;
+    const kopf = () => {
+      this.op({ t: 'flaeche', x: this.links, y: this.y, w: this.breite, h: kopfH, farbe: FARBE.kopf });
+      kopfZeilen.forEach((zl, i) => zl.forEach((z, k) => this.op({ t: 'text', x: xText(i, spalten[i].a ?? 'l'), y: this.grundlinie(this.y + padY + k * lh, s), s, f: 'fett', text: z, farbe: FARBE.grau, a: spalten[i].a ?? 'l' })));
+      this.y += kopfH;
+      this.op({ t: 'linie', x1: this.links, y1: this.y, x2: this.links + this.breite, y2: this.y, b: 0.35, farbe: FARBE.grau });
+    };
+    this.platz(kopfH + lh + 2 * padY);
+    kopf();
+    zeilen.forEach((zeile, zi) => {
+      const fett = o.letzteFett && zi === zeilen.length - 1;
+      const zellen = spalten.map((c, i) => {
+        const z = zeile[i] ?? '';
+        const text = typeof z === 'string' ? z : z.text;
+        const f: Schrift = typeof z !== 'string' && z.f ? z.f : fett ? 'fett' : c.f ?? 'sans';
+        return { zeilen: this.umbrechen(text, w[i] - 2 * pad, f, s), f, farbe: typeof z !== 'string' && z.farbe ? z.farbe : FARBE.text };
+      });
+      let ab = 0; const n = Math.max(1, ...zellen.map(z => z.zeilen.length));
+      while (ab < n) {
+        let passt = Math.floor((this.unten - this.y - 2 * padY) / lh);
+        if (passt < Math.min(n - ab, 2)) { this.neueSeite(); kopf(); passt = Math.floor((this.unten - this.y - 2 * padY) / lh); }
+        const bis = Math.min(n, ab + Math.max(1, passt));
+        zellen.forEach((z, i) => z.zeilen.slice(ab, bis).forEach((t, k) => {
+          if (t) this.op({ t: 'text', x: xText(i, spalten[i].a ?? 'l'), y: this.grundlinie(this.y + padY + k * lh, s), s, f: z.f, text: t, farbe: z.farbe, a: spalten[i].a ?? 'l' });
+        }));
+        this.y += (bis - ab) * lh + 2 * padY;
+        this.op({ t: 'linie', x1: this.links, y1: this.y, x2: this.links + this.breite, y2: this.y, b: 0.2, farbe: FARBE.linie });
+        ab = bis;
+      }
+    });
+    this.y += 5;
+  }
+
+  /** Bild in den Rahmen eingepasst, mit Unterschrift */
+  bild(name: string, mass: Mass | null, unterschrift: string, o: { maxB?: number; maxH?: number } = {}): void {
+    const maxB = o.maxB ?? this.breite, maxH = o.maxH ?? 150;
+    const m = mass ?? { b: 4, h: 3 };
+    const f = Math.min(maxB / m.b, maxH / m.h);
+    const bw = m.b * f, bh = m.h * f;
+    const uz = unterschrift ? this.umbrechen(unterschrift, this.breite, 'kursiv', 8.5) : [];
+    this.platz(bh + uz.length * this.zeilenhoehe(8.5) + 3);
+    this.op({ t: 'bild', name, x: this.links + (this.breite - bw) / 2, y: this.y, w: bw, h: bh });
+    this.y += bh + 1.5;
+    for (const z of uz) { this.op({ t: 'text', x: this.links + this.breite / 2, y: this.grundlinie(this.y, 8.5), s: 8.5, f: 'kursiv', text: z, farbe: FARBE.grau, a: 'm' }); this.y += this.zeilenhoehe(8.5); }
+    this.y += 4;
+  }
+
+  /** Bilder nebeneinander (zwei je Reihe) */
+  bilderRaster(bilder: readonly { name: string; mass: Mass | null; unterschrift: string }[], spalten = 2, maxH = 68): void {
+    const gap = 6, bw = (this.breite - gap * (spalten - 1)) / spalten, s = 8, lh = this.zeilenhoehe(s);
+    for (let i = 0; i < bilder.length; i += spalten) {
+      const reihe = bilder.slice(i, i + spalten).map(b => {
+        const m = b.mass ?? { b: 4, h: 3 }; const f = Math.min(bw / m.b, maxH / m.h);
+        return { ...b, w: m.b * f, h: m.h * f, zeilen: this.umbrechen(b.unterschrift, bw, 'kursiv', s) };
+      });
+      const hb = Math.max(...reihe.map(r => r.h)), hu = Math.max(...reihe.map(r => r.zeilen.length)) * lh;
+      this.platz(hb + hu + 4);
+      reihe.forEach((r, k) => {
+        const x0 = this.links + k * (bw + gap);
+        this.op({ t: 'bild', name: r.name, x: x0 + (bw - r.w) / 2, y: this.y + (hb - r.h), w: r.w, h: r.h });
+        r.zeilen.forEach((z, j) => this.op({ t: 'text', x: x0 + bw / 2, y: this.grundlinie(this.y + hb + 1.2 + j * lh, s), s, f: 'kursiv', text: z, farbe: FARBE.grau, a: 'm' }));
+      });
+      this.y += hb + hu + 6;
+    }
+  }
+
+  /** einfaches Liniendiagramm einer Messreihe */
+  diagramm(x: string, y: string, werte: readonly [number, number][]): void {
+    const b = 120, h = 64, x0 = this.links + 14, s = 7.5;
+    this.platz(h + 16);
+    const top = this.y + 2, y0 = top + h;
+    const xs = werte.map(w => w[0]), ys = werte.map(w => w[1]);
+    const [xmin, xmax] = [Math.min(...xs), Math.max(...xs)], [ymin0, ymax] = [Math.min(0, ...ys), Math.max(...ys)];
+    const ymin = ymin0;
+    const px = (v: number) => x0 + (xmax === xmin ? b / 2 : (v - xmin) / (xmax - xmin) * b);
+    const py = (v: number) => y0 - (ymax === ymin ? h / 2 : (v - ymin) / (ymax - ymin) * h);
+    this.op({ t: 'linie', x1: x0, y1: y0, x2: x0 + b, y2: y0, b: 0.3, farbe: FARBE.grau });
+    this.op({ t: 'linie', x1: x0, y1: top, x2: x0, y2: y0, b: 0.3, farbe: FARBE.grau });
+    const zahl = (v: number) => String(Math.round(v * 100) / 100).replace('.', ',');
+    this.op({ t: 'text', x: x0 - 1.5, y: top + 2.5, s, f: 'sans', text: zahl(ymax), farbe: FARBE.grau, a: 'r' });
+    this.op({ t: 'text', x: x0 - 1.5, y: y0, s, f: 'sans', text: zahl(ymin), farbe: FARBE.grau, a: 'r' });
+    this.op({ t: 'text', x: x0, y: y0 + 4, s, f: 'sans', text: zahl(xmin), farbe: FARBE.grau, a: 'l' });
+    this.op({ t: 'text', x: x0 + b, y: y0 + 4, s, f: 'sans', text: zahl(xmax), farbe: FARBE.grau, a: 'r' });
+    this.op({ t: 'text', x: x0 + b / 2, y: y0 + 8, s, f: 'fett', text: x, farbe: FARBE.grau, a: 'm' });
+    this.op({ t: 'text', x: x0, y: top - 1.5, s, f: 'fett', text: y, farbe: FARBE.grau, a: 'l' });
+    const sortiert = [...werte].sort((a, c) => a[0] - c[0]);
+    for (let i = 1; i < sortiert.length; i++) this.op({ t: 'linie', x1: px(sortiert[i - 1][0]), y1: py(sortiert[i - 1][1]), x2: px(sortiert[i][0]), y2: py(sortiert[i][1]), b: 0.45, farbe: FARBE.akzent });
+    for (const [a, c] of sortiert) this.op({ t: 'flaeche', x: px(a) - 0.9, y: py(c) - 0.9, w: 1.8, h: 1.8, farbe: FARBE.akzent });
+    this.y = y0 + 13;
+  }
+
+  /** Fußzeile auf allen Seiten ab `ab` (1-basiert): Projektname links, Seitenzahl rechts */
+  fusszeilen(links: string, ab = 2): void {
+    const n = this.seiten.length; const y = A4.h - 13;
+    this.seiten.forEach((sei, i) => {
+      if (i + 1 < ab) return;
+      sei.ops.push({ t: 'linie', x1: this.links, y1: y - 4, x2: this.links + this.breite, y2: y - 4, b: 0.2, farbe: FARBE.linie });
+      sei.ops.push({ t: 'text', x: this.links, y, s: 8, f: 'sans', text: links, farbe: FARBE.hell, a: 'l' });
+      sei.ops.push({ t: 'text', x: this.links + this.breite, y, s: 8, f: 'sans', text: `Seite ${i + 1} von ${n}`, farbe: FARBE.hell, a: 'r' });
+    });
+  }
+}
+
+/** Breite und Höhe eines JPEG aus seinem Kopf (SOF-Marke); null, wenn keins */
+export function jpegMass(d: Uint8Array): Mass | null {
+  if (d.length < 4 || d[0] !== 0xff || d[1] !== 0xd8) return null;
+  let i = 2;
+  while (i + 9 < d.length) {
+    if (d[i] !== 0xff) { i++; continue; }
+    const m = d[i + 1]; const len = (d[i + 2] << 8) | d[i + 3];
+    if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) return { h: (d[i + 5] << 8) | d[i + 6], b: (d[i + 7] << 8) | d[i + 8] };
+    i += 2 + len;
+  }
+  return null;
+}

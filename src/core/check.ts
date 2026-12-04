@@ -4,6 +4,7 @@
  */
 import { ergebnis, gewichtSumme, nummer, tageDazu, varianteVollstaendig, type Machbar, type Projekt } from './modell';
 import type { Schritt } from './schritte';
+import { kapitelListe } from './doku';
 
 export type BefundArt = 'fehler' | 'hinweis';
 
@@ -124,7 +125,29 @@ export function pruefen(p: Projekt, heute = ''): Befund[] {
     if (a.art === 'F' && t.ergebnis === 'teilweise') add({ id: 'test-ft-' + a.id, art: 'hinweis', titel: `Festforderung ${nr} ist nur teilweise erfüllt.`, warum: 'Festforderungen müssen ganz erfüllt sein. Klärt mit eurer Lehrkraft, ob das reicht.', schritt: 'pruefen', teil: 'testplan', ziel: a.id });
     if (t.ergebnis && !t.ist.trim() && !t.beleg.trim() && !t.fotos.length && !t.messreihe?.werte.length) add({ id: 'test-beleg-' + a.id, art: 'hinweis', titel: `Beim Test von Anforderung ${nr} fehlen Ist-Wert und Beleg.`, warum: 'Ein Ergebnis ohne Beleg kann niemand nachprüfen. Tragt den gemessenen Wert ein oder hängt ein Foto an.', schritt: 'pruefen', teil: 'testplan', ziel: a.id });
   }
+
+  /* ⑥ Dokumentation */
+  for (const k of kapitelListe(p)) if (k.pflicht && k.leer) add({ id: 'doku-pflicht-' + k.id, art: 'hinweis', titel: `Das Pflichtkapitel „${k.titel}“ ist noch leer.`, warum: 'Eure Lehrkraft erwartet dieses Kapitel in der Dokumentation. Ohne Inhalt könnt ihr nicht abgeben.', schritt: 'doku', teil: 'vorschau' });
+  const abgabe = p.termine.find(t => t.art === 'abgabe' && t.datum)?.datum;
+  const spaet = p.tests.some(t => t.ergebnis) || (!!heute && !!abgabe && tageDazu(heute, 14) >= abgabe);
+  if (spaet) for (const m of p.team) {
+    const r = p.reflexionen.find(x => x.person === m.id);
+    if (!r?.produkt.trim() || !r.prozess.trim()) add({ id: 'refl-' + m.id, art: 'hinweis', titel: `${m.name || 'Eine Person'} hat die Reflexion noch nicht geschrieben.`, warum: 'In der Reflexion schaut jede und jeder für sich zurück: Was ist am Produkt gelungen, was habe ich im Projekt gelernt?', schritt: 'doku', teil: 'reflexion', ziel: m.id });
+  }
   return b;
+}
+
+/** Abgabe-Sperre der Vorlage (Konzept 5.7): PDF und Abgabe erst, wenn der Projektcheck keine Fehler mehr zeigt. Grund oder null */
+export function pdfGesperrt(p: Projekt, b: readonly Befund[]): string | null {
+  return p.vorlage?.abgabeSperre && b.some(x => x.art === 'fehler') ? 'Der Projektcheck zeigt noch Fehler. Eure Lehrkraft hat festgelegt: Erst wenn sie behoben sind, gibt es PDF und Abgabe.' : null;
+}
+
+/** Warum Abgeben (noch) nicht geht, sonst null: Abgabe-Sperre, leere Pflichtkapitel */
+export function abgabeGesperrt(p: Projekt, b: readonly Befund[]): string | null {
+  const sperre = pdfGesperrt(p, b); if (sperre) return sperre;
+  const fehlt = kapitelListe(p).filter(k => k.pflicht && k.leer);
+  if (fehlt.length) return `Diese Pflichtkapitel sind noch leer: ${fehlt.map(k => k.titel).join(', ')}.`;
+  return null;
 }
 
 export function ampel(b: readonly Befund[]): Ampel {

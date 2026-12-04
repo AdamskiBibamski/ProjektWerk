@@ -27,6 +27,8 @@ export function zielDerDatei(pfad: string): string {
   if (pfad.startsWith('tests/')) return id.replace(/^T-/, '');
   if (pfad.startsWith('loesung/')) return 'loesung';
   if (pfad.startsWith('pruefen/')) return 'produkt';
+  if (pfad.startsWith('doku/')) return 'doku';
+  if (pfad.startsWith('reflexion/')) return `reflexion-${id}`;
   return id;
 }
 

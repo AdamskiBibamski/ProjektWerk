@@ -209,7 +209,38 @@ export interface VorlageInfo {
   auftrag: string;
   /** Wochen je Phase (Planen, Konzipieren, Entwerfen und Bauen, Ausarbeiten) */
   phasen: { name: string; wochen: number }[];
+  /** Kapitel der Dokumentation, die nicht fehlen dürfen (Kennungen aus `doku.ts`) */
+  pflichtkapitel?: string[];
+  /** Abgabe-Sperre (Konzept 5.7): PDF und Abgabe erst, wenn der Projektcheck keine roten Befunde mehr hat */
+  abgabeSperre?: boolean;
 }
+
+/* ───────── Dokumentation (⑥, Etappe 4) ───────── */
+
+/** Zeile der Stückliste (BP 2.2 (11)) */
+export interface Teil { id: string; benennung: string; anzahl: string; material: string; quelle: string; kosten: string }
+export type PlanArt = 'zeichnung' | 'schaltplan' | 'datenblatt' | 'sonstiges';
+/** Zeichnung, Schaltplan oder Datenblatt als Foto oder Bildschirmfoto */
+export interface Plan { id: string; titel: string; art: PlanArt; foto: string }
+export interface Doku {
+  /** Kapitel an (true) oder aus (false); fehlt ein Kapitel, gilt die Voreinstellung */
+  kapitel: Record<string, boolean>;
+  /** Deckblatt */
+  untertitel: string;
+  schule: string;
+  lehrkraft: string;
+  /** Foto auf dem Deckblatt, leer = keins */
+  titelbild: string;
+  stueckliste: Teil[];
+  plaene: Plan[];
+  /** Programmcode (zum Beispiel für den Mikrocontroller) */
+  code: string;
+  bedienung: string;
+  /** letzte Abgabe */
+  abgegeben: { zeit: string; von: string; datei: string } | null;
+}
+/** Reflexion je Person (BP 2.3 (10)), getrennt nach Produkt und Prozess; nur die Person selbst ändert sie */
+export interface Reflexion { person: string; produkt: string; prozess: string }
 
 export interface Projekt {
   /** eindeutige Kennung, bleibt beim Umbenennen gleich */
@@ -234,10 +265,13 @@ export interface Projekt {
   tests: Test[];
   produkt: Produktbewertung;
   vorlage: VorlageInfo | null;
+  doku: Doku;
+  reflexionen: Reflexion[];
 }
 
 export const leererSteckbrief = (): Steckbrief => ({ thema: '', problem: '', ziel: '', fuerWen: '', machbarZeit: '', machbarMaterial: '', machbarKoennen: '', machbarNotiz: '' });
 export const leereProduktbewertung = (): Produktbewertung => ({ punkte: {}, text: {}, ideen: [] });
+export const leereDoku = (): Doku => ({ kapitel: {}, untertitel: '', schule: '', lehrkraft: '', titelbild: '', stueckliste: [], plaene: [], code: '', bedienung: '', abgegeben: null });
 export const leereLoesung = (): Loesung => ({ gesamtfunktion: '', funktionen: [], teilloesungen: [], varianten: [], kriterien: [], punkte: {}, gewaehlt: null, begruendung: '' });
 
 /** Zufällige Kennung für das Projekt (keine Personendaten) */
@@ -252,6 +286,7 @@ export function leeresProjekt(kopf: { name: string; stufe: Stufe; vorgehen: Vorg
     id, name: kopf.name, stufe: kopf.stufe, vorgehen: kopf.vorgehen, sprintlaenge: kopf.stufe === 'einstieg' ? 'phase' : 'fest',
     steckbrief: leererSteckbrief(), team: [], teamvertrag: [], termine: [], anforderungen: [], loesung: leereLoesung(),
     backlog: [], dod: [], karten: [], sprints: [], tagebuch: [], tests: [], produkt: leereProduktbewertung(), vorlage: null,
+    doku: leereDoku(), reflexionen: [],
   };
 }
 
@@ -383,5 +418,20 @@ export function bilderImProjekt(p: Projekt): Set<string> {
   for (const k of p.karten) k.fotos.forEach(f => b.add(f));
   for (const t of p.tests) t.fotos.forEach(f => b.add(f));
   for (const t of p.tagebuch) for (const e of t.eintraege) if (e.foto) b.add(e.foto);
+  for (const x of p.doku.plaene) if (x.foto) b.add(x.foto);
+  if (p.doku.titelbild) b.add(p.doku.titelbild);
   return b;
+}
+
+/** Reflexion einer Person holen oder anlegen */
+export function reflexionVon(p: Projekt, person: string): Reflexion {
+  let r = p.reflexionen.find(x => x.person === person);
+  if (!r) { r = { person, produkt: '', prozess: '' }; p.reflexionen.push(r); }
+  return r;
+}
+
+/** Darf dieses Windows-Konto die Reflexion der Person ändern? Nur die Person selbst; ohne eingetragenes Konto jeder */
+export function reflexionAenderbar(person: { konto: string } | undefined, konto: string): boolean {
+  if (!person) return false;
+  return !person.konto || person.konto.toLowerCase() === konto.toLowerCase();
 }
