@@ -38,7 +38,7 @@ Die beiden Modelle beantworten verschiedene Fragen:
 - **Scrum:** Backlog, Sprints, Board, Review, Retro, ohne VDI-Methoden.
 - **Kombiniert (Standard):** Die VDI-Phasen geben die großen Meilensteine vor, **innerhalb** jeder Phase arbeitet das Team in Sprints. Das Bindeglied ist die **Anforderung**: Sie steht in der Anforderungsliste (VDI), sie erzeugt Einträge im Backlog (Scrum), sie ist Teil der Definition of Done, und in ⑤ wird gegen sie getestet.
 
-Für Scrum in der Schule gibt es mit **eduScrum** schon eine erprobte Anpassung (Lehrkraft als Product Owner, Team-Board, Definition of Fun). Daran würde ich mich bei den Rollen und Begriffen orientieren, nicht am Scrum Guide für Firmen.
+Für Scrum in der Schule gibt es mit **eduScrum** schon eine erprobte Anpassung (Lehrkraft als Product Owner, Team-Board, Definition of Fun). Daran orientiert sich ProjektWerk bei Rollen und Begriffen, nicht am Scrum Guide für Firmen. Grundidee von eduScrum: **Die Lehrkraft bestimmt das Was** (Ziele, Anforderungen, Abnahmekriterien), **das Team bestimmt das Wie**. Übernommen werden außerdem die Teambildung nach Stärken (5.9) und die offene Sprintlänge (4.1). *Die Angaben zu eduScrum stammen aus dem Gedächtnis; vor der Festlegung der Begriffe mit dem aktuellen eduScrum-Guide abgleichen.*
 
 **Zur Norm (entschieden):** Grundlage ist **„Systematisches Entwickeln und Konstruieren nach VDI 2222“**, so wie es im Unterricht gelehrt wird, mit den vier Phasen **Planen → Konzipieren → Entwerfen → Ausarbeiten**. Die Oberfläche nennt durchgehend „VDI 2222“. Nach meinem Stand ist VDI 2222 Blatt 1 seit 2019 in der neuen VDI 2221 aufgegangen. Das erwähnt die Hilfe in einem Satz für die Oberstufe, die Bedienung ändert es nicht.
 
@@ -191,6 +191,8 @@ Ausgeblendetes ist **ausgeblendet, nicht ausgegraut** (Maßwerk-Regel für begre
 
 **Sprintlänge aus der Projektdauer:** Bei 4–12 Wochen und meist einer Doppelstunde pro Woche schlägt ProjektWerk Sprints von **2 Wochen** vor (bei 4 Wochen: 2 Sprints, bei 12 Wochen: 6). Die Phasen bekommen beim Anlegen einen Vorschlag für ihre Länge (etwa 15 % Planen, 25 % Konzipieren, 45 % Entwerfen und Bauen, 15 % Ausarbeiten und Präsentieren). Das sind meine Annahmen; die Vorlage überschreibt sie.
 
+**Sprintlänge offen (nach eduScrum, Entscheidung der Nutzerin 04.12.2026):** In eduScrum ist ein Sprint oft eine ganze Unterrichtseinheit von mehreren Wochen. ProjektWerk bietet deshalb drei Einstellungen: **feste Länge** (Vorschlag 2 Wochen), **ein Sprint je Phase** (in Klasse 8 die einfachste Form) und **frei** (Ende legt das Team mit der Lehrkraft fest). Unabhängig davon bleiben Stand-up und Board **jede Stunde**: Der kurze Takt kommt aus der Kurzbesprechung, nicht aus der Sprintlänge.
+
 ---
 
 ## 5. Featureset
@@ -306,6 +308,7 @@ Eigener Modus hinter der PIN (wie in Maßwerk „Zwei Modi“, hier: **Team** un
 | Funktion | Prio |
 |---|---|
 | Liest alle Projektordner im Tauschordner der Klasse, **nur lesend** | P1 |
+| **Teambildung nach Stärken** (nach eduScrum; BP 2.3 (6) und Hinweis „gleichberechtigtes Arbeiten in Teams“): Lehrkraft legt Teamleitungen fest, diese wählen nacheinander Mitglieder nach Stärken (Konstruieren, Elektrik, Programmieren, Fertigen, Dokumentieren, Präsentieren …); ProjektWerk zeigt dabei, welche Stärken im Team noch fehlen. Ergebnis: Teams mit Projektordnern sind angelegt. Alternativ Teams von Hand oder per Zufall | P2 |
 | Tabelle Team × Meilenstein: Phase, Sprint, Ampel des Projektchecks, letzte Aktivität (heute / diese Woche / älter) | P1 |
 | Detail eines Teams: alle Schritte nur lesend, Tagebuch je Person | P1 |
 | Rückmeldung an ein Team (Kommentar an Karte oder Anforderung, erscheint beim Team mit Punkt am Reiter) | P2 |
@@ -522,7 +525,8 @@ Entschieden von der Nutzerin am 04.12.2026: Nr. 1 Projektordner · Nr. 3 VDI 222
 | 5 | Einzelbeiträge sichtbar | Belege ja, **keine Zahl je Person** | Statistik je Person · gar nicht |
 | 6 | Konzeptfreigabe vor dem Bauen | je Vorlage einstellbar, Standard aus | immer Pflicht |
 | 7 | Klassenstufe | **entschieden:** 8–12, drei Stufen (4.1), Texte der Stufe Einstieg auf Klasse 8 ausgelegt; **Scrum-Grundzüge ab Klasse 8** | VDI allein in Klasse 8 |
-| 10 | Sprintlänge | 2 Wochen, aus der Projektdauer vorgeschlagen (4.1) | 1 Woche · frei |
+| 10 | Sprintlänge | **entschieden:** offen: feste Länge (Vorschlag 2 Wochen), ein Sprint je Phase oder frei; Stand-up und Board jede Stunde (4.1) | – |
+| 11 | Teambildung | **entschieden:** nach Stärken wie in eduScrum als Angebot in der Lehrkraft-Ansicht (5.9) | nur von Hand |
 | 8 | Name | **ProjektWerk** (Wortmarke `Projekt<span>Werk</span>`, Zeichen: Kanban-Spalten mit Haken) | – |
 | 9 | Gemeinsames Paket der Werk-Familie | erst kopieren, nach Etappe 5 entscheiden | sofort gemeinsames Paket |
 
