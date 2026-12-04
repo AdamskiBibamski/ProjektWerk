@@ -5,7 +5,7 @@ Werkzeug zur Verwaltung und Dokumentation von Schülerprojekten nach **VDI 2222*
 - Konzept, Featureset und Projektplan: [`docs/Konzept.md`](docs/Konzept.md)
 - Bezug zum Bildungsplan NIT: [`docs/Bildungsplan_NIT.md`](docs/Bildungsplan_NIT.md)
 
-## Stand: Etappe 4
+## Stand: Etappe 5
 
 - **① Auftrag:** Steckbrief, „Ist das machbar?“, Team mit Rollen, Aufgaben und Stärken, Teamvertrag, Termine, Sprintlänge
 - **② Anforderungen:** Anforderungsliste mit Fest- und Wunschforderung, Wert, Einheit, Prüfkriterium, Quelle, Änderungsvermerk
@@ -21,6 +21,38 @@ Werkzeug zur Verwaltung und Dokumentation von Schülerprojekten nach **VDI 2222*
 - **Team an mehreren PCs** (Etappe 3): Projektordner im Tauschordner, alle 5 s eingelesen, automatisch gespeichert; Änderungen anderer werden Feld für Feld zusammengeführt, nur bei echtem Widerspruch kommt eine Rückfrage. Ohne Laufwerk wird weitergearbeitet („nicht verbunden · N Änderungen warten“). Verlauf im Team und je Arbeitspaket, „wer arbeitet mit“ in der Statuszeile. Menü › „Laufwerk testen …“ prüft einen Tauschordner
 
 - **⑥ Dokumentation** (Etappe 4): Vorschau Seite für Seite, genau wie das PDF (Deckblatt, Inhalt, Kapitel nach Vorgehen, Fußzeile); Kapitel an und aus, Pflichtkapitel aus der Vorlage; Ergänzen von Deckblatt, Stückliste mit Kosten, Zeichnungen und Plänen, Programmcode und Bedienungsanleitung; Reflexion je Person (Produkt und Prozess, nur die Person selbst ändert sie). Datei › „Dokumentation als PDF …“ und „Abgeben …“ (Paket mit `abgabe.json` und PDF in den Tauschordner), Abgabe-Sperre der Vorlage. Das PDF entsteht offline mit jsPDF, IBM Plex ist eingebettet
+- **Lehrkraft** (Etappe 5), alles hinter einer PIN (4–8 Ziffern, danach 15 Minuten offen; Menü › „Lehrkraft-Zugang sperren“):
+  - Menü › „Einstellungen für die Lehrkraft …“: Lern- oder Prüfungsmodus (Prüfungsmodus: keine Beispiele, Abgabe-Sperre gilt immer), Abgabe-Sperre, einzelne Prüfungen des Projektchecks abschalten, Tauschordner der Klasse, Vorgehen für neue Projekte
+  - Menü › „Vorlagen-Editor …“: eigene Vorlagen als `.pwvorlage` (Auftrag, „Fertig, wenn …“, Phasen, Meilensteine mit Bedingung und Freigabe, vorgegebene und sperrbare Anforderungen, Lösungsideen, Kriterien, Pflichtkapitel, abgeschaltete Prüfungen). Datei › „Projekt aus Vorlage …“ findet Vorlagen im Tauschordner und im Unterordner `vorlagen`; ein Doppelklick auf eine `.pwvorlage` startet ein Projekt daraus
+  - **Vorlagenfenster** bei Projekten aus einer Vorlage (links „Vorlage“): Auftrag, „Fertig, wenn …“ und Meilensteine mit Häkchen aus dem Stand des Projekts; Meilensteine mit Freigabe gibt die Lehrkraft mit der PIN frei
+  - Menü › „Klassenübersicht …“: alle Projektordner des Tauschordners (und eine Ebene darunter) als Tabelle Team × Meilenstein mit Phase, Sprint, Arbeitspaketen, Projektcheck und letzter Aktivität (nur „heute“, „diese Woche“, „älter“). Detail je Team: Überblick, Meilensteine freigeben, Tagebuch je Person, Rückmeldung an das Team (Datei in `rueckmeldung/`, das Team sieht sie in ① mit einem Punkt), Bewertungsraster
+  - **Bewertungsraster** mit den Teilkompetenzen BP NIT 2.2 (1)–(13) und 2.3 (1)–(11) und Belegen aus dem Projekt, Stufen für Team und Person, Bemerkungen; Export als CSV und PDF. ProjektWerk rechnet keine Note, das Raster bleibt am PC der Lehrkraft
+
+### Einstellungsdatei der Schul-IT
+
+`projektwerk-einstellungen.json` neben der `ProjektWerk.exe`, im Ressourcenordner oder in `%PUBLIC%\ProjektWerk\` gilt vor den Einstellungen am PC. Alle Schlüssel sind freiwillig; mit `"festgelegt": true` ändert die Lehrkraft am PC nichts mehr.
+
+```json
+{
+  "festgelegt": false,
+  "modus": "lernen",
+  "pinHash": "<SHA-256 von „projektwerk:“ + PIN, hex>",
+  "tauschordner": "\\\\server\\tausch\\8a",
+  "vorgehen": "kombiniert",
+  "abgabeSperre": true,
+  "pruefungenAus": ["machbar", "wip"],
+  "fotosMaxKantenlaenge": 1600,
+  "notfallSicherung": true
+}
+```
+
+Den `pinHash` erzeugt zum Beispiel PowerShell:
+
+```bash
+pwsh -c "[BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes('projektwerk:4711'))).Replace('-','').ToLower()"
+```
+
+Den Tauschordner aus der Datei darf ProjektWerk ohne Rückfrage lesen und schreiben; andere Ordner wählt die Lehrkraft einmal im Dialog.
 
 ## Entwickeln
 

@@ -5,6 +5,7 @@
 import { ergebnis, gewichtSumme, nummer, tageDazu, varianteVollstaendig, type Machbar, type Projekt } from './modell';
 import type { Schritt } from './schritte';
 import { kapitelListe } from './doku';
+import { meilensteine, type MeilensteinPruefung } from './meilensteine';
 
 export type BefundArt = 'fehler' | 'hinweis';
 
@@ -134,17 +135,28 @@ export function pruefen(p: Projekt, heute = ''): Befund[] {
     const r = p.reflexionen.find(x => x.person === m.id);
     if (!r?.produkt.trim() || !r.prozess.trim()) add({ id: 'refl-' + m.id, art: 'hinweis', titel: `${m.name || 'Eine Person'} hat die Reflexion noch nicht geschrieben.`, warum: 'In der Reflexion schaut jede und jeder für sich zurück: Was ist am Produkt gelungen, was habe ich im Projekt gelernt?', schritt: 'doku', teil: 'reflexion', ziel: m.id });
   }
+  /* Meilensteine mit Freigabe und Termin */
+  const ZIEL: Record<string, Schritt> = { anforderungen: 'anforderungen', backlog: 'anforderungen', loesung: 'loesung', tests: 'pruefen', produkt: 'pruefen', reflexion: 'doku', abgabe: 'doku' };
+  const schrittZu = (pr?: string): Schritt => pr ? ZIEL[pr] ?? 'umsetzung' : 'auftrag';
+  const gebaut = p.karten.some(k => k.spalte !== 'zuTun') || p.sprints.some(sp => sp.status !== 'geplant');
+  for (const m of meilensteine(p, heute)) {
+    const t = m.termin; if (t.art !== 'meilenstein') continue;
+    const name = t.titel.replace(/\s*\(Freigabe[^)]*\)/, '');
+    if (m.wartetAufFreigabe && m.erreicht) add({ id: 'ms-frei-' + t.id, art: 'hinweis', titel: `„${name}“ wartet auf die Freigabe eurer Lehrkraft.`, warum: 'Zeigt eurer Lehrkraft, was ihr erarbeitet habt. Sie gibt den Meilenstein mit ihrer PIN frei.', schritt: schrittZu(t.pruefung), ziel: t.id });
+    else if (m.wartetAufFreigabe && t.pruefung === 'loesung' && gebaut) add({ id: 'ms-vorher-' + t.id, art: 'hinweis', titel: `Ihr arbeitet schon an der Umsetzung, aber „${name}“ ist noch nicht freigegeben.`, warum: 'Wer ohne abgenommene Lösung baut, muss oft noch einmal von vorn anfangen. Holt euch zuerst die Freigabe.', schritt: 'loesung' });
+    if (m.ueberfaellig && m.erreicht === false) add({ id: 'ms-spaet-' + t.id, art: 'hinweis', titel: `Der Meilenstein „${name}“ war am ${datumKurz(t.datum)} fällig.`, warum: 'Plant mit eurer Lehrkraft, wie ihr den Rückstand aufholt, zum Beispiel mit kleineren Arbeitspaketen.', schritt: schrittZu(t.pruefung as MeilensteinPruefung | undefined), ziel: t.id });
+  }
   return b;
 }
 
 /** Abgabe-Sperre der Vorlage (Konzept 5.7): PDF und Abgabe erst, wenn der Projektcheck keine Fehler mehr zeigt. Grund oder null */
-export function pdfGesperrt(p: Projekt, b: readonly Befund[]): string | null {
-  return p.vorlage?.abgabeSperre && b.some(x => x.art === 'fehler') ? 'Der Projektcheck zeigt noch Fehler. Eure Lehrkraft hat festgelegt: Erst wenn sie behoben sind, gibt es PDF und Abgabe.' : null;
+export function pdfGesperrt(p: Projekt, b: readonly Befund[], sperre = !!p.vorlage?.abgabeSperre): string | null {
+  return sperre && b.some(x => x.art === 'fehler') ? 'Der Projektcheck zeigt noch Fehler. Eure Lehrkraft hat festgelegt: Erst wenn sie behoben sind, gibt es PDF und Abgabe.' : null;
 }
 
 /** Warum Abgeben (noch) nicht geht, sonst null: Abgabe-Sperre, leere Pflichtkapitel */
-export function abgabeGesperrt(p: Projekt, b: readonly Befund[]): string | null {
-  const sperre = pdfGesperrt(p, b); if (sperre) return sperre;
+export function abgabeGesperrt(p: Projekt, b: readonly Befund[], sperre = !!p.vorlage?.abgabeSperre): string | null {
+  const grund = pdfGesperrt(p, b, sperre); if (grund) return grund;
   const fehlt = kapitelListe(p).filter(k => k.pflicht && k.leer);
   if (fehlt.length) return `Diese Pflichtkapitel sind noch leer: ${fehlt.map(k => k.titel).join(', ')}.`;
   return null;

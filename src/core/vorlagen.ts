@@ -1,137 +1,240 @@
 /**
- * Mitgelieferte Projektvorlagen (Konzept 5.11). In Etappe 1 als feste Datei im Programm; der Vorlagen-Editor der
- * Lehrkraft und `.pwvorlage` kommen mit Etappe 5. Werte, die von Material, Bausatz und Raum abhängen, stehen als „…“
- * da: Erfunden ist nichts außer dem Aufbau. Gewichte der Bewertung sind ein Vorschlag zum Anpassen.
- * Rein, damit testbar.
+ * Projektvorlagen der Lehrkraft (Konzept 5.8, 5.11, 6.2): Thema, Auftrag, Phasen, Meilensteine (auch mit Freigabe),
+ * vorgegebene Anforderungen, Funktionen und Kriterien, Pflichtkapitel, Abgabe-Sperre. Zwei Vorlagen sind eingebaut;
+ * eigene Vorlagen schreibt der Vorlagen-Editor als `.pwvorlage` (JSON). Werte, die von Material, Bausatz und Raum
+ * abhängen, stehen als „…“ da: Erfunden ist nichts außer dem Aufbau. Rein, damit testbar.
  */
-import { leeresProjekt, tageDazu, type Anforderung, type Projekt, type Termin } from './modell';
-import type { Stufe } from './schritte';
+import { leeresProjekt, tageDazu, type Anforderung, type Art, type Kriterium, type Projekt, type Sprintlaenge, type Termin } from './modell';
+import { MEILENSTEIN_PRUEFUNGEN, type MeilensteinPruefung } from './meilensteine';
+import { STUFEN, VORGEHEN, type Stufe, type Vorgehen } from './schritte';
 
-export interface VorlageKurz { id: string; name: string; klasse: string; stufe: Stufe; dauer: string; auftrag: string }
+export const VORLAGE_FORMAT = 'projektwerk-vorlage';
 
-export const VORLAGEN: readonly VorlageKurz[] = [
-  {
-    id: 'solarfahrzeug', name: 'Solarfahrzeug', klasse: 'Klasse 8', stufe: 'einstieg', dauer: '8 Wochen',
-    auftrag: 'Baut ein Fahrzeug, das nur mit Sonnenenergie (Solarzelle) eine Strecke geradeaus fährt.',
-  },
-  {
-    id: 'windkraftanlage', name: 'Windkraftanlage', klasse: 'Klasse 11', stufe: 'profi', dauer: '10 Wochen',
-    auftrag: 'Entwickelt eine kleine Windkraftanlage, die bei einem Gebläse im Klassenzimmer möglichst viel elektrische Leistung abgibt.',
-  },
-];
+export interface VorlageMeilenstein {
+  titel: string;
+  /** Tag ab Projektbeginn (0 = erster Tag) */
+  tag: number;
+  /** woran ProjektWerk sieht, dass er erreicht ist (Häkchen im Vorlagenfenster) */
+  pruefung?: MeilensteinPruefung;
+  /** die Lehrkraft gibt ihn frei (PIN am PC oder in der Klassenübersicht) */
+  freigabe?: boolean;
+}
+export interface VorlageAnforderung { art: Art; text: string; wert: string; einheit: string; pruefkriterium: string; gesperrt: boolean }
 
-const QUELLE = 'Vorlage der Lehrkraft';
-const anf = (id: string, art: 'F' | 'W', text: string, wert = '', einheit = ''): Anforderung =>
-  ({ id, art, text, wert, einheit, pruefkriterium: '', quelle: QUELLE, aenderung: '', gesperrt: true });
+/** Inhalt einer `.pwvorlage` */
+export interface Vorlage {
+  id: string;
+  name: string;
+  klasse: string;
+  stufe: Stufe;
+  vorgehen: Vorgehen;
+  sprintlaenge: Sprintlaenge;
+  /** Dauer in Worten, z. B. „8 Wochen“ */
+  dauer: string;
+  auftrag: string;
+  thema: string;
+  phasen: { name: string; wochen: number }[];
+  meilensteine: VorlageMeilenstein[];
+  abgabe: { titel: string; tag: number };
+  anforderungen: VorlageAnforderung[];
+  gesamtfunktion: string;
+  /** Funktionen, je mit Beispiel-Ideen für den morphologischen Kasten */
+  funktionen: { text: string; ideen: string[] }[];
+  /** Bewertungskriterien; `anforderung` ist die Nummer (1, 2 …) der Anforderung in der Liste, 0 = keine */
+  kriterien: { text: string; gewicht: number; anforderung: number }[];
+  /** Kriterien mit Gewichten vorgegeben (Team vergibt nur Punkte) */
+  gewichteGesperrt: boolean;
+  /** nur die Kriterien vorgegeben (Team legt Gewichte fest) */
+  kriterienGesperrt: boolean;
+  pflichtkapitel: string[];
+  abgabeSperre: boolean;
+  pruefungenAus: string[];
+  /** „Fertig, wenn …“ im Vorlagenfenster */
+  fertigWenn: string[];
+}
 
-type Phase = { name: string; wochen: number };
+const nr3 = (i: number) => String(i + 1).padStart(3, '0');
+const nr2 = (i: number) => String(i + 1).padStart(2, '0');
 
-/** Termine aus dem Beginn: Phasen nacheinander, dann die Meilensteine (Titel, Tag ab Beginn) und die Abgabe */
-function termineAus(beginn: string, phasen: Phase[], meilensteine: [string, number][], abgabe: [string, number]): Termin[] {
+export const SOLARFAHRZEUG: Vorlage = {
+  id: 'solarfahrzeug', name: 'Solarfahrzeug', klasse: 'Klasse 8', stufe: 'einstieg', vorgehen: 'kombiniert', sprintlaenge: 'fest', dauer: '8 Wochen',
+  auftrag: 'Baut ein Fahrzeug, das nur mit Sonnenenergie (Solarzelle) eine Strecke geradeaus fährt.',
+  thema: 'Solarfahrzeug',
+  phasen: [{ name: 'Planen', wochen: 1 }, { name: 'Konzipieren', wochen: 2 }, { name: 'Entwerfen und Bauen', wochen: 4 }, { name: 'Ausarbeiten und Wettfahrt', wochen: 1 }],
+  meilensteine: [
+    { titel: 'Anforderungsliste fertig', tag: 7, pruefung: 'anforderungen' },
+    { titel: 'Lösung festgelegt (Freigabe durch die Lehrkraft)', tag: 21, pruefung: 'loesung', freigabe: true },
+    { titel: 'Erste Probefahrt', tag: 35, pruefung: 'umsetzung' },
+    { titel: 'Wettfahrt', tag: 49, pruefung: 'tests' },
+  ],
+  abgabe: { titel: 'Dokumentation abgeben', tag: 56 },
+  anforderungen: [
+    { art: 'F', text: 'Fährt nur mit der ausgegebenen Solarzelle und dem ausgegebenen Motor', wert: '', einheit: '', pruefkriterium: '', gesperrt: true },
+    { art: 'F', text: 'Abmessungen höchstens (Länge × Breite)', wert: '… × …', einheit: 'mm', pruefkriterium: '', gesperrt: true },
+    { art: 'F', text: 'Fährt geradeaus über die Teststrecke', wert: '…', einheit: 'm', pruefkriterium: '', gesperrt: true },
+    { art: 'W', text: 'Möglichst schnell', wert: '', einheit: '', pruefkriterium: '', gesperrt: true },
+    { art: 'W', text: 'Möglichst leicht', wert: '', einheit: '', pruefkriterium: '', gesperrt: true },
+    { art: 'W', text: 'Materialkosten höchstens', wert: '…', einheit: '€', pruefkriterium: '', gesperrt: true },
+  ],
+  gesamtfunktion: 'Fahrzeug mit Sonnenenergie bewegen',
+  // je Zeile eine Beispiel-Idee, weitere findet das Team
+  funktionen: [
+    { text: 'Energie wandeln', ideen: ['Solarzelle direkt am Motor'] },
+    { text: 'Energie übertragen (Getriebe)', ideen: ['Zahnräder'] },
+    { text: 'Fahrzeug tragen', ideen: ['Rahmen aus Holzleisten'] },
+    { text: 'Fahrzeug geradeaus halten', ideen: ['Starre Vorderachse'] },
+  ],
+  kriterien: [{ text: 'Möglichst schnell', gewicht: 40, anforderung: 4 }, { text: 'Möglichst leicht', gewicht: 30, anforderung: 5 }, { text: 'Geringe Materialkosten', gewicht: 30, anforderung: 6 }],
+  gewichteGesperrt: true, kriterienGesperrt: false,
+  // Pflichtkapitel nach Konzept 5.11
+  pflichtkapitel: ['anforderungen', 'loesung', 'fotos', 'tests', 'bedienung', 'reflexion'],
+  abgabeSperre: true, pruefungenAus: [],
+  fertigWenn: ['Das Fahrzeug fährt die Teststrecke mit der Solarzelle.', 'Alle Festforderungen sind im Test erfüllt.', 'Die Dokumentation ist abgegeben.'],
+};
+
+export const WINDKRAFTANLAGE: Vorlage = {
+  id: 'windkraftanlage', name: 'Windkraftanlage', klasse: 'Klasse 11', stufe: 'profi', vorgehen: 'kombiniert', sprintlaenge: 'fest', dauer: '10 Wochen',
+  auftrag: 'Entwickelt eine kleine Windkraftanlage, die bei einem Gebläse im Klassenzimmer möglichst viel elektrische Leistung abgibt.',
+  thema: 'Windkraftanlage',
+  phasen: [{ name: 'Planen', wochen: 1 }, { name: 'Konzipieren', wochen: 2 }, { name: 'Entwerfen, Bauen, Messen', wochen: 6 }, { name: 'Ausarbeiten und Präsentieren', wochen: 1 }],
+  meilensteine: [
+    { titel: 'Anforderungsliste und Backlog', tag: 7, pruefung: 'backlog' },
+    { titel: 'Konzept abgenommen (Freigabe durch die Lehrkraft)', tag: 21, pruefung: 'loesung', freigabe: true },
+    { titel: 'Sprint 1: Rotor drehbar', tag: 35, pruefung: 'sprint-1' },
+    { titel: 'Sprint 2: Leistung gemessen', tag: 49, pruefung: 'sprint-2' },
+    { titel: 'Sprint 3: verbessert', tag: 63, pruefung: 'sprint-3' },
+    { titel: 'Präsentation', tag: 70, pruefung: 'produkt' },
+  ],
+  abgabe: { titel: 'Dokumentation abgeben', tag: 70 },
+  anforderungen: [
+    { art: 'F', text: 'Rotordurchmesser höchstens', wert: '…', einheit: 'mm', pruefkriterium: '', gesperrt: true },
+    { art: 'F', text: 'Arbeitet mit dem Gebläse im festen Abstand', wert: '…', einheit: 'm', pruefkriterium: '', gesperrt: true },
+    { art: 'F', text: 'Generator aus dem Bestand der Schule', wert: '', einheit: '', pruefkriterium: '', gesperrt: true },
+    { art: 'F', text: 'Steht sicher, Rotor gegen Berühren geschützt', wert: '', einheit: '', pruefkriterium: '', gesperrt: true },
+    { art: 'W', text: 'Elektrische Leistung möglichst hoch (gemessen mit Last …)', wert: '…', einheit: 'W', pruefkriterium: '', gesperrt: true },
+    { art: 'W', text: 'Läuft bei wenig Wind an', wert: '', einheit: '', pruefkriterium: '', gesperrt: true },
+    { art: 'W', text: 'Leise', wert: '', einheit: '', pruefkriterium: '', gesperrt: true },
+  ],
+  gesamtfunktion: 'Windenergie in elektrische Energie wandeln',
+  funktionen: [
+    { text: 'Windenergie aufnehmen (Rotor)', ideen: [] }, { text: 'Drehzahl anpassen', ideen: [] }, { text: 'Energie wandeln (Generator)', ideen: [] },
+    { text: 'Anlage tragen', ideen: [] }, { text: 'Anlage zum Wind ausrichten', ideen: [] },
+  ],
+  // Kriterien aus den Wunschforderungen vorgegeben, Gewichte legt das Team selbst fest und begründet sie
+  kriterien: [{ text: 'Elektrische Leistung', gewicht: 0, anforderung: 5 }, { text: 'Anlaufen bei wenig Wind', gewicht: 0, anforderung: 6 }, { text: 'Geräusch', gewicht: 0, anforderung: 7 }],
+  gewichteGesperrt: false, kriterienGesperrt: true,
+  pflichtkapitel: ['auftrag', 'anforderungen', 'loesung', 'umsetzung', 'tagebuch', 'stueckliste', 'tests', 'produkt', 'bedienung', 'fotos', 'reflexion'],
+  abgabeSperre: true, pruefungenAus: [],
+  fertigWenn: ['Die Leistungskennlinie ist gemessen und mit dem Betz-Wert verglichen.', 'Alle Festforderungen sind im Test erfüllt.', 'Die Dokumentation ist abgegeben und die Präsentation gehalten.'],
+};
+
+/** eingebaute Vorlagen */
+export const VORLAGEN: readonly Vorlage[] = [SOLARFAHRZEUG, WINDKRAFTANLAGE];
+
+/** leere Vorlage als Anfang im Editor */
+export function leereVorlage(): Vorlage {
+  return {
+    id: 'eigene-' + Math.random().toString(36).slice(2, 8), name: 'Neue Vorlage', klasse: '', stufe: 'einstieg', vorgehen: 'kombiniert', sprintlaenge: 'fest', dauer: '',
+    auftrag: '', thema: '', phasen: [{ name: 'Planen', wochen: 1 }, { name: 'Konzipieren', wochen: 2 }, { name: 'Entwerfen und Bauen', wochen: 4 }, { name: 'Ausarbeiten', wochen: 1 }],
+    meilensteine: [], abgabe: { titel: 'Dokumentation abgeben', tag: 56 }, anforderungen: [], gesamtfunktion: '', funktionen: [], kriterien: [],
+    gewichteGesperrt: false, kriterienGesperrt: false, pflichtkapitel: [], abgabeSperre: false, pruefungenAus: [], fertigWenn: [],
+  };
+}
+
+/** Termine aus dem Beginn: Phasen nacheinander, dann die Meilensteine und die Abgabe */
+function termineAus(v: Vorlage, beginn: string): Termin[] {
   const termine: Termin[] = [{ id: 'T-01', titel: 'Projektbeginn', datum: beginn, art: 'beginn' }];
   let tag = 0; let nr = 2;
-  const t = (titel: string, art: Termin['art'], abTag: number) => termine.push({ id: `T-${String(nr++).padStart(2, '0')}`, titel, datum: beginn ? tageDazu(beginn, abTag) : '', art });
-  phasen.forEach((ph, i) => { if (i > 0) t(`Phase ${ph.name}`, 'phase', tag); tag += ph.wochen * 7; });
-  for (const [titel, ab] of meilensteine) t(titel, 'meilenstein', ab);
-  t(abgabe[0], 'abgabe', abgabe[1]);
+  const datum = (abTag: number) => beginn ? tageDazu(beginn, abTag) : '';
+  const neu = (t: Omit<Termin, 'id'>) => termine.push({ id: `T-${String(nr++).padStart(2, '0')}`, ...t });
+  v.phasen.forEach((ph, i) => { if (i > 0) neu({ titel: `Phase ${ph.name}`, datum: datum(tag), art: 'phase' }); tag += ph.wochen * 7; });
+  for (const m of v.meilensteine) neu({ titel: m.titel, datum: datum(m.tag), art: 'meilenstein', ...(m.pruefung ? { pruefung: m.pruefung } : {}), ...(m.freigabe ? { freigabe: true } : {}) });
+  neu({ titel: v.abgabe.titel, datum: datum(v.abgabe.tag), art: 'abgabe' });
   return termine;
 }
 
 /**
- * Projekt aus einer Vorlage. `beginn` (JJJJ-MM-TT) legt die Termine fest: Phasen nacheinander, Meilensteine an den
- * Phasengrenzen bzw. Sprintenden.
+ * Projekt aus einer Vorlage (eingebaut: Kennung, sonst die Vorlage selbst). `beginn` (JJJJ-MM-TT) legt die Termine
+ * fest: Phasen nacheinander, Meilensteine und Abgabe ab dem Beginn.
  */
-export function ausVorlage(vorlageId: string, name: string, beginn: string): Projekt {
-  if (vorlageId === 'solarfahrzeug') return solarfahrzeug(name, beginn);
-  if (vorlageId === 'windkraftanlage') return windkraftanlage(name, beginn);
-  throw new Error('Diese Vorlage gibt es nicht.');
-}
-
-function solarfahrzeug(name: string, beginn: string): Projekt {
-  const v = VORLAGEN[0];
-  const p = leeresProjekt({ name, stufe: v.stufe, vorgehen: 'kombiniert' });
-  const phasen: Phase[] = [
-    { name: 'Planen', wochen: 1 }, { name: 'Konzipieren', wochen: 2 },
-    { name: 'Entwerfen und Bauen', wochen: 4 }, { name: 'Ausarbeiten und Wettfahrt', wochen: 1 },
-  ];
-  // Pflichtkapitel nach Konzept 5.11
-  p.vorlage = { id: v.id, name: v.name, auftrag: v.auftrag, phasen, pflichtkapitel: ['anforderungen', 'loesung', 'fotos', 'tests', 'bedienung', 'reflexion'], abgabeSperre: true };
-  p.sprintlaenge = 'fest';
-  p.steckbrief.thema = 'Solarfahrzeug';
-  p.termine = termineAus(beginn, phasen, [
-    ['Anforderungsliste fertig', 7], ['Lösung festgelegt (Freigabe durch die Lehrkraft)', 21], ['Erste Probefahrt', 35], ['Wettfahrt', 49],
-  ], ['Dokumentation abgeben', 56]);
-  p.anforderungen = [
-    anf('A-001', 'F', 'Fährt nur mit der ausgegebenen Solarzelle und dem ausgegebenen Motor'),
-    anf('A-002', 'F', 'Abmessungen höchstens (Länge × Breite)', '… × …', 'mm'),
-    anf('A-003', 'F', 'Fährt geradeaus über die Teststrecke', '…', 'm'),
-    anf('A-004', 'W', 'Möglichst schnell'),
-    anf('A-005', 'W', 'Möglichst leicht'),
-    anf('A-006', 'W', 'Materialkosten höchstens', '…', '€'),
-  ];
-
+export function ausVorlage(vorlage: string | Vorlage, name: string, beginn: string): Projekt {
+  const v = typeof vorlage === 'string' ? VORLAGEN.find(x => x.id === vorlage) : vorlage;
+  if (!v) throw new Error('Diese Vorlage gibt es nicht.');
+  const p = leeresProjekt({ name, stufe: v.stufe, vorgehen: v.vorgehen });
+  p.vorlage = {
+    id: v.id, name: v.name, auftrag: v.auftrag, phasen: v.phasen.map(x => ({ ...x })),
+    ...(v.pflichtkapitel.length ? { pflichtkapitel: [...v.pflichtkapitel] } : {}),
+    ...(v.abgabeSperre ? { abgabeSperre: true } : {}),
+    ...(v.pruefungenAus.length ? { pruefungenAus: [...v.pruefungenAus] } : {}),
+    ...(v.fertigWenn.length ? { fertigWenn: [...v.fertigWenn] } : {}),
+    ...(v.klasse ? { klasse: v.klasse } : {}),
+  };
+  p.sprintlaenge = v.sprintlaenge;
+  p.steckbrief.thema = v.thema;
+  p.termine = termineAus(v, beginn);
+  p.anforderungen = v.anforderungen.map((a, i): Anforderung => ({
+    id: `A-${nr3(i)}`, art: a.art, text: a.text, wert: a.wert, einheit: a.einheit, pruefkriterium: a.pruefkriterium,
+    quelle: 'Vorlage der Lehrkraft', aenderung: '', ...(a.gesperrt ? { gesperrt: true } : {}),
+  }));
   const l = p.loesung;
-  l.gesamtfunktion = 'Fahrzeug mit Sonnenenergie bewegen';
-  l.funktionen = [
-    { id: 'F-01', text: 'Energie wandeln' },
-    { id: 'F-02', text: 'Energie übertragen (Getriebe)' },
-    { id: 'F-03', text: 'Fahrzeug tragen' },
-    { id: 'F-04', text: 'Fahrzeug geradeaus halten' },
-  ];
-  // je Zeile eine Beispiel-Teillösung, weitere findet das Team
-  l.teilloesungen = [
-    { id: 'TL-001', funktion: 'F-01', text: 'Solarzelle direkt am Motor' },
-    { id: 'TL-002', funktion: 'F-02', text: 'Zahnräder' },
-    { id: 'TL-003', funktion: 'F-03', text: 'Rahmen aus Holzleisten' },
-    { id: 'TL-004', funktion: 'F-04', text: 'Starre Vorderachse' },
-  ];
-  l.kriterien = [
-    { id: 'K-01', text: 'Möglichst schnell', gewicht: 40, anforderung: 'A-004' },
-    { id: 'K-02', text: 'Möglichst leicht', gewicht: 30, anforderung: 'A-005' },
-    { id: 'K-03', text: 'Geringe Materialkosten', gewicht: 30, anforderung: 'A-006' },
-  ];
-  l.gewichteGesperrt = true;
+  l.gesamtfunktion = v.gesamtfunktion;
+  l.funktionen = v.funktionen.map((f, i) => ({ id: `F-${nr2(i)}`, text: f.text }));
+  let tl = 0;
+  l.teilloesungen = v.funktionen.flatMap((f, i) => f.ideen.map(text => ({ id: `TL-${nr3(tl++)}`, funktion: `F-${nr2(i)}`, text })));
+  l.kriterien = v.kriterien.map((k, i): Kriterium => ({
+    id: `K-${nr2(i)}`, text: k.text, gewicht: k.gewicht,
+    ...(k.anforderung > 0 && k.anforderung <= v.anforderungen.length ? { anforderung: `A-${nr3(k.anforderung - 1)}` } : {}),
+  }));
+  if (v.gewichteGesperrt) l.gewichteGesperrt = true;
+  if (v.kriterienGesperrt) l.kriterienGesperrt = true;
   return p;
 }
 
-function windkraftanlage(name: string, beginn: string): Projekt {
-  const v = VORLAGEN[1];
-  const p = leeresProjekt({ name, stufe: v.stufe, vorgehen: 'kombiniert' });
-  const phasen: Phase[] = [
-    { name: 'Planen', wochen: 1 }, { name: 'Konzipieren', wochen: 2 },
-    { name: 'Entwerfen, Bauen, Messen', wochen: 6 }, { name: 'Ausarbeiten und Präsentieren', wochen: 1 },
-  ];
-  p.vorlage = { id: v.id, name: v.name, auftrag: v.auftrag, phasen, pflichtkapitel: ['auftrag', 'anforderungen', 'loesung', 'umsetzung', 'tagebuch', 'stueckliste', 'tests', 'produkt', 'bedienung', 'fotos', 'reflexion'], abgabeSperre: true };
-  p.sprintlaenge = 'fest';
-  p.steckbrief.thema = 'Windkraftanlage';
-  p.termine = termineAus(beginn, phasen, [
-    ['Anforderungsliste und Backlog', 7], ['Konzept abgenommen (Freigabe durch die Lehrkraft)', 21],
-    ['Sprint 1: Rotor drehbar', 35], ['Sprint 2: Leistung gemessen', 49], ['Sprint 3: verbessert', 63], ['Präsentation', 70],
-  ], ['Dokumentation abgeben', 70]);
-  p.anforderungen = [
-    anf('A-001', 'F', 'Rotordurchmesser höchstens', '…', 'mm'),
-    anf('A-002', 'F', 'Arbeitet mit dem Gebläse im festen Abstand', '…', 'm'),
-    anf('A-003', 'F', 'Generator aus dem Bestand der Schule'),
-    anf('A-004', 'F', 'Steht sicher, Rotor gegen Berühren geschützt'),
-    anf('A-005', 'W', 'Elektrische Leistung möglichst hoch (gemessen mit Last …)', '…', 'W'),
-    anf('A-006', 'W', 'Läuft bei wenig Wind an'),
-    anf('A-007', 'W', 'Leise'),
-  ];
-  const l = p.loesung;
-  l.gesamtfunktion = 'Windenergie in elektrische Energie wandeln';
-  l.funktionen = [
-    { id: 'F-01', text: 'Windenergie aufnehmen (Rotor)' },
-    { id: 'F-02', text: 'Drehzahl anpassen' },
-    { id: 'F-03', text: 'Energie wandeln (Generator)' },
-    { id: 'F-04', text: 'Anlage tragen' },
-    { id: 'F-05', text: 'Anlage zum Wind ausrichten' },
-  ];
-  // Kriterien aus den Wunschforderungen vorgegeben, Gewichte legt das Team selbst fest und begründet sie
-  l.kriterien = [
-    { id: 'K-01', text: 'Elektrische Leistung', gewicht: 0, anforderung: 'A-005' },
-    { id: 'K-02', text: 'Anlaufen bei wenig Wind', gewicht: 0, anforderung: 'A-006' },
-    { id: 'K-03', text: 'Geräusch', gewicht: 0, anforderung: 'A-007' },
-  ];
-  l.kriterienGesperrt = true;
-  return p;
+/* ───────── Datei `.pwvorlage` ───────── */
+
+/** Vorlage als Text der Datei */
+export const vorlageText = (v: Vorlage): string => JSON.stringify({ format: VORLAGE_FORMAT, version: 1, vorlage: v }, null, 2) + '\n';
+
+/** Text einer `.pwvorlage` lesen und prüfen; wirft mit verständlichem Text */
+export function vorlageLesen(text: string): Vorlage {
+  let roh: unknown;
+  try { roh = JSON.parse(text.replace(/^﻿/, '')); } catch { throw new Error('Die Datei ist keine ProjektWerk-Vorlage oder beschädigt.'); }
+  const o = obj(roh);
+  if (o.format !== VORLAGE_FORMAT) throw new Error('Die Datei ist keine ProjektWerk-Vorlage.');
+  const v = obj(o.vorlage); const l = leereVorlage();
+  const name = s(v.name, 120);
+  if (!name) throw new Error('Der Vorlage fehlt ein Name.');
+  const art = (x: unknown): Art => x === 'W' ? 'W' : 'F';
+  return {
+    id: s(v.id, 40).replace(/[^\p{L}\p{N}_-]+/gu, '') || l.id, name, klasse: s(v.klasse, 60),
+    stufe: eins<Stufe>(v.stufe, STUFEN.map(x => x.id), 'einstieg'),
+    vorgehen: eins<Vorgehen>(v.vorgehen, VORGEHEN.map(x => x.id), 'kombiniert'),
+    sprintlaenge: eins<Sprintlaenge>(v.sprintlaenge, ['fest', 'phase', 'frei'], 'fest'),
+    dauer: s(v.dauer, 40), auftrag: s(v.auftrag, 4000), thema: s(v.thema, 120),
+    phasen: liste(v.phasen).map(obj).map(x => ({ name: s(x.name, 80), wochen: zahl(x.wochen, 1, 52, 1) })).filter(x => x.name).slice(0, 12),
+    meilensteine: liste(v.meilensteine).map(obj).map((x): VorlageMeilenstein => {
+      const pr = s(x.pruefung, 30) as MeilensteinPruefung;
+      return { titel: s(x.titel, 120), tag: zahl(x.tag, 0, 400, 0), ...((MEILENSTEIN_PRUEFUNGEN as readonly string[]).includes(pr) ? { pruefung: pr } : {}), ...(x.freigabe === true ? { freigabe: true } : {}) };
+    }).filter(x => x.titel).slice(0, 30),
+    abgabe: (() => { const a = obj(v.abgabe); return { titel: s(a.titel, 120) || l.abgabe.titel, tag: zahl(a.tag, 0, 400, l.abgabe.tag) }; })(),
+    anforderungen: liste(v.anforderungen).map(obj).map(x => ({ art: art(x.art), text: s(x.text, 500), wert: s(x.wert, 60), einheit: s(x.einheit, 30), pruefkriterium: s(x.pruefkriterium, 500), gesperrt: x.gesperrt !== false }))
+      .filter(x => x.text).slice(0, 200),
+    gesamtfunktion: s(v.gesamtfunktion, 300),
+    funktionen: liste(v.funktionen).map(obj).map(x => ({ text: s(x.text, 200), ideen: liste(x.ideen).map(i => s(i, 200)).filter(Boolean).slice(0, 12) })).filter(x => x.text).slice(0, 20),
+    kriterien: liste(v.kriterien).map(obj).map(x => ({ text: s(x.text, 200), gewicht: zahl(x.gewicht, 0, 100, 0), anforderung: zahl(x.anforderung, 0, 200, 0) })).filter(x => x.text).slice(0, 20),
+    gewichteGesperrt: v.gewichteGesperrt === true, kriterienGesperrt: v.kriterienGesperrt === true,
+    pflichtkapitel: liste(v.pflichtkapitel).map(x => s(x, 40)).filter(Boolean),
+    abgabeSperre: v.abgabeSperre === true,
+    pruefungenAus: liste(v.pruefungenAus).map(x => s(x, 40)).filter(Boolean),
+    fertigWenn: liste(v.fertigWenn).map(x => s(x, 300)).filter(Boolean).slice(0, 12),
+  };
 }
+
+/** Dateiname für eine Vorlage */
+export const vorlageDateiname = (v: Vorlage): string => `${(v.name || 'Vorlage').replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, '_').slice(0, 60)}.pwvorlage`;
+
+const obj = (v: unknown): Record<string, unknown> => v && typeof v === 'object' && !Array.isArray(v) ? v as Record<string, unknown> : {};
+const liste = (v: unknown): unknown[] => Array.isArray(v) ? v : [];
+const s = (v: unknown, max = 2000): string => typeof v === 'string' ? v.slice(0, max) : '';
+const zahl = (v: unknown, min: number, max: number, std: number): number => typeof v === 'number' && isFinite(v) ? Math.min(max, Math.max(min, Math.round(v))) : std;
+const eins = <T extends string>(v: unknown, erlaubt: readonly T[], std: T): T => (erlaubt as readonly unknown[]).includes(v) ? v as T : std;

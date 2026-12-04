@@ -52,6 +52,12 @@ export interface Termin {
   art: TerminArt;
   /** aus der Vorlage, nur die Lehrkraft ändert ihn */
   gesperrt?: boolean;
+  /** Meilenstein: woran er als erreicht gilt (Kennung aus `meilensteine.ts`) */
+  pruefung?: string;
+  /** Meilenstein: die Lehrkraft gibt ihn frei */
+  freigabe?: boolean;
+  /** Freigabe der Lehrkraft (Anmeldename, Zeitpunkt) */
+  freigegeben?: { von: string; am: string };
 }
 
 export interface Anforderung {
@@ -213,6 +219,12 @@ export interface VorlageInfo {
   pflichtkapitel?: string[];
   /** Abgabe-Sperre (Konzept 5.7): PDF und Abgabe erst, wenn der Projektcheck keine roten Befunde mehr hat */
   abgabeSperre?: boolean;
+  /** abgeschaltete Prüfungen des Projektchecks (Kennungen aus `lehrkraft.ts`) */
+  pruefungenAus?: string[];
+  /** „Fertig, wenn …“ im Vorlagenfenster */
+  fertigWenn?: string[];
+  /** für welche Klasse(n), z. B. „Klasse 8“ */
+  klasse?: string;
 }
 
 /* ───────── Dokumentation (⑥, Etappe 4) ───────── */
@@ -238,6 +250,16 @@ export interface Doku {
   bedienung: string;
   /** letzte Abgabe */
   abgegeben: { zeit: string; von: string; datei: string } | null;
+}
+/** Rückmeldung der Lehrkraft an das Team (Konzept 5.9), aus der Klassenübersicht; das Team liest sie nur */
+export interface Rueckmeldung {
+  id: string;
+  zeit: string;
+  /** Anmeldename der Lehrkraft */
+  von: string;
+  /** worauf sie sich bezieht: Anforderung, Arbeitspaket, Meilenstein … oder leer (ganzes Projekt) */
+  ziel: string;
+  text: string;
 }
 /** Reflexion je Person (BP 2.3 (10)), getrennt nach Produkt und Prozess; nur die Person selbst ändert sie */
 export interface Reflexion { person: string; produkt: string; prozess: string }
@@ -267,6 +289,7 @@ export interface Projekt {
   vorlage: VorlageInfo | null;
   doku: Doku;
   reflexionen: Reflexion[];
+  rueckmeldungen: Rueckmeldung[];
 }
 
 export const leererSteckbrief = (): Steckbrief => ({ thema: '', problem: '', ziel: '', fuerWen: '', machbarZeit: '', machbarMaterial: '', machbarKoennen: '', machbarNotiz: '' });
@@ -286,7 +309,7 @@ export function leeresProjekt(kopf: { name: string; stufe: Stufe; vorgehen: Vorg
     id, name: kopf.name, stufe: kopf.stufe, vorgehen: kopf.vorgehen, sprintlaenge: kopf.stufe === 'einstieg' ? 'phase' : 'fest',
     steckbrief: leererSteckbrief(), team: [], teamvertrag: [], termine: [], anforderungen: [], loesung: leereLoesung(),
     backlog: [], dod: [], karten: [], sprints: [], tagebuch: [], tests: [], produkt: leereProduktbewertung(), vorlage: null,
-    doku: leereDoku(), reflexionen: [],
+    doku: leereDoku(), reflexionen: [], rueckmeldungen: [],
   };
 }
 

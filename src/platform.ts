@@ -38,3 +38,15 @@ export async function beiDateiVonAussen(fn: (pfad: string) => void): Promise<voi
 
 /** Dateiname ohne Ordner */
 export const dateiname = (pfad: string): string => pfad.split(/[\\/]/).pop() || pfad;
+
+/**
+ * Einstellungsdatei der Schul-IT (`projektwerk-einstellungen.json` neben der EXE oder in `C:\Users\Public\ProjektWerk\`)
+ * als Text; null, wenn es keine gibt. Im Browser zum Testen aus dem Speicher (`projektwerk-schuldatei`).
+ */
+export async function schulDatei(): Promise<string | null> {
+  if (!isTauri()) { try { return localStorage.getItem('projektwerk-schuldatei'); } catch { return null; } }
+  try {
+    const { invoke } = await import('@tauri-apps/api/core');
+    return await invoke<string | null>('schuleinstellungen');
+  } catch { return null; }
+}

@@ -5,7 +5,9 @@
  */
 import type { Bilder } from '../core/paket';
 
-export const KANTE_MAX = 1600;
+let KANTE_MAX = 1600;
+/** längste Kante (Einstellung der Lehrkraft oder Schul-IT) */
+export const kanteSetzen = (n: number): void => { KANTE_MAX = Math.max(640, Math.min(4000, Math.round(n))); };
 const QUALITAET = 0.82;
 
 /** alle Fotos im Speicher (geladen oder neu) und welche davon schon im Projektordner liegen */

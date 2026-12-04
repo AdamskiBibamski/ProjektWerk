@@ -21,6 +21,38 @@ fn anmeldename() -> String {
     std::env::var("USERNAME").or_else(|_| std::env::var("USER")).unwrap_or_default()
 }
 
+/// Einstellungsdatei der Schul-IT (Konzept 6.3): `projektwerk-einstellungen.json` neben ProjektWerk.exe, danach in
+/// `C:\Users\Public\ProjektWerk\`. Steht darin ein Tauschordner, darf ProjektWerk ihn lesen und schreiben
+/// (Klassenübersicht, Vorlagen, Rückmeldungen). Nur dieser Ordner aus der Datei wird freigegeben, nie ein Pfad aus
+/// der Oberfläche. Ergebnis: Text der Datei, None, wenn es keine gibt.
+#[tauri::command]
+fn schuleinstellungen(app: tauri::AppHandle) -> Option<String> {
+    use tauri::Manager;
+    use tauri_plugin_fs::FsExt;
+    let mut orte = Vec::new();
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(d) = exe.parent() { orte.push(d.join("projektwerk-einstellungen.json")); }
+    }
+    if let Ok(r) = app.path().resource_dir() { orte.push(r.join("projektwerk-einstellungen.json")); }
+    if let Ok(p) = app.path().public_dir() { orte.push(p.join("ProjektWerk").join("projektwerk-einstellungen.json")); }
+    if let Ok(p) = std::env::var("PUBLIC") { orte.push(std::path::PathBuf::from(p).join("ProjektWerk").join("projektwerk-einstellungen.json")); }
+    for ort in orte {
+        let Ok(text) = std::fs::read_to_string(&ort) else { continue };
+        if let Some(ordner) = tauschordner(&text) {
+            let _ = app.fs_scope().allow_directory(&ordner, true);
+        }
+        return Some(text);
+    }
+    None
+}
+
+/// Tauschordner aus dem Text der Einstellungsdatei (leer oder fehlend: None)
+fn tauschordner(text: &str) -> Option<String> {
+    let v: serde_json::Value = serde_json::from_str(text.trim_start_matches('\u{feff}')).ok()?;
+    let t = v.get("tauschordner")?.as_str()?.trim();
+    if t.is_empty() { None } else { Some(t.to_string()) }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let builder = tauri::Builder::default();
@@ -42,14 +74,21 @@ pub fn run() {
     builder
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
-        .invoke_handler(tauri::generate_handler![startdatei, anmeldename])
+        .invoke_handler(tauri::generate_handler![startdatei, anmeldename, schuleinstellungen])
         .run(tauri::generate_context!())
         .expect("ProjektWerk konnte nicht gestartet werden");
 }
 
 #[cfg(test)]
 mod tests {
-    use super::projektdatei;
+    use super::{projektdatei, tauschordner};
+
+    #[test]
+    fn liest_tauschordner() {
+        assert_eq!(tauschordner(r#"{"tauschordner": "\\\\server\\tausch\\9b"}"#), Some("\\\\server\\tausch\\9b".to_string()));
+        assert_eq!(tauschordner("\u{feff}{\"tauschordner\": \" \"}"), None);
+        assert_eq!(tauschordner("kaputt"), None);
+    }
 
     #[test]
     fn findet_projekt_paket_und_vorlage() {

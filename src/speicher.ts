@@ -6,7 +6,7 @@
 import { ANHAENGE, EINSTIEG, ordnerName, type Dateien } from './core/ordner';
 import { entpackenAlles, packen, type Bilder } from './core/paket';
 import { isTauri } from './platform';
-import { laufwerk, sicherSchreiben, verbinden, type Stand } from './laufwerk';
+import { laufwerk, sicherSchreiben, testOrdner, verbinden, type Stand } from './laufwerk';
 
 export { verbinden };
 
@@ -93,7 +93,7 @@ export async function paketZielWaehlen(name: string): Promise<string | null> {
  */
 export async function dateiSpeichernUnter(name: string, daten: Uint8Array, art: { name: string; endung: string }, ordner = ''): Promise<string | null> {
   if (!isTauri()) {
-    const blob = new Blob([daten as BlobPart], { type: art.endung === 'pdf' ? 'application/pdf' : 'application/zip' });
+    const blob = new Blob([daten as BlobPart], { type: art.endung === 'pdf' ? 'application/pdf' : art.endung === 'pwz' ? 'application/zip' : art.endung === 'csv' ? 'text/csv' : 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
     return name;
@@ -104,8 +104,68 @@ export async function dateiSpeichernUnter(name: string, daten: Uint8Array, art: 
   await sicherSchreiben(ziel, daten);
   return ziel;
 }
+/** Einen Ordner wählen (darf danach gelesen und geschrieben werden); im Browser null */
+export async function ordnerWaehlen(titel: string): Promise<string | null> {
+  if (!isTauri()) return null;
+  const { open } = await dlg();
+  const o = await open({ directory: true, recursive: true, title: titel });
+  return !o || Array.isArray(o) ? null : o;
+}
 /** Ordner über dem Projektordner (dort liegt meist der Tauschordner der Klasse) */
 export const elternVon = (pfad: string): string => elternOrdner(pfad);
+
+/* ───────── Vorlagen der Lehrkraft (.pwvorlage) ───────── */
+
+/** im Browser: Vorlagen im Speicher (wie Dateien im Tauschordner) */
+const TESTVORLAGE = 'projektwerk-testvorlage:';
+
+/** Vorlagen (`*.pwvorlage`) im Tauschordner, auch im Unterordner `vorlagen`; Fehler (Ordner fehlt) ergeben eine leere Liste */
+export async function vorlagenImOrdner(ordner: string): Promise<{ pfad: string; text: string }[]> {
+  if (!isTauri()) {
+    const r: { pfad: string; text: string }[] = [];
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i)!; if (k.startsWith(TESTVORLAGE)) r.push({ pfad: k.slice(TESTVORLAGE.length), text: localStorage.getItem(k) || '' }); }
+    return r.sort((a, b) => a.pfad.localeCompare(b.pfad));
+  }
+  if (!ordner) return [];
+  const f = await fs(); const r: { pfad: string; text: string }[] = [];
+  for (const d of [ordner, verbinden(ordner, 'vorlagen')]) {
+    try {
+      for (const e of await f.readDir(d)) {
+        if (!e.isFile || !/\.pwvorlage$/i.test(e.name)) continue;
+        const pfad = verbinden(d, e.name);
+        try { r.push({ pfad, text: await f.readTextFile(pfad) }); } catch { /* unlesbar: weglassen */ }
+      }
+    } catch { /* Ordner fehlt oder ist nicht erreichbar */ }
+  }
+  return r;
+}
+
+/** Vorlage aus einer Datei wählen (App: Dialog, Browser: Hochladen); null bei Abbruch */
+export async function vorlageWaehlen(): Promise<{ pfad: string; text: string } | null> {
+  if (!isTauri()) {
+    return new Promise(resolve => {
+      const i = document.createElement('input'); i.type = 'file'; i.accept = '.pwvorlage';
+      i.onchange = async () => { const f = i.files?.[0]; resolve(f ? { pfad: f.name, text: await f.text() } : null); };
+      i.oncancel = () => resolve(null); i.click();
+    });
+  }
+  const { open } = await dlg();
+  const pfad = await open({ title: 'Vorlage öffnen', multiple: false, directory: false, filters: [{ name: 'ProjektWerk-Vorlage', extensions: ['pwvorlage'] }] });
+  if (!pfad || Array.isArray(pfad)) return null;
+  return { pfad, text: await textLesen(pfad) };
+}
+
+/** Textdatei lesen (zum Beispiel eine Vorlage, die per Doppelklick kam) */
+export async function textLesen(pfad: string): Promise<string> {
+  if (!isTauri()) { const t = localStorage.getItem(TESTVORLAGE + pfad); if (t === null) throw new Error('Die Datei gibt es nicht.'); return t; }
+  return (await fs()).readTextFile(pfad);
+}
+
+/** Vorlage speichern: App mit Dialog (vorgeschlagen im Tauschordner), Browser als Download und im Speicher */
+export async function vorlageSpeichern(name: string, text: string, ordner: string): Promise<string | null> {
+  if (!isTauri()) { localStorage.setItem(TESTVORLAGE + name, text); }
+  return dateiSpeichernUnter(name, new TextEncoder().encode(text), { name: 'ProjektWerk-Vorlage', endung: 'pwvorlage' }, ordner);
+}
 
 /* ───────── Browser (Entwicklung) ───────── */
 
@@ -131,3 +191,26 @@ export function hochladen(): Promise<{ dateien: Dateien; bilder: Bilder; ort: Or
 }
 
 export const dateizugriff = isTauri;
+
+/* ───────── Klassenübersicht (Lehrkraft) ───────── */
+
+/** Projektordner (mit projekt.pw) in einem Ordner und eine Ebene tiefer (zum Beispiel Klasse/Team/); im Browser die Testordner */
+export async function projekteIn(ordner: string): Promise<string[]> {
+  if (!isTauri()) return testOrdner();
+  const f = await fs(); const lw = laufwerk(); const r: string[] = [];
+  if (await lw.istProjekt(ordner).catch(() => false)) return [ordner];
+  const unter = async (d: string): Promise<string[]> => { try { return (await f.readDir(d)).filter(e => e.isDirectory && !e.name.startsWith('.')).map(e => verbinden(d, e.name)); } catch { return []; } };
+  for (const a of await unter(ordner)) {
+    if (await lw.istProjekt(a).catch(() => false)) { r.push(a); continue; }
+    for (const b of await unter(a)) if (await lw.istProjekt(b).catch(() => false)) r.push(b);
+  }
+  return r.sort((a, b) => a.localeCompare(b, 'de'));
+}
+
+/** Nur die Texte eines Projektordners (ohne Fotos): schnell genug für alle Teams einer Klasse */
+export async function ordnerTexte(ordner: string): Promise<Dateien> {
+  const lw = laufwerk();
+  if (!(await lw.istProjekt(ordner))) throw new Error('projekt.pw fehlt.');
+  const pfade = Object.keys(await lw.stand(ordner)).filter(p => !p.startsWith(ANHAENGE + '/'));
+  return lw.texteLesen(ordner, pfade);
+}

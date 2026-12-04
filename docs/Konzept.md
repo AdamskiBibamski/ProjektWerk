@@ -500,10 +500,10 @@ Jede Etappe endet wie in Maßwerk mit einer lauffähigen Windows-EXE (GitHub-Lau
 
 ### Etappe 5 · Lehrkraft (M)
 
-- [ ] Einstellungsdatei, PIN, Lern- und Prüfungsmodus
-- [ ] Projektvorlagen mit Vorlagenfenster und Meilensteinen
-- [ ] Klassenübersicht (nur lesen), Detailansicht, Rückmeldung an Teams
-- [ ] Bewertungsraster mit Export
+- [x] Einstellungsdatei `projektwerk-einstellungen.json` der Schul-IT (neben der exe, im Ressourcenordner oder in `%PUBLIC%\ProjektWerk`), gilt vor den Einstellungen am PC, mit `festgelegt` allein; PIN (SHA-256, 4–8 Ziffern, danach 15 Minuten offen); Lern- und Prüfungsmodus (Prüfungsmodus: keine Beispiele, Abgabe-Sperre immer); Prüfungen des Projektchecks einzeln abschaltbar; Fotogröße, Notfall-Sicherung
+- [x] Vorlagen-Editor und Vorlagen als `.pwvorlage` im Tauschordner; Vorlagenfenster mit Ziel-Kasten, „Fertig, wenn …“ und Meilensteinen mit Häkchen aus dem Projektstand (Bedingungen wie „Anforderungsliste vollständig“, „Sprint 2 abgeschlossen“); Freigabe durch die Lehrkraft mit PIN; Projektcheck meldet fehlende Freigaben, Bauen vor der Freigabe der Lösung und überfällige Meilensteine
+- [x] Klassenübersicht (nur lesen): Team × Meilenstein, Phase, Sprint, Arbeitspakete, Projektcheck, letzte Aktivität grob; Detail mit Überblick, Tagebuch je Person, Rückmeldung an das Team (eigene Datei je Rückmeldung in `rueckmeldung/`, das Team sieht sie in ① mit Punkt, bis es sie gelesen hat); geschrieben wird nur bei Freigabe und Rückmeldung, nie gelöscht; die Lehrkraft zählt nicht als Aktivität des Teams
+- [x] Bewertungsraster je Team und Person mit BP 2.2 (1)–(13) und 2.3 (1)–(11) und Belegen aus dem Projekt; Stufen vergibt die Lehrkraft, keine Note; bleibt am PC der Lehrkraft; Export als CSV (Excel-tauglich) und PDF
 - **Test:** eine ganze Projektphase mit Klassenübersicht am Lehrkraft-PC
 
 ### Etappe 6 · Werk-Familie und Feinschliff (M)

@@ -142,7 +142,7 @@ export function dateienEinsetzen(p: Projekt, aenderung: Record<string, Obj | nul
 }
 
 /** Nur Projektdateien (keine Fotos, kein Verlauf) */
-export const istProjektdatei = (pfad: string): boolean => pfad === EINSTIEG || /^(anforderungen|loesung|backlog|karten|sprints|tagebuch|tests|pruefen|doku|reflexion)\/[^/]+\.json$/.test(pfad);
+export const istProjektdatei = (pfad: string): boolean => pfad === EINSTIEG || /^(anforderungen|loesung|backlog|karten|sprints|tagebuch|tests|pruefen|doku|reflexion|rueckmeldung)\/[^/]+\.json$/.test(pfad);
 
 /**
  * Abgleich: `basis` und `platte` sind Dateitexte (mit Metadaten), `lokal` das Projekt im Speicher.
@@ -246,6 +246,9 @@ export function dateiName(pfad: string, p?: Projekt): string {
   if (pfad === 'loesung/morph.json') return 'Morphologischer Kasten';
   if (pfad === 'loesung/bewertung.json') return 'Bewertung';
   if (pfad === 'pruefen/produkt.json') return 'Produktbewertung';
+  if (pfad === 'doku/doku.json') return 'Dokumentation';
+  if (pfad.startsWith('reflexion/')) return `Reflexion von ${p?.team.find(m => m.id === id)?.name || id}`;
+  if (pfad.startsWith('rueckmeldung/')) return 'Rückmeldung der Lehrkraft';
   return pfad;
 }
 
@@ -274,5 +277,6 @@ export function schrittDerDatei(pfad: string): 'auftrag' | 'anforderungen' | 'lo
   if (/^(karten|sprints|tagebuch)\//.test(pfad)) return 'umsetzung';
   if (/^(tests|pruefen)\//.test(pfad)) return 'pruefen';
   if (/^(doku|reflexion)\//.test(pfad)) return 'doku';
+  if (pfad.startsWith('rueckmeldung/')) return 'auftrag';
   return null;
 }

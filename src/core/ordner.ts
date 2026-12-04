@@ -18,13 +18,13 @@ import {
   DATEIFORMAT, leereDoku, leereLoesung, leererSteckbrief,
   leereKarte, leererSprint, leereProduktbewertung, PRODUKTKRITERIEN,
   type Anforderung, type BacklogEintrag, type Einhaltung, type Ergebnis, type Haken, type Karte, type Kriterium, type Machbar,
-  type Notiz, type Person, type Produktbewertung, type Projekt, type Sprint, type Steckbrief, type Tagebuch, type Termin,
+  type Rueckmeldung, type Notiz, type Person, type Produktbewertung, type Projekt, type Sprint, type Steckbrief, type Tagebuch, type Termin,
   type TerminArt, type Test, type Variante, type Doku, type PlanArt, type Reflexion,
 } from './modell';
 
 export const EINSTIEG = 'projekt.pw';
 /** Unterordner, die ProjektWerk verwaltet (nur hier wird beim Speichern auch gelöscht) */
-export const UNTERORDNER = ['anforderungen', 'loesung', 'backlog', 'karten', 'sprints', 'tagebuch', 'tests', 'pruefen', 'doku', 'reflexion'] as const;
+export const UNTERORDNER = ['anforderungen', 'loesung', 'backlog', 'karten', 'sprints', 'tagebuch', 'tests', 'pruefen', 'doku', 'reflexion', 'rueckmeldung'] as const;
 /** Ordner der Fotos; Fotos werden nie gelöscht, nur dazugeschrieben */
 export const ANHAENGE = 'anhaenge';
 const META = ['fassung', 'geaendertVon', 'geaendertAm'] as const;
@@ -66,6 +66,7 @@ export function projektZuInhalten(p: Projekt): Record<string, Record<string, unk
   if (Object.keys(pr.punkte).length || Object.keys(pr.text).length || pr.ideen.length) d['pruefen/produkt.json'] = { ...pr };
   if (stabil(p.doku) !== stabil(leereDoku())) d['doku/doku.json'] = { ...p.doku };
   for (const r of p.reflexionen) if (r.produkt || r.prozess) d[`reflexion/${sicherDateiname(r.person)}.json`] = { ...r };
+  for (const r of p.rueckmeldungen) d[`rueckmeldung/${sicherDateiname(r.id)}.json`] = { ...r };
   return d;
 }
 
@@ -115,7 +116,12 @@ const personLesen = (v: unknown): Person | null => {
 const terminLesen = (v: unknown): Termin | null => {
   const o = obj(v); const id = s(o.id, 40); if (!id) return null;
   const datum = /^\d{4}-\d{2}-\d{2}$/.test(s(o.datum)) ? s(o.datum) : '';
-  return { id, titel: s(o.titel, 120), datum, art: eins(o.art, TERMINARTEN, 'meilenstein'), ...(o.gesperrt === true ? { gesperrt: true } : {}) };
+  const fg = obj(o.freigegeben);
+  return {
+    id, titel: s(o.titel, 120), datum, art: eins(o.art, TERMINARTEN, 'meilenstein'), ...(o.gesperrt === true ? { gesperrt: true } : {}),
+    ...(s(o.pruefung) ? { pruefung: s(o.pruefung, 30) } : {}), ...(o.freigabe === true ? { freigabe: true } : {}),
+    ...(s(fg.am) ? { freigegeben: { von: s(fg.von, 80), am: s(fg.am, 40) } } : {}),
+  };
 };
 const anforderungLesen = (o: Record<string, unknown>): Anforderung | null => {
   const id = s(o.id, 40); if (!id) return null;
@@ -217,6 +223,9 @@ export function dateienZuProjekt(d: Dateien): Gelesen {
   };
   const reflexionen: Reflexion[] = imOrdner('reflexion').map(p => json(p)).filter((o): o is Record<string, unknown> => !!o && !!s(o.person))
     .map(o => ({ person: s(o.person, 40), produkt: s(o.produkt, 5000), prozess: s(o.prozess, 5000) }));
+  const rueckmeldungen: Rueckmeldung[] = imOrdner('rueckmeldung').map(p => json(p)).filter((o): o is Record<string, unknown> => !!o && !!s(o.id) && !!s(o.text))
+    .map(o => ({ id: s(o.id, 40), zeit: s(o.zeit, 40), von: s(o.von, 80), ziel: s(o.ziel, 40), text: s(o.text, 5000) }))
+    .sort((a, b) => a.zeit.localeCompare(b.zeit));
 
   const vorlage = obj(kopf.vorlage);
   const projekt: Projekt = {
@@ -236,8 +245,11 @@ export function dateienZuProjekt(d: Dateien): Gelesen {
       phasen: liste(vorlage.phasen).map(obj).map(ph => ({ name: s(ph.name, 80), wochen: n(ph.wochen, 1) })).filter(ph => ph.name),
       ...(Array.isArray(vorlage.pflichtkapitel) ? { pflichtkapitel: liste(vorlage.pflichtkapitel).map(x => s(x, 40)).filter(Boolean) } : {}),
       ...(vorlage.abgabeSperre === true ? { abgabeSperre: true } : {}),
+      ...(Array.isArray(vorlage.pruefungenAus) ? { pruefungenAus: liste(vorlage.pruefungenAus).map(x => s(x, 40)).filter(Boolean) } : {}),
+      ...(Array.isArray(vorlage.fertigWenn) ? { fertigWenn: liste(vorlage.fertigWenn).map(x => s(x, 300)).filter(Boolean) } : {}),
+      ...(s(vorlage.klasse) ? { klasse: s(vorlage.klasse, 60) } : {}),
     } : null,
-    doku, reflexionen,
+    doku, reflexionen, rueckmeldungen,
   };
   return { projekt, warnungen };
 }

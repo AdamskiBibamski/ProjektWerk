@@ -13,6 +13,14 @@ const TERMINART: readonly (readonly [TerminArt, string])[] = [['beginn', 'Beginn
 const AUFGABEN = ['Zeitwächter', 'Materialwart', 'Protokoll', 'Fotos', 'Präsentation'];
 const STAERKEN = ['Konstruieren', 'Elektrik', 'Programmieren', 'Fertigen', 'Dokumentieren', 'Präsentieren'];
 
+/** Worauf sich eine Rückmeldung bezieht, lesbar */
+function zielText(p: Projekt, id: string): string {
+  const t = p.termine.find(x => x.id === id); if (t) return `Meilenstein ${t.titel}`;
+  const a = p.anforderungen.find(x => x.id === id); if (a) return `${a.id} ${a.text}`.slice(0, 60);
+  const k = p.karten.find(x => x.id === id); if (k) return `Arbeitspaket ${k.titel}`.slice(0, 60);
+  return id;
+}
+
 export function rollenListe(p: Projekt): readonly (readonly [Rolle, string])[] {
   return p.vorgehen === 'vdi'
     ? [['mitglied', 'Teammitglied'], ['scrumMaster', 'Projektleitung']]
@@ -40,6 +48,16 @@ export function auftragZeichnen(ziel: HTMLElement, k: Kontext): void {
       <p class="abschnitt-kopf">${symbolHtml('vorlage', 15)}Auftrag von eurer Lehrkraft</p>
       <p class="auftragstext">${esc(p.vorlage.auftrag)}</p>
       ${p.vorlage.phasen.length ? `<p class="phasen">${p.vorlage.phasen.map((ph, i) => `<span class="chip">${i + 1} ${esc(ph.name)} · ${ph.wochen} ${ph.wochen === 1 ? 'Woche' : 'Wochen'}</span>`).join('')}</p>` : ''}
+    </section>` : '';
+
+  const g = k.gelesen();
+  const rm = [...p.rueckmeldungen].sort((a, b) => b.zeit.localeCompare(a.zeit));
+  const neuIds = rm.filter(r => !g.has(r.id)).map(r => r.id);
+  const rueckmeldungen = rm.length ? `<section class="rueckmeldungen" id="ab-rueckmeldung" aria-label="Rückmeldung eurer Lehrkraft">
+      <p class="abschnitt-kopf">${symbolHtml('rueckmeldung', 15)}Rückmeldung eurer Lehrkraft${neuIds.length ? `<span class="rm-neu">${neuIds.length === 1 ? 'neu' : `${neuIds.length} neu`}</span>` : ''}
+        ${neuIds.length ? `<button type="button" class="knopf klein" data-rm-gelesen>${symbolHtml('haken', 12)}Gelesen</button>` : ''}</p>
+      <ol>${rm.slice(0, neuIds.length > 3 ? neuIds.length : 3).map(r => `<li class="${g.has(r.id) ? '' : 'neu'}"><span class="rm-kopf">${esc(datumLesbar(r.zeit.slice(0, 10)))}${r.ziel ? ` · ${esc(zielText(p, r.ziel))}` : ''}</span><p>${esc(r.text)}</p></li>`).join('')}</ol>
+      ${rm.length > 3 && neuIds.length <= 3 ? `<p class="leer-text klein">und ${rm.length - 3} ältere</p>` : ''}
     </section>` : '';
 
   const steckbrief = `<section class="abschnitt" id="ab-steckbrief">
@@ -114,8 +132,10 @@ export function auftragZeichnen(ziel: HTMLElement, k: Kontext): void {
       <p class="erklaerung">Kurzbesprechung und Board gibt es jede Stunde, egal wie lang ein Sprint ist. Sprints plant ihr in Schritt 4.</p>` : ''}
   </section>`;
 
-  ziel.innerHTML = `<div class="blatt">${vorlage}${steckbrief}${machbar}${team}${vertrag}${termine}</div>`;
+  ziel.innerHTML = `<div class="blatt">${rueckmeldungen}${vorlage}${steckbrief}${machbar}${team}${vertrag}${termine}</div>`;
   f.anbinden(ziel);
+  const gl = ziel.querySelector<HTMLElement>('[data-rm-gelesen]');
+  if (gl) gl.onclick = () => k.gelesenMerken(neuIds);
 }
 
 const pers = (q: Projekt, id: string) => q.team.find(x => x.id === id)!;

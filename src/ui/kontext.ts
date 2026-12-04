@@ -38,6 +38,9 @@ export interface Kontext {
   varianteWaehlen(id: string | null): void;
   /** wer hat diesen Eintrag (K-003, A-001 …) wann geändert, neueste zuerst; `wer` ist schon der Name im Team */
   verlaufZu(id: string): { zeit: string; wer: string; was: string }[];
+  /** Rückmeldungen der Lehrkraft, die an diesem PC schon gelesen sind */
+  gelesen(): ReadonlySet<string>;
+  gelesenMerken(ids: readonly string[]): void;
 }
 
 /** Abschnitt „Verlauf“ in den Eigenschaften eines Eintrags */
