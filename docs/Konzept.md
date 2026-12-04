@@ -171,12 +171,19 @@ Klasse 8 und Klasse 12 brauchen nicht dieselbe Oberfläche. Wie RoboWerk (Einsti
 
 | | **Einstieg** (Kl. 8–9) | **Fortgeschritten** (Kl. 10–11) | **Profi** (Kl. 11–12, Projektkurs) |
 |---|---|---|---|
-| Vorgehen | VDI 2222, Sprints nur als „Arbeitsabschnitte“ ohne Scrum-Begriffe | kombiniert | kombiniert oder Scrum, frei wählbar |
+| Vorgehen | **kombiniert mit Scrum-Grundzügen**: VDI-2222-Phasen, darin Sprints mit Ziel, Board, Stand-up, Vorführen und Rückblick | kombiniert | kombiniert oder Scrum, frei wählbar |
 | ② Anforderungen | Liste mit F/W, Wert, Prüfkriterium; Hauptmerkmale als Vorschlag | + Backlog | + User Stories, Definition of Done |
 | ③ Lösungsideen | Funktionsliste, morphologischer Kasten, Bewertung mit vorgegebenen Gewichten | Gewichte selbst festlegen | + paarweiser Vergleich, Funktionsstruktur |
-| ④ Umsetzung | Board mit drei Spalten (Offen · In Arbeit · Fertig), Stundenabschluss | vier Spalten, Stand-up, Sprintziel | + Schätzung, Fortschrittsbalken |
-| ⑤ Prüfen | Testplan, Retro mit drei Fragen | + Review | + Messreihen als Beleg |
-| Texte | Klasse-8-Sprache, Beispiele immer sichtbar | Beispiele aufklappbar | Fachbegriffe, Beispiele nur in der Hilfe |
+| ④ Umsetzung | Sprint mit **einem Ziel-Satz**, Board mit drei Spalten (Offen · In Arbeit · Fertig), Stand-up mit drei Fragen, Stundenabschluss; Backlog als einfache Aufgabenliste, Reihenfolge legt die Lehrkraft mit fest | vier Spalten (+ Prüfen), Backlog selbst ordnen | + Schätzung, Fortschrittsbalken |
+| ⑤ Prüfen | Testplan, Review als „Vorführen“ vor der Lehrkraft, Retro mit drei Fragen | Review mit neuen Backlog-Einträgen | + Messreihen als Beleg |
+| Texte | Klasse-8-Sprache, Beispiele immer sichtbar; Scrum-Begriffe mit deutschem Wort daneben (s. u.) | Beispiele aufklappbar | Fachbegriffe, Beispiele nur in der Hilfe |
+
+**Scrum ab Klasse 8 (Entscheidung der Nutzerin 04.12.2026):** Hart spricht nichts dagegen. eduScrum ist in der Sekundarstufe I entstanden und wird dort eingesetzt. Was in Klasse 8 schwierig ist, ist nicht Scrum selbst, sondern Schätzen, Priorisieren eines großen Backlogs und Selbstorganisation ohne Rahmen. Deshalb gilt in der Stufe Einstieg:
+
+- **Drin:** Sprint mit Ziel, Board, Stand-up (drei Fragen, eine Minute), Vorführen am Sprintende, Rückblick (Retro), feste Rollen im Team.
+- **Nicht drin:** Schätzen, Fortschrittskurve, User Stories, Definition of Done als eigene Liste (die Prüfkriterien der Anforderungen übernehmen das).
+- **Lehrkraft als Product Owner** sortiert das Backlog mit oder gibt es in der Vorlage fertig vor.
+- **Begriffe zweisprachig:** Sprint (Arbeitsabschnitt), Backlog (Aufgabenliste), Stand-up (Kurzbesprechung), Review (Vorführen), Retro (Rückblick), Scrum Master (Teamleitung). Das englische Wort steht, weil es in Oberstufe und Beruf so heißt; das deutsche daneben, damit es verständlich ist. Ab Stufe Fortgeschritten nur noch im Tooltip.
 
 Ausgeblendetes ist **ausgeblendet, nicht ausgegraut** (Maßwerk-Regel für begrenzte Werkzeuge). Ein Wechsel der Stufe verliert keine Daten.
 
@@ -320,7 +327,7 @@ Beide Vorlagen sind **Entwürfe zum Anpassen**. Werte stehen als „…“ da, w
 | | |
 |---|---|
 | Auftrag | Baut ein Fahrzeug, das nur mit Sonnenenergie (Solarzelle) eine Strecke geradeaus fährt. |
-| Vorgehen | VDI 2222, Arbeitsabschnitte von 2 Wochen, ohne Scrum-Begriffe |
+| Vorgehen | kombiniert mit Scrum-Grundzügen: VDI-2222-Phasen, darin Sprints von 2 Wochen mit Ziel, Board, Stand-up, Vorführen und Rückblick |
 | Phasen | Planen (1 Woche) · Konzipieren (2 Wochen) · Entwerfen und Bauen (3–4 Wochen) · Ausarbeiten und Wettfahrt (1 Woche) |
 | Vorgegebene Anforderungen (gesperrt) | F: fährt nur mit der ausgegebenen Solarzelle und dem ausgegebenen Motor · F: Abmessungen höchstens … × … mm · F: fährt … m geradeaus · W: möglichst schnell · W: möglichst leicht · W: Materialkosten höchstens … € |
 | Funktionen (vorgeschlagen) | Energie wandeln · Energie übertragen (Getriebe) · Fahrzeug tragen · Fahrzeug lenken/geradeaus halten |
@@ -503,7 +510,7 @@ Entschieden von der Nutzerin am 04.12.2026: Nr. 1 Projektordner · Nr. 3 VDI 222
 | 4 | Rollen | eduScrum: Lehrkraft = Product Owner, Scrum Master aus dem Team | Product Owner aus dem Team |
 | 5 | Einzelbeiträge sichtbar | Belege ja, **keine Zahl je Person** | Statistik je Person · gar nicht |
 | 6 | Konzeptfreigabe vor dem Bauen | je Vorlage einstellbar, Standard aus | immer Pflicht |
-| 7 | Klassenstufe | **entschieden:** 8–12, drei Stufen (4.1), Texte der Stufe Einstieg auf Klasse 8 ausgelegt | – |
+| 7 | Klassenstufe | **entschieden:** 8–12, drei Stufen (4.1), Texte der Stufe Einstieg auf Klasse 8 ausgelegt; **Scrum-Grundzüge ab Klasse 8** | VDI allein in Klasse 8 |
 | 10 | Sprintlänge | 2 Wochen, aus der Projektdauer vorgeschlagen (4.1) | 1 Woche · frei |
 | 8 | Name | **ProjektWerk** (Wortmarke `Projekt<span>Werk</span>`, Zeichen: Kanban-Spalten mit Haken) | – |
 | 9 | Gemeinsames Paket der Werk-Familie | erst kopieren, nach Etappe 5 entscheiden | sofort gemeinsames Paket |
