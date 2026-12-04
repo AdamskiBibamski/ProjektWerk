@@ -2,6 +2,8 @@
 
 *Entwurf vom 04.12.2026, Entscheidungen der Nutzerin eingearbeitet am selben Tag (Abschnitt 9). Vorbild für Steuerung und Bedienung ist Maßwerk 0.26 (`docs/Bedienkonzept.md`, `docs/Schul-IT.md`, `docs/Konzept_Aufgabenmodus.md`), Gestaltung nach dem Designsystem „Ruhiger Messplatz“ der Werk-Familie.*
 
+**Grundlage im Unterricht:** Bildungsplan NIT (Gymnasium BW, Anhörungsfassung 21.10.2026), Bereiche 2.2 „Produkte entwickeln“ und 2.3 „Projekte organisieren“. Zuordnung jeder Funktion zu den Teilkompetenzen: [`Bildungsplan_NIT.md`](Bildungsplan_NIT.md).
+
 **In einem Satz:** ProjektWerk führt Schülerteams durch ein Technikprojekt, nach VDI 2221 oder nach Scrum oder beides zusammen. Es dokumentiert dabei, wer was wann gemacht hat, und macht am Ende aus dieser Arbeit die Projektdokumentation. Alles läuft offline, ohne Konto und ohne Cloud.
 
 ---
@@ -159,7 +161,7 @@ Die Leiste links ist das Vorgehensmodell. Die Nummern bleiben in allen Modi glei
 | **① Auftrag** | Planen/Klären | Produktvision | Projektsteckbrief: Thema, Problem, Ziel, Team, Rollen, Termine | Rolle vergeben, Termin | – (in Vorlagen: „Auftrag annehmen“) |
 | **② Anforderungen** | Klären: Anforderungsliste | Product Backlog | Anforderungsliste (Fest-/Wunschforderung, Wert, Prüfkriterium); im kombinierten Modell daneben das Backlog | Neue Anforderung, In Backlog übernehmen, Sortieren | „Neue Anforderung“ |
 | **③ Lösungsideen** | Konzipieren: Funktionen, Lösungsprinzipien, Auswahl | (nicht im reinen Scrum) | drei Reiter auf der Fläche: Funktionen · Morphologischer Kasten · Bewertung | Funktion, Teillösung, Kombination, Bewertung | „Lösung festlegen“ |
-| **④ Umsetzung** | Entwerfen, Ausarbeiten | Sprints, Board, Stand-up | Board (Offen · In Arbeit · Prüfen · Fertig), darüber das Sprintziel | Neue Karte, Stand-up, Foto, Maßwerk-Datei | „Sprint starten“ bzw. „Sprint abschließen“ |
+| **④ Umsetzung** | Entwerfen, Ausarbeiten | Sprints, Board, Stand-up | Board (Zu tun · In Bearbeitung · Prüfen · Erledigt), darüber das Sprintziel | Neues Arbeitspaket, Stand-up, Foto, Maßwerk-Datei | „Sprint starten“ bzw. „Sprint abschließen“ |
 | **⑤ Prüfen** | Prüfen gegen die Anforderungsliste | Sprint Review, Retrospektive | Testplan: jede Anforderung mit Ergebnis; Review-Notizen; Retro-Tafel | Test eintragen, Foto/Messwert, Retro-Karte | „Test eintragen“ |
 | **⑥ Dokumentation** | Ausarbeiten: Produktdokumentation | Inkrement | Vorschau der Doku-Seiten, Kapitel an/aus, Reflexion | Kapitel, Deckblatt, Reflexion | „PDF speichern“ bzw. in Vorlagen „Abgeben …“ |
 
@@ -174,7 +176,7 @@ Klasse 8 und Klasse 12 brauchen nicht dieselbe Oberfläche. Wie RoboWerk (Einsti
 | Vorgehen | **kombiniert mit Scrum-Grundzügen**: VDI-2222-Phasen, darin Sprints mit Ziel, Board, Stand-up, Vorführen und Rückblick | kombiniert | kombiniert oder Scrum, frei wählbar |
 | ② Anforderungen | Liste mit F/W, Wert, Prüfkriterium; Hauptmerkmale als Vorschlag | + Backlog | + User Stories, Definition of Done |
 | ③ Lösungsideen | Funktionsliste, morphologischer Kasten, Bewertung mit vorgegebenen Gewichten | Gewichte selbst festlegen | + paarweiser Vergleich, Funktionsstruktur |
-| ④ Umsetzung | Sprint mit **einem Ziel-Satz**, Board mit drei Spalten (Offen · In Arbeit · Fertig), Stand-up mit drei Fragen, Stundenabschluss; Backlog als einfache Aufgabenliste, Reihenfolge legt die Lehrkraft mit fest | vier Spalten (+ Prüfen), Backlog selbst ordnen | + Schätzung, Fortschrittsbalken |
+| ④ Umsetzung | Sprint mit **einem Ziel-Satz**, Board mit drei Spalten (Zu tun · In Bearbeitung · Erledigt, wie im Glossar des Bildungsplans), Stand-up mit drei Fragen, Stundenabschluss; Backlog als einfache Aufgabenliste, Reihenfolge legt die Lehrkraft mit fest | vier Spalten (+ Prüfen), Backlog selbst ordnen | + Schätzung, Fortschrittsbalken |
 | ⑤ Prüfen | Testplan, Review als „Vorführen“ vor der Lehrkraft, Retro mit drei Fragen | Review mit neuen Backlog-Einträgen | + Messreihen als Beleg |
 | Texte | Klasse-8-Sprache, Beispiele immer sichtbar; Scrum-Begriffe mit deutschem Wort daneben (s. u.) | Beispiele aufklappbar | Fachbegriffe, Beispiele nur in der Hilfe |
 
@@ -199,10 +201,12 @@ Priorität: **P1** = für die erste Unterrichtsversion nötig, **P2** = bald dan
 
 | Funktion | Prio |
 |---|---|
-| Projektsteckbrief: Titel, Thema, Problemstellung, Ziel in einem Satz, Zeitraum, Bild | P1 |
+| Projektsteckbrief: Titel, Thema, Problemstellung, Ziel in einem Satz, **für wen** (Nutzergruppe), Zeitraum, Bild | P1 |
+| „Ist das machbar?“: Realisierbarkeit abschätzen (Zeit, Material, Können), BP 2.2 (1) | P1 |
+| Stärken je Person im Team-Steckbrief, als Hilfe beim Verteilen der Arbeitspakete, BP 2.3 (6) | P2 |
 | Team aus 2–5 Personen; Name und Klasse frei eingetragen, dazu der Windows-Anmeldename (automatisch, wie bei Maßwerks Abgabe) | P1 |
 | Rollen: Scrum Master, Teammitglied, Product Owner (= Lehrkraft); zusätzlich frei: Zeitwächter, Materialwart, Protokoll | P1 |
-| Teamvertrag (eduScrum „Definition of Fun“): 3–5 Regeln, die das Team selbst formuliert | P2 |
+| Teamvertrag (eduScrum „Definition of Fun“): 3–5 Regeln, die das Team selbst formuliert; im Rückblick wird ihre Einhaltung abgefragt, BP 2.3 (7) | P1 |
 | Termine: Projektbeginn, Meilensteine, Abgabe; aus der Vorlage übernommen, sperrbar | P1 |
 | Zeitleiste: Phasen, Sprints, Termine, heute | P2 |
 
@@ -233,7 +237,7 @@ Priorität: **P1** = für die erste Unterrichtsversion nötig, **P2** = bald dan
 | Funktion | Prio |
 |---|---|
 | Sprint mit Ziel, Zeitraum (in Doppelstunden oder Daten), Phase | P1 |
-| Board mit vier Spalten, Karten mit Titel, Verantwortlichen, Anforderung, Schätzung, Häkchenliste, Kommentaren, Anhängen | P1 |
+| Board mit vier Spalten, **Arbeitspakete** (Begriff des Bildungsplans, im Code `Karte`) mit Titel, Verantwortlichen, Anforderung, Schätzung, Häkchenliste, Kommentaren, Anhängen | P1 |
 | Grenze „in Arbeit je Person“ (Standard 2) als Hinweis, nicht als Sperre | P2 |
 | **Stand-up in einer Minute** (Stundenbeginn): drei Fragen, je Person ein Eintrag, landet im Projekttagebuch | P1 |
 | **Stundenabschluss** (Stundenende): „Was habe ich heute gemacht?“, optional Foto; ein Klick aus der Statuszeile | P1 |
@@ -247,6 +251,8 @@ Priorität: **P1** = für die erste Unterrichtsversion nötig, **P2** = bald dan
 
 | Funktion | Prio |
 |---|---|
+| Produktbewertung mit den Kriterien Funktionalität, Materialeffizienz, Reparierbarkeit, ökologischer Fußabdruck (BP 2.2 (13)); daraus Optimierungsansätze als neue Arbeitspakete (2.2 (12)) | P1 |
+| Sicherheit: bei Arbeitspaketen mit Maschinen Risiken und Schutzmaßnahmen eintragen (BP 2.2 (10)) | P2 |
 | Testplan aus der Anforderungsliste: je Anforderung Soll, Ist, erfüllt / teilweise / nicht, Beleg (Foto, Messwert) | P1 |
 | Sprint Review: was wurde gezeigt, Rückmeldung des Product Owners, neue Backlog-Einträge daraus | P1 |
 | Retrospektive: Tafel mit drei Spalten (gut · schlecht · ändern wir), Maßnahmen werden Karten im nächsten Sprint | P1 |
@@ -258,10 +264,11 @@ Priorität: **P1** = für die erste Unterrichtsversion nötig, **P2** = bald dan
 |---|---|
 | **Projektdokumentation als PDF** (jsPDF, wie Maßwerk): Deckblatt, Steckbrief, Anforderungsliste, Funktionen, morphologischer Kasten, Bewertung, Sprints mit Board-Stand, Tagebuch, Testplan, Stückliste, Fotos, Reflexion | P1 |
 | Kapitel an/aus, Reihenfolge fest nach Vorgehensmodell; Vorschau Seite für Seite | P1 |
-| Reflexion je Person (eigener Text, nur vom Autor änderbar) | P1 |
+| Reflexion je Person, getrennt nach **Produkt** und **Prozess** (BP 2.3 (10)), nur vom Autor änderbar | P1 |
+| Kapitel nach BP 2.2 (11): normorientierte Zeichnungen, Stückliste, Schaltpläne, Datenblätter, Programmcode, **Bedienungsanleitung** | P1 |
 | Abgabe in den Tauschordner (`Team_Projekt.pwz` mit Block `abgabe`), wie Maßwerk | P1 |
 | Export als Markdown/HTML für die Lernplattform | P3 |
-| Plakat- oder Präsentationsansicht für die Abschlusspräsentation am Beamer | P3 |
+| Präsentationsansicht für die Abschlusspräsentation am Beamer (BP 2.3 (11)) | P2 |
 
 ### 5.7 Projektcheck (rechte Leiste, Ampel in der Statuszeile)
 
@@ -302,7 +309,7 @@ Eigener Modus hinter der PIN (wie in Maßwerk „Zwei Modi“, hier: **Team** un
 | Tabelle Team × Meilenstein: Phase, Sprint, Ampel des Projektchecks, letzte Aktivität (heute / diese Woche / älter) | P1 |
 | Detail eines Teams: alle Schritte nur lesend, Tagebuch je Person | P1 |
 | Rückmeldung an ein Team (Kommentar an Karte oder Anforderung, erscheint beim Team mit Punkt am Reiter) | P2 |
-| Bewertungsraster je Team und Person mit Verweis auf Belege; Export als CSV und PDF | P2 |
+| Bewertungsraster je Team und Person, vorbereitet mit den Teilkompetenzen BP 2.2 und 2.3 und den Belegen dazu (`Bildungsplan_NIT.md` Abschnitt 5); Export als CSV und PDF | P2 |
 | Meilensteine freigeben | P2 |
 | Am Schuljahresende archivieren (`.pwz`) oder löschen | P2 |
 
@@ -334,10 +341,14 @@ Beide Vorlagen sind **Entwürfe zum Anpassen**. Werte stehen als „…“ da, w
 | Morphologischer Kasten | vier Zeilen vorgegeben, je Zeile eine Beispiel-Teillösung sichtbar (z. B. Riemen, Zahnräder, Direktantrieb), weitere findet das Team |
 | Bewertung | Kriterien und Gewichte vorgegeben (aus den Wunschforderungen), das Team vergibt nur Punkte und begründet |
 | Meilensteine | Anforderungsliste fertig · Lösung festgelegt (Freigabe durch die Lehrkraft) · erste Probefahrt · Wettfahrt · Doku abgegeben |
-| Pflichtkapitel der Doku | Anforderungsliste, morphologischer Kasten, Bewertung, Fotos vom Bau, Testplan mit Ergebnis der Wettfahrt, Reflexion je Person |
+| Pflichtkapitel der Doku | Anforderungsliste, morphologischer Kasten, Bewertung, Fotos vom Bau, Testplan mit Ergebnis der Wettfahrt, Bedienungsanleitung, Reflexion je Person |
+| Vorgeschlagene Tests | Kennlinie der Solarzelle (BP 3.2.3 (3)), Motor im Leerlauf und im Stillstand (3.2.2 (8)), Getriebe: Übersetzung und Drehmoment (3.2.2 (7)) |
 | Werk-Familie | Fahrgestell und Zahnräder in Maßwerk zeichnen und lasern; `.mwz` an Karten hängen |
 
-#### Windkraftanlage · Klasse 10 · Stufe Fortgeschritten · 8–12 Wochen
+#### Windkraftanlage · Klasse 10/11 · Stufe Fortgeschritten · 8–12 Wochen
+
+Der Bildungsplan verortet das Funktionsmodell einer Windenergieanlage in **Klasse 11** (BP 3.3.5 (6), dazu Kennlinien (4), Wirkungsgrad und Betzsches Gesetz (5)). Für Klasse 8–10 enthält der Bereich Energie in der Anhörungsfassung keine inhaltsbezogenen Kompetenzen. Klasse 10 oder 11 ist noch offen.
+
 
 | | |
 |---|---|
@@ -348,7 +359,7 @@ Beide Vorlagen sind **Entwürfe zum Anpassen**. Werte stehen als „…“ da, w
 | Funktionen (vorgeschlagen) | Windenergie aufnehmen (Rotor) · Drehzahl anpassen · Energie wandeln (Generator) · Anlage tragen · Anlage zum Wind ausrichten |
 | Bewertung | Kriterien vorgegeben, Gewichte legt das Team selbst fest und begründet |
 | Meilensteine | Anforderungsliste und Backlog · Konzept abgenommen (Freigabe) · Sprint 1: Rotor drehbar · Sprint 2: Leistung gemessen · Sprint 3: verbessert · Präsentation · Doku |
-| Prüfen | Messreihe als Beleg: Leistung über Windgeschwindigkeit bzw. Abstand, Vergleich zweier Rotorvarianten |
+| Prüfen | Messreihe als Beleg: Leistung über Windgeschwindigkeit bzw. Abstand, Vergleich zweier Rotorvarianten; in Klasse 11 zusätzlich Kennlinie Drehmoment–Drehzahl, P = 2·π·n·M und P = U·I, Wirkungsgrad im Vergleich zum Betz-Wert |
 | Pflichtkapitel der Doku | alle Kapitel; zusätzlich Messreihe und Vergleich mit der Vorhersage |
 | Werk-Familie | Rotorblätter mit dem Windrad-Generator in Maßwerk entwerfen, im Windkanal vergleichen, Belastungsprobe für Mast und Nabe; Ergebnisse als Anhang an Karten und Tests |
 
@@ -533,6 +544,8 @@ Diese Ergebnisse wären ein Fehlschlag, auch wenn alles technisch läuft:
 
 ## 11. Was noch offen ist
 
-1. **Werte für die beiden Vorlagen** (5.11): Maße, Strecke, Gebläseabstand, Kosten, Bestand an Motoren, Solarzellen und Generatoren.
-2. **Methoden im Lehrplan:** ob neben Anforderungsliste, morphologischem Kasten und Bewertungsmatrix noch etwas Pflicht ist (z. B. Funktionsstruktur mit Flüssen, Black Box, Pflichtenheft).
-3. **Messung am Schul-PC** mit Netzlaufwerk, vor Etappe 3.
+1. **Windkraftanlage in Klasse 10 oder 11?** Der Bildungsplan sieht sie in Klasse 11 vor (`Bildungsplan_NIT.md` Abschnitt 4).
+2. **Werte für die beiden Vorlagen** (5.11): Maße, Strecke, Gebläseabstand, Kosten, Bestand an Motoren, Solarzellen und Generatoren.
+3. **Projektart „Forschungsvorhaben“** mit Forschungskreis (BP 3.2.1 (4)) zusätzlich zu VDI 2222? Vorschlag: nach Version 1.0.
+4. **Klasse 12:** Dieser Fachplan endet mit Klasse 11. Welcher Plan gilt bei dir in Klasse 12 (NWT Kursstufe)?
+5. **Messung am Schul-PC** mit Netzlaufwerk, vor Etappe 3.
