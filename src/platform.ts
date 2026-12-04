@@ -1,0 +1,37 @@
+/**
+ * Plattform-Schicht nach dem Muster von Maßwerk (src/platform.ts): in der Windows-App über Tauri, im Browser
+ * (Entwicklung) mit einfachen Ersatzlösungen.
+ */
+export const isTauri = (): boolean => typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
+
+/** Datei, mit der die App gestartet wurde (Doppelklick auf projekt.pw, .pwz, .pwvorlage); null, wenn keine */
+export async function startDatei(): Promise<string | null> {
+  if (!isTauri()) return null;
+  try {
+    const { invoke } = await import('@tauri-apps/api/core');
+    return await invoke<string | null>('startdatei');
+  } catch { return null; }
+}
+
+/** Windows-Anmeldename; im Browser leer */
+export async function anmeldename(): Promise<string> {
+  if (!isTauri()) return '';
+  try {
+    const { invoke } = await import('@tauri-apps/api/core');
+    return await invoke<string>('anmeldename');
+  } catch { return ''; }
+}
+
+/**
+ * Nur ein Programmfenster: Ein zweiter Start meldet seine Datei hier (Ereignis „datei-oeffnen“, src-tauri/src/lib.rs).
+ */
+export async function beiDateiVonAussen(fn: (pfad: string) => void): Promise<void> {
+  if (!isTauri()) return;
+  try {
+    const { listen } = await import('@tauri-apps/api/event');
+    await listen<string>('datei-oeffnen', e => fn(e.payload));
+  } catch { /* ohne Ereignisse öffnet ein zweiter Doppelklick nichts */ }
+}
+
+/** Dateiname ohne Ordner */
+export const dateiname = (pfad: string): string => pfad.split(/[\\/]/).pop() || pfad;

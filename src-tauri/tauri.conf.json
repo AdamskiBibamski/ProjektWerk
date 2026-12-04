@@ -1,0 +1,51 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "ProjektWerk",
+  "version": "0.1.0",
+  "identifier": "de.projektwerk.app",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "ProjektWerk",
+        "width": 1440,
+        "height": 900,
+        "minWidth": 1024,
+        "minHeight": 640,
+        "center": true,
+        "zoomHotkeysEnabled": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; script-src 'self'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis", "msi"],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "fileAssociations": [
+      { "ext": ["pw"], "name": "ProjektWerk-Projekt", "description": "ProjektWerk-Projekt (Projektordner)", "role": "Editor", "mimeType": "application/x-projektwerk" },
+      { "ext": ["pwz"], "name": "ProjektWerk-Paket", "description": "Gepacktes ProjektWerk-Projekt", "role": "Editor", "mimeType": "application/x-projektwerk-paket" },
+      { "ext": ["pwvorlage"], "name": "ProjektWerk-Vorlage", "description": "Projektvorlage für ProjektWerk", "role": "Editor", "mimeType": "application/x-projektwerk-vorlage" }
+    ],
+    "windows": {
+      "webviewInstallMode": { "type": "embedBootstrapper" },
+      "nsis": { "installMode": "currentUser", "languages": ["German"] }
+    },
+    "shortDescription": "Schülerprojekte nach VDI 2222 und Scrum",
+    "copyright": "© 2026 ProjektWerk"
+  }
+}

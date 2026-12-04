@@ -1,0 +1,11 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Rechte des Hauptfensters in Etappe 0: Fenster und Dateidialoge. Lese- und Schreibrechte für Projektordner, Tauschordner und App-Datenordner kommen mit dem Datenformat in Etappe 1 (eng gefasst wie in Maßwerk).",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "dialog:allow-open",
+    "dialog:allow-save"
+  ]
+}

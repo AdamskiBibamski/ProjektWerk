@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ProjektWerk</title>
+</head>
+<body>
+<div class="app">
+  <header class="kopf">
+    <div class="marke">
+      <svg width="26" height="26" viewBox="0 0 22 22" aria-hidden="true"><rect class="logo-kachel" width="22" height="22" rx="3"/><rect x="3.6" y="4.4" width="4" height="10.4" rx=".6" fill="#fff"/><rect x="9" y="4.4" width="4" height="7" rx=".6" fill="#fff"/><rect x="14.4" y="4.4" width="4" height="4" rx=".6" fill="#fff"/><path d="M13.6 15.4l2 2 3.6-4" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <b>Projekt<span>Werk</span></b>
+    </div>
+    <span class="vtrenn"></span>
+    <div class="menuhuelle">
+      <button class="still" id="kDatei" aria-haspopup="menu" aria-expanded="false" aria-controls="mDatei">Datei <span data-symbol="pfeilRunter" data-groesse="13"></span></button>
+      <div class="menu" id="mDatei" role="menu" aria-label="Datei" hidden>
+        <button role="menuitem" id="mNeu"><span data-symbol="plus" data-groesse="13"></span>Neues Projekt …<kbd>Strg+N</kbd></button>
+        <button role="menuitem" id="mOeffnen" disabled title="Kommt mit der nächsten Version"><span data-symbol="oeffnen" data-groesse="13"></span>Team-Projekt öffnen …<kbd>Strg+O</kbd></button>
+        <button role="menuitem" id="mVorlage" disabled title="Kommt mit der nächsten Version"><span data-symbol="vorlage" data-groesse="13"></span>Projektvorlage starten …</button>
+        <hr>
+        <button role="menuitem" id="mSpeichern" disabled title="Kommt mit der nächsten Version"><span data-symbol="speichern" data-groesse="13"></span>Speichern<kbd>Strg+S</kbd></button>
+        <hr>
+        <button role="menuitem" id="mStart"><span data-symbol="auftrag" data-groesse="13"></span>Startbild zeigen …</button>
+      </div>
+    </div>
+    <button class="still" id="kSpeichern" disabled title="Speichern kommt mit der nächsten Version (Strg+S)">Speichern</button>
+    <span class="vtrenn"></span>
+    <div class="projkopf" id="projKopf">
+      <b id="projName">Kein Projekt geöffnet</b>
+      <small id="projSub">Lege über Datei ein neues Projekt an</small>
+    </div>
+    <span class="luecke"></span>
+    <span class="chip" id="modusChip" title="Lernmodus: Hilfen und Beispiele sind sichtbar. Den Modus stellt später die Lehrkraft ein.">Lernmodus</span>
+    <div class="menuhuelle">
+      <button class="knopf" id="kMenue" aria-haspopup="menu" aria-expanded="false" aria-controls="mMenue"><span data-symbol="menue"></span>Menü</button>
+      <div class="menu rechts" id="mMenue" role="menu" aria-label="Menü" hidden>
+        <p class="mkopf">Farbschema</p>
+        <div id="mFarbschema" role="group" aria-label="Farbschema"></div>
+        <p class="mkopf">Größe der Oberfläche</p>
+        <div class="mreihe" id="mGroesse" role="group" aria-label="Größe der Oberfläche"></div>
+        <hr>
+        <button role="menuitemcheckbox" id="mBewegung" aria-checked="false">Bewegung reduzieren</button>
+        <button role="menuitem" id="mHilfe">Hilfe<kbd>F1</kbd></button>
+        <hr>
+        <button role="menuitem" id="mLehrkraft" disabled title="Kommt mit Etappe 5 des Projektplans">Einstellungen für die Lehrkraft …</button>
+        <hr>
+        <button role="menuitem" id="mUeber">Über ProjektWerk und verwendete Bibliotheken …</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="koerper" id="koerper">
+    <nav class="schrittleiste" id="schrittleiste" aria-label="Schritte des Projekts"></nav>
+
+    <main class="haupt">
+      <div class="flaechenkopf">
+        <h1 class="schritttitel" id="schrittTitel"></h1>
+        <span class="luecke"></span>
+        <div id="hauptaktion" role="group" aria-label="Hauptaktion"></div>
+      </div>
+      <div class="werkzeugleiste" id="werkzeuge" role="toolbar" aria-label="Werkzeuge"></div>
+      <div class="optionsleiste" id="optionen" aria-live="polite"></div>
+      <div class="arbeitsflaeche" id="arbeitsflaeche"></div>
+    </main>
+
+    <aside class="seitenleiste" id="seitenleiste" aria-label="Seitenleiste">
+      <div class="reiterleiste" role="tablist" id="reiterleiste"></div>
+      <div class="seiteninhalt" id="seiteninhalt" role="tabpanel"></div>
+      <div class="streifen" id="streifen"></div>
+    </aside>
+  </div>
+
+  <footer class="statuszeile" id="statuszeile">
+    <span class="ampel" id="stCheck"></span>
+    <span class="luecke"></span>
+    <span id="stOrt"></span>
+    <span id="stPerson" class="mono"></span>
+  </footer>
+</div>
+<div class="meldung" id="meldung" role="status" aria-live="polite" hidden></div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
