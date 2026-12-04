@@ -1,31 +1,50 @@
 /**
- * Oberfläche von ProjektWerk, Etappe 0: Kopfzeile, Schrittleiste ①–⑥, Kopf der Fläche mit der einen Hauptaktion,
+ * Oberfläche von ProjektWerk: Kopfzeile, Schrittleiste ①–⑥, Kopf der Fläche mit der einen Hauptaktion,
  * Werkzeug- und Optionsleiste, rechte Leiste mit Reitern, Statuszeile, Startbild und Dialoge. Aufbau und Bedienregeln
- * nach Maßwerk (docs/Konzept.md Abschnitt 3).
+ * nach Maßwerk (docs/Konzept.md Abschnitt 3). Etappe 1: ① Auftrag, ② Anforderungen, ③ Lösungsideen, Speichern als
+ * Projektordner und Paket, Rückgängig, Projektcheck, Notfall-Sicherung, Vorlage Solarfahrzeug.
  */
 import { befehlsliste } from './core/befehle';
+import { ampel, ampelText, loesungFestlegbar, pruefen, type Befund } from './core/check';
 import { einstellungenLesen, FARBSCHEMATA, GROESSEN, type Einstellungen } from './core/einstellungen';
-import { neuesProjekt, unterzeile, NAME_MAX, type ProjektKopf } from './core/projekt';
-import { SCHRITTE, STUFEN, VORGEHEN, schrittInfo, schrittNachWechsel, schrittSichtbar, schrittZurZiffer, type Schritt } from './core/schritte';
+import { ergebnis, besteVarianten, leeresProjekt, tageDazu, varianteVollstaendig, type Projekt } from './core/modell';
+import { dateienZuProjekt, schreibplan, type Dateien } from './core/ordner';
+import { neuesProjekt, unterzeile, NAME_MAX } from './core/projekt';
+import { SCHRITTE, STUFEN, VORGEHEN, schrittInfo, schrittNachWechsel, schrittSichtbar, schrittZurZiffer, type Schritt, type Stufe, type Vorgehen } from './core/schritte';
 import { BREIT_AB, REITER_NAME, REITER_TITEL, merkLesen, reiterImSchritt, zustandBeimBetreten, zustandMerken, type LeistenMerk, type ReiterId } from './core/seitenleiste';
 import { esc } from './core/text';
-import { anmeldename, beiDateiVonAussen, dateiname, startDatei } from './platform';
-import { dialog, dialogOffen } from './ui/dialog';
+import { verlauf as neuerVerlauf } from './core/verlauf';
+import { VORLAGEN, ausVorlage } from './core/vorlagen';
+import { anmeldename, beiDateiVonAussen, isTauri, startDatei } from './platform';
+import * as speicher from './speicher';
+import type { Ort } from './speicher';
+import { anforderungEigenschaften, anforderungenSortieren, anforderungenZeichnen, anforderungNeu, zeileGewaehlt } from './ui/anforderungen';
+import { auftragZeichnen, personHinzufuegen, terminHinzufuegen } from './ui/auftrag';
+import { dialog, dialogOffen, frage } from './ui/dialog';
+import { Formular } from './ui/formular';
+import type { Kontext, LoesungTeil } from './ui/kontext';
+import { funktionNeu, kriterienAusWunsch, kriteriumNeu, linienZeichnen, loesungZeichnen, TEILE, varianteEigenschaften, varianteNeu } from './ui/loesung';
 import { alleMenusSchliessen, menuAnmelden } from './ui/menue';
-import { schritt as optSchritt } from './ui/optschritt';
 import { symbol, symbolHtml, type SymbolName } from './ui/symbole';
-import { werkzeugeImSchritt } from './ui/werkzeuge';
+import { werkzeugeImSchritt, type WerkzeugId } from './ui/werkzeuge';
 
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector(sel) as T;
 
-/* ───────── Speicher am PC (Einstellungen, gemerkte Leiste) ───────── */
-const SPEICHER = { einstellungen: 'projektwerk-einstellungen-v1', leiste: 'projektwerk-seitenleiste-v1' };
+/* ───────── Speicher am PC (Einstellungen, gemerkte Leiste, Notfall-Sicherung) ───────── */
+const SPEICHER = { einstellungen: 'projektwerk-einstellungen-v1', leiste: 'projektwerk-seitenleiste-v1', notfall: 'projektwerk-notfall-v1' };
 const lsLesen = (k: string): string | null => { try { return localStorage.getItem(k); } catch { return null; } };
 const lsSchreiben = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* voller oder gesperrter Speicher: nur nicht merken */ } };
+const lsLoeschen = (k: string) => { try { localStorage.removeItem(k); } catch { /* egal */ } };
 
 /* ───────── Zustand ───────── */
 interface Zustand {
-  projekt: ProjektKopf | null;
+  projekt: Projekt | null;
+  /** wo gespeichert wird; null = noch nie gespeichert */
+  ort: Ort | null;
+  /** Stand der Dateien nach dem letzten Speichern oder Öffnen (für „nur Geändertes schreiben“) */
+  alt: Dateien;
+  geaendert: boolean;
+  gespeichertUm: string;
   schritt: Schritt;
   leisteOffen: boolean;
   reiter: ReiterId | null;
@@ -33,20 +52,105 @@ interface Zustand {
   merk: LeistenMerk;
   einstellungen: Einstellungen;
   person: string;
+  auswahl: string | null;
+  teil: LoesungTeil;
+  variante: string | null;
+  befunde: Befund[];
 }
 const z: Zustand = {
-  projekt: null, schritt: 'auftrag', leisteOffen: true, reiter: null, hilfe: false,
+  projekt: null, ort: null, alt: {}, geaendert: false, gespeichertUm: '',
+  schritt: 'auftrag', leisteOffen: true, reiter: null, hilfe: false,
   merk: merkLesen(lsLesen(SPEICHER.leiste)), einstellungen: einstellungenLesen(lsLesen(SPEICHER.einstellungen)), person: '',
+  auswahl: null, teil: 'funktionen', variante: null, befunde: [],
 };
 const befehle = befehlsliste();
+const verlauf = neuerVerlauf<Projekt>();
 const vorgehen = () => z.projekt?.vorgehen ?? 'kombiniert';
 const stufe = () => z.projekt?.stufe ?? 'einstieg';
+const uhrzeit = (iso: string) => { const d = new Date(iso); return isNaN(+d) ? '' : `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 
 /* ───────── Meldung (kurz, unten mittig) ───────── */
 let meldungTimer = 0;
 function meldung(text: string) {
   const m = $('#meldung'); m.textContent = text; m.hidden = false;
-  clearTimeout(meldungTimer); meldungTimer = window.setTimeout(() => { m.hidden = true; }, 4000);
+  clearTimeout(meldungTimer); meldungTimer = window.setTimeout(() => { m.hidden = true; }, 4500);
+}
+
+/* ───────── Änderungen: eine Stelle für Rückgängig, Notfall-Sicherung und Neuzeichnen ───────── */
+let zeichnenGeplant = 0; let fokusNach: string | null = null;
+
+/** Alles neu zeichnen, nachdem der Fokus seinen Weg gefunden hat; das Feld mit dem Fokus bekommt ihn danach wieder */
+function neuZeichnen(fokus?: string) {
+  if (fokus) fokusNach = fokus;
+  if (zeichnenGeplant) return;
+  zeichnenGeplant = window.setTimeout(() => {
+    zeichnenGeplant = 0;
+    const a = document.activeElement as HTMLInputElement | null;
+    const schluessel = fokusNach ?? a?.closest<HTMLElement>('[data-k]')?.dataset.k ?? null;
+    const auswahl = fokusNach ? null : (a && 'selectionStart' in a && typeof a.selectionStart === 'number' ? [a.selectionStart, a.selectionEnd ?? a.selectionStart] : null);
+    const neu = !!fokusNach; fokusNach = null;
+    allesZeichnen();
+    if (!schluessel) return;
+    const el = document.querySelector<HTMLInputElement>(`[data-k="${CSS.escape(schluessel)}"]`);
+    if (!el) return;
+    el.focus({ preventScroll: !neu });
+    if (neu) el.scrollIntoView({ block: 'nearest' });
+    try { if (auswahl && el.setSelectionRange) el.setSelectionRange(auswahl[0], auswahl[1]); } catch { /* Feldart ohne Auswahl */ }
+  }, 0);
+}
+
+function aendern(was: string, fn: (p: Projekt) => void, fokus?: string) {
+  if (!z.projekt) return;
+  verlauf.merken(z.projekt, was);
+  fn(z.projekt);
+  z.geaendert = true;
+  notfallPlanen();
+  neuZeichnen(fokus);
+}
+
+function rueckgaengig() {
+  if (!z.projekt) return;
+  const r = verlauf.rueckgaengig(z.projekt); if (!r) return;
+  z.projekt = r.stand; z.geaendert = true; notfallPlanen(); neuZeichnen();
+  meldung(`Rückgängig: ${r.was}`);
+}
+function wiederholen() {
+  if (!z.projekt) return;
+  const r = verlauf.wiederholen(z.projekt); if (!r) return;
+  z.projekt = r.stand; z.geaendert = true; notfallPlanen(); neuZeichnen();
+  meldung(`Wiederholt: ${r.was}`);
+}
+
+const kontext: Kontext = {
+  projekt: () => z.projekt!,
+  aendern,
+  auswahl: () => z.auswahl,
+  waehlen(id) { z.auswahl = id; if (!dialogOffen()) leisteZeichnen(); optionenZeichnen(); },
+  stufe,
+  lern: () => stufe() === 'einstieg',
+  person: () => z.person,
+  meldung,
+  teil: () => z.teil,
+  teilWaehlen(t) { if (z.teil !== t) { z.teil = t; neuZeichnen(); } },
+  variante: () => z.variante,
+  varianteWaehlen(id) { z.variante = id; neuZeichnen(); },
+};
+
+/* ───────── Notfall-Sicherung (Konzept 3.2): ungespeicherte Arbeit im Speicher des PCs ───────── */
+let notfallTimer = 0;
+function notfallPlanen() {
+  clearTimeout(notfallTimer);
+  notfallTimer = window.setTimeout(() => {
+    if (!z.projekt || !z.geaendert) return;
+    lsSchreiben(SPEICHER.notfall, JSON.stringify({ zeit: new Date().toISOString(), projekt: z.projekt, ort: z.ort, alt: z.alt }));
+  }, 800);
+}
+interface Notfall { zeit: string; projekt: Projekt; ort: Ort | null; alt: Dateien }
+function notfallLesen(): Notfall | null {
+  try {
+    const n = JSON.parse(lsLesen(SPEICHER.notfall) || 'null') as Notfall | null;
+    return n && n.projekt && typeof n.projekt.name === 'string' && Array.isArray(n.projekt.anforderungen) ? n : null;
+  } catch { return null; }
 }
 
 /* ───────── Einstellungen anwenden ───────── */
@@ -60,12 +164,22 @@ function einstellungenAnwenden() {
   document.querySelectorAll<HTMLElement>('[data-groesse]').forEach(b => b.setAttribute('aria-checked', String(Number(b.dataset.groesse) === e.groesse)));
   $('#mBewegung').setAttribute('aria-checked', String(e.wenigBewegung));
   lsSchreiben(SPEICHER.einstellungen, JSON.stringify(e));
+  if (z.projekt && z.schritt === 'loesung' && z.teil === 'kasten') neuZeichnen();
 }
 
 /* ───────── Kopfzeile ───────── */
 function kopfZeichnen() {
-  $('#projName').textContent = z.projekt ? z.projekt.name : 'Kein Projekt geöffnet';
-  $('#projSub').textContent = z.projekt ? unterzeile(z.projekt) : 'Lege über Datei ein neues Projekt an';
+  const p = z.projekt;
+  $('#projName').textContent = p ? p.name : 'Kein Projekt geöffnet';
+  $('#projSub').textContent = p ? unterzeile(p) + (p.vorlage ? ` · Vorlage ${p.vorlage.name}` : '') : 'Lege über Datei ein neues Projekt an';
+  $('#ungespeichert').hidden = !p || !z.geaendert;
+  const kannSpeichern = !!p;
+  ($('#kSpeichern') as HTMLButtonElement).disabled = !kannSpeichern;
+  ($('#mSpeichern') as HTMLButtonElement).disabled = !kannSpeichern;
+  ($('#mPaket') as HTMLButtonElement).disabled = !kannSpeichern;
+  ($('#kRueck') as HTMLButtonElement).disabled = !p || !verlauf.kannRueck();
+  ($('#kVor') as HTMLButtonElement).disabled = !p || !verlauf.kannVor();
+  document.title = p ? `${z.geaendert ? '● ' : ''}${p.name} – ProjektWerk` : 'ProjektWerk';
 }
 
 /* ───────── Schrittleiste ───────── */
@@ -75,7 +189,7 @@ function schrittleisteAufbauen() {
   for (const s of SCHRITTE) {
     const b = document.createElement('button');
     b.className = 'schritt'; b.dataset.schritt = s.id; b.title = `${s.titel} (Alt+${s.nr})`;
-    b.innerHTML = `<span class="schrittnr" aria-hidden="true">${s.nr}</span>${symbolHtml(s.id as SymbolName, 20)}<span class="schrittname">${esc(s.name)}</span><i class="schrittok" aria-hidden="true" hidden></i>`;
+    b.innerHTML = `<span class="schrittnr" aria-hidden="true">${s.nr}</span>${symbolHtml(s.id as SymbolName, 20)}<span class="schrittname">${esc(s.name)}</span>`;
     b.setAttribute('aria-label', `${s.nr} ${s.name}`);
     b.onclick = () => schrittWaehlen(s.id, true);
     nav.appendChild(b);
@@ -83,7 +197,7 @@ function schrittleisteAufbauen() {
   nav.appendChild(document.createElement('hr'));
   const vorlage = document.createElement('button');
   vorlage.className = 'schritt'; vorlage.id = 'lVorlage'; vorlage.disabled = true;
-  vorlage.title = 'Projektvorlage der Lehrkraft: kommt mit Etappe 5 des Projektplans';
+  vorlage.title = 'Vorlagenfenster der Lehrkraft: kommt mit Etappe 5 des Projektplans';
   vorlage.innerHTML = `${symbolHtml('vorlage', 20)}<span class="schrittname">Vorlage</span>`;
   nav.appendChild(vorlage);
   const hilfe = document.createElement('button');
@@ -107,50 +221,100 @@ function schrittleisteZeichnen() {
 function schrittWaehlen(s: Schritt, perKlick = false) {
   if (perKlick && s === z.schritt) { leisteUmschalten(); return; }
   befehle.alleBeenden();
+  if (s !== z.schritt) z.auswahl = null;
   z.schritt = s; z.hilfe = false;
   const r = reiterImSchritt(s, { hilfe: false });
   const st = zustandBeimBetreten(z.merk, s, r, { breit: window.innerWidth >= BREIT_AB });
   z.leisteOffen = st.offen; z.reiter = st.reiter;
   allesZeichnen();
+  $('#arbeitsflaeche').scrollTop = 0;
 }
 
 /* ───────── Fläche: Kopf, Werkzeuge, Optionen, Inhalt ───────── */
+const AKTIONEN: Partial<Record<WerkzeugId, () => void>> = {
+  person: () => personHinzufuegen(kontext),
+  termin: () => terminHinzufuegen(kontext),
+  anforderung: () => anforderungNeu(kontext),
+  sortieren: () => anforderungenSortieren(kontext),
+  funktion: () => funktionNeu(kontext),
+  variante: () => varianteNeu(kontext),
+  kriterium: () => kriteriumNeu(kontext),
+  wunsch: () => kriterienAusWunsch(kontext),
+};
+
 function flaecheZeichnen() {
-  const info = schrittInfo(z.schritt);
+  const info = schrittInfo(z.schritt); const p = z.projekt;
   $('#schrittTitel').textContent = `${info.nr} ${info.name}`;
 
   // genau eine Petrol-Hauptaktion je Ansicht: ohne Projekt „Neues Projekt“ in der Fläche, sonst die des Schritts
   const haupt = $('#hauptaktion'); haupt.innerHTML = '';
-  if (z.projekt && info.hauptaktion) {
+  if (p && info.hauptaktion) {
     const b = document.createElement('button');
-    b.className = 'knopf primaer'; b.disabled = true; b.textContent = info.hauptaktion;
-    b.title = `${info.hauptaktion}: kommt mit der nächsten Version`;
+    b.className = 'knopf primaer'; b.textContent = info.hauptaktion;
+    if (z.schritt === 'anforderungen') { b.title = 'Neue Anforderung (A)'; b.onclick = () => anforderungNeu(kontext); }
+    else if (z.schritt === 'loesung') {
+      const ok = loesungFestlegbar(p);
+      if (p.loesung.gewaehlt) b.textContent = 'Lösung ändern …';
+      b.disabled = !ok.ok; b.title = ok.ok ? 'Variante festlegen und die Wahl begründen' : ok.grund;
+      b.onclick = () => void loesungFestlegenDialog();
+    } else {
+      b.disabled = true; b.title = `${info.hauptaktion}: kommt mit ${z.schritt === 'doku' ? 'Etappe 4' : 'Etappe 2'} des Projektplans`;
+    }
     haupt.appendChild(b);
   }
 
   const wz = $('#werkzeuge'); wz.innerHTML = '';
-  for (const w of werkzeugeImSchritt(z.schritt, stufe())) {
+  for (const w of werkzeugeImSchritt(z.schritt, stufe(), vorgehen())) {
     const b = document.createElement('button');
-    b.className = 'symbolknopf'; b.disabled = true;
-    b.title = `${w.name}${w.taste ? ' (' + w.taste + ')' : ''}: kommt mit der nächsten Version`;
+    const fn = AKTIONEN[w.id];
+    const gesperrt = (w.id === 'kriterium' || w.id === 'wunsch') && !!p?.loesung.gewichteGesperrt;
+    b.className = 'symbolknopf'; b.disabled = !fn || !!w.spaeter || gesperrt;
+    b.title = `${w.name}${w.taste ? ' (' + w.taste + ')' : ''}${w.spaeter ? `: kommt mit ${w.spaeter} des Projektplans` : gesperrt ? ': Kriterien kommen aus der Vorlage' : ''}`;
     b.setAttribute('aria-label', w.name);
     b.appendChild(symbol(w.symbol, 17));
+    if (fn && !b.disabled) b.onclick = fn;
     wz.appendChild(b);
   }
-  wz.hidden = !z.projekt;
+  wz.hidden = !p;
 
-  const opt = $('#optionen');
-  opt.hidden = !z.projekt;
-  // Etappe 0: noch kein Befehl; die Leiste zeigt die Form, die Befehle später nutzen
-  opt.innerHTML = befehle.aktiv() ? '' : '<span class="ohinweis">Kein Werkzeug gewählt. Die Werkzeuge dieses Schritts kommen mit der nächsten Version.</span>';
+  optionenZeichnen();
 
   const fl = $('#arbeitsflaeche');
-  if (!z.projekt) {
-    fl.innerHTML = `<div class="leer"><p class="leer-titel">Noch kein Projekt geöffnet</p><p class="leer-text">Lege ein <span class="schluessel">neues Projekt</span> an. Öffnen von Team-Projekten kommt mit der nächsten Version.</p><button class="knopf primaer" id="leerNeu">${symbolHtml('plus')}Neues Projekt</button></div>`;
+  fl.classList.toggle('mit-blatt', !!p && ['auftrag', 'anforderungen', 'loesung'].includes(z.schritt));
+  if (!p) {
+    fl.onchange = null; fl.onclick = null;
+    fl.innerHTML = `<div class="leer"><p class="leer-titel">Noch kein Projekt geöffnet</p><p class="leer-text">Lege ein <span class="schluessel">neues Projekt</span> an oder öffne euer Team-Projekt über <span class="schluessel">Datei</span>.</p><button class="knopf primaer" id="leerNeu">${symbolHtml('plus')}Neues Projekt</button></div>`;
     $('#leerNeu').onclick = () => void neuesProjektDialog();
-  } else {
-    fl.innerHTML = `<div class="leer"><p class="leer-titel">${esc(info.name)}</p><p class="leer-text">${esc(info.inhalt)}</p><p class="leer-text klein">Dieser Schritt kommt mit der nächsten Version (Etappe 1 und 2 des Projektplans).</p></div>`;
+    return;
   }
+  switch (z.schritt) {
+    case 'auftrag': auftragZeichnen(fl, kontext); break;
+    case 'anforderungen': anforderungenZeichnen(fl, kontext); break;
+    case 'loesung': loesungZeichnen(fl, kontext); break;
+    default:
+      fl.onchange = null; fl.onclick = null;
+      fl.innerHTML = `<div class="leer"><p class="leer-titel">${esc(info.name)}</p><p class="leer-text">${esc(info.inhalt)}</p><p class="leer-text klein">Dieser Schritt kommt mit ${z.schritt === 'doku' ? 'Etappe 4' : 'Etappe 2'} des Projektplans.</p></div>`;
+  }
+}
+
+/** Optionsleiste: was jetzt geht, in einem Satz */
+function optionenZeichnen() {
+  const opt = $('#optionen'); const p = z.projekt;
+  opt.hidden = !p; if (!p) return;
+  let text = '';
+  switch (z.schritt) {
+    case 'auftrag': text = 'Tippt in ein Feld, um es zu ändern. Was ihr eintragt, zählt beim Verlassen des Feldes. Speichern mit Strg+S.'; break;
+    case 'anforderungen': text = z.auswahl ? 'Anforderung ausgewählt: Quelle, Verschieben und Löschen stehen rechts unter Eigenschaften.' : 'Neue Anforderung mit A. Eine Zeile anklicken zeigt rechts ihre Eigenschaften.'; break;
+    case 'loesung': {
+      const ok = loesungFestlegbar(p);
+      text = z.teil === 'funktionen' ? 'Neue Funktion mit F. Die Reihenfolge ist auch die der Zeilen im morphologischen Kasten.'
+        : z.teil === 'kasten' ? (z.variante ? 'Je Zeile mit dem Haken eine Idee für die gewählte Variante wählen. Esc beendet die Auswahl.' : 'Neue Variante mit V. Eine Variante anklicken, um ihre Ideen zu wählen.')
+        : (p.loesung.gewaehlt ? 'Die Lösung ist festgelegt. Ihr könnt sie mit „Lösung ändern …“ neu festlegen.' : ok.ok ? 'Fertig bewertet? Dann legt oben eure Lösung fest.' : `Lösung festlegen geht, sobald gilt: ${ok.grund}`);
+      break;
+    }
+    default: text = 'Kein Werkzeug gewählt. Die Werkzeuge dieses Schritts kommen mit der nächsten Etappe.';
+  }
+  opt.innerHTML = `<span class="ohinweis">${esc(text)}</span>`;
 }
 
 /* ───────── Rechte Leiste mit Reitern ───────── */
@@ -169,7 +333,8 @@ function leisteZeichnen() {
     b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(r === z.reiter));
     b.tabIndex = r === z.reiter ? 0 : -1;
     b.title = REITER_TITEL[r]; b.dataset.reiter = r;
-    b.innerHTML = `${symbolHtml(REITER_SYMBOL[r], 15)}<span>${esc(REITER_NAME[r])}</span>`;
+    const zahl = r === 'check' && z.befunde.length ? `<i class="zaehler ${ampel(z.befunde)}">${z.befunde.length}</i>` : '';
+    b.innerHTML = `${symbolHtml(REITER_SYMBOL[r], 15)}<span>${esc(REITER_NAME[r])}</span>${zahl}`;
     b.onclick = () => reiterWaehlen(r);
     bar.appendChild(b);
   }
@@ -177,16 +342,16 @@ function leisteZeichnen() {
   zu.className = 'symbolknopf einklappen'; zu.title = 'Leiste einklappen'; zu.setAttribute('aria-label', 'Leiste einklappen');
   zu.appendChild(symbol('einklappen', 15)); zu.onclick = () => leisteUmschalten();
   bar.appendChild(zu);
-  // Pfeiltasten wechseln den Reiter (wie Maßwerk)
   bar.onkeydown = e => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
     const i = reiter.indexOf(z.reiter!), n = reiter[(i + (e.key === 'ArrowRight' ? 1 : reiter.length - 1)) % reiter.length];
     reiterWaehlen(n); bar.querySelector<HTMLElement>(`[data-reiter="${n}"]`)?.focus();
   };
 
-  $('#seiteninhalt').innerHTML = reiterInhalt(z.reiter!);
+  const inhalt = $('#seiteninhalt');
+  inhalt.onchange = null; inhalt.onclick = null;
+  reiterInhalt(z.reiter!, inhalt);
 
-  // eingeklappt: Streifen mit Symbolen der Reiter, Klick klappt auf
   const st = $('#streifen'); st.innerHTML = '';
   const auf = document.createElement('button');
   auf.className = 'symbolknopf'; auf.title = 'Leiste aufklappen'; auf.setAttribute('aria-label', 'Leiste aufklappen');
@@ -201,15 +366,85 @@ function leisteZeichnen() {
   }
 }
 
-function reiterInhalt(r: ReiterId): string {
+function reiterInhalt(r: ReiterId, ziel: HTMLElement) {
+  const p = z.projekt;
   switch (r) {
-    case 'auswahl': return '<div class="leer klein"><p class="leer-titel">Nichts ausgewählt</p><p class="leer-text">Wähle etwas auf der Fläche aus. Dann stehen hier seine Eigenschaften.</p></div>';
-    case 'verlauf': return '<div class="leer klein"><p class="leer-titel">Noch keine Änderungen</p><p class="leer-text">Hier steht später, wer im Team wann was geändert hat.</p></div>';
-    case 'check': return z.projekt
-      ? '<div class="befund ok"><span class="befund-zeichen" aria-hidden="true">✓</span><div><p class="befund-titel">Noch nichts zu prüfen</p><p class="befund-text">Der Projektcheck prüft später zum Beispiel, ob jede Anforderung ein Prüfkriterium hat.</p></div></div>'
-      : '<div class="leer klein"><p class="leer-titel">Kein Projekt</p><p class="leer-text">Der Projektcheck braucht ein Projekt.</p></div>';
-    case 'hilfe': return hilfeInhalt();
+    case 'auswahl':
+      if (!p) { ziel.innerHTML = '<div class="leer klein"><p class="leer-titel">Kein Projekt</p></div>'; return; }
+      if (z.schritt === 'anforderungen' && z.auswahl && anforderungEigenschaften(ziel, kontext, z.auswahl)) return;
+      if (z.schritt === 'loesung' && z.teil === 'kasten' && z.variante && varianteEigenschaften(ziel, kontext, z.variante)) return;
+      projektEigenschaften(ziel, p);
+      return;
+    case 'verlauf': verlaufZeichnen(ziel); return;
+    case 'check': checkZeichnen(ziel); return;
+    case 'hilfe': ziel.innerHTML = hilfeInhalt(); return;
   }
+}
+
+/** Eigenschaften des Projekts, wenn nichts ausgewählt ist: Name, Stufe, Vorgehen */
+function projektEigenschaften(ziel: HTMLElement, p: Projekt) {
+  const f = new Formular();
+  ziel.innerHTML = `<div class="eigenschaften">
+    <p class="eig-kopf"><b>Projekt</b></p>
+    <label class="feld"><span>Name</span>${f.inp('pe-name', p.name, v => {
+      const r = neuesProjekt({ name: v, stufe: p.stufe, vorgehen: p.vorgehen });
+      if (!r.ok) { meldung(r.fehler); neuZeichnen(); return; }
+      if (r.projekt.name !== p.name) aendern('Projekt umbenannt', q => { q.name = r.projekt.name; });
+    }, { max: NAME_MAX })}</label>
+    <label class="feld"><span>Stufe</span>${f.sel('pe-stufe', p.stufe, STUFEN.map(s => [s.id, `${s.name} (${s.klassen})`] as const), v => aendern('Stufe geändert', q => { q.stufe = v as Stufe; }))}</label>
+    <label class="feld"><span>Vorgehen</span>${f.sel('pe-vorgehen', p.vorgehen, VORGEHEN.map(v => [v.id, v.name] as const), v => {
+      aendern('Vorgehen geändert', q => { q.vorgehen = v as Vorgehen; });
+      z.schritt = schrittNachWechsel(z.schritt, v as Vorgehen);
+    })}</label>
+    <p class="erklaerung">Ein Wechsel von Stufe oder Vorgehen verliert keine Daten. Was im neuen Vorgehen nicht vorkommt, ist nur ausgeblendet.</p>
+    <p class="leer-text klein">Wählt auf der Fläche eine Anforderung oder Variante aus, dann stehen hier ihre Eigenschaften.</p>
+  </div>`;
+  f.anbinden(ziel);
+}
+
+function verlaufZeichnen(ziel: HTMLElement) {
+  const e = verlauf.eintraege();
+  const gesp = z.ort ? `Gespeichert in <b>${esc(speicher.ortName(z.ort))}</b>${z.gespeichertUm ? ` um ${esc(z.gespeichertUm)}` : ''}.` : 'Noch nicht gespeichert.';
+  ziel.innerHTML = `<div class="verlauf">
+    <p class="leer-text">${gesp}${z.geaendert ? ' Seitdem gibt es Änderungen.' : ''}</p>
+    <p class="zeilenknoepfe"><button class="knopf" id="vRueck"${verlauf.kannRueck() ? '' : ' disabled'}>${symbolHtml('rueck', 15)}Rückgängig</button><button class="knopf" id="vVor"${verlauf.kannVor() ? '' : ' disabled'}>${symbolHtml('vor', 15)}Wiederholen</button></p>
+    ${e.length ? `<p class="hkopf">In dieser Sitzung</p><ol class="verlaufsliste">${e.slice(0, 60).map(x => `<li><span class="mono">${uhrzeit(x.zeit)}</span>${esc(x.was)}</li>`).join('')}</ol>` : '<div class="leer klein"><p class="leer-titel">Noch keine Änderungen</p><p class="leer-text">Hier steht, was ihr geändert habt. Wer im Team wann was geändert hat, kommt mit Etappe 3.</p></div>'}
+  </div>`;
+  ziel.querySelector<HTMLButtonElement>('#vRueck')!.onclick = rueckgaengig;
+  ziel.querySelector<HTMLButtonElement>('#vVor')!.onclick = wiederholen;
+}
+
+function checkZeichnen(ziel: HTMLElement) {
+  if (!z.projekt) { ziel.innerHTML = '<div class="leer klein"><p class="leer-titel">Kein Projekt</p><p class="leer-text">Der Projektcheck braucht ein Projekt.</p></div>'; return; }
+  const b = z.befunde;
+  if (!b.length) {
+    ziel.innerHTML = '<div class="befund ok"><span class="befund-zeichen" aria-hidden="true">✓</span><div><p class="befund-titel">Alles erfüllt</p><p class="befund-text">Der Projektcheck findet nichts, was fehlt oder nicht passt.</p></div></div>';
+    return;
+  }
+  const sortiert = [...b].sort((x, y) => (x.art === 'fehler' ? 0 : 1) - (y.art === 'fehler' ? 0 : 1));
+  ziel.innerHTML = `<div class="befunde">${sortiert.map((x, i) => `<button class="befund ${x.art}" data-i="${i}">
+      <span class="befund-zeichen" aria-hidden="true">${x.art === 'fehler' ? '✕' : '!'}</span>
+      <span><span class="befund-titel">${esc(x.titel)}</span><span class="befund-text">${esc(x.warum)}</span><span class="befund-ort">${schrittInfo(x.schritt).nr} ${esc(schrittInfo(x.schritt).name)}${x.teil ? ' · ' + esc(TEILE.find(t => t[0] === x.teil)![1]) : ''}</span></span>
+    </button>`).join('')}</div>`;
+  ziel.onclick = e => {
+    const el = (e.target as HTMLElement).closest<HTMLElement>('[data-i]'); if (!el) return;
+    springen(sortiert[Number(el.dataset.i)]);
+  };
+}
+
+/** Klick auf einen Befund: Schritt, Teil und Stelle zeigen */
+function springen(b: Befund) {
+  if (b.teil) z.teil = b.teil;
+  if (b.schritt !== z.schritt) schrittWaehlen(b.schritt); else allesZeichnen();
+  if (b.schritt === 'anforderungen' && b.ziel) { z.auswahl = b.ziel; allesZeichnen(); }
+  if (b.teil === 'kasten' && b.ziel?.startsWith('V-')) { z.variante = b.ziel; allesZeichnen(); }
+  const fl = $('#arbeitsflaeche');
+  const el = b.ziel ? fl.querySelector<HTMLElement>(`[data-ziel="${CSS.escape(b.ziel)}"]`) ?? fl.querySelector<HTMLElement>(`[data-k="sb-${CSS.escape(b.ziel)}"]`) : null;
+  if (!el) return;
+  el.scrollIntoView({ block: 'center' });
+  const feld = el.matches('input,textarea,select,button') ? el : el.querySelector<HTMLElement>('input:not([readonly]),textarea:not([readonly]),select,button');
+  feld?.focus({ preventScroll: true });
+  el.classList.add('aufblitzen'); setTimeout(() => el.classList.remove('aufblitzen'), 1200);
 }
 
 function hilfeInhalt(): string {
@@ -219,12 +454,20 @@ function hilfeInhalt(): string {
     <p class="hkopf">So ist ProjektWerk aufgebaut</p>
     <p>Die Leiste links führt euch durch das Projekt. Ein Klick auf den aktiven Schritt klappt diese Leiste auf und zu.</p>
     <ol class="hliste">${schritte}</ol>
+    <p class="hkopf">Methoden</p>
+    <p><b>Anforderungsliste:</b> Jede Anforderung ist eine Fest- (F) oder Wunschforderung (W), mit Wert und Prüfkriterium. Festforderungen müssen erfüllt sein, Wunschforderungen werden zu Bewertungskriterien.</p>
+    <p><b>Morphologischer Kasten:</b> Zeilen sind die Funktionen, in jede Zeile kommen mehrere Ideen. Eine Variante nimmt aus jeder Zeile eine Idee.</p>
+    <p><b>Bewertungsmatrix:</b> Kriterien mit Gewicht (zusammen 100 %), je Variante 0 bis 4 Punkte. Das Ergebnis zeigt, wie gut eine Variante insgesamt passt. Die Wahl begründet ihr.</p>
     <p class="hkopf">Tasten</p>
     <dl class="htasten">
       <dt><kbd>Alt</kbd> + <kbd>1</kbd> … <kbd>6</kbd></dt><dd>Schritt wählen</dd>
+      <dt><kbd>Strg</kbd> + <kbd>S</kbd></dt><dd>speichern</dd>
+      <dt><kbd>Strg</kbd> + <kbd>Z</kbd> / <kbd>Y</kbd></dt><dd>rückgängig / wiederholen</dd>
+      <dt><kbd>Strg</kbd> + <kbd>O</kbd></dt><dd>Projekt öffnen</dd>
+      <dt><kbd>Strg</kbd> + <kbd>N</kbd></dt><dd>neues Projekt</dd>
+      <dt><kbd>A</kbd> · <kbd>F</kbd> · <kbd>V</kbd></dt><dd>neue Anforderung · Funktion · Variante (außerhalb von Feldern)</dd>
       <dt><kbd>Esc</kbd></dt><dd>bricht ab und schließt Menüs</dd>
       <dt><kbd>F1</kbd></dt><dd>Hilfe auf und zu</dd>
-      <dt><kbd>Strg</kbd> + <kbd>N</kbd></dt><dd>neues Projekt</dd>
     </dl>
   </div>`;
 }
@@ -239,6 +482,7 @@ function leisteUmschalten() {
   z.leisteOffen = !z.leisteOffen;
   z.merk = zustandMerken(z.merk, z.schritt, { offen: z.leisteOffen }); lsSchreiben(SPEICHER.leiste, JSON.stringify(z.merk));
   leisteZeichnen();
+  if (z.schritt === 'loesung' && z.teil === 'kasten' && z.projekt) linienZeichnen($('#arbeitsflaeche'), z.projekt.loesung);
 }
 
 function hilfeUmschalten() {
@@ -249,29 +493,167 @@ function hilfeUmschalten() {
 
 /* ───────── Statuszeile ───────── */
 function statusZeichnen() {
-  $('#stCheck').innerHTML = z.projekt
-    ? `<span class="punkt ok" aria-hidden="true"></span>Projektcheck: noch nichts zu prüfen`
+  const p = z.projekt;
+  const a = ampel(z.befunde);
+  $('#stCheck').innerHTML = p
+    ? `<span class="punkt ${a === 'rot' ? 'fehler' : a === 'gelb' ? 'hinweis' : 'ok'}" aria-hidden="true"></span>${esc(ampelText(z.befunde))}`
     : 'Kein Projekt';
   $('#stCheck').title = 'Öffnet den Projektcheck';
-  $('#stOrt').innerHTML = `${symbolHtml('ordner', 13)}<span>${z.projekt ? 'Nur auf diesem PC, noch nicht gespeichert' : 'Kein Projektordner'}</span>`;
+  const ort = !p ? 'Kein Projektordner' : z.ort ? `${speicher.ortName(z.ort)}${z.geaendert ? ' · nicht gespeichert' : ''}` : 'Nur auf diesem PC, noch nicht gespeichert';
+  $('#stOrt').innerHTML = `${symbolHtml(z.ort?.art === 'paket' ? 'paket' : 'ordner', 13)}<span>${esc(ort)}</span>`;
+  $('#stOrt').title = z.ort && z.ort.art !== 'download' ? z.ort.pfad : '';
   $('#stPerson').innerHTML = z.person ? `${symbolHtml('person', 13)}<span>${esc(z.person)}</span>` : '';
-  $('#stPerson').title = z.person ? 'Windows-Anmeldename: steht später bei deinen Einträgen' : '';
+  $('#stPerson').title = z.person ? 'Windows-Anmeldename: steht bei deinen Änderungen' : '';
 }
 
 function allesZeichnen() {
+  z.befunde = z.projekt ? pruefen(z.projekt) : [];
+  if (z.projekt && z.variante && !z.projekt.loesung.varianten.some(v => v.id === z.variante)) z.variante = null;
+  if (z.projekt && z.auswahl && z.schritt === 'anforderungen' && !z.projekt.anforderungen.some(a => a.id === z.auswahl)) z.auswahl = null;
   kopfZeichnen(); schrittleisteZeichnen(); flaecheZeichnen(); leisteZeichnen(); statusZeichnen();
 }
 
-/* ───────── Dialoge: Neues Projekt, Startbild, Über ───────── */
+/* ───────── Projekt laden, speichern ───────── */
+
+/** Projekt übernehmen (neu, geöffnet, wiederhergestellt) */
+function projektSetzen(p: Projekt, ort: Ort | null, alt: Dateien, geaendert: boolean) {
+  z.projekt = p; z.ort = ort; z.alt = alt; z.geaendert = geaendert; z.gespeichertUm = '';
+  z.auswahl = null; z.variante = null; z.teil = 'funktionen';
+  verlauf.leeren();
+  if (!geaendert) lsLoeschen(SPEICHER.notfall); else notfallPlanen();
+  schrittWaehlen(schrittNachWechsel('auftrag', p.vorgehen));
+}
+
+/** Vor dem Verwerfen ungespeicherter Arbeit fragen; true = weiter */
+async function ungespeichertOk(was: string): Promise<boolean> {
+  if (!z.projekt || !z.geaendert) return true;
+  return frage('Nicht gespeicherte Änderungen', `„${z.projekt.name}“ hat Änderungen, die noch nicht gespeichert sind. ${was}, ohne zu speichern?`, 'Verwerfen', true);
+}
+
+const jetzt = () => new Date().toISOString();
+
+async function speichern(): Promise<boolean> {
+  const p = z.projekt; if (!p) return false;
+  if (!z.ort || z.ort.art === 'download') {
+    if (!isTauri()) {
+      const plan = schreibplan(p, z.alt, z.person, jetzt());
+      const name = z.ort?.art === 'download' ? z.ort.name : `${p.name.replace(/[^\p{L}\p{N}_-]+/gu, '_')}.pwz`;
+      speicher.herunterladen(name, plan.dateien);
+      gespeichert({ art: 'download', name }, plan.dateien, 'Als Paket heruntergeladen. In der Windows-App speichert ProjektWerk in den Projektordner.');
+      return true;
+    }
+    return speichernUnter();
+  }
+  try {
+    const plan = schreibplan(p, z.alt, z.person, jetzt());
+    if (z.ort.art === 'ordner') await speicher.ordnerSchreiben(z.ort.pfad, plan.schreiben, plan.loeschen);
+    else await speicher.paketSchreiben(z.ort.pfad, plan.dateien);
+    const n = Object.keys(plan.schreiben).length + plan.loeschen.length;
+    gespeichert(z.ort, plan.dateien, n ? `Gespeichert (${n} ${n === 1 ? 'Datei' : 'Dateien'} geändert).` : 'Gespeichert. Es war nichts zu ändern.');
+    return true;
+  } catch (e) {
+    await speicherFehler(e);
+    return false;
+  }
+}
+
+/** Erstes Speichern in der App: Ordner wählen, darin den Projektordner anlegen */
+async function speichernUnter(): Promise<boolean> {
+  const p = z.projekt; if (!p) return false;
+  try {
+    const ordner = await speicher.neuenOrdnerWaehlen(p.name);
+    if (!ordner) return false;
+    const plan = schreibplan(p, {}, z.person, jetzt());
+    await speicher.ordnerSchreiben(ordner, plan.schreiben, []);
+    gespeichert({ art: 'ordner', pfad: ordner }, plan.dateien, `Projektordner „${speicher.ortName({ art: 'ordner', pfad: ordner })}“ angelegt und gespeichert.`);
+    return true;
+  } catch (e) { await speicherFehler(e); return false; }
+}
+
+async function alsPaketSpeichern(): Promise<void> {
+  const p = z.projekt; if (!p) return;
+  const plan = schreibplan(p, z.alt, z.person, jetzt());
+  if (!isTauri()) { speicher.herunterladen(`${p.name.replace(/[^\p{L}\p{N}_-]+/gu, '_')}.pwz`, plan.dateien); meldung('Paket heruntergeladen.'); return; }
+  try {
+    const ziel = await speicher.paketZielWaehlen(p.name); if (!ziel) return;
+    await speicher.paketSchreiben(ziel, plan.dateien);
+    meldung(`Paket „${speicher.ortName({ art: 'paket', pfad: ziel })}“ gespeichert. Weiter gespeichert wird ${z.ort ? 'wie bisher' : 'noch nicht'}.`);
+  } catch (e) { await speicherFehler(e); }
+}
+
+function gespeichert(ort: Ort, dateien: Dateien, text: string) {
+  z.ort = ort; z.alt = dateien; z.geaendert = false; z.gespeichertUm = uhrzeit(jetzt());
+  lsLoeschen(SPEICHER.notfall);
+  allesZeichnen(); meldung(text);
+}
+
+async function speicherFehler(e: unknown) {
+  const grund = e instanceof Error ? e.message : String(e);
+  await dialog({
+    titel: 'Speichern hat nicht geklappt', abbruch: 'ok', breite: 460,
+    inhalt: `<p>ProjektWerk konnte nicht speichern. Ist das Laufwerk erreichbar?</p><p class="leer-text mono">${esc(grund)}</p><p>Eure Arbeit ist nicht verloren: Sie liegt in der Notfall-Sicherung dieses PCs und wird beim nächsten Start angeboten.</p>`,
+    knoepfe: [{ wert: 'ok', text: 'Verstanden', art: 'primaer' }],
+  });
+  if (z.projekt) lsSchreiben(SPEICHER.notfall, JSON.stringify({ zeit: jetzt(), projekt: z.projekt, ort: z.ort, alt: z.alt }));
+}
+
+async function oeffnen(): Promise<void> {
+  if (!(await ungespeichertOk('Ein anderes Projekt öffnen'))) return;
+  try {
+    if (isTauri()) {
+      const pfad = await speicher.oeffnenWaehlen(); if (!pfad) return;
+      await oeffnenPfad(pfad, false);
+    } else {
+      const r = await speicher.hochladen(); if (!r) return;
+      geladen(r.dateien, r.ort);
+    }
+  } catch (e) { await oeffnenFehler(e); }
+}
+
+/** Datei öffnen (Dialog, Doppelklick, zweiter Start); fragt vorher nach ungespeicherter Arbeit, wenn nötig */
+async function oeffnenPfad(pfad: string, fragen = true): Promise<void> {
+  if (fragen && !(await ungespeichertOk('Ein anderes Projekt öffnen'))) return;
+  if (/\.pwvorlage$/i.test(pfad)) { meldung('Vorlagen als Datei (.pwvorlage) kommen mit Etappe 5. Die Vorlage Solarfahrzeug ist eingebaut: Datei › Projektvorlage starten.'); return; }
+  try {
+    const r = await speicher.dateiLesen(pfad);
+    geladen(r.dateien, r.ort);
+  } catch (e) { await oeffnenFehler(e); }
+}
+
+function geladen(dateien: Dateien, ort: Ort) {
+  const { projekt, warnungen } = dateienZuProjekt(dateien);
+  projektSetzen(projekt, ort, dateien, false);
+  if (warnungen.length) void dialog({
+    titel: 'Projekt geöffnet, mit Lücken', abbruch: 'ok', breite: 480,
+    inhalt: `<p>Einige Dateien im Projektordner waren nicht lesbar und fehlen jetzt:</p><ul class="hliste">${warnungen.map(w => `<li>${esc(w)}</li>`).join('')}</ul><p>Beim nächsten Speichern werden sie nicht überschrieben.</p>`,
+    knoepfe: [{ wert: 'ok', text: 'Verstanden', art: 'primaer' }],
+  });
+  else meldung(`„${projekt.name}“ geöffnet.`);
+}
+
+async function oeffnenFehler(e: unknown) {
+  await dialog({
+    titel: 'Öffnen hat nicht geklappt', abbruch: 'ok', breite: 460,
+    inhalt: `<p>${esc(e instanceof Error ? e.message : String(e))}</p>`,
+    knoepfe: [{ wert: 'ok', text: 'Verstanden', art: 'primaer' }],
+  });
+}
+
+/* ───────── Dialoge ───────── */
+const radios = (name: string, liste: readonly { id: string; zeile1: string; zeile2: string }[], gewaehlt: string) =>
+  liste.map(e => `<label class="wahl"><input type="radio" name="${name}" value="${esc(e.id)}"${e.id === gewaehlt ? ' checked' : ''}><span><b>${esc(e.zeile1)}</b><small>${esc(e.zeile2)}</small></span></label>`).join('');
+const heute = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+/** nächster Montag (oder heute, wenn Montag) */
+const naechsterMontag = () => { const h = heute(); const wt = new Date(h + 'T12:00:00').getDay(); return tageDazu(h, (8 - wt) % 7); };
+
 async function neuesProjektDialog(): Promise<void> {
-  const radios = (name: string, liste: readonly { id: string; zeile1: string; zeile2: string }[], gewaehlt: string) =>
-    liste.map(e => `<label class="wahl"><input type="radio" name="${name}" value="${e.id}"${e.id === gewaehlt ? ' checked' : ''}><span><b>${esc(e.zeile1)}</b><small>${esc(e.zeile2)}</small></span></label>`).join('');
+  if (!(await ungespeichertOk('Ein neues Projekt anlegen'))) return;
   const inhalt = `
     <label class="feld"><span>Name des Projekts</span><input id="npName" type="text" maxlength="${NAME_MAX}" value="Neues Projekt" autocomplete="off"></label>
     <fieldset class="wahlgruppe"><legend>Stufe</legend>${radios('npStufe', STUFEN.map(s => ({ id: s.id, zeile1: s.name, zeile2: s.klassen })), 'einstieg')}</fieldset>
     <fieldset class="wahlgruppe"><legend>Vorgehen</legend>${radios('npVorgehen', VORGEHEN.map(v => ({ id: v.id, zeile1: v.name, zeile2: v.erklaerung })), 'kombiniert')}</fieldset>
     <p class="fehlertext" id="npFehler" role="alert" hidden></p>`;
-  let ergebnis = null as ProjektKopf | null;
+  let ergebnis = null as Projekt | null;
   const w = await dialog({
     titel: 'Neues Projekt', inhalt, abbruch: 'abbrechen', breite: 480, fokus: '#npName',
     knoepfe: [{ wert: 'abbrechen', text: 'Abbrechen' }, { wert: 'anlegen', text: 'Anlegen', art: 'primaer' }],
@@ -280,36 +662,108 @@ async function neuesProjektDialog(): Promise<void> {
       const r = neuesProjekt({ name: d.querySelector<HTMLInputElement>('#npName')!.value, stufe: wert('npStufe'), vorgehen: wert('npVorgehen') });
       const f = d.querySelector<HTMLElement>('#npFehler')!;
       if (!r.ok) { f.textContent = r.fehler; f.hidden = false; d.querySelector<HTMLInputElement>('#npName')!.focus(); return false; }
-      ergebnis = r.projekt; return true;
+      const p = leeresProjekt(r.projekt);
+      p.termine = [{ id: 'T-01', titel: 'Projektbeginn', datum: heute(), art: 'beginn' }, { id: 'T-02', titel: 'Abgabe', datum: '', art: 'abgabe' }];
+      ergebnis = p; return true;
     },
   });
   const neu = ergebnis;
   if (w !== 'anlegen' || !neu) return;
-  z.projekt = neu;
-  z.schritt = schrittNachWechsel('auftrag', neu.vorgehen);
-  schrittWaehlen(z.schritt);
-  meldung(`Projekt „${neu.name}“ angelegt. Speichern kommt mit der nächsten Version.`);
+  projektSetzen(neu, null, {}, true);
+  meldung(`Projekt „${neu.name}“ angelegt. Speichern mit Strg+S.`);
+}
+
+async function vorlageDialog(): Promise<void> {
+  if (!(await ungespeichertOk('Ein Projekt aus einer Vorlage anlegen'))) return;
+  const v = VORLAGEN[0];
+  const inhalt = `
+    <fieldset class="wahlgruppe"><legend>Vorlage</legend>${radios('vlId', VORLAGEN.map(x => ({ id: x.id, zeile1: `${x.name} · ${x.klasse}`, zeile2: `${x.auftrag} ${x.dauer}.` })), v.id)}
+      <p class="leer-text klein">Die Windkraftanlage (Klasse 11) kommt mit Etappe 2, eigene Vorlagen der Lehrkraft mit Etappe 5.</p></fieldset>
+    <label class="feld"><span>Name des Projekts</span><input id="vlName" type="text" maxlength="${NAME_MAX}" value="${esc(v.name)} Team " autocomplete="off"></label>
+    <label class="feld"><span>Projektbeginn</span><input id="vlBeginn" type="date" value="${naechsterMontag()}"></label>
+    <p class="leer-text klein">Aus dem Beginn ergeben sich Phasen, Meilensteine und Abgabe. Ihr könnt sie später ändern.</p>
+    <p class="fehlertext" id="vlFehler" role="alert" hidden></p>`;
+  let ergebnis = null as Projekt | null;
+  const w = await dialog({
+    titel: 'Projektvorlage starten', inhalt, abbruch: 'abbrechen', breite: 500, fokus: '#vlName',
+    knoepfe: [{ wert: 'abbrechen', text: 'Abbrechen' }, { wert: 'starten', text: 'Starten', art: 'primaer' }],
+    pruefen: (_w, d) => {
+      const f = d.querySelector<HTMLElement>('#vlFehler')!;
+      const id = d.querySelector<HTMLInputElement>('input[name="vlId"]:checked')?.value || v.id;
+      const r = neuesProjekt({ name: d.querySelector<HTMLInputElement>('#vlName')!.value, stufe: 'einstieg', vorgehen: 'kombiniert' });
+      const beginn = d.querySelector<HTMLInputElement>('#vlBeginn')!.value;
+      if (!r.ok) { f.textContent = r.fehler; f.hidden = false; return false; }
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(beginn)) { f.textContent = 'Wähle den Projektbeginn.'; f.hidden = false; return false; }
+      ergebnis = ausVorlage(id, r.projekt.name, beginn); return true;
+    },
+  });
+  const neu = ergebnis;
+  if (w !== 'starten' || !neu) return;
+  projektSetzen(neu, null, {}, true);
+  meldung(`„${neu.name}“ aus der Vorlage angelegt. Speichern mit Strg+S.`);
+}
+
+async function loesungFestlegenDialog(): Promise<void> {
+  const p = z.projekt; if (!p) return;
+  const ok = loesungFestlegbar(p); if (!ok.ok) { meldung(ok.grund); return; }
+  const l = p.loesung;
+  const kandidaten = l.varianten.filter(v => varianteVollstaendig(l, v) && ergebnis(l, v.id) !== null);
+  const beste = besteVarianten(l);
+  const vor = l.gewaehlt && kandidaten.some(v => v.id === l.gewaehlt) ? l.gewaehlt : beste[0] ?? kandidaten[0].id;
+  const inhalt = `
+    <fieldset class="wahlgruppe"><legend>Variante</legend>${radios('lfV', kandidaten.map(v => ({ id: v.id, zeile1: v.name, zeile2: `Ergebnis ${String(ergebnis(l, v.id)).replace('.', ',')} %${beste.includes(v.id) ? ' · die meisten Punkte' : ''}` })), vor)}</fieldset>
+    <label class="feld"><span>Begründung (Pflicht)</span><textarea id="lfBegr" rows="4" placeholder="Warum diese Variante? Zum Beispiel: die meisten Punkte, und die Zahnräder können wir selbst lasern.">${esc(l.begruendung)}</textarea></label>
+    <p class="leer-text klein">Ihr dürft auch eine Variante mit weniger Punkten wählen, wenn ihr es begründet.</p>
+    <p class="fehlertext" id="lfFehler" role="alert" hidden></p>`;
+  let wahl = ''; let begr = '';
+  const w = await dialog({
+    titel: 'Lösung festlegen', inhalt, abbruch: 'abbrechen', breite: 480, fokus: '#lfBegr',
+    knoepfe: [{ wert: 'abbrechen', text: 'Abbrechen' }, { wert: 'fest', text: 'Festlegen', art: 'primaer' }],
+    pruefen: (_w, d) => {
+      wahl = d.querySelector<HTMLInputElement>('input[name="lfV"]:checked')?.value || '';
+      begr = d.querySelector<HTMLTextAreaElement>('#lfBegr')!.value.trim();
+      const f = d.querySelector<HTMLElement>('#lfFehler')!;
+      if (begr.length < 10) { f.textContent = 'Schreibt in ein, zwei Sätzen, warum ihr diese Variante wählt.'; f.hidden = false; d.querySelector<HTMLElement>('#lfBegr')!.focus(); return false; }
+      return true;
+    },
+  });
+  if (w !== 'fest' || !wahl) return;
+  const name = l.varianten.find(v => v.id === wahl)?.name ?? wahl;
+  aendern(`Lösung festgelegt: ${name}`, q => { q.loesung.gewaehlt = wahl; q.loesung.begruendung = begr; });
+  meldung(`${name} ist eure Lösung.${p.vorlage ? ' Zeigt sie eurer Lehrkraft zur Freigabe.' : ''}`);
 }
 
 async function startbild(): Promise<void> {
+  const notfall = notfallLesen();
+  const zeit = notfall ? new Date(notfall.zeit) : null;
   const inhalt = `
     <div class="start-marke"><b>Projekt<span>Werk</span></b><small>Projekte planen, umsetzen und dokumentieren</small></div>
+    ${notfall ? `<div class="notfall"><p><b>Nicht gespeicherte Arbeit gefunden:</b> „${esc(notfall.projekt.name)}“${zeit && !isNaN(+zeit) ? `, zuletzt am ${zeit.toLocaleDateString('de-DE')} um ${uhrzeit(notfall.zeit)}` : ''}.</p><button class="knopf" id="sbNotfall">${symbolHtml('rueck', 15)}Wiederherstellen</button></div>` : ''}
     <p class="start-frage">Woran arbeitet ihr heute?</p>
     <div class="kacheln">
-      <button class="kachel" disabled title="Kommt mit der nächsten Version">${symbolHtml('oeffnen', 20)}<b>Team-Projekt öffnen</b><small>aus dem Tauschordner eurer Klasse</small></button>
-      <button class="kachel" disabled title="Kommt mit Etappe 5 des Projektplans">${symbolHtml('vorlage', 20)}<b>Projektvorlage starten</b><small>Thema und Rahmen von der Lehrkraft</small></button>
-    </div>
-    <p class="start-hinweis">Öffnen und Vorlagen kommen mit den nächsten Versionen.</p>`;
-  const w = await dialog({
+      <button class="kachel" id="sbOeffnen">${symbolHtml('oeffnen', 20)}<b>Team-Projekt öffnen</b><small>${isTauri() ? 'projekt.pw im Tauschordner eurer Klasse oder ein Paket' : 'ein Paket (.pwz)'}</small></button>
+      <button class="kachel" id="sbVorlage">${symbolHtml('vorlage', 20)}<b>Projektvorlage starten</b><small>Thema und Rahmen von der Lehrkraft</small></button>
+    </div>`;
+  let aktion = '';
+  const p = dialog({
     titel: 'Willkommen', inhalt, abbruch: 'zu', breite: 560, klasse: 'startbild',
     knoepfe: [{ wert: 'zu', text: 'Schließen' }, { wert: 'neu', text: 'Neues Projekt', art: 'primaer' }],
   });
-  if (w === 'neu') await neuesProjektDialog();
+  const d = document.querySelector<HTMLDialogElement>('dialog.startbild')!;
+  const schliessen = (a: string) => { aktion = a; d.querySelector<HTMLButtonElement>('footer button')!.click(); };
+  d.querySelector<HTMLButtonElement>('#sbOeffnen')!.onclick = () => schliessen('oeffnen');
+  d.querySelector<HTMLButtonElement>('#sbVorlage')!.onclick = () => schliessen('vorlage');
+  const nb = d.querySelector<HTMLButtonElement>('#sbNotfall'); if (nb) nb.onclick = () => schliessen('notfall');
+  const w = await p;
+  if (aktion === 'oeffnen') await oeffnen();
+  else if (aktion === 'vorlage') await vorlageDialog();
+  else if (aktion === 'notfall' && notfall) { projektSetzen(notfall.projekt, notfall.ort, notfall.alt || {}, true); meldung(`„${notfall.projekt.name}“ wiederhergestellt. Speichert jetzt mit Strg+S.`); }
+  else if (w === 'neu') await neuesProjektDialog();
 }
 
 async function ueberDialog(): Promise<void> {
   const inhalt = `
-    <p><b>ProjektWerk 0.1</b> (Etappe 0: Grundgerüst). Schülerprojekte nach VDI 2222 und Scrum planen, umsetzen und dokumentieren. Teil der Werk-Familie mit Maßwerk und RoboWerk.</p>
+    <p><b>ProjektWerk 0.2</b> (Etappe 1: Auftrag, Anforderungen, Lösungsideen). Schülerprojekte nach VDI 2222 und Scrum planen, umsetzen und dokumentieren. Teil der Werk-Familie mit Maßwerk und RoboWerk.</p>
     <p>Freie Software unter der GNU General Public License, Version 3 oder später. Läuft offline, ohne Konto und ohne Cloud.</p>
     <p class="hkopf">Verwendete Bibliotheken</p>
     <div id="biblListe" class="bibl"><p class="leer-text">Wird geladen …</p></div>`;
@@ -335,26 +789,85 @@ function menusAufbauen() {
   });
   $('#mBewegung').onclick = () => { z.einstellungen = { ...z.einstellungen, wenigBewegung: !z.einstellungen.wenigBewegung }; einstellungenAnwenden(); };
   $('#mNeu').onclick = () => void neuesProjektDialog();
+  $('#mOeffnen').onclick = () => void oeffnen();
+  $('#mVorlage').onclick = () => void vorlageDialog();
+  $('#mSpeichern').onclick = () => void speichern();
+  $('#mPaket').onclick = () => void alsPaketSpeichern();
+  $('#kSpeichern').onclick = () => void speichern();
+  $('#kRueck').onclick = rueckgaengig;
+  $('#kVor').onclick = wiederholen;
   $('#mStart').onclick = () => void startbild();
   $('#mHilfe').onclick = () => hilfeUmschalten();
   $('#mUeber').onclick = () => void ueberDialog();
-  $('#stCheck').onclick = () => { z.leisteOffen = true; reiterWaehlen('check'); };
+  $('#stCheck').onclick = () => { z.leisteOffen = true; z.hilfe = false; reiterWaehlen('check'); };
 }
 
 /* ───────── Tasten ───────── */
+const inTextfeld = (e: KeyboardEvent) => {
+  const t = e.target as HTMLElement;
+  return t.matches('textarea, select, input:not([type=radio]):not([type=checkbox]):not([type=button])') || t.isContentEditable;
+};
+
 function tastenAnmelden() {
   document.addEventListener('keydown', e => {
     if (dialogOffen()) return; // Dialoge regeln ihre Tasten selbst
-    if (e.key === 'Escape') { if (alleMenusSchliessen(true)) return; befehle.abbrechen(); flaecheZeichnen(); return; }
+    const strg = (e.ctrlKey || e.metaKey) && !e.altKey; const taste = e.key.toLowerCase();
+    if (e.key === 'Escape') {
+      if (alleMenusSchliessen(true)) return;
+      if (befehle.abbrechen()) { flaecheZeichnen(); return; }
+      if (z.variante) { z.variante = null; neuZeichnen(); return; }
+      if (z.auswahl) { z.auswahl = null; (document.activeElement as HTMLElement | null)?.blur(); allesZeichnen(); }
+      return;
+    }
     if (e.key === 'F1') { e.preventDefault(); hilfeUmschalten(); return; }
     if (e.altKey && !e.ctrlKey && /^[1-6]$/.test(e.key)) {
       const s = schrittZurZiffer(Number(e.key), vorgehen());
-      if (s) { e.preventDefault(); schrittWaehlen(s); }
+      if (s) { e.preventDefault(); (document.activeElement as HTMLElement | null)?.blur(); setTimeout(() => schrittWaehlen(s), 0); }
       return;
     }
-    if (e.ctrlKey && !e.altKey && e.key.toLowerCase() === 'n') { e.preventDefault(); void neuesProjektDialog(); return; }
-    if (e.ctrlKey && !e.altKey && e.key.toLowerCase() === 's') { e.preventDefault(); meldung('Speichern kommt mit der nächsten Version.'); }
+    if (strg && taste === 'n') { e.preventDefault(); void neuesProjektDialog(); return; }
+    if (strg && taste === 'o') { e.preventDefault(); void oeffnen(); return; }
+    if (strg && taste === 's') {
+      e.preventDefault();
+      // Feld erst verlassen, damit seine Änderung mitgespeichert wird
+      (document.activeElement as HTMLElement | null)?.blur();
+      setTimeout(() => void speichern(), 0); return;
+    }
+    // Rückgängig: im Textfeld zuerst das Feld selbst (wie überall), sonst das Projekt
+    if (strg && (taste === 'z' || taste === 'y') && !inTextfeld(e)) {
+      e.preventDefault();
+      if (taste === 'y' || e.shiftKey) wiederholen(); else rueckgaengig();
+      return;
+    }
+    if (!z.projekt || e.ctrlKey || e.altKey || e.metaKey || inTextfeld(e)) return;
+    const werkzeug = werkzeugeImSchritt(z.schritt, stufe(), vorgehen()).find(w => w.taste?.toLowerCase() === taste && !w.spaeter);
+    const fn = werkzeug && AKTIONEN[werkzeug.id];
+    if (fn) { e.preventDefault(); fn(); }
   });
+}
+
+/* ───────── Fenster schließen ───────── */
+async function schliessenAnmelden() {
+  window.addEventListener('beforeunload', e => { if (z.geaendert && !isTauri()) { e.preventDefault(); } });
+  window.addEventListener('resize', () => { if (z.projekt && z.schritt === 'loesung' && z.teil === 'kasten') linienZeichnen($('#arbeitsflaeche'), z.projekt.loesung); });
+  if (!isTauri()) return;
+  try {
+    const { getCurrentWindow } = await import('@tauri-apps/api/window');
+    const fenster = getCurrentWindow();
+    await fenster.onCloseRequested(async e => {
+      if (!z.geaendert) return;
+      e.preventDefault();
+      const w = await dialog({
+        titel: 'ProjektWerk schließen', abbruch: 'abbrechen', breite: 460,
+        inhalt: `<p>„${esc(z.projekt?.name ?? '')}“ hat Änderungen, die noch nicht gespeichert sind.</p>`,
+        knoepfe: [{ wert: 'verwerfen', text: 'Nicht speichern', art: 'gefahr' }, { wert: 'abbrechen', text: 'Abbrechen' }, { wert: 'speichern', text: 'Speichern', art: 'primaer' }],
+      });
+      if (w === 'abbrechen') return;
+      if (w === 'speichern' && !(await speichern())) return;
+      if (w === 'verwerfen') lsLoeschen(SPEICHER.notfall);
+      await fenster.destroy();
+    });
+  } catch { /* ohne Fensterereignisse bleibt die Notfall-Sicherung */ }
 }
 
 /* ───────── Start ───────── */
@@ -364,12 +877,14 @@ export async function appStarten(): Promise<void> {
   einstellungenAnwenden();
   tastenAnmelden();
   schrittWaehlen('auftrag');
+  void schliessenAnmelden();
+  const fl = $('#arbeitsflaeche');
+  fl.addEventListener('focusin', e => { if (z.projekt && z.schritt === 'anforderungen') zeileGewaehlt(fl, kontext, e.target as HTMLElement); });
 
   z.person = await anmeldename();
   statusZeichnen();
 
-  const meldeDatei = (pfad: string) => meldung(`„${dateiname(pfad)}“ kann diese Version noch nicht öffnen. Das kommt mit der nächsten Version.`);
-  void beiDateiVonAussen(meldeDatei);
+  void beiDateiVonAussen(pfad => void oeffnenPfad(pfad));
   const datei = await startDatei();
-  if (datei) meldeDatei(datei); else await startbild();
+  if (datei) await oeffnenPfad(datei, false); else await startbild();
 }

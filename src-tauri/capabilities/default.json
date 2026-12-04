@@ -1,11 +1,42 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Rechte des Hauptfensters in Etappe 0: Fenster und Dateidialoge. Lese- und Schreibrechte für Projektordner, Tauschordner und App-Datenordner kommen mit dem Datenformat in Etappe 1 (eng gefasst wie in Maßwerk).",
-  "windows": ["main"],
+  "description": "Rechte des Hauptfensters: Dateidialoge; gelesen und geschrieben werden nur Projektordner (projekt.pw und die Unterordner, die ProjektWerk verwaltet) und Pakete (.pwz), dazu Ordner, die im Dialog gewählt wurden; Fenster erst nach der Rückfrage zu ungespeicherten Änderungen schließen",
+  "windows": [
+    "main"
+  ],
   "permissions": [
     "core:default",
+    "core:window:allow-destroy",
     "dialog:allow-open",
-    "dialog:allow-save"
+    "dialog:allow-save",
+    "fs:allow-read-text-file",
+    "fs:allow-read-file",
+    "fs:allow-read-dir",
+    "fs:allow-exists",
+    "fs:allow-write-text-file",
+    "fs:allow-write-file",
+    "fs:allow-mkdir",
+    "fs:allow-rename",
+    "fs:allow-remove",
+    {
+      "identifier": "fs:scope",
+      "allow": [
+        { "path": "**/projekt.pw" },
+        { "path": "**/projekt.pw.tmp" },
+        { "path": "**/*.pwz" },
+        { "path": "**/*.pwz.tmp" },
+        { "path": "**/anforderungen" },
+        { "path": "**/anforderungen/*" },
+        { "path": "**/loesung" },
+        { "path": "**/loesung/*" },
+        { "path": "**/karten" },
+        { "path": "**/karten/*" },
+        { "path": "**/sprints" },
+        { "path": "**/sprints/*" },
+        { "path": "**/tagebuch" },
+        { "path": "**/tagebuch/*" }
+      ]
+    }
   ]
 }

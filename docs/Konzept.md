@@ -448,20 +448,21 @@ Jede Etappe endet wie in Maßwerk mit einer lauffähigen Windows-EXE (GitHub-Lau
 
 ### Etappe 0 · Grundgerüst (S)
 
-- [ ] Projekt mit Tauri 2, TypeScript, Vite, Vitest; Designsystem-Variablen, Schriften lokal, Lucide
-- [ ] Kopfzeile, Schrittleiste ①–⑥, rechte Leiste mit Reitern, Statuszeile (leer), `frage()`, Startdialog
-- [ ] Windows-Build über GitHub Actions (von Hand), Dateizuordnung, Single-Instance
+- [x] Projekt mit Tauri 2, TypeScript, Vite, Vitest; Designsystem-Variablen, Schriften lokal, Lucide
+- [x] Kopfzeile, Schrittleiste ①–⑥, rechte Leiste mit Reitern, Statuszeile (leer), `frage()`, Startdialog
+- [x] Windows-Build über GitHub Actions (von Hand), Dateizuordnung, Single-Instance
 
 ### Etappe 1 · Ein Team, ein PC, VDI-Grundlage (M)
 
-- [ ] Datenmodell im Kern mit Tests (Projekt, Anforderung, Karte, Sprint, Tagebuch), Speichern als Projektordner und als `.pwz`
-- [ ] ① Auftrag: Steckbrief, Team, Rollen, Termine
-- [ ] ② Anforderungsliste
-- [ ] ③ Funktionsliste, morphologischer Kasten, Bewertungsmatrix
-- [ ] Projektcheck mit den ersten Befunden
-- [ ] Stufe Einstieg (4.1), Vorlage **Solarfahrzeug** als feste Datei (Editor kommt in Etappe 5)
-- [ ] Rückgängig, Notfall-Sicherung
-- **Test:** Klasse 8 macht Planen und Konzipieren des Solarfahrzeugs an je einem PC pro Team
+- [x] Datenmodell im Kern mit Tests (Projekt, Anforderung, Karte, Sprint, Tagebuch), Speichern als Projektordner und als `.pwz`
+- [x] ① Auftrag: Steckbrief, Team, Rollen, Termine
+- [x] ② Anforderungsliste
+- [x] ③ Funktionsliste, morphologischer Kasten, Bewertungsmatrix
+- [x] Projektcheck mit den ersten Befunden
+- [x] Stufe Einstieg (4.1), Vorlage **Solarfahrzeug** als feste Datei (Editor kommt in Etappe 5)
+- [x] Rückgängig, Notfall-Sicherung
+- **Test:** Klasse 8 macht Planen und Konzipieren des Solarfahrzeugs an je einem PC pro Team (steht noch aus)
+- Stand Etappe 1: Karten, Sprints und Tagebuch stehen schon im Dateiformat, ihre Oberfläche kommt mit Etappe 2. Die Notfall-Sicherung liegt im lokalen Speicher der App. Werte mit „…“ in der Vorlage trägt das Team mit der Lehrkraft ein, bis es den Vorlagen-Editor gibt (Etappe 5).
 
 ### Etappe 2 · Scrum und Umsetzung (M)
 

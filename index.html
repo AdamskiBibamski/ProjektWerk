@@ -17,20 +17,24 @@
       <button class="still" id="kDatei" aria-haspopup="menu" aria-expanded="false" aria-controls="mDatei">Datei <span data-symbol="pfeilRunter" data-groesse="13"></span></button>
       <div class="menu" id="mDatei" role="menu" aria-label="Datei" hidden>
         <button role="menuitem" id="mNeu"><span data-symbol="plus" data-groesse="13"></span>Neues Projekt …<kbd>Strg+N</kbd></button>
-        <button role="menuitem" id="mOeffnen" disabled title="Kommt mit der nächsten Version"><span data-symbol="oeffnen" data-groesse="13"></span>Team-Projekt öffnen …<kbd>Strg+O</kbd></button>
-        <button role="menuitem" id="mVorlage" disabled title="Kommt mit der nächsten Version"><span data-symbol="vorlage" data-groesse="13"></span>Projektvorlage starten …</button>
+        <button role="menuitem" id="mOeffnen"><span data-symbol="oeffnen" data-groesse="13"></span>Projekt öffnen …<kbd>Strg+O</kbd></button>
+        <button role="menuitem" id="mVorlage"><span data-symbol="vorlage" data-groesse="13"></span>Projektvorlage starten …</button>
         <hr>
-        <button role="menuitem" id="mSpeichern" disabled title="Kommt mit der nächsten Version"><span data-symbol="speichern" data-groesse="13"></span>Speichern<kbd>Strg+S</kbd></button>
+        <button role="menuitem" id="mSpeichern" disabled><span data-symbol="speichern" data-groesse="13"></span>Speichern<kbd>Strg+S</kbd></button>
+        <button role="menuitem" id="mPaket" disabled><span data-symbol="paket" data-groesse="13"></span>Als Paket speichern (.pwz) …</button>
         <hr>
         <button role="menuitem" id="mStart"><span data-symbol="auftrag" data-groesse="13"></span>Startbild zeigen …</button>
       </div>
     </div>
-    <button class="still" id="kSpeichern" disabled title="Speichern kommt mit der nächsten Version (Strg+S)">Speichern</button>
+    <button class="still" id="kSpeichern" disabled title="Speichern (Strg+S)">Speichern</button>
+    <button class="symbolknopf" id="kRueck" disabled title="Rückgängig (Strg+Z)" aria-label="Rückgängig"><span data-symbol="rueck"></span></button>
+    <button class="symbolknopf" id="kVor" disabled title="Wiederholen (Strg+Y)" aria-label="Wiederholen"><span data-symbol="vor"></span></button>
     <span class="vtrenn"></span>
     <div class="projkopf" id="projKopf">
       <b id="projName">Kein Projekt geöffnet</b>
       <small id="projSub">Lege über Datei ein neues Projekt an</small>
     </div>
+    <span class="chip ungespeichert" id="ungespeichert" hidden title="Es gibt Änderungen, die noch nicht im Projektordner sind. Speichern mit Strg+S.">nicht gespeichert</span>
     <span class="luecke"></span>
     <span class="chip" id="modusChip" title="Lernmodus: Hilfen und Beispiele sind sichtbar. Den Modus stellt später die Lehrkraft ein.">Lernmodus</span>
     <div class="menuhuelle">

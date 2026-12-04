@@ -5,9 +5,16 @@ Werkzeug zur Verwaltung und Dokumentation von Schülerprojekten nach **VDI 2222*
 - Konzept, Featureset und Projektplan: [`docs/Konzept.md`](docs/Konzept.md)
 - Bezug zum Bildungsplan NIT: [`docs/Bildungsplan_NIT.md`](docs/Bildungsplan_NIT.md)
 
-## Stand: Etappe 0 (Gerüst)
+## Stand: Etappe 1
 
-Kopfzeile mit Datei-Menü und Menü (Farbschema, Größe, Bewegung, Hilfe, Über), Schrittleiste ①–⑥, Flächenkopf mit Hauptaktion, Werkzeug- und Optionsleiste, rechte Leiste mit Reitern (Zustand je Schritt gemerkt), Statuszeile, Dialoge mit `frage()`, Startbild und „Neues Projekt“. Werkzeuge und Speichern sind noch gesperrt.
+- **① Auftrag:** Steckbrief, „Ist das machbar?“, Team mit Rollen, Aufgaben und Stärken, Teamvertrag, Termine, Sprintlänge
+- **② Anforderungen:** Anforderungsliste mit Fest- und Wunschforderung, Wert, Einheit, Prüfkriterium, Quelle, Änderungsvermerk
+- **③ Lösungsideen:** Funktionen, morphologischer Kasten mit Varianten, Bewertungsmatrix, „Lösung festlegen“ mit Begründung
+- **Projektcheck** in der rechten Leiste und als Ampel in der Statuszeile, Klick springt zur Stelle
+- **Speichern** als Projektordner (eine Datei je Eintrag) und als Paket `.pwz`, Rückgängig/Wiederholen, Notfall-Sicherung
+- **Vorlage Solarfahrzeug** (Klasse 8, Stufe Einstieg)
+
+Schritte ④–⑥ kommen mit Etappe 2 und 4.
 
 ## Entwickeln
 

@@ -6,7 +6,7 @@ import {
   ArrowUpDown, BookOpen, CalendarPlus, Camera, Check, ChevronDown, CircleCheck, CircleQuestionMark, ClipboardCheck,
   FileBadge, FileClock, FileText, FolderOpen, Grid3x3, HardDrive, Lightbulb, ListChecks, ListPlus, Lock, Menu,
   MessagesSquare, PanelRightClose, PanelRightOpen, Paperclip, PenLine, Plus, Presentation, RotateCcw, Save, Scale,
-  SlidersHorizontal, SquareKanban, Target, User, UserPlus, Workflow, X,
+  SlidersHorizontal, SquareKanban, Target, User, UserPlus, Workflow, X, Undo2, Redo2, ArrowUp, ArrowDown, Trash, Package, Route, Wand,
   type IconNode,
 } from 'lucide';
 
@@ -17,6 +17,7 @@ const REGISTER = {
   personNeu: UserPlus, termin: CalendarPlus, plus: Plus, sortieren: ArrowUpDown, backlog: ListPlus, funktion: Workflow,
   kasten: Grid3x3, bewertung: Scale, standup: MessagesSquare, foto: Camera, anhang: Paperclip, vorfuehren: Presentation,
   rueckblick: RotateCcw, kapitel: BookOpen, reflexion: PenLine, oeffnen: FolderOpen, speichern: Save, schloss: Lock, haken: Check,
+  rueck: Undo2, vor: Redo2, hoch: ArrowUp, runter: ArrowDown, loeschen: Trash, paket: Package, variante: Route, uebernehmen: Wand,
 } satisfies Record<string, IconNode>;
 
 export type SymbolName = keyof typeof REGISTER;

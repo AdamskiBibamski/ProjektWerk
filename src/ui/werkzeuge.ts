@@ -1,20 +1,50 @@
 /**
- * Werkzeuge je Schritt (Konzept Abschnitt 4, Spalte „Werkzeuge“). In Etappe 0 stehen sie gesperrt da, damit Aufbau und
- * Platz bei 1024 × 640 geprüft werden können; die Funktionen kommen mit den Etappen 1 und 2.
+ * Werkzeuge je Schritt (Konzept Abschnitt 4, Spalte „Werkzeuge“). Was erst mit einer späteren Etappe kommt, steht
+ * gesperrt mit Hinweis da; was im gewählten Vorgehen nicht vorkommt, ist ausgeblendet (nicht ausgegraut).
  */
 import { begriff } from '../core/begriffe';
-import type { Schritt, Stufe } from '../core/schritte';
+import type { Schritt, Stufe, Vorgehen } from '../core/schritte';
 import type { SymbolName } from './symbole';
 
-export interface Werkzeug { symbol: SymbolName; name: string; taste?: string }
+export type WerkzeugId =
+  | 'person' | 'termin'
+  | 'anforderung' | 'backlog' | 'sortieren'
+  | 'funktion' | 'variante' | 'kriterium' | 'wunsch'
+  | 'karte' | 'standup' | 'foto' | 'anhang'
+  | 'test' | 'review' | 'retro'
+  | 'kapitel' | 'deckblatt' | 'reflexion';
 
-export function werkzeugeImSchritt(s: Schritt, stufe: Stufe): Werkzeug[] {
+export interface Werkzeug { id: WerkzeugId; symbol: SymbolName; name: string; taste?: string; spaeter?: string }
+
+export function werkzeugeImSchritt(s: Schritt, stufe: Stufe, vorgehen: Vorgehen = 'kombiniert'): Werkzeug[] {
+  const scrum = vorgehen !== 'vdi';
   switch (s) {
-    case 'auftrag': return [{ symbol: 'personNeu', name: 'Person ins Team' }, { symbol: 'termin', name: 'Termin' }];
-    case 'anforderungen': return [{ symbol: 'plus', name: 'Neue Anforderung', taste: 'A' }, { symbol: 'backlog', name: 'In den ' + begriff('backlog', stufe) + ' übernehmen' }, { symbol: 'sortieren', name: 'Sortieren' }];
-    case 'loesung': return [{ symbol: 'funktion', name: 'Funktion' }, { symbol: 'kasten', name: 'Teillösung im morphologischen Kasten' }, { symbol: 'bewertung', name: 'Bewertungsmatrix' }];
-    case 'umsetzung': return [{ symbol: 'plus', name: 'Neues Arbeitspaket', taste: 'N' }, { symbol: 'standup', name: begriff('standup', stufe) }, { symbol: 'foto', name: 'Foto' }, { symbol: 'anhang', name: 'Datei anhängen (zum Beispiel aus Maßwerk)' }];
-    case 'pruefen': return [{ symbol: 'check', name: 'Test eintragen', taste: 'T' }, { symbol: 'vorfuehren', name: begriff('review', stufe) }, { symbol: 'rueckblick', name: begriff('retro', stufe) }];
-    case 'doku': return [{ symbol: 'kapitel', name: 'Kapitel' }, { symbol: 'vorlage', name: 'Deckblatt' }, { symbol: 'reflexion', name: 'Reflexion' }];
+    case 'auftrag': return [{ id: 'person', symbol: 'personNeu', name: 'Person ins Team' }, { id: 'termin', symbol: 'termin', name: 'Termin hinzufügen' }];
+    case 'anforderungen': return [
+      { id: 'anforderung', symbol: 'plus', name: 'Neue Anforderung', taste: 'A' },
+      { id: 'sortieren', symbol: 'sortieren', name: 'Sortieren: Festforderungen zuerst' },
+      ...(scrum ? [{ id: 'backlog' as const, symbol: 'backlog' as const, name: 'In den ' + begriff('backlog', stufe) + ' übernehmen', spaeter: 'Etappe 2' }] : []),
+    ];
+    case 'loesung': return [
+      { id: 'funktion', symbol: 'funktion', name: 'Funktion hinzufügen', taste: 'F' },
+      { id: 'variante', symbol: 'variante', name: 'Variante hinzufügen', taste: 'V' },
+      { id: 'kriterium', symbol: 'bewertung', name: 'Kriterium hinzufügen' },
+      { id: 'wunsch', symbol: 'uebernehmen', name: 'Kriterien aus Wunschforderungen übernehmen' },
+    ];
+    case 'umsetzung': return [
+      { id: 'karte', symbol: 'plus', name: 'Neues Arbeitspaket', taste: 'N', spaeter: 'Etappe 2' },
+      ...(scrum ? [{ id: 'standup' as const, symbol: 'standup' as const, name: begriff('standup', stufe), spaeter: 'Etappe 2' }] : []),
+      { id: 'foto', symbol: 'foto', name: 'Foto', spaeter: 'Etappe 2' },
+      { id: 'anhang', symbol: 'anhang', name: 'Datei anhängen (zum Beispiel aus Maßwerk)', spaeter: 'Etappe 6' },
+    ];
+    case 'pruefen': return [
+      { id: 'test', symbol: 'check', name: 'Test eintragen', taste: 'T', spaeter: 'Etappe 2' },
+      ...(scrum ? [{ id: 'review' as const, symbol: 'vorfuehren' as const, name: begriff('review', stufe), spaeter: 'Etappe 2' }, { id: 'retro' as const, symbol: 'rueckblick' as const, name: begriff('retro', stufe), spaeter: 'Etappe 2' }] : []),
+    ];
+    case 'doku': return [
+      { id: 'kapitel', symbol: 'kapitel', name: 'Kapitel', spaeter: 'Etappe 4' },
+      { id: 'deckblatt', symbol: 'vorlage', name: 'Deckblatt', spaeter: 'Etappe 4' },
+      { id: 'reflexion', symbol: 'reflexion', name: 'Reflexion', spaeter: 'Etappe 4' },
+    ];
   }
 }
