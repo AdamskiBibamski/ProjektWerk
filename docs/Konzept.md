@@ -82,7 +82,7 @@ Sobald ein Werkzeug sichtbar macht, wer wie viel beiträgt, wird es zur Bewertun
 
 ## 2. Zielgruppe und Einsatz
 
-- **Schülerinnen und Schüler der Klassen 8–12** im Fach Technik, NwT oder in Projektkursen. Teams aus 2–5 Personen, Projekte über **4–12 Wochen**.
+- **Schülerinnen und Schüler der Klassen 8–11** im Profilfach NIT (Gymnasium BW), wie im Bildungsplan. Klasse 12/13 bleiben außen vor, bis der eigene Bildungsplan dafür erscheint (Entscheidung der Nutzerin 04.12.2026). Teams aus 2–5 Personen, Projekte über **4–12 Wochen**.
 - **Lehrkraft:** gibt Thema, Rahmen und Termine vor (Projektvorlage), ist im kombinierten Modell und in Scrum der **Product Owner** (eduScrum), sieht die Klassenübersicht, bewertet.
 - **Schul-IT:** verteilt das Programm und eine Einstellungsdatei, legt den Tauschordner fest.
 - **Umgebung:** Windows-Schul-PCs ohne Admin-Rechte, Netzlaufwerk, Beamer. Offline.
@@ -169,9 +169,9 @@ Die Leiste links ist das Vorgehensmodell. Die Nummern bleiben in allen Modi glei
 
 ### 4.1 Stufen und Projektdauer
 
-Klasse 8 und Klasse 12 brauchen nicht dieselbe Oberfläche. Wie RoboWerk (Einstieg / Fortgeschritten / Profi) bringt jede Vorlage ihre **Stufe** mit; ohne Vorlage wählt das Team sie im Startdialog.
+Klasse 8 und Klasse 11 brauchen nicht dieselbe Oberfläche. Wie RoboWerk (Einstieg / Fortgeschritten / Profi) bringt jede Vorlage ihre **Stufe** mit; ohne Vorlage wählt das Team sie im Startdialog.
 
-| | **Einstieg** (Kl. 8–9) | **Fortgeschritten** (Kl. 10–11) | **Profi** (Kl. 11–12, Projektkurs) |
+| | **Einstieg** (Kl. 8) | **Fortgeschritten** (Kl. 9–10) | **Profi** (Kl. 11) |
 |---|---|---|---|
 | Vorgehen | **kombiniert mit Scrum-Grundzügen**: VDI-2222-Phasen, darin Sprints mit Ziel, Board, Stand-up, Vorführen und Rückblick | kombiniert | kombiniert oder Scrum, frei wählbar |
 | ② Anforderungen | Liste mit F/W, Wert, Prüfkriterium; Hauptmerkmale als Vorschlag | + Backlog | + User Stories, Definition of Done |
@@ -297,7 +297,7 @@ Die Lehrkraft kann einzelne Prüfungen abschalten und eine **Abgabe-Sperre** set
 | Schwebendes **Vorlagenfenster** wie Maßwerks Aufgabenfenster: Ziel-Kasten, „Fertig, wenn …“, Meilensteine mit Häkchen aus dem Projektcheck | P1 |
 | Meilensteine freigeben (z. B. „Konzept abgenommen“) mit PIN am Schüler-PC oder in der Klassenübersicht | P2 |
 | Vorlagen als Datei verteilen (`.pwvorlage`) und als Themenpaket | P2 |
-| Mitgelieferte Vorlagen: **Solarfahrzeug (Kl. 8)** und **Windkraftanlage (Kl. 10)**, Entwurf in Abschnitt 5.11 | P1 |
+| Mitgelieferte Vorlagen: **Solarfahrzeug (Kl. 8)** und **Windkraftanlage (Kl. 11)**, Entwurf in Abschnitt 5.11 | P1 |
 | Weitere Vorlagen nach dem Pilot | P3 |
 | Einstiegsprojekt „Methode kennenlernen“: kleines Projekt in 2 Doppelstunden mit Mitmach-Rundgang | P2 |
 
@@ -348,9 +348,9 @@ Beide Vorlagen sind **Entwürfe zum Anpassen**. Werte stehen als „…“ da, w
 | Vorgeschlagene Tests | Kennlinie der Solarzelle (BP 3.2.3 (3)), Motor im Leerlauf und im Stillstand (3.2.2 (8)), Getriebe: Übersetzung und Drehmoment (3.2.2 (7)) |
 | Werk-Familie | Fahrgestell und Zahnräder in Maßwerk zeichnen und lasern; `.mwz` an Karten hängen |
 
-#### Windkraftanlage · Klasse 10/11 · Stufe Fortgeschritten · 8–12 Wochen
+#### Windkraftanlage · Klasse 11 · Stufe Profi · 8–12 Wochen
 
-Der Bildungsplan verortet das Funktionsmodell einer Windenergieanlage in **Klasse 11** (BP 3.3.5 (6), dazu Kennlinien (4), Wirkungsgrad und Betzsches Gesetz (5)). Für Klasse 8–10 enthält der Bereich Energie in der Anhörungsfassung keine inhaltsbezogenen Kompetenzen. Klasse 10 oder 11 ist noch offen.
+Der Bildungsplan verortet das Funktionsmodell einer Windenergieanlage in **Klasse 11** (BP 3.3.5 (6), dazu Kennlinien (4), Wirkungsgrad und Betzsches Gesetz (5)). Für Klasse 8–10 enthält der Bereich Energie in der Anhörungsfassung keine inhaltsbezogenen Kompetenzen. **Entschieden: Klasse 11** wie im Bildungsplan.
 
 
 | | |
@@ -470,7 +470,7 @@ Jede Etappe endet wie in Maßwerk mit einer lauffähigen Windows-EXE (GitHub-Lau
 - [ ] ⑤ Testplan, Review, Retro
 - [ ] Einstellung Vorgehensmodell: VDI / Scrum / kombiniert; Stufen Fortgeschritten und Profi
 - [ ] Vorlage **Windkraftanlage**
-- **Test:** ein Sprint der Windkraftanlage in Klasse 10
+- **Test:** ein Sprint der Windkraftanlage in Klasse 11
 
 ### Etappe 3 · Team an mehreren PCs (L, das größte Risiko)
 
@@ -514,7 +514,7 @@ Jede Etappe endet wie in Maßwerk mit einer lauffähigen Windows-EXE (GitHub-Lau
 
 ## 9. Entscheidungen
 
-Entschieden von der Nutzerin am 04.12.2026: Nr. 1 Projektordner · Nr. 3 VDI 2222 · Nr. 7 Klasse 8–12, Projekte 4–12 Wochen · erste Vorlagen Solarfahrzeug (Kl. 8) und Windkraftanlage (Kl. 10) · Messung am Schul-PC später. Die übrigen Punkte gelten mit der Empfehlung, bis die Nutzerin anders entscheidet.
+Entschieden von der Nutzerin am 04.12.2026: Nr. 1 Projektordner · Nr. 3 VDI 2222 · Nr. 7 Klasse 8–11 wie im Bildungsplan, Projekte 4–12 Wochen · erste Vorlagen Solarfahrzeug (Kl. 8) und Windkraftanlage (Kl. 11) · Messung am Schul-PC später. Die übrigen Punkte gelten mit der Empfehlung, bis die Nutzerin anders entscheidet.
 
 | # | Frage | Entscheidung bzw. Empfehlung | Alternativen |
 |---|---|---|---|
@@ -524,7 +524,7 @@ Entschieden von der Nutzerin am 04.12.2026: Nr. 1 Projektordner · Nr. 3 VDI 222
 | 4 | Rollen | eduScrum: Lehrkraft = Product Owner, Scrum Master aus dem Team | Product Owner aus dem Team |
 | 5 | Einzelbeiträge sichtbar | Belege ja, **keine Zahl je Person** | Statistik je Person · gar nicht |
 | 6 | Konzeptfreigabe vor dem Bauen | je Vorlage einstellbar, Standard aus | immer Pflicht |
-| 7 | Klassenstufe | **entschieden:** 8–12, drei Stufen (4.1), Texte der Stufe Einstieg auf Klasse 8 ausgelegt; **Scrum-Grundzüge ab Klasse 8** | VDI allein in Klasse 8 |
+| 7 | Klassenstufe | **entschieden:** 8–11 wie im Bildungsplan, Klasse 12/13 erst mit deren eigenem Bildungsplan; drei Stufen (4.1), Texte der Stufe Einstieg auf Klasse 8 ausgelegt; **Scrum-Grundzüge ab Klasse 8** | VDI allein in Klasse 8 |
 | 10 | Sprintlänge | **entschieden:** offen: feste Länge (Vorschlag 2 Wochen), ein Sprint je Phase oder frei; Stand-up und Board jede Stunde (4.1) | – |
 | 11 | Teambildung | **entschieden:** nach Stärken wie in eduScrum als Angebot in der Lehrkraft-Ansicht (5.9) | nur von Hand |
 | 8 | Name | **ProjektWerk** (Wortmarke `Projekt<span>Werk</span>`, Zeichen: Kanban-Spalten mit Haken) | – |
@@ -548,8 +548,6 @@ Diese Ergebnisse wären ein Fehlschlag, auch wenn alles technisch läuft:
 
 ## 11. Was noch offen ist
 
-1. **Windkraftanlage in Klasse 10 oder 11?** Der Bildungsplan sieht sie in Klasse 11 vor (`Bildungsplan_NIT.md` Abschnitt 4).
-2. **Werte für die beiden Vorlagen** (5.11): Maße, Strecke, Gebläseabstand, Kosten, Bestand an Motoren, Solarzellen und Generatoren.
-3. **Projektart „Forschungsvorhaben“** mit Forschungskreis (BP 3.2.1 (4)) zusätzlich zu VDI 2222? Vorschlag: nach Version 1.0.
-4. **Klasse 12:** Dieser Fachplan endet mit Klasse 11. Welcher Plan gilt bei dir in Klasse 12 (NWT Kursstufe)?
-5. **Messung am Schul-PC** mit Netzlaufwerk, vor Etappe 3.
+1. **Werte für die beiden Vorlagen** (5.11): Maße, Strecke, Gebläseabstand, Kosten, Bestand an Motoren, Solarzellen und Generatoren.
+2. **Projektart „Forschungsvorhaben“** mit Forschungskreis (BP 3.2.1 (4)) zusätzlich zu VDI 2222? Vorschlag: nach Version 1.0.
+3. **Messung am Schul-PC** mit Netzlaufwerk, vor Etappe 3.

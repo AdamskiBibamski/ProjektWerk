@@ -8,7 +8,7 @@
 
 - **Prozessbezogene Kompetenzen** (S. 12–17), vier Bereiche: 2.1 Forschung gestalten · **2.2 Produkte entwickeln** · **2.3 Projekte organisieren** · 2.4 Technologie bewerten.
 - **Inhaltsbezogene Kompetenzen**: Klassen 5/6/7 nur Hinweis (S. 18), **Klassen 8/9/10** (S. 19–26) und **Klasse 11** (S. 27–30), jeweils Forschungsmethodik, Mechanik, Elektrik, Informationstechnik, Energie.
-- **Klasse 12 und 13** kommen in diesem Fachplan nicht vor. In der Kursstufe gelten eigene Pläne (im Abkürzungsverzeichnis: NWT Leistungsfach und Basisfach Kursstufe). ProjektWerk bleibt für Klasse 12 nutzbar, nur der Bezug zu diesem Plan fehlt dort.
+- **Klasse 12 und 13** kommen in diesem Fachplan nicht vor. In der Kursstufe gelten eigene Pläne (im Abkürzungsverzeichnis: NWT Leistungsfach und Basisfach Kursstufe). **Entscheidung der Nutzerin (04.12.2026):** ProjektWerk richtet sich nach diesem Plan, also Klasse 8–11. Klasse 12/13 folgen, wenn der eigene Bildungsplan dafür erscheint.
 - **VDI 2222, Scrum, morphologischer Kasten, Bewertungsmatrix und Pflichtenheft werden im Plan nicht genannt.** Er beschreibt die Tätigkeiten (analysieren, Teillösungen kombinieren, bewerten …), nicht die Methode. VDI 2222 und eduScrum sind also unsere Wahl, mit der wir die Tätigkeiten des Plans umsetzen. Das ist zulässig und passt gut, steht aber nicht so im Plan.
 
 ## 2. Die zwei Bereiche, die ProjektWerk trägt
@@ -85,7 +85,7 @@ Folge: Agiles Arbeiten mit Board ist **Teil des Plans ab Klasse 8**. Das stützt
 **Windkraftanlage:** Der Plan verortet sie in **Klasse 11**.
 - 3.3.5 Energie (6) „ein Funktionsmodell eines energietechnischen Systems (zum Beispiel Windenergieanlage, Energienetz, PV-Nachführung) entwickeln, konstruieren und fertigen“ (S. 30); (4) Leistungskennlinien „zum Beispiel Windrad“ erfassen und zur Dimensionierung nutzen; (5) Wirkungsgrad, Betzsches Gesetz; (3) P = 2·π·n·M, P = U·I (S. 29).
 - **Für Klassen 8/9/10 steht im Bereich Energie „[keine ibK]“** (S. 26), also in dieser Fassung keine inhaltsbezogenen Kompetenzen.
-- Folge: Die Vorlage heißt jetzt **„Windkraftanlage · Klasse 10/11“**. In Klasse 11 kommen die Kennlinie Drehmoment–Drehzahl, die Leistungsrechnung und der Vergleich mit dem Betz-Wert als Tests dazu. **Offene Frage an die Nutzerin:** Klasse 10 oder 11?
+- **Entschieden:** Die Vorlage heißt **„Windkraftanlage · Klasse 11“**. Als Tests kommen die Kennlinie Drehmoment–Drehzahl, die Leistungsrechnung und der Vergleich mit dem Betz-Wert dazu.
 
 ## 5. Für die Lehrkraft: Bewertungsraster aus dem Plan
 
