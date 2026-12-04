@@ -1,6 +1,6 @@
 # ProjektWerk: Konzept, Featureset und Projektplan
 
-*Entwurf vom 04.12.2026. Vorbild für Steuerung und Bedienung ist Maßwerk 0.26 (`docs/Bedienkonzept.md`, `docs/Schul-IT.md`, `docs/Konzept_Aufgabenmodus.md`), Gestaltung nach dem Designsystem „Ruhiger Messplatz“ der Werk-Familie.*
+*Entwurf vom 04.12.2026, Entscheidungen der Nutzerin eingearbeitet am selben Tag (Abschnitt 9). Vorbild für Steuerung und Bedienung ist Maßwerk 0.26 (`docs/Bedienkonzept.md`, `docs/Schul-IT.md`, `docs/Konzept_Aufgabenmodus.md`), Gestaltung nach dem Designsystem „Ruhiger Messplatz“ der Werk-Familie.*
 
 **In einem Satz:** ProjektWerk führt Schülerteams durch ein Technikprojekt, nach VDI 2221 oder nach Scrum oder beides zusammen. Es dokumentiert dabei, wer was wann gemacht hat, und macht am Ende aus dieser Arbeit die Projektdokumentation. Alles läuft offline, ohne Konto und ohne Cloud.
 
@@ -38,7 +38,7 @@ Die beiden Modelle beantworten verschiedene Fragen:
 
 Für Scrum in der Schule gibt es mit **eduScrum** schon eine erprobte Anpassung (Lehrkraft als Product Owner, Team-Board, Definition of Fun). Daran würde ich mich bei den Rollen und Begriffen orientieren, nicht am Scrum Guide für Firmen.
 
-**Zur Norm:** Nach meinem Stand wurden VDI 2221 (1993) und VDI 2222 Blatt 1 im Jahr 2019 durch **VDI 2221 Blatt 1 und 2 (2019)** abgelöst. Die neue Fassung beschreibt Aktivitäten statt einer starren Folge. In Schulbüchern und Lehrplänen steht aber meist noch das klassische Vierphasenmodell **Planen/Klären → Konzipieren → Entwerfen → Ausarbeiten** mit den sieben Arbeitsschritten. Ich würde das Vierphasenmodell als Standard nehmen, weil die Schüler es aus dem Unterricht kennen, und die Begriffe in der Hilfe der Norm von 2019 zuordnen. **Bitte prüfe das gegen deinen Lehrplan und den aktuellen Normtext.** Ich habe den Normtext hier nicht vorliegen.
+**Zur Norm (entschieden):** Grundlage ist **„Systematisches Entwickeln und Konstruieren nach VDI 2222“**, so wie es im Unterricht gelehrt wird, mit den vier Phasen **Planen → Konzipieren → Entwerfen → Ausarbeiten**. Die Oberfläche nennt durchgehend „VDI 2222“. Nach meinem Stand ist VDI 2222 Blatt 1 seit 2019 in der neuen VDI 2221 aufgegangen. Das erwähnt die Hilfe in einem Satz für die Oberstufe, die Bedienung ändert es nicht.
 
 ### 1.3 Die schwierigste Frage: Teamarbeit ohne Server
 
@@ -51,14 +51,14 @@ Maßwerk ist ein Programm für eine Person an einem PC. ProjektWerk ist ein Prog
 | C · Lehrkraft-Laptop als Server im Schulnetz | ProjektWerk startet einen kleinen Server | echtes Mehrbenutzer-Arbeiten live | Firewall, Schul-IT, Ausfall des Laptops legt die Klasse lahm; widerspricht „ohne Hürden“ |
 | D · Ein Team-PC, die anderen zeigen nur an | eine Person „führt Protokoll“ | kein Konflikt | die anderen tragen nicht selbst bei, Einzelleistung unsichtbar |
 
-**Empfehlung B**, mit diesen Regeln:
+**Entschieden: B** (04.12.2026), mit diesen Regeln:
 
 - Jede Datei trägt eine Fassungsnummer und den Windows-Anmeldenamen der letzten Änderung. Beim Speichern prüft ProjektWerk, ob die Datei inzwischen jemand anders geändert hat. Wenn ja, fragt es mit `frage()` nach („Lena hat diese Karte vor 2 Minuten geändert. Ihre Fassung übernehmen oder deine behalten?“) und überschreibt nie stillschweigend.
 - Der Ordner wird alle paar Sekunden neu eingelesen. Änderungen anderer erscheinen ruhig, ohne Animation, mit einem Punkt am betroffenen Reiter (Maßwerk-Regel „Auswählen springt nicht“).
 - **Ohne Laufwerk geht nichts verloren:** ProjektWerk arbeitet dann lokal weiter, zeigt in der Statuszeile „nicht verbunden · 3 Änderungen warten“ in Bernstein und gleicht später ab.
 - Für Abgabe, USB-Stick und Lernplattform gibt es zusätzlich die gepackte Einzeldatei **`.pwz`** (ZIP des Ordners, `fflate` wie in Maßwerk).
 
-Das ist bewusst schlicht. Echte gleichzeitige Bearbeitung (wie Google Docs) bräuchte einen Server oder CRDT-Bibliotheken; für Schülerteams, die meist an *verschiedenen* Karten arbeiten, ist das zu viel Technik für wenig Gewinn. **Was ich auf einem Schul-PC noch nicht weiß:** ob Tauri mit `\\server\…`-Freigaben und der Rechteregel zuverlässig arbeitet. Das steht in Maßwerk ebenfalls als offen (`Schul-IT.md`, Abschnitt Lernstand). Deshalb ist es die erste Messung im Plan (Etappe 0).
+Das ist bewusst schlicht. Echte gleichzeitige Bearbeitung (wie Google Docs) bräuchte einen Server oder CRDT-Bibliotheken; für Schülerteams, die meist an *verschiedenen* Karten arbeiten, ist das zu viel Technik für wenig Gewinn. **Was ich auf einem Schul-PC noch nicht weiß:** ob Tauri mit `\\server\…`-Freigaben und der Rechteregel zuverlässig arbeitet. Das steht in Maßwerk ebenfalls als offen (`Schul-IT.md`, Abschnitt Lernstand). Diese Messung kommt auf Wunsch der Nutzerin später, spätestens vor Etappe 3. Bis dahin ist das Datenformat so gebaut, dass es in einem lokalen Ordner genauso funktioniert wie auf der Freigabe. Scheitert die Messung, betrifft das nur die Abgleich-Schicht, nicht das Format.
 
 ### 1.4 Bewertung und Datenschutz
 
@@ -80,7 +80,7 @@ Sobald ein Werkzeug sichtbar macht, wer wie viel beiträgt, wird es zur Bewertun
 
 ## 2. Zielgruppe und Einsatz
 
-- **Schülerinnen und Schüler der Klassen 8–13** im Fach Technik, NwT oder in Projektkursen. Teams aus 2–5 Personen, Projekte über 6–20 Doppelstunden.
+- **Schülerinnen und Schüler der Klassen 8–12** im Fach Technik, NwT oder in Projektkursen. Teams aus 2–5 Personen, Projekte über **4–12 Wochen**.
 - **Lehrkraft:** gibt Thema, Rahmen und Termine vor (Projektvorlage), ist im kombinierten Modell und in Scrum der **Product Owner** (eduScrum), sieht die Klassenübersicht, bewertet.
 - **Schul-IT:** verteilt das Programm und eine Einstellungsdatei, legt den Tauschordner fest.
 - **Umgebung:** Windows-Schul-PCs ohne Admin-Rechte, Netzlaufwerk, Beamer. Offline.
@@ -154,7 +154,7 @@ Die folgenden Regeln gelten unverändert, weil sie sich in Maßwerk im Unterrich
 
 Die Leiste links ist das Vorgehensmodell. Die Nummern bleiben in allen Modi gleich.
 
-| Schritt | VDI-Phase (Vierphasenmodell) | Scrum | Arbeitsfläche | Werkzeuge | Hauptaktion (Petrol) |
+| Schritt | Phase nach VDI 2222 | Scrum | Arbeitsfläche | Werkzeuge | Hauptaktion (Petrol) |
 |---|---|---|---|---|---|
 | **① Auftrag** | Planen/Klären | Produktvision | Projektsteckbrief: Thema, Problem, Ziel, Team, Rollen, Termine | Rolle vergeben, Termin | – (in Vorlagen: „Auftrag annehmen“) |
 | **② Anforderungen** | Klären: Anforderungsliste | Product Backlog | Anforderungsliste (Fest-/Wunschforderung, Wert, Prüfkriterium); im kombinierten Modell daneben das Backlog | Neue Anforderung, In Backlog übernehmen, Sortieren | „Neue Anforderung“ |
@@ -164,6 +164,23 @@ Die Leiste links ist das Vorgehensmodell. Die Nummern bleiben in allen Modi glei
 | **⑥ Dokumentation** | Ausarbeiten: Produktdokumentation | Inkrement | Vorschau der Doku-Seiten, Kapitel an/aus, Reflexion | Kapitel, Deckblatt, Reflexion | „PDF speichern“ bzw. in Vorlagen „Abgeben …“ |
 
 **Kombiniertes Modell:** Die Phasen erscheinen als Bänder in der Zeitleiste. Ein Sprint gehört zu einer Phase. Der Übergang von Konzipieren zu Entwerfen ist ein **Meilenstein**, den die Lehrkraft freigeben kann (Einstellung je Vorlage). So wird verhindert, dass ein Team ohne begründete Lösungswahl losbaut.
+
+### 4.1 Stufen und Projektdauer
+
+Klasse 8 und Klasse 12 brauchen nicht dieselbe Oberfläche. Wie RoboWerk (Einstieg / Fortgeschritten / Profi) bringt jede Vorlage ihre **Stufe** mit; ohne Vorlage wählt das Team sie im Startdialog.
+
+| | **Einstieg** (Kl. 8–9) | **Fortgeschritten** (Kl. 10–11) | **Profi** (Kl. 11–12, Projektkurs) |
+|---|---|---|---|
+| Vorgehen | VDI 2222, Sprints nur als „Arbeitsabschnitte“ ohne Scrum-Begriffe | kombiniert | kombiniert oder Scrum, frei wählbar |
+| ② Anforderungen | Liste mit F/W, Wert, Prüfkriterium; Hauptmerkmale als Vorschlag | + Backlog | + User Stories, Definition of Done |
+| ③ Lösungsideen | Funktionsliste, morphologischer Kasten, Bewertung mit vorgegebenen Gewichten | Gewichte selbst festlegen | + paarweiser Vergleich, Funktionsstruktur |
+| ④ Umsetzung | Board mit drei Spalten (Offen · In Arbeit · Fertig), Stundenabschluss | vier Spalten, Stand-up, Sprintziel | + Schätzung, Fortschrittsbalken |
+| ⑤ Prüfen | Testplan, Retro mit drei Fragen | + Review | + Messreihen als Beleg |
+| Texte | Klasse-8-Sprache, Beispiele immer sichtbar | Beispiele aufklappbar | Fachbegriffe, Beispiele nur in der Hilfe |
+
+Ausgeblendetes ist **ausgeblendet, nicht ausgegraut** (Maßwerk-Regel für begrenzte Werkzeuge). Ein Wechsel der Stufe verliert keine Daten.
+
+**Sprintlänge aus der Projektdauer:** Bei 4–12 Wochen und meist einer Doppelstunde pro Woche schlägt ProjektWerk Sprints von **2 Wochen** vor (bei 4 Wochen: 2 Sprints, bei 12 Wochen: 6). Die Phasen bekommen beim Anlegen einen Vorschlag für ihre Länge (etwa 15 % Planen, 25 % Konzipieren, 45 % Entwerfen und Bauen, 15 % Ausarbeiten und Präsentieren). Das sind meine Annahmen; die Vorlage überschreibt sie.
 
 ---
 
@@ -264,7 +281,8 @@ Die Lehrkraft kann einzelne Prüfungen abschalten und eine **Abgabe-Sperre** set
 | Schwebendes **Vorlagenfenster** wie Maßwerks Aufgabenfenster: Ziel-Kasten, „Fertig, wenn …“, Meilensteine mit Häkchen aus dem Projektcheck | P1 |
 | Meilensteine freigeben (z. B. „Konzept abgenommen“) mit PIN am Schüler-PC oder in der Klassenübersicht | P2 |
 | Vorlagen als Datei verteilen (`.pwvorlage`) und als Themenpaket | P2 |
-| Mitgelieferte Vorlagen: z. B. Solarboot, Wasserrakete, Lampe, Brücke, Roboterauftrag (mit Bezug zu Maßwerk, Fachwerk und RoboWerk) | P2 |
+| Mitgelieferte Vorlagen: **Solarfahrzeug (Kl. 8)** und **Windkraftanlage (Kl. 10)**, Entwurf in Abschnitt 5.11 | P1 |
+| Weitere Vorlagen nach dem Pilot | P3 |
 | Einstiegsprojekt „Methode kennenlernen“: kleines Projekt in 2 Doppelstunden mit Mitmach-Rundgang | P2 |
 
 ### 5.9 Lehrkraft-Ansicht (Klassenübersicht)
@@ -292,6 +310,40 @@ Eigener Modus hinter der PIN (wie in Maßwerk „Zwei Modi“, hier: **Team** un
 | Mitmach-Rundgang beim ersten Start | P2 |
 | Einstellungsdatei `projektwerk-einstellungen.json` (gleiche Suchorte und Schlüsselart wie Maßwerk) | P1 |
 | Über ProjektWerk und verwendete Bibliotheken (Lizenzliste, erzeugt per Skript) | P1 |
+
+### 5.11 Die ersten zwei Vorlagen
+
+Beide Vorlagen sind **Entwürfe zum Anpassen**. Werte stehen als „…“ da, weil sie von Material, Bausatz und Raum abhängen; die Lehrkraft trägt sie im Vorlagen-Editor ein. Erfunden ist darin nichts außer dem Aufbau.
+
+#### Solarfahrzeug · Klasse 8 · Stufe Einstieg · 6–8 Wochen
+
+| | |
+|---|---|
+| Auftrag | Baut ein Fahrzeug, das nur mit Sonnenenergie (Solarzelle) eine Strecke geradeaus fährt. |
+| Vorgehen | VDI 2222, Arbeitsabschnitte von 2 Wochen, ohne Scrum-Begriffe |
+| Phasen | Planen (1 Woche) · Konzipieren (2 Wochen) · Entwerfen und Bauen (3–4 Wochen) · Ausarbeiten und Wettfahrt (1 Woche) |
+| Vorgegebene Anforderungen (gesperrt) | F: fährt nur mit der ausgegebenen Solarzelle und dem ausgegebenen Motor · F: Abmessungen höchstens … × … mm · F: fährt … m geradeaus · W: möglichst schnell · W: möglichst leicht · W: Materialkosten höchstens … € |
+| Funktionen (vorgeschlagen) | Energie wandeln · Energie übertragen (Getriebe) · Fahrzeug tragen · Fahrzeug lenken/geradeaus halten |
+| Morphologischer Kasten | vier Zeilen vorgegeben, je Zeile eine Beispiel-Teillösung sichtbar (z. B. Riemen, Zahnräder, Direktantrieb), weitere findet das Team |
+| Bewertung | Kriterien und Gewichte vorgegeben (aus den Wunschforderungen), das Team vergibt nur Punkte und begründet |
+| Meilensteine | Anforderungsliste fertig · Lösung festgelegt (Freigabe durch die Lehrkraft) · erste Probefahrt · Wettfahrt · Doku abgegeben |
+| Pflichtkapitel der Doku | Anforderungsliste, morphologischer Kasten, Bewertung, Fotos vom Bau, Testplan mit Ergebnis der Wettfahrt, Reflexion je Person |
+| Werk-Familie | Fahrgestell und Zahnräder in Maßwerk zeichnen und lasern; `.mwz` an Karten hängen |
+
+#### Windkraftanlage · Klasse 10 · Stufe Fortgeschritten · 8–12 Wochen
+
+| | |
+|---|---|
+| Auftrag | Entwickelt eine kleine Windkraftanlage, die bei einem Gebläse im Klassenzimmer möglichst viel elektrische Leistung abgibt. |
+| Vorgehen | kombiniert: VDI-2222-Phasen, darin Sprints von 2 Wochen mit Review und Retro |
+| Phasen | Planen (1 Woche) · Konzipieren (2–3 Wochen) · Entwerfen, Bauen, Messen (4–6 Wochen, 2–3 Sprints) · Ausarbeiten und Präsentieren (1–2 Wochen) |
+| Vorgegebene Anforderungen | F: Rotordurchmesser höchstens … mm · F: Gebläse im Abstand … m · F: Generator aus dem Bestand · F: steht sicher, Rotor gegen Berühren geschützt · W: Leistung bei … möglichst hoch (gemessen mit Last …) · W: läuft bei wenig Wind an · W: leise |
+| Funktionen (vorgeschlagen) | Windenergie aufnehmen (Rotor) · Drehzahl anpassen · Energie wandeln (Generator) · Anlage tragen · Anlage zum Wind ausrichten |
+| Bewertung | Kriterien vorgegeben, Gewichte legt das Team selbst fest und begründet |
+| Meilensteine | Anforderungsliste und Backlog · Konzept abgenommen (Freigabe) · Sprint 1: Rotor drehbar · Sprint 2: Leistung gemessen · Sprint 3: verbessert · Präsentation · Doku |
+| Prüfen | Messreihe als Beleg: Leistung über Windgeschwindigkeit bzw. Abstand, Vergleich zweier Rotorvarianten |
+| Pflichtkapitel der Doku | alle Kapitel; zusätzlich Messreihe und Vergleich mit der Vorhersage |
+| Werk-Familie | Rotorblätter mit dem Windrad-Generator in Maßwerk entwerfen, im Windkanal vergleichen, Belastungsprobe für Mast und Nabe; Ergebnisse als Anhang an Karten und Tests |
 
 ---
 
@@ -373,12 +425,11 @@ Gleiche Grundlage wie Maßwerk, damit Wissen, Skripte und Build-Abläufe wiederv
 
 Jede Etappe endet wie in Maßwerk mit einer lauffähigen Windows-EXE (GitHub-Lauf von Hand) und einem kurzen Test. Aufwände sind grob als S / M / L angegeben, nicht in Wochen, weil sie von deiner verfügbaren Zeit abhängen.
 
-### Etappe 0 · Grundgerüst und Messung (S)
+### Etappe 0 · Grundgerüst (S)
 
 - [ ] Projekt mit Tauri 2, TypeScript, Vite, Vitest; Designsystem-Variablen, Schriften lokal, Lucide
 - [ ] Kopfzeile, Schrittleiste ①–⑥, rechte Leiste mit Reitern, Statuszeile (leer), `frage()`, Startdialog
 - [ ] Windows-Build über GitHub Actions (von Hand), Dateizuordnung, Single-Instance
-- [ ] **Messung auf einem Schul-PC:** Ordner auf dem Netzlaufwerk anlegen, von zwei PCs gleichzeitig Dateien schreiben, Einlesen alle 5 s, Verhalten bei getrenntem Laufwerk. Ergebnis entscheidet endgültig über Variante B (1.3)
 
 ### Etappe 1 · Ein Team, ein PC, VDI-Grundlage (M)
 
@@ -387,19 +438,22 @@ Jede Etappe endet wie in Maßwerk mit einer lauffähigen Windows-EXE (GitHub-Lau
 - [ ] ② Anforderungsliste
 - [ ] ③ Funktionsliste, morphologischer Kasten, Bewertungsmatrix
 - [ ] Projektcheck mit den ersten Befunden
+- [ ] Stufe Einstieg (4.1), Vorlage **Solarfahrzeug** als feste Datei (Editor kommt in Etappe 5)
 - [ ] Rückgängig, Notfall-Sicherung
-- **Test:** eine Lerngruppe macht die Konzeptphase eines Projekts an je einem PC pro Team
+- **Test:** Klasse 8 macht Planen und Konzipieren des Solarfahrzeugs an je einem PC pro Team
 
 ### Etappe 2 · Scrum und Umsetzung (M)
 
 - [ ] Backlog, Verknüpfung mit Anforderungen
 - [ ] ④ Sprints, Board mit Maus und Tastatur, Stand-up, Stundenabschluss, Fotos
 - [ ] ⑤ Testplan, Review, Retro
-- [ ] Einstellung Vorgehensmodell: VDI / Scrum / kombiniert
-- **Test:** ein Sprint im Unterricht
+- [ ] Einstellung Vorgehensmodell: VDI / Scrum / kombiniert; Stufen Fortgeschritten und Profi
+- [ ] Vorlage **Windkraftanlage**
+- **Test:** ein Sprint der Windkraftanlage in Klasse 10
 
 ### Etappe 3 · Team an mehreren PCs (L, das größte Risiko)
 
+- [ ] **Vorher: Messung auf einem Schul-PC** (zurückgestellt, 1.3): Ordner auf dem Netzlaufwerk, zwei PCs schreiben gleichzeitig, Einlesen alle 5 s, getrenntes Laufwerk
 - [ ] Projektordner auf dem Tauschlaufwerk, Einlesen, Fassungen, Erkennen von Konflikten, Rückfrage
 - [ ] Arbeiten ohne Laufwerk und späterer Abgleich
 - [ ] Wer arbeitet gerade (aus den letzten Änderungen, kein Dienst)
@@ -424,7 +478,7 @@ Jede Etappe endet wie in Maßwerk mit einer lauffähigen Windows-EXE (GitHub-Lau
 ### Etappe 6 · Werk-Familie und Feinschliff (M)
 
 - [ ] Verknüpfung mit Maßwerk (Vorschau, Stückliste), RoboWerk, SimWerk
-- [ ] Mitgelieferte Vorlagen und Einstiegsprojekt mit Rundgang
+- [ ] Einstiegsprojekt „Methode kennenlernen“ mit Rundgang; Vorlagen nach dem Pilot überarbeiten
 - [ ] Farbenblind-Theme, Audit bei 1024 × 640 und am Beamer, Kontrastmessung
 - [ ] Kurzanleitung für Schüler, Handreichung für Lehrkräfte, Hinweise für die Schul-IT
 
@@ -433,21 +487,24 @@ Jede Etappe endet wie in Maßwerk mit einer lauffähigen Windows-EXE (GitHub-Lau
 - [ ] Pilot mit 1–2 Lerngruppen über ein ganzes Projekt, Rückmeldungen eingearbeitet
 - [ ] Code-Signatur (gleiche Entscheidung wie in Maßwerk)
 
-**Reihenfolge begründet:** Etappe 1 ist ohne alles andere im Unterricht nutzbar (ein PC je Team reicht für die Konzeptphase). Die Mehrbenutzer-Frage (Etappe 3) kommt erst, wenn klar ist, welche Daten wirklich gebraucht werden, aber die **Messung** dazu steht ganz am Anfang, weil sie das Datenformat bestimmt.
+**Reihenfolge begründet:** Etappe 1 ist ohne alles andere im Unterricht nutzbar (ein PC je Team reicht für die Konzeptphase). Die Mehrbenutzer-Frage (Etappe 3) kommt erst, wenn klar ist, welche Daten wirklich gebraucht werden, die Messung dazu kommt direkt davor. Das Datenformat (6.1) ist von Anfang an für den geteilten Ordner gebaut.
 
 ---
 
-## 9. Offene Entscheidungen
+## 9. Entscheidungen
 
-| # | Frage | Empfehlung | Alternativen |
+Entschieden von der Nutzerin am 04.12.2026: Nr. 1 Projektordner · Nr. 3 VDI 2222 · Nr. 7 Klasse 8–12, Projekte 4–12 Wochen · erste Vorlagen Solarfahrzeug (Kl. 8) und Windkraftanlage (Kl. 10) · Messung am Schul-PC später. Die übrigen Punkte gelten mit der Empfehlung, bis die Nutzerin anders entscheidet.
+
+| # | Frage | Entscheidung bzw. Empfehlung | Alternativen |
 |---|---|---|---|
-| 1 | Teamarbeit an mehreren PCs | **Projektordner mit einer Datei je Ding** (1.3, B) | eine Datei je Team · Lehrkraft-Laptop als Server · ein Protokoll-PC je Team |
+| 1 | Teamarbeit an mehreren PCs | **entschieden:** Projektordner mit einer Datei je Ding (1.3, B) | eine Datei je Team · Lehrkraft-Laptop als Server · ein Protokoll-PC je Team |
 | 2 | Standard-Vorgehensmodell | **kombiniert** | nur VDI · nur Scrum · Lehrkraft wählt je Vorlage (zusätzlich ohnehin möglich) |
-| 3 | VDI-Fassung | **Vierphasenmodell** aus dem Unterricht, in der Hilfe auf VDI 2221:2019 bezogen | nur die Fassung 2019 |
+| 3 | VDI-Fassung | **entschieden:** Systematisches Entwickeln und Konstruieren nach VDI 2222 (Planen, Konzipieren, Entwerfen, Ausarbeiten) | VDI 2221:2019 |
 | 4 | Rollen | eduScrum: Lehrkraft = Product Owner, Scrum Master aus dem Team | Product Owner aus dem Team |
 | 5 | Einzelbeiträge sichtbar | Belege ja, **keine Zahl je Person** | Statistik je Person · gar nicht |
 | 6 | Konzeptfreigabe vor dem Bauen | je Vorlage einstellbar, Standard aus | immer Pflicht |
-| 7 | Klassenstufe | 8–13, Texte auf Klasse 8 ausgelegt | 7–10 wie Maßwerk |
+| 7 | Klassenstufe | **entschieden:** 8–12, drei Stufen (4.1), Texte der Stufe Einstieg auf Klasse 8 ausgelegt | – |
+| 10 | Sprintlänge | 2 Wochen, aus der Projektdauer vorgeschlagen (4.1) | 1 Woche · frei |
 | 8 | Name | **ProjektWerk** (Wortmarke `Projekt<span>Werk</span>`, Zeichen: Kanban-Spalten mit Haken) | – |
 | 9 | Gemeinsames Paket der Werk-Familie | erst kopieren, nach Etappe 5 entscheiden | sofort gemeinsames Paket |
 
@@ -467,10 +524,8 @@ Diese Ergebnisse wären ein Fehlschlag, auch wenn alles technisch läuft:
 
 ---
 
-## 11. Was ich von dir brauche
+## 11. Was noch offen ist
 
-1. **Entscheidung zu Frage 1** (Teamarbeit). Davon hängt das Datenformat ab.
-2. **Klassenstufe und typische Projektdauer** in deinem Unterricht. Davon hängen Texte, Sprintlänge und die Zahl der Methoden ab.
-3. **Welche VDI-Fassung und welche Methoden** im Lehrplan stehen. Im Bildungsplan NwT bzw. Technik steht vermutlich eine Auswahl, die ich nicht kenne.
-4. **Ein bis zwei echte Projektthemen** aus deinem Unterricht für die ersten Vorlagen.
-5. **Ob ein Schul-PC mit Netzlaufwerk** für die Messung in Etappe 0 verfügbar ist.
+1. **Werte für die beiden Vorlagen** (5.11): Maße, Strecke, Gebläseabstand, Kosten, Bestand an Motoren, Solarzellen und Generatoren.
+2. **Methoden im Lehrplan:** ob neben Anforderungsliste, morphologischem Kasten und Bewertungsmatrix noch etwas Pflicht ist (z. B. Funktionsstruktur mit Flüssen, Black Box, Pflichtenheft).
+3. **Messung am Schul-PC** mit Netzlaufwerk, vor Etappe 3.
