@@ -88,3 +88,8 @@ export async function fotoDrehen(name: string): Promise<string> {
   if (!bilder[name]) return name;
   return ablegen(await umrechnen(new Blob([bilder[name] as BlobPart], { type: 'image/jpeg' }), 90));
 }
+
+/* Dateien aus Maßwerk, RoboWerk, SimWerk liegen im selben Speicher wie die Fotos (Ordner „anhaenge“) */
+export function anhangAblegen(name: string, daten: Uint8Array): void { if (!bilder[name]) bilder[name] = daten; }
+export const anhangDaten = (name: string): Uint8Array | undefined => bilder[name];
+export const anhangGespeichert = (name: string): boolean => gespeichert.has(name);

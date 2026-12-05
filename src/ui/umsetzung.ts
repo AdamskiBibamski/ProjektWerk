@@ -16,6 +16,7 @@ import { bildUrl, fotoDrehen, fotosWaehlen } from './bilder';
 import { dialog } from './dialog';
 import { Formular } from './formular';
 import { teilreiter, verlaufAbschnitt, type Kontext } from './kontext';
+import { werkdateienAbschnitt } from './werkdateien';
 import { GROESSEN } from './backlog';
 import { symbolHtml } from './symbole';
 
@@ -120,11 +121,12 @@ function karteHtml(k: Kontext, c: Karte, gewaehlt: boolean): string {
   const haken = c.haken.length ? `<span class="kmarke" title="Häkchen">${symbolHtml('haken', 12)}${c.haken.filter(h => h.ok).length}/${c.haken.length}</span>` : '';
   const fotos = c.fotos.length ? `<span class="kmarke" title="Fotos">${symbolHtml('foto', 12)}${c.fotos.length}</span>` : '';
   const anf = c.anforderungen.length ? `<span class="kmarke" title="Anforderungen">${symbolHtml('anforderungen', 12)}${c.anforderungen.map(nummer).join(', ')}</span>` : '';
+  const dat = c.dateien.length ? `<span class="kmarke" title="Dateien aus Maßwerk, RoboWerk, SimWerk">${symbolHtml('anhang', 12)}${c.dateien.length}</span>` : '';
   const gr = c.groesse && p.stufe !== 'einstieg' ? `<span class="kmarke groesse" title="Schätzung">${c.groesse}</span>` : '';
   return `<article class="karte${gewaehlt ? ' gewaehlt' : ''}" draggable="true" tabindex="0" data-k="karte-${c.id}" data-ziel="${c.id}" data-karte="${c.id}"
       aria-label="Arbeitspaket ${nummer(c.id)}: ${esc(c.titel || 'ohne Titel')}. Umschalt und Pfeiltasten verschieben.">
     <p class="ktitel"><span class="mono knr">${nummer(c.id)}</span>${esc(c.titel) || '<i class="leer-text">ohne Titel</i>'}</p>
-    <p class="kfuss">${anf}${haken}${fotos}${gr}<span class="luecke"></span>${wer.map(m => `<span class="kopfchen" title="${esc(m.name)}">${esc(kuerzel(m))}</span>`).join('')}</p>
+    <p class="kfuss">${anf}${haken}${fotos}${dat}${gr}<span class="luecke"></span>${wer.map(m => `<span class="kopfchen" title="${esc(m.name)}">${esc(kuerzel(m))}</span>`).join('')}</p>
   </article>`;
 }
 
@@ -399,6 +401,7 @@ export function karteEigenschaften(ziel: HTMLElement, k: Kontext, id: string): b
       ${c.fotos.length ? `<div class="fotos">${c.fotos.map((n, i) => `<figure>${bildUrl(n) ? `<img src="${bildUrl(n)}" alt="Foto ${i + 1}">` : '<span class="fehlt leer-text klein">fehlt</span>'}
         <figcaption>${f.sym(`ek-${id}-fd${i}`, 'drehen', 'Um 90° drehen', () => void fotoDrehen(n).then(neu => { if (neu !== n) k.aendern('Foto gedreht', q => { ka(q, id).fotos[i] = neu; }); }), { klasse: 'drehen' })}${f.sym(`ek-${id}-fw${i}`, 'loeschen', 'Foto entfernen', () => k.aendern('Foto entfernt', q => { ka(q, id).fotos.splice(i, 1); }))}</figcaption></figure>`).join('')}</div>` : ''}
       <p class="zeilenknoepfe">${f.knopf(`ek-${id}-foto`, `${symbolHtml('foto', 15)}Foto hinzufügen`, () => void fotoAnKarte(k, id))}</p></div>
+    ${werkdateienAbschnitt(f, k, `ek-${id}`, c, `Arbeitspaket ${nr}`, q => ka(q, id))}
     ${verlaufAbschnitt(k.verlaufZu(id))}
     <p class="zeilenknoepfe">${f.knopf(`ek-${id}-weg`, `${symbolHtml('loeschen', 15)}Arbeitspaket löschen`, () => {
       k.aendern(`Arbeitspaket ${nr} gelöscht`, q => { q.karten = q.karten.filter(x => x.id !== id); });

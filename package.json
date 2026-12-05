@@ -1,7 +1,7 @@
 {
   "name": "projektwerk",
   "private": true,
-  "version": "0.6.0",
+  "version": "0.7.0",
   "type": "module",
   "license": "GPL-3.0-or-later",
   "repository": "github:AdamskiBibamski/ProjektWerk",
@@ -11,6 +11,7 @@
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
     "bibliotheken": "node scripts/bibliotheken.mjs",
+    "kontrast": "node scripts/kontrast.mjs --md docs/Kontrast.md",
     "tauri": "tauri"
   },
   "devDependencies": {
@@ -25,6 +26,7 @@
     "@tauri-apps/api": "^2.13.0",
     "@tauri-apps/plugin-dialog": "^2.9.0",
     "@tauri-apps/plugin-fs": "^2.8.0",
+    "@tauri-apps/plugin-opener": "^2.7.3",
     "fflate": "^0.8.3",
     "jspdf": "^4.2.1",
     "lucide": "^1.87.0"

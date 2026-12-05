@@ -41,7 +41,7 @@ body.theme-hell {
   --accent: #1f8288; --accent-hover: #186a6f; --accent-text: #11666b;
   --accent-flaeche: #1f8288; --accent-flaeche-hover: #186a6f;
   --accent-bg: rgba(31,130,136,.10); --accent-border: rgba(31,130,136,.40);
-  --info-text: #1a6aa0; --ok-text: #157f43; --fehler-text: #b22f2c;
+  --info-text: #1a6aa0; --ok-text: #11733c; --fehler-text: #b22f2c; --ok: #23904e;
   --hinweis: #b7791f; --hinweis-text: #8a5a12; --hinweis-bg: rgba(183,121,31,.10);
   --shadow-sm: 0 1px 2px rgba(0,0,0,.10); --shadow-md: 0 1px 3px rgba(0,0,0,.14); --shadow-lg: 0 2px 8px rgba(0,0,0,.18);
   --schleier: rgba(0,0,0,.18);
@@ -58,6 +58,19 @@ body.theme-kontrast {
   --ok-text: #7ef0a6; --fehler-text: #ff9b9b; --hinweis: #ffc94d; --hinweis-text: #ffd166; --info-text: #a8d4ff;
   --canvas-dot: rgba(255,255,255,.18);
   --fokus-b: 3px;
+}
+/* Farbenblind: dunkel, Bedeutungen in Farben nach Okabe-Ito, die bei Rot-Grün- und Blau-Gelb-Schwäche
+   unterscheidbar bleiben (erfüllt = Blaugrün, Fehler = Zinnoberrot, Hinweis = Gelb, Info = Himmelblau, Akzent = Blau).
+   Bedeutungen stehen immer zusätzlich als Text oder Symbol da. */
+body.theme-farbenblind {
+  --accent: #3d8fd1; --accent-hover: #2f7cbb;
+  --accent-flaeche: #0072b2; --accent-flaeche-hover: #005f94; --accent-on: #ffffff;
+  --accent-text: #8cc4f0; --accent-bg: rgba(61,143,209,.18); --accent-border: rgba(61,143,209,.55);
+  --info: #56b4e9; --info-bg: rgba(86,180,233,.15); --info-border: rgba(86,180,233,.40); --info-text: #a4d6f4;
+  --ok: #19a97f; --ok-bg: rgba(0,158,115,.18); --ok-border: rgba(0,158,115,.50); --ok-text: #5fd6b0;
+  --fehler: #e06a1b; --fehler-bg: rgba(213,94,0,.18); --fehler-border: rgba(213,94,0,.55); --fehler-text: #ffa86b;
+  --hinweis: #f0e442; --hinweis-bg: rgba(240,228,66,.10); --hinweis-text: #f0e442;
+  --v1: #56b4e9; --v2: #e69f00; --v3: #cc79a7; --v4: #2bb58f;
 }
 
 /* ───────── Grundlagen ───────── */
@@ -768,7 +781,7 @@ body.wenig-bewegung *, body.wenig-bewegung *::before, body.wenig-bewegung *::aft
 .haupt { position: relative; }
 .vorlagenfenster { position: absolute; z-index: 30; right: 16px; top: calc(var(--leiste-h) * 2 + 12px); width: 292px; max-height: calc(100% - var(--leiste-h) * 2 - 28px);
   display: flex; flex-direction: column; background: var(--surf); border: 1px solid var(--border2); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); }
-.vorlagenfenster.zu { max-height: none; }
+.vorlagenfenster.zu { max-height: none; top: calc(var(--leiste-h) * 3 + 12px); width: 240px; }
 .vf-kopf { display: flex; align-items: center; gap: 2px; padding: 3px 3px 3px 4px; border-bottom: 1px solid var(--border); flex: none; }
 .vorlagenfenster.zu .vf-kopf { border-bottom: 0; }
 .vf-titel { flex: 1; min-width: 0; height: 30px; display: flex; align-items: center; gap: 7px; padding: 0 8px; border: 0; background: none;
@@ -919,3 +932,37 @@ dialog.klasse textarea:focus, dialog.klasse select:focus { border-color: var(--a
 .haupt.vf-platz .arbeitsflaeche { padding-right: 312px; }
 @media (max-width: 1100px) { .haupt.vf-platz .arbeitsflaeche { padding-right: 0; } }
 .kl-teil .tabelle td.zahl { padding-top: 9px; }
+
+/* ───────── Etappe 6: Dateien aus Maßwerk, RoboWerk, SimWerk ───────── */
+.werkdateien { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.werkdateien li { display: grid; grid-template-columns: 26px 1fr; column-gap: 8px; row-gap: 4px; align-items: center; padding: 6px 8px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surf2); }
+.wd-zeichen { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: var(--radius-sm); color: var(--accent-text); background: var(--accent-bg); }
+.wd-zeichen.robowerk { color: var(--ok-text); background: var(--ok-bg); }
+.wd-zeichen.simwerk { color: var(--hinweis-text); background: var(--hinweis-bg); }
+.wd-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.wd-text b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wd-text small { color: var(--text3); font-size: var(--fs-1); }
+.wd-knoepfe { grid-column: 2; display: flex; align-items: center; gap: 4px; }
+.wd-knoepfe .symbolknopf { margin-left: auto; }
+.tabelle.wd-teile td.zahl { padding-top: 9px; }
+
+/* ───────── Etappe 6: Startbild-Kachel und Mitmach-Rundgang ───────── */
+.kachel.breit { grid-column: 1 / -1; }
+.kachel.neu { border-color: var(--accent-border); background: var(--accent-bg); }
+.kachel.neu svg { color: var(--accent-text); }
+.kachel b .chip { margin-left: 6px; font-size: var(--fs-1); font-weight: 500; vertical-align: 2px; }
+.rundgang { position: fixed; z-index: 60; width: 340px; max-width: calc(100vw - 16px); display: flex; flex-direction: column; gap: 10px; padding: 14px 16px;
+  background: var(--surf); border: 1px solid var(--accent-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); }
+.rundgang header { display: flex; align-items: center; gap: 8px; }
+.rundgang header b { flex: 1; font-size: var(--fs-3); font-weight: 600; }
+.rundgang .rg-nr { font-size: var(--fs-1); color: var(--text3); }
+.rundgang > p { line-height: 1.5; color: var(--text2); }
+.rundgang kbd { font: 500 var(--fs-1) var(--mono); padding: 0 4px; border: 1px solid var(--border2); border-radius: var(--radius-sm); }
+.rg-aufgabe { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border-radius: var(--radius-md); background: var(--hinweis-bg); color: var(--hinweis-text); line-height: 1.45; }
+.rg-aufgabe svg { flex: none; margin-top: 2px; }
+.rg-aufgabe.ok { background: var(--ok-bg); color: var(--ok-text); }
+.rundgang footer { display: flex; gap: 8px; align-items: center; }
+.rundgang footer .luecke { flex: 1; }
+.rg-ring { position: fixed; z-index: 59; pointer-events: none; border: 2px solid var(--accent); border-radius: var(--radius-md); box-shadow: 0 0 0 4px var(--accent-bg); transition: all .2s ease; }
+@media (prefers-reduced-motion: reduce) { .rg-ring { transition: none; } }
+body.wenig-bewegung .rg-ring { transition: none; }

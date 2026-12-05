@@ -35,7 +35,7 @@ export function werkzeugeImSchritt(s: Schritt, stufe: Stufe, vorgehen: Vorgehen 
       { id: 'karte', symbol: 'plus', name: 'Neues Arbeitspaket', taste: 'N'},
       ...(scrum ? [{ id: 'standup' as const, symbol: 'standup' as const, name: begriff('standup', stufe)}] : []),
       { id: 'foto', symbol: 'foto', name: 'Foto'},
-      { id: 'anhang', symbol: 'anhang', name: 'Datei anhängen (zum Beispiel aus Maßwerk)', spaeter: 'Etappe 6' },
+      { id: 'anhang', symbol: 'anhang', name: 'Datei aus Maßwerk, RoboWerk oder SimWerk anhängen' },
     ];
     case 'pruefen': return [
       { id: 'test', symbol: 'check', name: 'Test eintragen', taste: 'T'},

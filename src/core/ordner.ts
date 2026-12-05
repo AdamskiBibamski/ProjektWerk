@@ -14,6 +14,7 @@
  * das Schreiben selbst (temporäre Datei, dann umbenennen) macht `src/speicher.ts`.
  */
 import { STUFEN, VORGEHEN, type Stufe, type Vorgehen } from './schritte';
+import { werkdateinameOk, type Werkdatei } from './werkdateien';
 import {
   DATEIFORMAT, leereDoku, leereLoesung, leererSteckbrief,
   leereKarte, leererSprint, leereProduktbewertung, PRODUKTKRITERIEN,
@@ -169,6 +170,7 @@ export function dateienZuProjekt(d: Dateien): Gelesen {
     ...(be.kriterienGesperrt === true ? { kriterienGesperrt: true } : {}),
     gewaehlt: varianten.some(v => v.id === be.gewaehlt) ? s(be.gewaehlt) : null, begruendung: s(be.begruendung) };
 
+  const werkdateien = (v: unknown): Werkdatei[] => liste(v).map(obj).filter(x => werkdateinameOk(s(x.datei, 120))).map(x => ({ datei: s(x.datei, 120), am: s(x.am, 40), von: s(x.von, 80) }));
   const ids = (v: unknown) => liste(v).map(x => s(x, 40)).filter(Boolean);
   const groesse = (v: unknown) => eins(v, ['', 'S', 'M', 'L'] as const, '');
   const notizen = (v: unknown): Notiz[] => liste(v).map(obj).filter(x => s(x.id)).map(x => ({ id: s(x.id, 40), text: s(x.text, 500), ...(s(x.karte) ? { karte: s(x.karte, 40) } : {}) }));
@@ -177,7 +179,7 @@ export function dateienZuProjekt(d: Dateien): Gelesen {
     ...leereKarte(s(o.id, 40), s(o.titel, 200)), spalte: eins(o.spalte, ['zuTun', 'inArbeit', 'pruefen', 'erledigt'] as const, 'zuTun'),
     sprint: s(o.sprint, 40), verantwortlich: ids(o.verantwortlich), anforderungen: ids(o.anforderungen), backlog: s(o.backlog, 40),
     groesse: groesse(o.groesse), notiz: s(o.notiz), haken: liste(o.haken).map(obj).map((h): Haken => ({ text: s(h.text, 200), ok: h.ok === true })).filter(h => h.text),
-    fotos: liste(o.fotos).map(x => s(x, 80)).filter(f => /^[0-9a-f]{8,64}\.jpg$/.test(f)), seit: s(o.seit, 10),
+    fotos: liste(o.fotos).map(x => s(x, 80)).filter(f => /^[0-9a-f]{8,64}\.jpg$/.test(f)), dateien: werkdateien(o.dateien), seit: s(o.seit, 10),
   } : null);
   const EINH: readonly Einhaltung[] = ['', 'ja', 'teilweise', 'nein'];
   const sprints = sortiert<Sprint>('sprints', o => s(o.id) ? {
@@ -195,7 +197,7 @@ export function dateienZuProjekt(d: Dateien): Gelesen {
   const ERG: readonly Ergebnis[] = ['', 'erfuellt', 'teilweise', 'nicht'];
   const tests = sortiert<Test>('tests', o => s(o.id) && s(o.anforderung) ? {
     id: s(o.id, 60), anforderung: s(o.anforderung, 40), ist: s(o.ist, 200), ergebnis: eins(o.ergebnis, ERG, ''), beleg: s(o.beleg),
-    datum: s(o.datum, 10), fotos: liste(o.fotos).map(x => s(x, 80)).filter(f => /^[0-9a-f]{8,64}\.jpg$/.test(f)),
+    datum: s(o.datum, 10), fotos: liste(o.fotos).map(x => s(x, 80)).filter(f => /^[0-9a-f]{8,64}\.jpg$/.test(f)), dateien: werkdateien(o.dateien),
     messreihe: o.messreihe && typeof o.messreihe === 'object' ? (() => {
       const m = obj(o.messreihe);
       return { x: s(m.x, 60), y: s(m.y, 60), werte: liste(m.werte).filter(Array.isArray).map(w => [s((w as unknown[])[0], 30), s((w as unknown[])[1], 30)] as [string, string]) };

@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Rechte des Hauptfensters: Dateidialoge; gelesen und geschrieben werden nur Projektordner (projekt.pw und die Unterordner, die ProjektWerk verwaltet, mit temporären Dateien beim Schreiben), Pakete (.pwz), Vorlagen (.pwvorlage), PDF und CSV der Lehrkraft und der Ordner des Laufwerktests, dazu Ordner, die im Dialog gewählt wurden (bleiben nach einem Neustart erlaubt), und der Tauschordner aus der Einstellungsdatei der Schul-IT; Fenster erst nach der Rückfrage zu ungespeicherten Änderungen schließen",
+  "description": "Rechte des Hauptfensters: Dateidialoge; gelesen und geschrieben werden nur Projektordner (projekt.pw und die Unterordner, die ProjektWerk verwaltet, mit temporären Dateien beim Schreiben), Pakete (.pwz), Vorlagen (.pwvorlage), PDF und CSV der Lehrkraft und der Ordner des Laufwerktests, dazu Ordner, die im Dialog gewählt wurden (bleiben nach einem Neustart erlaubt), und der Tauschordner aus der Einstellungsdatei der Schul-IT; Dateien aus Maßwerk, RoboWerk und SimWerk in anhaenge/ mit ihrem Programm öffnen; Fenster erst nach der Rückfrage zu ungespeicherten Änderungen schließen",
   "windows": [
     "main"
   ],
@@ -136,6 +136,32 @@
         },
         {
           "path": "**/*.csv.*.tmp"
+        }
+      ]
+    },
+    {
+      "identifier": "opener:allow-open-path",
+      "allow": [
+        {
+          "path": "**/anhaenge/*.mwz"
+        },
+        {
+          "path": "**/anhaenge/*.mwteil"
+        },
+        {
+          "path": "**/anhaenge/*.mwfw"
+        },
+        {
+          "path": "**/anhaenge/*.rml"
+        },
+        {
+          "path": "**/anhaenge/*.rcode"
+        },
+        {
+          "path": "**/anhaenge/*.py"
+        },
+        {
+          "path": "**/anhaenge/*.simwerk"
         }
       ]
     }

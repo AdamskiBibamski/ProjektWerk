@@ -77,6 +77,8 @@ pub fn run() {
         // Ordner, die im Dialog gewählt wurden (zum Beispiel der Ordner der Klasse), bleiben nach einem Neustart
         // erlaubt. Gemerkt wird nur, was ein Mensch im Dialog gewählt hat; nach dem fs-Plugin registrieren.
         .plugin(tauri_plugin_persisted_scope::init())
+        // Dateien aus Maßwerk, RoboWerk und SimWerk im Projektordner mit ihrem Programm öffnen (Scope in capabilities)
+        .plugin(tauri_plugin_opener::init())
         .invoke_handler(tauri::generate_handler![startdatei, anmeldename, schuleinstellungen])
         .run(tauri::generate_context!())
         .expect("ProjektWerk konnte nicht gestartet werden");

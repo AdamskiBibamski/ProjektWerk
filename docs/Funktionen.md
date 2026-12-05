@@ -1,4 +1,4 @@
-# ProjektWerk: alle Funktionen (Stand 0.6.0, Etappe 5)
+# ProjektWerk: alle Funktionen (Stand 0.7.0, Etappe 6)
 
 ProjektWerk begleitet Schülerprojekte im NIT-Unterricht (Klasse 8–11) nach **VDI 2222**, nach **Scrum** oder in einer Kombination aus beiden. Es läuft offline als Windows-App (Tauri) und braucht kein Konto. Die Oberfläche ist auf Deutsch, in du-Form, im Design „Ruhiger Messplatz“.
 
@@ -147,6 +147,7 @@ Die Projektdaten stehen nur im Projektordner bzw. im Paket des Teams. Eine Ausna
   - Verlauf im Team (wer hat was geändert), auch je Eintrag in den Eigenschaften.
   - „Lena und Tim arbeiten mit“ in der Statuszeile.
 - **Fotos** werden beim Einfügen verkleinert (Standard 1600 px, JPEG) und liegen in `anhaenge/`.
+- **Dateien aus Maßwerk, RoboWerk und SimWerk** (Abschnitt 6) liegen ebenfalls in `anhaenge/`, mit einer Prüfsumme vorn im Namen. Sie werden nie überschrieben oder gelöscht und sind in Paket und Abgabe enthalten.
 - **Laufwerk testen …:** prüft, ob ein Tauschordner zum gemeinsamen Arbeiten taugt.
 - Doppelklick auf `projekt.pw`, `.pwz` oder `.pwvorlage` öffnet die Datei. Es läuft immer nur ein Programmfenster.
 
@@ -182,7 +183,7 @@ Alles Folgende liegt hinter einer **PIN** (4–8 Ziffern). Nach der Eingabe blei
 
 ### Projektvorlagen
 
-- **Eingebaut:** Solarfahrzeug (Klasse 8, Einstieg) und Windkraftanlage (Klasse 11, Profi).
+- **Eingebaut:** Solarfahrzeug (Klasse 8, Einstieg), Windkraftanlage (Klasse 11, Profi) und das Übungsprojekt Papierturm (2 Doppelstunden).
 - **Vorlagen-Editor:** eigene Vorlagen als `.pwvorlage`. Eine Vorlage enthält:
   - Thema, Auftrag, Klasse, Stufe, Vorgehen, Sprintlänge
   - „Fertig, wenn …“
@@ -225,9 +226,23 @@ Alles Folgende liegt hinter einer **PIN** (4–8 Ziffern). Nach der Eingabe blei
 
 ---
 
-## 6. Darstellung und Bedienung
+## 6. Werk-Familie: Maßwerk, RoboWerk, SimWerk
 
-- Farbschemata **Dunkel**, **Hell** und **Hoher Kontrast (Beamer)**.
+- **Datei anhängen** an Arbeitspakete (Eigenschaften oder Büroklammer-Werkzeug in ④) und an Tests (Eigenschaften in ⑤):
+  - Maßwerk `.mwz`, `.mwteil`, `.mwfw` · RoboWerk `.rml`, `.rcode`, `.py` · SimWerk `.simwerk`, je bis 8 MB
+  - Die Datei wird in den Projektordner kopiert; die Karte zeigt eine Büroklammer mit der Anzahl.
+- **Öffnen** startet die Datei im zuständigen Programm, das Windows kennt (im Browser: herunterladen). Ist sie noch nicht gespeichert, speichert ProjektWerk vorher.
+- **Teile …** (Maßwerk): Tabelle mit Teil, Anzahl (aus der Laser-Anordnung), Werkstoff, Dicke, Fertigung und Maß. **In die Stückliste übernehmen** trägt die Teile in die Stückliste der Doku ein, mit Quelle „Maßwerk: Datei“; schon übernommene Teile kommen nicht doppelt.
+- In der **Doku** listet das Kapitel „Zeichnungen und Pläne“ alle angehängten Dateien mit Programm und Zuordnung.
+- ProjektWerk ändert die Dateien nie. Neue Fassung aus Maßwerk = neu anhängen.
+
+---
+
+## 7. Darstellung und Bedienung
+
+- Farbschemata **Dunkel**, **Hell**, **Hoher Kontrast (Beamer)** und **Farbenblind (Okabe-Ito)**: Bedeutungen in Blaugrün, Zinnoberrot, Gelb und Himmelblau, Akzent Blau. Zustände stehen immer zusätzlich als Text oder Symbol da.
+- Alle Farbschemata erfüllen WCAG 2.2 AA (Text 4,5 : 1, Bedienelemente 3 : 1), gemessen mit `npm run kontrast` → [`Kontrast.md`](Kontrast.md).
+- Ausgelegt und geprüft für 1024 × 640 und den Beamer; dort startet das Vorlagenfenster zugeklappt.
 - Größe 90–150 %, „Bewegung reduzieren“.
 - Alles ist mit der Tastatur bedienbar:
 
@@ -248,10 +263,26 @@ Alles Folgende liegt hinter einer **PIN** (4–8 Ziffern). Nach der Eingabe blei
 
 ---
 
-## 7. Noch nicht drin (Etappe 6)
+## 8. Einstieg: Methode kennenlernen
 
-- Verknüpfung mit Maßwerk, RoboWerk und SimWerk (Anhänge, Stückliste); „Datei anhängen“ ist schon als Platzhalter sichtbar.
-- Einstiegsprojekt „Methode kennenlernen“ mit Rundgang.
-- Präsentationsansicht (BP 2.3 (11)).
-- Farbenblind-Theme, Audit bei 1024 × 640 und am Beamer.
-- Kurzanleitung für Schüler, Handreichung für Lehrkräfte, Hinweise für die Schul-IT.
+- **Startbild → Methode kennenlernen** oder **Menü → Rundgang: Methode kennenlernen …** legt das Übungsprojekt **Papierturm** an (nur VDI 2222, Einstieg) und startet einen **Mitmach-Rundgang** in 10 Schritten.
+- Ein Kasten erklärt jeden Schritt, ein Rahmen zeigt die Stelle. Die App bleibt bedienbar.
+- Fünf Aufgaben macht man selbst: Namen ins Team, eigene Anforderung, Idee im morphologischen Kasten, Arbeitspaket, Testergebnis. Der Rundgang erkennt am Projekt, wann sie geschafft sind; überspringen geht immer.
+- Bis zum ersten Start ist die Kachel im Startbild mit „Neu hier?“ hervorgehoben.
+- Die Vorlage „Methode kennenlernen: Papierturm“ (2 Doppelstunden) steht auch in der Vorlagenauswahl.
+
+---
+
+## 9. Anleitungen
+
+- [`Kurzanleitung_Schueler.md`](Kurzanleitung_Schueler.md): für Schülerinnen und Schüler
+- [`Handreichung_Lehrkraefte.md`](Handreichung_Lehrkraefte.md): Einstieg, Vorlagen, Klassenübersicht, Bewertung, Datenschutz
+- [`Schul-IT.md`](Schul-IT.md): Installation, Einstellungsdatei, Tauschordner und Rechte, Speicherorte, Fehlersuche
+
+---
+
+## 10. Noch nicht drin
+
+- Präsentationsansicht für die Abschlusspräsentation (BP 2.3 (11)).
+- Vorlagen nach dem Pilot überarbeiten.
+- Pilot mit 1–2 Lerngruppen, Code-Signatur (Version 1.0).

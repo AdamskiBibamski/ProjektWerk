@@ -23,7 +23,7 @@ import { BREIT_AB, REITER_NAME, REITER_TITEL, merkLesen, reiterImSchritt, zustan
 import { betroffen, fingerabdruck, nameZuKonto, verlaufAnhaengen, verlaufDatei, verlaufLesen, werArbeitet, zielDerDatei, type VerlaufEintrag } from './core/teamverlauf';
 import { esc } from './core/text';
 import { verlauf as neuerVerlauf } from './core/verlauf';
-import { VORLAGEN, ausVorlage, leereVorlage, vorlageDateiname, vorlageLesen, vorlageText, type Vorlage } from './core/vorlagen';
+import { METHODE, VORLAGEN, ausVorlage, leereVorlage, vorlageDateiname, vorlageLesen, vorlageText, type Vorlage } from './core/vorlagen';
 import { bewertungCsv, bewertungDateiname, bewertungenLesen, bewertungSetzen, neueBewertung, type Bewertung } from './core/bewertung';
 import { LEHRKRAFT, rueckmeldungId, teamStand, type TeamStand } from './core/klasse';
 import { anmeldename, beiDateiVonAussen, isTauri, schulDatei, startDatei } from './platform';
@@ -33,10 +33,12 @@ import type { Ort } from './speicher';
 import { anforderungEigenschaften, anforderungenSortieren, anforderungenZeichnen, anforderungNeu, zeileGewaehlt } from './ui/anforderungen';
 import { auftragZeichnen, personHinzufuegen, terminHinzufuegen } from './ui/auftrag';
 import { backlogNeu, inDenBacklog } from './ui/backlog';
-import { alleBilder, alsGespeichert, bilderDazu, bilderSetzen, kanteSetzen, neueBilder } from './ui/bilder';
+import { alleBilder, alsGespeichert, anhangDaten, anhangGespeichert, bilderDazu, bilderSetzen, kanteSetzen, neueBilder } from './ui/bilder';
 import { dialog, dialogOffen, frage } from './ui/dialog';
 import { DOKU_TEILE, dokuEigenschaften, dokuPdf, dokuZeichnen, planDazu } from './ui/doku';
 import { Formular } from './ui/formular';
+import { rundgang, type RundgangSchritt } from './ui/rundgang';
+import { werkdateiAn } from './ui/werkdateien';
 import { klassenuebersicht, type KlassenDaten } from './ui/klasse';
 import { konfliktFragen } from './ui/konflikt';
 import { lehrkraftDialog, lehrkraftSperren, pinAendern, pinFragen } from './ui/lehrkraft';
@@ -55,7 +57,7 @@ import { werkzeugeImSchritt, type WerkzeugId } from './ui/werkzeuge';
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector(sel) as T;
 
 /* ───────── Speicher am PC (Einstellungen, gemerkte Leiste, Notfall-Sicherung) ───────── */
-const SPEICHER = { einstellungen: 'projektwerk-einstellungen-v1', leiste: 'projektwerk-seitenleiste-v1', notfall: 'projektwerk-notfall-v1', lehrkraft: 'projektwerk-lehrkraft-v1', vorlagenfenster: 'projektwerk-vorlagenfenster-v1', bewertung: 'projektwerk-bewertung-v1', gelesen: 'projektwerk-gelesen-v1', klassenordner: 'projektwerk-klassenordner-v1' };
+const SPEICHER = { einstellungen: 'projektwerk-einstellungen-v1', leiste: 'projektwerk-seitenleiste-v1', notfall: 'projektwerk-notfall-v1', lehrkraft: 'projektwerk-lehrkraft-v1', vorlagenfenster: 'projektwerk-vorlagenfenster-v1', bewertung: 'projektwerk-bewertung-v1', gelesen: 'projektwerk-gelesen-v1', klassenordner: 'projektwerk-klassenordner-v1', rundgang: 'projektwerk-rundgang-v1' };
 const lsLesen = (k: string): string | null => { try { return localStorage.getItem(k); } catch { return null; } };
 const lsSchreiben = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* voller oder gesperrter Speicher: nur nicht merken */ } };
 const lsLoeschen = (k: string) => { try { localStorage.removeItem(k); } catch { /* egal */ } };
@@ -217,8 +219,35 @@ const kontext: Kontext = {
   varianteWaehlen(id) { z.variante = id; neuZeichnen(); },
   gelesen: () => gelesen(),
   gelesenMerken(ids) { const g = gelesen(); for (const i of ids) g.add(i); lsSchreiben(SPEICHER.gelesen, JSON.stringify([...g].slice(-500))); neuZeichnen(); },
+  dateiOeffnen: datei => void dateiOeffnen(datei),
+  async dateiText(datei) {
+    const d = anhangDaten(datei);
+    if (!d) throw new Error(`Die Datei ${datei.replace(/^[0-9a-f]{8}-/, '')} fehlt im Projektordner.`);
+    return new TextDecoder().decode(d);
+  },
   verlaufZu: id => alleVerlauf().filter(e => e.ziele.includes(id)).map(e => ({ ...e, wer: e.wer === z.person ? 'du' : nameZuKonto(z.projekt, e.wer) })),
 };
+
+/** angehängte Werkdatei öffnen: im Projektordner mit dem Programm, das das System dafür kennt; sonst herunterladen */
+async function dateiOeffnen(datei: string): Promise<void> {
+  const d = anhangDaten(datei); const name = datei.replace(/^[0-9a-f]{8}-/, '');
+  if (!d) { meldung(`Die Datei ${name} fehlt im Projektordner.`); return; }
+  if (isTauri() && z.ort?.art === 'ordner') {
+    if (!anhangGespeichert(datei) && !(await speichern())) return;
+    try {
+      const { openPath } = await import('@tauri-apps/plugin-opener');
+      await openPath(speicher.verbinden(z.ort.pfad, ANHAENGE, datei));
+      return;
+    } catch (e) {
+      meldung(`${name} ließ sich nicht öffnen. Ist das passende Programm (Maßwerk, RoboWerk oder SimWerk) installiert? ${e instanceof Error ? e.message : String(e)}`);
+      return;
+    }
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([d as BlobPart])); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  meldung(`${name} heruntergeladen. Öffne die Datei im passenden Programm.`);
+}
 
 /** eigener (noch nicht gespeicherter) und gemeinsamer Verlauf, neueste zuerst */
 const alleVerlauf = (): VerlaufEintrag[] => [...z.offen].reverse().concat(z.team);
@@ -243,7 +272,7 @@ function notfallLesen(): Notfall | null {
 /* ───────── Einstellungen anwenden ───────── */
 function einstellungenAnwenden() {
   const e = z.einstellungen;
-  document.body.classList.remove('theme-hell', 'theme-kontrast');
+  document.body.classList.remove(...FARBSCHEMATA.map(f => 'theme-' + f.id));
   if (e.farbschema !== 'dunkel') document.body.classList.add('theme-' + e.farbschema);
   document.body.classList.toggle('wenig-bewegung', e.wenigBewegung);
   document.documentElement.style.setProperty('--zoom', String(e.groesse / 100));
@@ -379,6 +408,11 @@ const AKTIONEN: Partial<Record<WerkzeugId, () => void>> = {
   foto: () => {
     const id = z.auswahl && z.projekt?.karten.some(c => c.id === z.auswahl) ? z.auswahl : null;
     if (id) void fotoAnKarte(kontext, id); else void stundenabschlussDialog(kontext);
+  },
+  anhang: () => {
+    const id = z.auswahl && z.projekt?.karten.some(c => c.id === z.auswahl) ? z.auswahl : null;
+    if (!id) { meldung('Wähle zuerst ein Arbeitspaket, an das die Datei soll.'); return; }
+    void werkdateiAn(kontext, `Arbeitspaket ${nummer(id)}`, q => q.karten.find(c => c.id === id)!);
   },
   test: () => testEintragen(kontext),
   review: () => kontext.teilWaehlen('review'),
@@ -1241,7 +1275,8 @@ async function vorlageDialog(vorgabe?: VorlageEintrag): Promise<void> {
     const neu = ergebnis;
     if (w !== 'starten' || !neu) return;
     bilderSetzen({}, true);
-    z.vf = { offen: true, zu: false }; vfMerken();
+    // auf schmalen Bildschirmen (1024 px, Beamer) zugeklappt, damit es nichts verdeckt
+    z.vf = { offen: true, zu: innerWidth < 1100 }; vfMerken();
     projektSetzen(neu, null, {}, true);
     meldung(`„${neu.name}“ aus der Vorlage angelegt. Speichern mit Strg+S.`);
     return;
@@ -1319,6 +1354,7 @@ async function startbild(): Promise<void> {
     <div class="kacheln">
       <button class="kachel" id="sbOeffnen">${symbolHtml('oeffnen', 20)}<b>Team-Projekt öffnen</b><small>${isTauri() ? 'projekt.pw im Tauschordner eurer Klasse oder ein Paket' : 'ein Paket (.pwz)'}</small></button>
       <button class="kachel" id="sbVorlage">${symbolHtml('vorlage', 20)}<b>Projektvorlage starten</b><small>Thema und Rahmen von der Lehrkraft</small></button>
+      <button class="kachel breit${lsLesen(SPEICHER.rundgang) ? '' : ' neu'}" id="sbRundgang">${symbolHtml('rundgang', 20)}<b>Methode kennenlernen${lsLesen(SPEICHER.rundgang) ? '' : ' <span class="chip">Neu hier?</span>'}</b><small>Rundgang mit Übungsprojekt Papierturm: die sechs Schritte in zehn Minuten</small></button>
     </div>`;
   let aktion = '';
   const p = dialog({
@@ -1329,17 +1365,47 @@ async function startbild(): Promise<void> {
   const schliessen = (a: string) => { aktion = a; d.querySelector<HTMLButtonElement>('footer button')!.click(); };
   d.querySelector<HTMLButtonElement>('#sbOeffnen')!.onclick = () => schliessen('oeffnen');
   d.querySelector<HTMLButtonElement>('#sbVorlage')!.onclick = () => schliessen('vorlage');
+  d.querySelector<HTMLButtonElement>('#sbRundgang')!.onclick = () => schliessen('rundgang');
   const nb = d.querySelector<HTMLButtonElement>('#sbNotfall'); if (nb) nb.onclick = () => schliessen('notfall');
   const w = await p;
   if (aktion === 'oeffnen') await oeffnen();
   else if (aktion === 'vorlage') await vorlageDialog();
+  else if (aktion === 'rundgang') await rundgangStarten();
   else if (aktion === 'notfall' && notfall) { bilderSetzen({}, true); projektSetzen(notfall.projekt, notfall.ort, notfall.alt || {}, true); meldung(`„${notfall.projekt.name}“ wiederhergestellt. Speichert jetzt mit Strg+S.`); }
   else if (w === 'neu') await neuesProjektDialog();
 }
 
+/* ───────── Mitmach-Rundgang mit dem Einstiegsprojekt ───────── */
+
+/** Einstiegsprojekt „Papierturm“ anlegen und durch die sechs Schritte führen */
+async function rundgangStarten(): Promise<void> {
+  if (!(await ungespeichertOk('Den Rundgang starten'))) return;
+  const p = ausVorlage(METHODE, 'Papierturm Übung', heute());
+  bilderSetzen({}, true);
+  z.vf = { offen: false, zu: false }; vfMerken();
+  projektSetzen(p, null, {}, true);
+  lsSchreiben(SPEICHER.rundgang, 'gesehen');
+  const pr = () => z.projekt!;
+  const start = { anf: p.anforderungen.length, tl: p.loesung.teilloesungen.length };
+  const gehe = (s: Schritt, teil?: string) => () => { z.auswahl = null; kontext.springen(s, teil, null); };
+  const schritte: RundgangSchritt[] = [
+    { titel: 'Willkommen zum Rundgang', text: 'Ihr baut einen <b>Papierturm</b>: so hoch wie möglich, oben liegt ein Tennisball. Dabei lernst du die sechs Schritte eines Projekts kennen. An einigen Stellen machst du selbst etwas. Du kannst den Rundgang jederzeit beenden und später über <b>Menü → Rundgang</b> wieder starten.' },
+    { titel: 'Die sechs Schritte', ziel: '#schrittleiste', text: 'Links stehen die Schritte von der Idee bis zur Doku. Ein Klick wechselt den Schritt, mit der Tastatur geht es mit <kbd>Alt</kbd> und der Ziffer.' },
+    { titel: '1 Auftrag', ziel: '[data-k="team-ich"] || #arbeitsflaeche', vorher: gehe('auftrag'), text: 'Hier stehen Thema, Ziel, Team und Termine. Die Lehrkraft hat den Auftrag schon eingetragen.', aufgabe: 'Trag deinen Namen ins Team ein.', erledigt: () => pr().team.some(m => m.name.trim() !== '') },
+    { titel: '2 Anforderungen', ziel: '#hauptaktion', vorher: gehe('anforderungen', 'liste'), text: 'Was muss der Turm können? <b>Festforderungen</b> (F) müssen erfüllt sein, <b>Wunschforderungen</b> (W) sollen möglichst gut erfüllt sein. Zu jeder gehört ein Prüfkriterium: Wie testet ihr das?', aufgabe: 'Lege eine eigene Anforderung an, zum Beispiel „In 30 Minuten gebaut“.', erledigt: () => pr().anforderungen.length > start.anf },
+    { titel: '3 Lösungsideen', ziel: '[data-k^="tl-neu-"] || #arbeitsflaeche', vorher: gehe('loesung', 'kasten'), text: 'Im <b>morphologischen Kasten</b> sammelt ihr zu jeder Funktion mehrere Ideen. Danach stellt ihr Varianten zusammen, bewertet sie und legt eine Lösung fest.', aufgabe: 'Schreib eine eigene Idee in eine Zeile, zum Beispiel „Dreiecke aus gefaltetem Papier“.', erledigt: () => pr().loesung.teilloesungen.filter(t => t.text.trim()).length > start.tl },
+    { titel: '4 Umsetzung', ziel: '[data-k="k-neu"] || #arbeitsflaeche', vorher: gehe('umsetzung', 'board'), text: 'Auf dem <b>Board</b> stehen eure Arbeitspakete: Zu tun, In Bearbeitung, Erledigt. Wer etwas anfängt, zieht die Karte weiter.', aufgabe: 'Lege ein Arbeitspaket an, zum Beispiel „Röhren rollen“.', erledigt: () => pr().karten.length > 0 },
+    { titel: '5 Prüfen', ziel: 'td.ergebnis || #arbeitsflaeche', vorher: gehe('pruefen', 'testplan'), text: 'Im <b>Testplan</b> prüft ihr jede Anforderung: Was kam heraus, ist sie erfüllt? Fotos und Messwerte sind die Belege.', aufgabe: 'Trag bei einer Anforderung ein Ergebnis ein.', erledigt: () => pr().tests.some(t => t.ergebnis !== '') },
+    { titel: '6 Dokumentation', ziel: '.teilreiter || #arbeitsflaeche', vorher: gehe('doku', 'vorschau'), text: 'Aus allem, was ihr eingetragen habt, entsteht die <b>Doku</b> von selbst. Ihr ergänzt nur noch Deckblatt, Fotos und eure Reflexion und speichert sie als PDF.' },
+    { titel: 'Projektcheck', ziel: '#stCheck', text: 'Unten links zeigt die Ampel, ob noch etwas fehlt. Ein Klick öffnet rechts den <b>Projektcheck</b> mit Hinweisen, die dich direkt an die richtige Stelle bringen.' },
+    { titel: 'Speichern', ziel: '#kSpeichern', text: 'Mit <kbd>Strg</kbd>+<kbd>S</kbd> speicherst du. Für euer echtes Projekt startet ihr über <b>Datei → Projektvorlage starten</b> die Vorlage eurer Lehrkraft. Viel Erfolg!' },
+  ];
+  rundgang(schritte, bisZumEnde => meldung(bisZumEnde ? 'Rundgang geschafft. Das Übungsprojekt bleibt offen, du kannst weiter ausprobieren.' : 'Rundgang beendet. Du startest ihn wieder über Menü → Rundgang.'));
+}
+
 async function ueberDialog(): Promise<void> {
   const inhalt = `
-    <p><b>ProjektWerk 0.5</b> (Etappe 4: dazu Dokumentation als PDF, Reflexion und Abgabe). Schülerprojekte nach VDI 2222 und Scrum planen, umsetzen und dokumentieren. Teil der Werk-Familie mit Maßwerk und RoboWerk.</p>
+    <p><b>ProjektWerk 0.7</b>. Schülerprojekte nach VDI 2222 und Scrum planen, umsetzen und dokumentieren. Teil der Werk-Familie mit Maßwerk, RoboWerk und SimWerk: deren Dateien hängt ihr an Arbeitspakete und Tests.</p>
     <p>Freie Software unter der GNU General Public License, Version 3 oder später. Läuft offline, ohne Konto und ohne Cloud.</p>
     <p class="hkopf">Verwendete Bibliotheken</p>
     <div id="biblListe" class="bibl"><p class="leer-text">Wird geladen …</p></div>`;
@@ -1507,6 +1573,7 @@ function menusAufbauen() {
   $('#kVor').onclick = wiederholen;
   $('#mStart').onclick = () => void startbild();
   $('#mHilfe').onclick = () => hilfeUmschalten();
+  $('#mRundgang').onclick = () => void rundgangStarten();
   $('#mUeber').onclick = () => void ueberDialog();
   $('#mLehrkraft').onclick = () => void lehrkraftEinstellungen();
   $('#mVorlagenEditor').onclick = () => void vorlagenEditor();

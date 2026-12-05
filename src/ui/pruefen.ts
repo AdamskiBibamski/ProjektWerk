@@ -12,6 +12,7 @@ import { esc } from '../core/text';
 import { bildUrl, fotoDrehen, fotosWaehlen } from './bilder';
 import { Formular } from './formular';
 import { teilreiter, type Kontext } from './kontext';
+import { werkdateienAbschnitt } from './werkdateien';
 import { symbolHtml } from './symbole';
 import { sprintName } from './umsetzung';
 
@@ -61,7 +62,7 @@ function testplan(k: Kontext, f: Formular): string {
   const p = k.projekt(); const lern = k.lern(); const aus = k.auswahl();
   const liste = p.anforderungen.filter(a => a.text.trim());
   if (!liste.length) return `<div class="leer"><p class="leer-titel">Noch nichts zu testen</p><p class="leer-text">Der Testplan entsteht aus eurer Anforderungsliste in Schritt 2: Jede Anforderung wird mit ihrem Prüfkriterium getestet.</p></div>`;
-  const leer: Test = { id: '', anforderung: '', ist: '', ergebnis: '', beleg: '', datum: '', fotos: [], messreihe: null };
+  const leer: Test = { id: '', anforderung: '', ist: '', ergebnis: '', beleg: '', datum: '', fotos: [], dateien: [], messreihe: null };
   const zeilen = liste.map(a => {
     const t = p.tests.find(x => x.anforderung === a.id) ?? leer; const nr = nummer(a.id);
     const setze = (was: string, fn: (x: Test, v: string) => void) => (v: string) => k.aendern(was, q => { const x = tz(q, a.id); fn(x, v); if (!x.datum) x.datum = k.heute(); });
@@ -118,6 +119,7 @@ export function testEigenschaften(ziel: HTMLElement, k: Kontext, aid: string): b
         <figcaption>${f.sym(`et-${aid}-fd${i}`, 'drehen', 'Um 90° drehen', () => void fotoDrehen(n).then(neu => { if (neu !== n) k.aendern('Foto gedreht', q => { tz(q, aid).fotos[i] = neu; }); }))}${f.sym(`et-${aid}-fw${i}`, 'loeschen', 'Foto entfernen', () => k.aendern('Foto entfernt', q => { tz(q, aid).fotos.splice(i, 1); }))}</figcaption></figure>`).join('')}</div>` : ''}
       <p class="zeilenknoepfe">${f.knopf(`et-${aid}-foto`, `${symbolHtml('foto', 15)}Foto hinzufügen`, () => void fotoAnTest(k, aid))}</p></div>
     ${messreihe}
+    ${werkdateienAbschnitt(f, k, `et-${aid}`, t ?? { dateien: [] }, `Test zu Anforderung ${nr}`, q => tz(q, aid))}
     ${t && (t.ergebnis === 'nicht' || t.ergebnis === 'teilweise') ? `<p class="zeilenknoepfe">${f.knopf(`et-${aid}-ap`, `${symbolHtml('nachbessern', 15)}Arbeitspaket zum Nachbessern`, () => arbeitspaket(k, `Nachbessern: ${a.text.slice(0, 120)}`, [aid], () => { /* steht in der Karte */ }))}</p>` : ''}
   </div>`;
   f.anbinden(ziel);

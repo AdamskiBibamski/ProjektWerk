@@ -129,7 +129,37 @@ export const WINDKRAFTANLAGE: Vorlage = {
 };
 
 /** eingebaute Vorlagen */
-export const VORLAGEN: readonly Vorlage[] = [SOLARFAHRZEUG, WINDKRAFTANLAGE];
+/** Einstiegsprojekt (Konzept Etappe 6): die Methode in zwei Doppelstunden kennenlernen, mit Mitmach-Rundgang */
+export const METHODE: Vorlage = {
+  id: 'methode-papierturm', name: 'Methode kennenlernen: Papierturm', klasse: 'ab Klasse 8', stufe: 'einstieg', vorgehen: 'vdi', sprintlaenge: 'fest', dauer: '2 Doppelstunden',
+  auftrag: 'Baut aus 10 Blatt Papier und 1 m Klebeband einen Turm, der möglichst hoch ist und einen Tennisball trägt. Ihr lernt dabei die sechs Schritte eines Projekts kennen.',
+  thema: 'Papierturm',
+  phasen: [{ name: 'Planen und Ideen finden', wochen: 1 }, { name: 'Bauen, Testen, Dokumentieren', wochen: 1 }],
+  meilensteine: [
+    { titel: 'Lösung festgelegt', tag: 0, pruefung: 'loesung' },
+    { titel: 'Turm getestet', tag: 7, pruefung: 'tests' },
+  ],
+  abgabe: { titel: 'Kurze Doku zeigen', tag: 7 },
+  anforderungen: [
+    { art: 'F', text: 'Nur aus 10 Blatt Papier (A4) und 1 m Klebeband', wert: '', einheit: '', pruefkriterium: 'Material nachzählen', gesperrt: true },
+    { art: 'F', text: 'Trägt einen Tennisball auf der Spitze', wert: '10', einheit: 's', pruefkriterium: 'Ball auflegen, Zeit stoppen', gesperrt: true },
+    { art: 'F', text: 'Steht frei, ohne festgeklebt zu sein', wert: '', einheit: '', pruefkriterium: 'Ansehen', gesperrt: true },
+    { art: 'W', text: 'Möglichst hoch', wert: '', einheit: 'cm', pruefkriterium: 'Mit dem Zollstock messen', gesperrt: true },
+  ],
+  gesamtfunktion: 'Tennisball möglichst hoch tragen',
+  funktionen: [
+    { text: 'Last tragen', ideen: ['Gerollte Röhren'] },
+    { text: 'Standfestigkeit sichern', ideen: ['Breiter Fuß'] },
+    { text: 'Teile verbinden', ideen: ['Klebeband rundherum'] },
+  ],
+  kriterien: [{ text: 'Höhe', gewicht: 60, anforderung: 4 }, { text: 'Standfestigkeit', gewicht: 40, anforderung: 3 }],
+  gewichteGesperrt: false, kriterienGesperrt: false,
+  pflichtkapitel: ['anforderungen', 'loesung', 'tests', 'reflexion'],
+  abgabeSperre: false, pruefungenAus: [],
+  fertigWenn: ['Der Turm trägt den Tennisball.', 'Ihr habt seine Höhe gemessen und im Test eingetragen.', 'Jede und jeder hat einen Satz zur Reflexion geschrieben.'],
+};
+
+export const VORLAGEN: readonly Vorlage[] = [SOLARFAHRZEUG, WINDKRAFTANLAGE, METHODE];
 
 /** leere Vorlage als Anfang im Editor */
 export function leereVorlage(): Vorlage {

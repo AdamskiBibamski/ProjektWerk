@@ -508,10 +508,11 @@ Jede Etappe endet wie in Maßwerk mit einer lauffähigen Windows-EXE (GitHub-Lau
 
 ### Etappe 6 · Werk-Familie und Feinschliff (M)
 
-- [ ] Verknüpfung mit Maßwerk (Vorschau, Stückliste), RoboWerk, SimWerk
-- [ ] Einstiegsprojekt „Methode kennenlernen“ mit Rundgang; Vorlagen nach dem Pilot überarbeiten
-- [ ] Farbenblind-Theme, Audit bei 1024 × 640 und am Beamer, Kontrastmessung
-- [ ] Kurzanleitung für Schüler, Handreichung für Lehrkräfte, Hinweise für die Schul-IT
+- [x] Verknüpfung mit Maßwerk, RoboWerk, SimWerk: Dateien (`.mwz`, `.mwteil`, `.mwfw`, `.rml`, `.rcode`, `.py`, `.simwerk`, bis 8 MB) an Arbeitspaketen und Tests, als Kopie in `anhaenge/` (Name mit Prüfsumme, im Team und in Paket und Abgabe), Öffnen mit dem zuständigen Programm (Tauri-Plugin `opener`, nur für diese Endungen in `anhaenge/`), im Browser Herunterladen; aus Maßwerk die Teile (Name, Anzahl aus der Laser-Anordnung, Werkstoff, Dicke, Fertigung, Maß) als „Vorschau“ und auf Wunsch in die Stückliste der Doku (ohne Doppelte je Datei); Liste der Dateien im Kapitel „Zeichnungen und Pläne“. Ein Vorschaubild gibt es nicht, weil `.mwz` keines enthält
+- [x] Einstiegsprojekt „Methode kennenlernen: Papierturm“ (2 Doppelstunden, nur VDI 2222, Einstieg) und Mitmach-Rundgang in 10 Schritten mit 5 Aufgaben, die der Rundgang am Projekt erkennt; im Startbild hervorgehoben, bis er einmal gestartet wurde, und im Menü
+- [ ] Vorlagen nach dem Pilot überarbeiten (wartet auf den Pilot)
+- [x] Farbschema „Farbenblind (Okabe-Ito)“; Audit bei 1024 × 640 in Dunkel, Hoher Kontrast und Farbenblind (kein Überlauf; Vorlagenfenster startet dort zugeklappt); Kontrastmessung `npm run kontrast` → [`Kontrast.md`](Kontrast.md), alle Paare WCAG 2.2 AA
+- [x] [Kurzanleitung für Schüler](Kurzanleitung_Schueler.md), [Handreichung für Lehrkräfte](Handreichung_Lehrkraefte.md), [Hinweise für die Schul-IT](Schul-IT.md) mit Beispiel der Einstellungsdatei
 
 ### Version 1.0
 

@@ -3,12 +3,15 @@
  * Maßwerks `.mwz`. Fotos liegen darin unter `anhaenge/`. Rein, damit testbar.
  */
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
+import { werkdateinameOk } from './werkdateien';
 import { ANHAENGE, EINSTIEG, type Dateien } from './ordner';
 
 export type Bilder = Record<string, Uint8Array>;
 
 /** Erlaubter Name eines Fotos: Prüfsumme und .jpg */
 export const bildnameOk = (n: string): boolean => /^[0-9a-f]{8,64}\.jpg$/.test(n);
+/** Fotos und Dateien aus der Werk-Familie in `anhaenge/` */
+export const anhangnameOk = (n: string): boolean => bildnameOk(n) || werkdateinameOk(n);
 
 /** `extra`: weitere Dateien (Abgabe: abgabe.json, Dokumentation als PDF) */
 export function packen(d: Dateien, bilder: Bilder = {}, extra: Record<string, Uint8Array> = {}): Uint8Array {
@@ -16,7 +19,7 @@ export function packen(d: Dateien, bilder: Bilder = {}, extra: Record<string, Ui
   for (const [pfad, inhalt] of Object.entries(extra)) z[pfad] = inhalt;
   for (const [pfad, inhalt] of Object.entries(d)) z[pfad] = strToU8(inhalt);
   // JPEG ist schon gepackt: nur ablegen
-  for (const [name, daten] of Object.entries(bilder)) if (bildnameOk(name)) z[`${ANHAENGE}/${name}`] = [daten, { level: 0 }];
+  for (const [name, daten] of Object.entries(bilder)) if (anhangnameOk(name)) z[`${ANHAENGE}/${name}`] = [daten, { level: 0 }];
   return zipSync(z, { level: 6 });
 }
 
@@ -28,7 +31,7 @@ export function entpackenAlles(daten: Uint8Array): { dateien: Dateien; bilder: B
   for (const [roh, inhalt] of Object.entries(z)) {
     const pfad = roh.replace(/\\/g, '/').replace(/^\/+/, '');
     if (!pfad || pfad.endsWith('/') || pfad.split('/').includes('..')) continue;
-    if (pfad.startsWith(ANHAENGE + '/')) { const n = pfad.slice(ANHAENGE.length + 1); if (bildnameOk(n)) bilder[n] = inhalt; continue; }
+    if (pfad.startsWith(ANHAENGE + '/')) { const n = pfad.slice(ANHAENGE.length + 1); if (anhangnameOk(n)) bilder[n] = inhalt; continue; }
     if (!(pfad === EINSTIEG || pfad.endsWith('.json'))) continue;
     d[pfad] = strFromU8(inhalt);
   }

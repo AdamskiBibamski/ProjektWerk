@@ -6,6 +6,7 @@
  * (`Karte`), Tagebuch (Stand-up, Stundenabschluss), Testplan, Produktbewertung, Fotos.
  */
 import type { Stufe, Vorgehen } from './schritte';
+import type { Werkdatei } from './werkdateien';
 
 /** Dateiformat des Projektordners; steigt nur bei Änderungen, die ältere Versionen nicht lesen können */
 export const DATEIFORMAT = 1;
@@ -139,6 +140,8 @@ export interface Karte {
   haken: Haken[];
   /** Fotos (Namen in anhaenge/) */
   fotos: string[];
+  /** Dateien aus Maßwerk, RoboWerk, SimWerk (in `anhaenge/`) */
+  dateien: Werkdatei[];
   /** Datum, seit dem die Karte in ihrer Spalte liegt */
   seit: string;
 }
@@ -189,6 +192,7 @@ export interface Test {
   beleg: string;
   datum: string;
   fotos: string[];
+  dateien: Werkdatei[];
   /** Messreihe als Beleg (Stufe Profi): Spaltennamen und Wertepaare */
   messreihe: { x: string; y: string; werte: [string, string][] } | null;
 }
@@ -417,7 +421,7 @@ export function phasen(p: Projekt): string[] {
 export const sprintTage = (p: Projekt): number | null => p.sprintlaenge === 'fest' ? 14 : null;
 
 export const leererSprint = (id: string): Sprint => ({ id, ziel: '', beginn: '', ende: '', phase: '', status: 'geplant', gezeigt: '', rueckmeldung: '', gut: [], schlecht: [], aendern: [], vertrag: [] });
-export const leereKarte = (id: string, titel = ''): Karte => ({ id, titel, spalte: 'zuTun', sprint: '', verantwortlich: [], anforderungen: [], backlog: '', groesse: '', notiz: '', haken: [], fotos: [], seit: '' });
+export const leereKarte = (id: string, titel = ''): Karte => ({ id, titel, spalte: 'zuTun', sprint: '', verantwortlich: [], anforderungen: [], backlog: '', groesse: '', notiz: '', haken: [], fotos: [], dateien: [], seit: '' });
 export const leererEintrag = (art: EintragArt, zeit: string): TagebuchEintrag => ({ zeit, art, gestern: '', heute: '', hindernis: '', text: '', foto: '' });
 
 /** Tagebuch einer Person an einem Tag holen oder anlegen */
@@ -431,7 +435,7 @@ export function tagebuchVon(p: Projekt, person: string, datum: string): Tagebuch
 /** Test zu einer Anforderung holen oder anlegen */
 export function testZu(p: Projekt, anforderung: string): Test {
   let t = p.tests.find(x => x.anforderung === anforderung);
-  if (!t) { t = { id: `T-${anforderung}`, anforderung, ist: '', ergebnis: '', beleg: '', datum: '', fotos: [], messreihe: null }; p.tests.push(t); }
+  if (!t) { t = { id: `T-${anforderung}`, anforderung, ist: '', ergebnis: '', beleg: '', datum: '', fotos: [], dateien: [], messreihe: null }; p.tests.push(t); }
   return t;
 }
 
@@ -440,6 +444,7 @@ export function bilderImProjekt(p: Projekt): Set<string> {
   const b = new Set<string>();
   for (const k of p.karten) k.fotos.forEach(f => b.add(f));
   for (const t of p.tests) t.fotos.forEach(f => b.add(f));
+  for (const x of [...p.karten, ...p.tests]) x.dateien.forEach(d => b.add(d.datei));
   for (const t of p.tagebuch) for (const e of t.eintraege) if (e.foto) b.add(e.foto);
   for (const x of p.doku.plaene) if (x.foto) b.add(x.foto);
   if (p.doku.titelbild) b.add(p.doku.titelbild);

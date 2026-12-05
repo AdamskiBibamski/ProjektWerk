@@ -6,7 +6,7 @@ import { befundeFiltern, LEHR_STANDARD, lehrLesen, pinGueltig, pinHash, sperreAk
 import { aktuellePhase, meilensteine, pruefungErfuellt } from '../src/core/meilensteine';
 import { leereKarte } from '../src/core/modell';
 import { dateienZuProjekt, schreibplan } from '../src/core/ordner';
-import { ausVorlage, SOLARFAHRZEUG, vorlageLesen, vorlageText, WINDKRAFTANLAGE } from '../src/core/vorlagen';
+import { ausVorlage, SOLARFAHRZEUG, VORLAGEN, vorlageLesen, vorlageText, WINDKRAFTANLAGE } from '../src/core/vorlagen';
 
 const befund = (id: string): Befund => ({ id, art: 'hinweis', titel: id, warum: '', schritt: 'auftrag' });
 
@@ -42,7 +42,7 @@ describe('Einstellungen der Lehrkraft', () => {
 
 describe('Vorlagen', () => {
   it('Text hin und zurück ergibt dieselbe Vorlage', () => {
-    for (const v of [SOLARFAHRZEUG, WINDKRAFTANLAGE]) expect(vorlageLesen(vorlageText(v))).toEqual(v);
+    for (const v of VORLAGEN) expect(vorlageLesen(vorlageText(v))).toEqual(v);
   });
   it('fremde oder kaputte Dateien werden abgelehnt', () => {
     expect(() => vorlageLesen('{}')).toThrow();

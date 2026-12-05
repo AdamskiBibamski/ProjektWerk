@@ -41,6 +41,10 @@ export interface Kontext {
   /** Rückmeldungen der Lehrkraft, die an diesem PC schon gelesen sind */
   gelesen(): ReadonlySet<string>;
   gelesenMerken(ids: readonly string[]): void;
+  /** Datei aus „anhaenge“ mit dem zuständigen Programm öffnen (im Browser: herunterladen) */
+  dateiOeffnen(datei: string): void;
+  /** Inhalt einer angehängten Datei als Text */
+  dateiText(datei: string): Promise<string>;
 }
 
 /** Abschnitt „Verlauf“ in den Eigenschaften eines Eintrags */

@@ -3,11 +3,12 @@
  * Die Einstellungsdatei der Schul-IT und die Lehrkraft-Einstellungen kommen in Etappe 5.
  */
 
-export type Farbschema = 'dunkel' | 'hell' | 'kontrast';
+export type Farbschema = 'dunkel' | 'hell' | 'kontrast' | 'farbenblind';
 export const FARBSCHEMATA: readonly { id: Farbschema; name: string }[] = [
   { id: 'dunkel', name: 'Dunkel' },
   { id: 'hell', name: 'Hell' },
   { id: 'kontrast', name: 'Hoher Kontrast (Beamer)' },
+  { id: 'farbenblind', name: 'Farbenblind (Okabe-Ito)' },
 ];
 
 /** Größe der Oberfläche in Prozent (getrennt von jeder späteren Zoomstufe einer Fläche) */

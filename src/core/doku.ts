@@ -10,6 +10,7 @@ import {
 } from './modell';
 import { FARBE, RAND, A4, Satz, type Mass, type Messen, type Seite, type Zelle } from './satz';
 import { VORGEHEN } from './schritte';
+import { anzeigeName, programmVon, PROGRAMME } from './werkdateien';
 
 export type KapitelId =
   | 'auftrag' | 'anforderungen' | 'backlog' | 'loesung' | 'umsetzung' | 'tagebuch' | 'stueckliste' | 'plaene' | 'code'
@@ -62,7 +63,7 @@ export function kapitelLeer(p: Projekt, id: KapitelId): boolean {
     case 'umsetzung': return !p.karten.length && !p.sprints.length;
     case 'tagebuch': return !p.tagebuch.some(t => t.eintraege.length);
     case 'stueckliste': return !d.stueckliste.some(t => t.benennung.trim());
-    case 'plaene': return !d.plaene.some(x => x.foto);
+    case 'plaene': return !d.plaene.some(x => x.foto) && !p.karten.some(k => k.dateien.length) && !p.tests.some(t => t.dateien.length);
     case 'code': return !d.code.trim();
     case 'tests': return !p.tests.some(t => t.ergebnis || t.ist);
     case 'produkt': return !Object.keys(p.produkt.punkte).length && !Object.keys(p.produkt.text).length && !p.produkt.ideen.length;
@@ -271,6 +272,15 @@ const KAPITEL_SATZ: Record<KapitelId, KapitelSatz> = {
     for (const x of p.doku.plaene.filter(x => x.foto)) {
       nr++;
       s.bild(x.foto, mass(x.foto), `Abbildung ${nr}: ${x.titel || PLANARTEN.find(a => a[0] === x.art)?.[1]} (${PLANARTEN.find(a => a[0] === x.art)?.[1]})`, { maxH: 175 });
+    }
+    // Dateien aus der Werk-Familie: liegen im Projektordner und in der Abgabe
+    const dateien = [...p.karten.flatMap(k => k.dateien.map(d => ({ d, wo: `Arbeitspaket ${nummer(k.id)}: ${k.titel}` }))),
+      ...p.tests.flatMap(t => t.dateien.map(d => ({ d, wo: `Test zu Anforderung ${nummer(t.anforderung)}` })))];
+    if (dateien.length) {
+      s.ueberschrift('Dateien aus Maßwerk, RoboWerk und SimWerk', 3);
+      s.tabelle([{ titel: 'Datei', b: 3.4 }, { titel: 'Programm', b: 1.4 }, { titel: 'gehört zu', b: 3.6 }],
+        dateien.map(({ d, wo }) => [anzeigeName(d.datei), PROGRAMME[programmVon(d.datei) ?? 'masswerk'].name, wo]));
+      s.text('Die Dateien liegen im Projektordner unter „anhaenge“ und sind in der Abgabe enthalten.', { s: 8.5, farbe: FARBE.grau });
     }
   },
   code(s, p) {

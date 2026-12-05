@@ -1,0 +1,11 @@
+{
+  "festgelegt": false,
+  "modus": "lernen",
+  "pinHash": "f36cbf5ccaf4b4e6a1012b01f453ffbb17af3b9f068baae09581c476fd865219",
+  "tauschordner": "\\\\server\\tausch\\NIT\\8a",
+  "vorgehen": "kombiniert",
+  "abgabeSperre": true,
+  "pruefungenAus": ["machbar"],
+  "fotosMaxKantenlaenge": 1600,
+  "notfallSicherung": true
+}
