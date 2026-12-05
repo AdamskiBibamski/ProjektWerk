@@ -28,7 +28,7 @@ describe('Laufwerk mit Passwortschutz', () => {
   it('schreibt verschlüsselt, liest Klartext; ein zweiter PC ohne Schlüssel merkt den Schutz', async () => {
     const { lw, t, b } = speicherLw();
     const lk = await lehrSchluesselAnlegen('lehrkraft-geheim', '2026-01-01T00:00:00', R);
-    const s = await schutzAnlegen('team123', lk.datei.oeffentlich, 'Ada', '2026-01-01T00:00:00', R);
+    const s = await schutzAnlegen('team123', [{ jwk: lk.datei.oeffentlich, fp: lk.datei.fp, name: '' }], 'Ada', '2026-01-01T00:00:00', R);
     const a = zustand(s);
     await geschuetzt(lw, a.sz).schreiben('o', { 'projekt.pw': '{"name":"Turm"}', 'backlog/1.json': '{"x":1}' }, [], { 'f.jpg': new Uint8Array([1, 2, 3]) });
     expect(t['projekt.pw']).not.toContain('Turm');
@@ -47,7 +47,7 @@ describe('Laufwerk mit Passwortschutz', () => {
   it('bemerkt neues Passwort und ausgeschalteten Schutz; Klartext im geschützten Ordner wird gemerkt', async () => {
     const { lw, t } = speicherLw();
     const lk = await lehrSchluesselAnlegen('lehrkraft-geheim', '2026-01-01T00:00:00', R);
-    const s = await schutzAnlegen('team123', lk.datei.oeffentlich, 'Ada', '2026-01-01T00:00:00', R);
+    const s = await schutzAnlegen('team123', [{ jwk: lk.datei.oeffentlich, fp: lk.datei.fp, name: '' }], 'Ada', '2026-01-01T00:00:00', R);
     const a = zustand(s); const b = zustand(s);
     await geschuetzt(lw, a.sz).schreiben('o', { 'projekt.pw': '{}' }, [], {});
     t['tagebuch/x.json'] = '{"klar":true}';

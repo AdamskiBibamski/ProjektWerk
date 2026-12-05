@@ -218,7 +218,9 @@ Alles Folgende liegt hinter einer **PIN** (4–8 Ziffern). Nach der Eingabe blei
 
 - Einstellungen für die Lehrkraft › **Geschützte Projekte …:** Schlüssel anlegen (Schlüssel-Passwort, mindestens 10 Zeichen), Datei laden, Sicherung speichern.
 - Die Datei `projektwerk-lehrkraft.json` liegt im Tauschordner: öffentlicher Teil offen, privater Teil mit dem Schlüssel-Passwort verschlüsselt. Ohne sie können Teams ihr Projekt nicht schützen.
-- Die Schul-IT kann den öffentlichen Schlüssel fest in die Einstellungsdatei schreiben (`lehrkraftSchluessel`); er hat dann Vorrang.
+- **Mehrere Lehrkräfte:** Die Schul-IT schreibt eine Liste öffentlicher Schlüssel in die Einstellungsdatei (`lehrkraftSchluessel`, mit Namen, auf Wunsch mit Notfall-Schlüssel). Jedes geschützte Projekt wird für alle in der Liste verschlüsselt; bestehende Projekte übernehmen eine geänderte Liste beim nächsten Öffnen. Die Liste hat Vorrang vor der Datei im Tauschordner.
+- **Für die Schul-IT …** zeigt den passenden Eintrag (bisherige Liste und eigener Schlüssel mit Namen) und kopiert ihn. Steht der eigene Schlüssel nicht in der Liste, warnt der Dialog.
+- Dialoge zeigen, für wen das Projekt geschützt ist (Namen und Fingerabdrücke).
 - Die Klassenübersicht liest geschützte Projekte mit dem Schlüssel; Freigaben und Rückmeldungen werden verschlüsselt geschrieben.
 
 ### Klassenübersicht

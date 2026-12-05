@@ -35,7 +35,7 @@ Werkzeug zur Verwaltung und Dokumentation von Schülerprojekten nach **VDI 2222*
 - **Farbschema „Farbenblind (Okabe-Ito)“**, Audit bei 1024 × 640, Kontrastmessung aller Farbschemata (`npm run kontrast` → [`docs/Kontrast.md`](docs/Kontrast.md), alles WCAG 2.2 AA)
 
 - **Präsentation** (Etappe 7, BP 2.3 (11)): Datei › „Präsentation …“ oder `F5`; Folien aus dem Projekt (Titel, Auftrag, Team, Anforderungen, Ideen, Bewertung, Lösung, Umsetzung, Fotos, Tests, Produktbewertung, Verbesserungen, Reflexion), an- und abschaltbar, mit Notizen; Vollbild hell für den Beamer, Handzettel mit Notizen drucken
-- **Passwortschutz** (Etappe 7): Datei › „Mit Passwort schützen …“ verschlüsselt den ganzen Projektordner (AES-GCM je Datei); die Lehrkraft öffnet jedes geschützte Projekt mit ihrem Schlüssel (`projektwerk-lehrkraft.json` im Tauschordner, angelegt unter Einstellungen für die Lehrkraft › „Geschützte Projekte …“) und setzt vergessene Passwörter neu; Teamabgleich und Klassenübersicht funktionieren weiter
+- **Passwortschutz** (Etappe 7): Datei › „Mit Passwort schützen …“ verschlüsselt den ganzen Projektordner (AES-GCM je Datei); die Lehrkraft öffnet jedes geschützte Projekt mit ihrem Schlüssel (`projektwerk-lehrkraft.json` im Tauschordner, angelegt unter Einstellungen für die Lehrkraft › „Geschützte Projekte …“) und setzt vergessene Passwörter neu; mehrere Lehrkräfte und ein Notfall-Schlüssel als Liste `lehrkraftSchluessel` in der Einstellungsdatei; Teamabgleich und Klassenübersicht funktionieren weiter
 
 ### Einstellungsdatei der Schul-IT
 

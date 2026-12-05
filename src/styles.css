@@ -979,6 +979,7 @@ body.wenig-bewegung .rg-ring { transition: none; }
 dialog .fehlertext[hidden] { display: none; }
 .lk-pin { display: flex; gap: 8px; flex-wrap: wrap; }
 .sw-liste .mono, .sw-kopf .mono { white-space: nowrap; }
+.si-text { width: 100%; font-size: var(--fs-1); resize: vertical; white-space: pre; overflow-x: auto; }
 
 /* ───────── Präsentation (BP 2.3 (11)): Folien immer hell, groß, für den Beamer ───────── */
 .pf {

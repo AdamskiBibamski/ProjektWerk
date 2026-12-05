@@ -11,6 +11,10 @@ import { symbolHtml } from './symbole';
 const fehlerZeile = (f: string) => `<p class="fehlertext" id="swFehler" role="alert"${f ? '' : ' hidden'}>${esc(f)}</p>`;
 const feld = (id: string, text: string, auto = 'off') => `<label class="feld"><span>${text}</span><input id="${id}" type="password" autocomplete="${auto}" maxlength="200"></label>`;
 const wert = (d: HTMLElement, id: string) => d.querySelector<HTMLInputElement>('#' + id)?.value ?? '';
+/** Wer das Projekt immer öffnen kann: „Schlüssel ab12“ oder „Frau Berg (ab12), Notfall (cd34)“ */
+export type LehrAnzeige = readonly { name: string; fp: string }[];
+export const lehrText = (lehr: LehrAnzeige): string =>
+  lehr.map(l => l.name ? `${esc(l.name)} (<span class="mono">${esc(l.fp)}</span>)` : `Schlüssel <span class="mono">${esc(l.fp)}</span>`).join(', ');
 const zeigeFehler = (d: HTMLElement, f: string) => { const e = d.querySelector<HTMLElement>('#swFehler')!; e.textContent = f; e.hidden = !f; return !f; };
 
 /** Hinweis unter einem neuen Passwort, live */
@@ -35,7 +39,7 @@ export async function passwortFragen(name: string, fehler: string, lehrkraft: bo
 }
 
 /** Schutz einschalten: neues Passwort zweimal; zeigt, dass die Lehrkraft immer öffnen kann */
-export async function schutzEinschaltenDialog(fp: string, fehler = ''): Promise<string | null> {
+export async function schutzEinschaltenDialog(lehr: LehrAnzeige, fehler = ''): Promise<string | null> {
   let pw = '';
   const p = dialog({
     titel: 'Projekt mit Passwort schützen', abbruch: 'nein', breite: 500, fokus: '#swNeu1',
@@ -44,7 +48,7 @@ export async function schutzEinschaltenDialog(fp: string, fehler = ''): Promise<
       <p class="leer-text klein" id="swHinweis"></p>${fehlerZeile(fehler)}
       <ul class="sw-liste">
         <li>Sagt das Passwort allen im Team. Jede und jeder gibt es beim Öffnen einmal ein.</li>
-        <li>${symbolHtml('schloss', 13)} Eure <b>Lehrkraft kann das Projekt immer öffnen</b> (Schlüssel <span class="mono">${esc(fp)}</span>) und ein vergessenes Passwort zurücksetzen.</li>
+        <li>${symbolHtml('schloss', 13)} Eure <b>Lehrkraft kann das Projekt immer öffnen</b> (${lehrText(lehr)}) und ein vergessenes Passwort zurücksetzen.</li>
         <li>Das Passwort schützt vor Lesen und unbemerktem Ändern, nicht vor Löschen. Dafür sorgen die Rechte im Tauschordner.</li>
       </ul>`,
     knoepfe: [{ wert: 'nein', text: 'Abbrechen' }, { wert: 'ja', text: 'Schützen', art: 'primaer' }],
@@ -63,11 +67,11 @@ export async function schutzEinschaltenDialog(fp: string, fehler = ''): Promise<
  * Geschütztes Projekt: Passwort ändern oder Schutz ausschalten. `alteNoetig`: bisheriges Passwort abfragen (nicht,
  * wenn die Lehrkraft geöffnet hat). Ergebnis: Wahl mit Eingaben oder null.
  */
-export async function schutzAendernDialog(alteNoetig: boolean, fp: string, fehler = ''): Promise<{ art: 'aendern'; alt: string; neu: string } | { art: 'aus'; alt: string } | null> {
+export async function schutzAendernDialog(alteNoetig: boolean, lehr: LehrAnzeige, fehler = ''): Promise<{ art: 'aendern'; alt: string; neu: string } | { art: 'aus'; alt: string } | null> {
   let r: { art: 'aendern'; alt: string; neu: string } | { art: 'aus'; alt: string } | null = null;
   const p = dialog({
     titel: 'Passwortschutz', abbruch: 'nein', breite: 500, fokus: alteNoetig ? '#swAlt' : '#swNeu1', klasse: 'sw-aendern',
-    inhalt: `<p class="sw-kopf">${symbolHtml('schloss', 17)}<span>Dieses Projekt ist mit einem Passwort geschützt. Die Lehrkraft kann es immer öffnen (Schlüssel <span class="mono">${esc(fp)}</span>).</span></p>
+    inhalt: `<p class="sw-kopf">${symbolHtml('schloss', 17)}<span>Dieses Projekt ist mit einem Passwort geschützt. Die Lehrkraft kann es immer öffnen (${lehrText(lehr)}).</span></p>
       ${alteNoetig ? feld('swAlt', 'Bisheriges Passwort', 'current-password') : '<p class="hinweisbox"><span>Als Lehrkraft geöffnet: Du kannst ein neues Passwort setzen, ohne das alte zu kennen.</span></p>'}
       <div class="raster2">${feld('swNeu1', 'Neues Passwort', 'new-password')}${feld('swNeu2', 'Wiederholen', 'new-password')}</div>
       <p class="leer-text klein" id="swHinweis"></p>${fehlerZeile(fehler)}`,

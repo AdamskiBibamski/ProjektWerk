@@ -30,12 +30,13 @@ import { LEHRKRAFT, rueckmeldungId, teamStand, type TeamStand } from './core/kla
 import { anmeldename, beiDateiVonAussen, isTauri, schulDatei, startDatei } from './platform';
 import {
   bilderEnt, bilderVer, dateienEnt, dateienVer, EINSTIEG, lehrSchluesselAnlegen, lehrSchluesselLesen, lehrSchluesselOeffnen, mitLehrkraft, mitPasswort,
-  oeffentlichLesen, passwortNeu, schutzAnlegen, schutzKopfLesen, SchutzFehler, type LehrSchluesselDatei, type Schluessel, type SchutzKopf,
+  eintragFuerEinstellungen, lehrEintraege, lehrFps, lehrGleich, lehrkraefteNeu, oeffentlicheLesen, passwortNeu, schutzAnlegen, schutzKopfLesen, SchutzFehler,
+  type LehrOeffentlich, type LehrSchluesselDatei, type Schluessel, type SchutzKopf,
 } from './core/schutz';
 import { geschuetzt, type SchutzZustand } from './schutzlaufwerk';
 import { alleFolien, folieSchalten, notizSetzen, vortragsFolien } from './core/praesentation';
 import { handzettelDrucken, praesentationVorbereiten, praesentieren } from './ui/praesentation';
-import { keinLehrSchluessel, lehrPasswortFragen, lehrSchluesselNeuDialog, passwortFragen, schutzAendernDialog, schutzEinschaltenDialog } from './ui/schutz';
+import { keinLehrSchluessel, lehrPasswortFragen, lehrText, lehrSchluesselNeuDialog, passwortFragen, schutzAendernDialog, schutzEinschaltenDialog } from './ui/schutz';
 import { laufwerk, testModus, testOrdner, type Stand } from './laufwerk';
 import * as speicher from './speicher';
 import type { Ort } from './speicher';
@@ -1184,30 +1185,38 @@ async function lehrDateien(ort: Ort | null = z.ort): Promise<LehrSchluesselDatei
   for (const t of await speicher.lehrSchluesselTexte(lehrOrdner(ort))) await dazu(lehrSchluesselLesen(t.text));
   return r;
 }
-/** Öffentlicher Schlüssel der Lehrkraft zum Schützen: zuerst aus der Einstellungsdatei der Schul-IT, sonst die Schlüsseldatei */
-async function lehrOeffentlichFinden(ort: Ort | null = z.ort): Promise<{ jwk: JsonWebKey; fp: string } | null> {
-  try {
-    const jwk = oeffentlichLesen((JSON.parse((z.schulText ?? '').replace(/^﻿/, '') || 'null') as Record<string, unknown> | null)?.lehrkraftSchluessel);
-    if (jwk) return { jwk, fp: await schluesselFp(jwk) };
-  } catch { /* keine oder kaputte Einstellungsdatei */ }
+/** Liste `lehrkraftSchluessel` aus der Einstellungsdatei der Schul-IT (leer, wenn keine) */
+async function lehrAusEinstellungen(): Promise<LehrOeffentlich[]> {
+  try { return await oeffentlicheLesen((JSON.parse((z.schulText ?? '').replace(/^\ufeff/, '') || 'null') as Record<string, unknown> | null)?.lehrkraftSchluessel); }
+  catch { return []; /* keine oder kaputte Einstellungsdatei */ }
+}
+/**
+ * Für wen Projekte geschützt werden: die Liste aus der Einstellungsdatei der Schul-IT (alle Lehrkräfte, Notfall-Schlüssel),
+ * sonst die Schlüsseldatei im Tauschordner. Nur die Liste der Schul-IT wird in bestehende Projekte übernommen.
+ */
+async function lehrListe(ort: Ort | null = z.ort): Promise<{ liste: LehrOeffentlich[]; quelle: 'einstellungen' | 'datei' } | null> {
+  const e = await lehrAusEinstellungen();
+  if (e.length) return { liste: e, quelle: 'einstellungen' };
   const d = (await lehrDateien(ort))[0];
-  return d ? { jwk: d.oeffentlich, fp: d.fp } : null;
+  return d ? { liste: [{ jwk: d.oeffentlich, fp: d.fp, name: '' }], quelle: 'datei' } : null;
 }
 
-/** Privaten Schlüssel der Lehrkraft öffnen: PIN, dann Schlüssel-Passwort. `fp`: dieser Schlüssel wird gebraucht */
-async function lehrPrivatHolen(fp?: string): Promise<{ privat: CryptoKey; fp: string } | null> {
-  if (lehrPrivat && (!fp || lehrPrivat.fp === fp)) return lehrPrivat;
+/** Privaten Schlüssel der Lehrkraft öffnen: PIN, dann Schlüssel-Passwort. `fps`: einer dieser Schlüssel wird gebraucht */
+async function lehrPrivatHolen(fps?: readonly string[]): Promise<{ privat: CryptoKey; fp: string } | null> {
+  const passt = (fp: string) => !fps || fps.includes(fp);
+  if (lehrPrivat && passt(lehrPrivat.fp)) return lehrPrivat;
   if (!(await lehrkraftAusweisen('Geschützte Projekte öffnet die Lehrkraft mit PIN und Schlüssel-Passwort.'))) return null;
-  let d = (await lehrDateien()).find(x => !fp || x.fp === fp);
+  const fp = fps?.join(', ');
+  let d = (await lehrDateien()).find(x => passt(x.fp));
   if (!d) {
     const w = await dialog({
       titel: 'Schlüssel der Lehrkraft nicht gefunden', abbruch: 'nein', breite: 480,
-      inhalt: `<p>${fp ? `Dieses Projekt ist mit dem Schlüssel <span class="mono">${esc(fp)}</span> geschützt.` : ''} Die passende Datei <span class="mono">projektwerk-lehrkraft.json</span> liegt weder im Tauschordner noch neben dem Projekt.</p><p>Wähle die Datei, zum Beispiel deine Sicherung vom USB-Stick.</p>`,
+      inhalt: `<p>${fp ? `Dieses Projekt ist mit ${fps!.length > 1 ? 'den Schlüsseln' : 'dem Schlüssel'} <span class="mono">${esc(fp)}</span> geschützt.` : ''} Die passende Datei <span class="mono">projektwerk-lehrkraft.json</span> liegt weder im Tauschordner noch neben dem Projekt.</p><p>Wähle die Datei, zum Beispiel deine Sicherung vom USB-Stick.</p>`,
       knoepfe: [{ wert: 'nein', text: 'Abbrechen' }, { wert: 'ja', text: 'Datei wählen …', art: 'primaer' }],
     });
     if (w !== 'ja') return null;
     const t = await speicher.lehrSchluesselWaehlen(); const g = lehrSchluesselLesen(t);
-    if (!g || (fp && g.fp !== fp)) { meldung(!g ? 'Das ist keine Schlüsseldatei von ProjektWerk.' : `Das ist ein anderer Schlüssel (${g.fp}).`); return null; }
+    if (!g || !passt(g.fp)) { meldung(!g ? 'Das ist keine Schlüsseldatei von ProjektWerk.' : `Das ist ein anderer Schlüssel (${g.fp}).`); return null; }
     d = g;
   }
   let fehler = '';
@@ -1225,7 +1234,7 @@ async function kopfOeffnen(kopf: SchutzKopf, name: string): Promise<{ s: Schlues
     const w = await passwortFragen(name, fehler, true); if (!w) return null;
     try {
       if (w.art === 'lehrkraft') {
-        const p = await lehrPrivatHolen(kopf.lehrkraft.fp); if (!p) { fehler = ''; continue; }
+        const p = await lehrPrivatHolen(lehrFps(kopf)); if (!p) { fehler = ''; continue; }
         return { s: await mitLehrkraft(kopf, p.privat, p.fp), lk: true };
       }
       return { s: await mitPasswort(kopf, w.passwort), lk: false };
@@ -1241,6 +1250,27 @@ async function entsperren(dateien: Dateien, bilder: Record<string, Uint8Array>, 
   const s = o?.s ?? null;
   const t = await dateienEnt(dateien, s); const b = await bilderEnt(bilder, s);
   return { dateien: t.dateien, bilder: b.bilder, schutz: s, alsLehrkraft: !!o?.lk, klar: s ? t.klar : [], kaputt: [...t.kaputt, ...b.kaputt] };
+}
+
+/**
+ * Die Schul-IT hat die Liste `lehrkraftSchluessel` geändert (neue Lehrkraft, Notfall-Schlüssel): den Projektschlüssel
+ * für genau diese Liste neu einpacken. Nur `projekt.pw` ändert sich; Passwort und Dateien bleiben, wie sie sind.
+ */
+async function lehrAbgleichen(): Promise<void> {
+  const s = z.schutz, ort = z.ort; if (!s || !ort || z.schutzWartet) return;
+  const l = await lehrAusEinstellungen(); if (!l.length || lehrGleich(s.kopf, l)) return;
+  try {
+    const neu = await lehrkraefteNeu(s, l);
+    if (z.schutz !== s || z.ort !== ort) return;
+    if (ort.art === 'ordner') {
+      await exklusiv(async () => {
+        if (z.schutz !== s) return;
+        z.schutz = neu;
+        try { await projektLw().schreiben(ort.pfad, { [EINSTIEG]: z.platte[EINSTIEG] ?? '' }, [], {}); } catch (e) { z.schutz = s; throw e; }
+      });
+    } else { z.schutz = neu; z.geaendert = true; statusZeichnen(); }
+    meldung(`Die Liste der Lehrkraft-Schlüssel hat sich geändert. Das Projekt ist jetzt für ${l.length === 1 ? 'einen Schlüssel' : `${l.length} Schlüssel`} geschützt.`);
+  } catch { /* nächstes Öffnen versucht es wieder */ }
 }
 
 /** Für Paket, Download und Abgabe: verschlüsseln, wenn das Projekt geschützt ist */
@@ -1267,7 +1297,7 @@ async function schutzNeuErfragen(): Promise<void> {
     const o = await kopfOeffnen(kopf, z.projekt.name || speicher.ortName(z.ort)); if (!o) return;
     z.schutz = o.s; z.schutzLehrkraft = o.lk; z.schutzWartet = false; schutzZustand.klar.clear();
     meldung('Entsperrt. Der Abgleich im Team geht weiter.');
-    void pollen();
+    void pollen(); void lehrAbgleichen();
   } catch (e) { meldung(`Das Projekt ließ sich nicht entsperren (${e instanceof Error ? e.message : String(e)}).`); }
   finally { schutzFragt = false; kopfZeichnen(); statusZeichnen(); }
 }
@@ -1300,22 +1330,22 @@ async function schutzMenue(): Promise<void> {
   if (z.schutzWartet) return schutzNeuErfragen();
   try {
     if (!z.schutz) {
-      const lk = await lehrOeffentlichFinden(); if (!lk) { await keinLehrSchluessel(); return; }
+      const lk = await lehrListe(); if (!lk) { await keinLehrSchluessel(); return; }
       let fehler = '';
       for (;;) {
-        const pw = await schutzEinschaltenDialog(lk.fp, fehler); if (pw === null) return;
-        try { const s = await schutzAnlegen(pw, lk.jwk, z.person, jetzt()); await schutzUmstellen(s, 'Das Projekt ist jetzt mit einem Passwort geschützt. Sagt es allen im Team.'); return; }
+        const pw = await schutzEinschaltenDialog(lk.liste, fehler); if (pw === null) return;
+        try { const s = await schutzAnlegen(pw, lk.liste, z.person, jetzt()); await schutzUmstellen(s, 'Das Projekt ist jetzt mit einem Passwort geschützt. Sagt es allen im Team.'); return; }
         catch (e) { if (e instanceof SchutzFehler) fehler = e.message; else return; }
       }
     }
-    const lk = await lehrOeffentlichFinden();
+    const lk = await lehrListe();
     let fehler = '';
     for (;;) {
-      const w = await schutzAendernDialog(!z.schutzLehrkraft, z.schutz.kopf.lehrkraft.fp, fehler); if (!w) return;
+      const w = await schutzAendernDialog(!z.schutzLehrkraft, lehrEintraege(z.schutz.kopf).map(l => ({ name: l.name ?? '', fp: l.fp })), fehler); if (!w) return;
       try {
         if (!z.schutzLehrkraft) await mitPasswort(z.schutz.kopf, w.alt);
         if (w.art === 'aus') { await schutzUmstellen(null, 'Der Passwortschutz ist aus. Die Dateien liegen wieder unverschlüsselt im Projektordner.'); return; }
-        const s = await passwortNeu(z.schutz, w.neu, lk?.jwk ?? null, z.person, jetzt());
+        const s = await passwortNeu(z.schutz, w.neu, lk?.quelle === 'einstellungen' ? lk.liste : null, z.person, jetzt());
         if (z.ort?.art === 'ordner') {
           const ordner = z.ort.pfad;
           await exklusiv(async () => { const vorher = z.schutz; z.schutz = s; try { await projektLw().schreiben(ordner, { [EINSTIEG]: z.platte[EINSTIEG] ?? '' }, [], {}); } catch (e) { z.schutz = vorher; throw e; } });
@@ -1331,18 +1361,19 @@ async function schutzMenue(): Promise<void> {
 /** Einstellungen für die Lehrkraft › Geschützte Projekte: Schlüssel anlegen, laden, sichern */
 async function lehrSchluesselVerwalten(): Promise<void> {
   const d = (await lehrDateien(null))[0] ?? null;
-  const oeff = await lehrOeffentlichFinden(null);
+  const liste = await lehrAusEinstellungen();
   const w = await dialog({
     titel: 'Geschützte Projekte', abbruch: 'nein', breite: 520,
     inhalt: `<p>Teams können ihr Projekt mit einem Passwort schützen. Du öffnest jedes geschützte Projekt mit deinem Schlüssel und deinem Schlüssel-Passwort, auch wenn das Team sein Passwort vergessen hat.</p>
       ${d ? `<p class="sw-kopf">${symbolHtml('schloss', 17)}<span>Dein Schlüssel: <b class="mono">${esc(d.fp)}</b><br><small class="leer-text">angelegt ${esc(d.angelegt.slice(0, 10))}${lehrPrivat?.fp === d.fp ? ' · gerade offen' : ''}</small></span></p>`
         : '<p class="hinweisbox"><span>Noch kein Schlüssel. Ohne ihn können Teams ihr Projekt nicht schützen.</span></p>'}
-      ${oeff && d && oeff.fp !== d.fp ? `<p class="hinweisbox"><span>Achtung: Die Einstellungsdatei der Schul-IT nennt einen anderen Schlüssel (<span class="mono">${esc(oeff.fp)}</span>). Neue Projekte werden für diesen geschützt.</span></p>` : ''}
+      ${liste.length ? `<p class="leer-text klein">Die Einstellungsdatei der Schul-IT nennt ${liste.length === 1 ? 'diesen Schlüssel' : `${liste.length} Schlüssel`}: ${lehrText(liste)}. Alle Projekte werden für ${liste.length === 1 ? 'ihn' : 'alle davon'} geschützt.</p>` : ''}
+      ${liste.length && d && !liste.some(l => l.fp === d.fp) ? `<p class="hinweisbox"><span>Achtung: Dein Schlüssel <span class="mono">${esc(d.fp)}</span> steht nicht in der Liste der Schul-IT. Neue Projekte kannst du damit nicht öffnen. Schick der Schul-IT deinen Eintrag (<b>Für die Schul-IT …</b>).</span></p>` : ''}
       <p class="leer-text klein">Die Datei liegt als <span class="mono">projektwerk-lehrkraft.json</span> im Tauschordner der Klasse${lehr().tauschordner ? ` (<span class="mono">${esc(lehr().tauschordner)}</span>)` : ''}. Teams brauchen Lesezugriff, aber keine Schreibrechte darauf. Lege eine Sicherung zum Beispiel auf einen USB-Stick.</p>`,
     knoepfe: [
       { wert: 'neu', text: d ? 'Neuen Schlüssel anlegen …' : 'Schlüssel anlegen …', art: d ? undefined : 'primaer' as const },
       { wert: 'laden', text: 'Datei laden …' },
-      ...(d ? [{ wert: 'sichern', text: 'Sicherung speichern …' }] : []),
+      ...(d ? [{ wert: 'sichern', text: 'Sicherung speichern …' }, { wert: 'schulit', text: 'Für die Schul-IT …' }] : []),
       { wert: 'nein', text: 'Schließen', art: d ? 'primaer' as const : undefined },
     ],
   });
@@ -1363,8 +1394,41 @@ async function lehrSchluesselVerwalten(): Promise<void> {
     } else if (w === 'sichern' && d) {
       const z1 = await speicher.dateiSpeichernUnter(LEHR_DATEI, new TextEncoder().encode(JSON.stringify(d, null, 2)), { name: 'Schlüssel der Lehrkraft', endung: 'json' });
       if (z1) meldung(`Sicherung gespeichert: ${z1}`);
-    }
+    } else if (w === 'schulit' && d) await fuerSchulIt({ jwk: d.oeffentlich, fp: d.fp, name: '' }, liste);
   } catch (e) { meldung(`Das hat nicht geklappt (${e instanceof Error ? e.message : String(e)}).`); }
+}
+
+/**
+ * Eintrag `lehrkraftSchluessel` für die Einstellungsdatei zum Kopieren: die bisherige Liste der Schul-IT und der eigene
+ * Schlüssel mit Namen. Nur öffentliche Teile; die Schul-IT setzt ihn in `projektwerk-einstellungen.json` ein.
+ */
+async function fuerSchulIt(eigen: LehrOeffentlich, liste: readonly LehrOeffentlich[]): Promise<void> {
+  const alt = liste.find(l => l.fp === eigen.fp);
+  const text = (name: string) => {
+    const neu = { ...eigen, name: name.trim().slice(0, 80) };
+    const alle = alt ? liste.map(l => l.fp === eigen.fp ? neu : l) : [...liste, neu];
+    return `"lehrkraftSchluessel": [\n${alle.map(l => '  ' + JSON.stringify(eintragFuerEinstellungen(l))).join(',\n')}\n]`;
+  };
+  const start = alt?.name ?? '';
+  const p = dialog({
+    titel: 'Eintrag für die Schul-IT', abbruch: 'zu', breite: 600, fokus: '#siName',
+    inhalt: `<p>Die Schul-IT trägt diese Zeilen in die Einstellungsdatei <span class="mono">projektwerk-einstellungen.json</span> ein. Dann werden alle geschützten Projekte auch für deinen Schlüssel verschlüsselt, auch bestehende beim nächsten Öffnen.</p>
+      <label class="feld"><span>Dein Name in der Liste</span><input id="siName" maxlength="80" value="${esc(start)}" placeholder="zum Beispiel Frau Berg"></label>
+      <label class="feld"><span>Eintrag${liste.length ? ` (mit den ${liste.length} Schlüssel${liste.length === 1 ? '' : 'n'}, die schon drinstehen)` : ''}</span><textarea id="siText" rows="${Math.min(8, liste.length + (alt ? 2 : 3))}" readonly class="mono si-text" spellcheck="false"></textarea></label>
+      <p class="leer-text klein">Nur der öffentliche Teil deines Schlüssels steht darin. Er öffnet nichts, er ist kein Geheimnis. Für einen Notfall-Schlüssel legt die Schul-IT einen eigenen Schlüssel an, verwahrt ihn versiegelt und nimmt ihn ebenfalls in die Liste.</p>`,
+    knoepfe: [{ wert: 'zu', text: 'Schließen' }, { wert: 'kopieren', text: 'Kopieren', art: 'primaer' }],
+    pruefen: (w, dl) => {
+      if (w !== 'kopieren') return true;
+      const t = dl.querySelector<HTMLTextAreaElement>('#siText')!;
+      const fertig = () => meldung('Eintrag kopiert. Schick ihn der Schul-IT.');
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(t.value).then(fertig, () => { t.select(); meldung('Kopieren klappte nicht. Der Text ist markiert: Strg+C.'); });
+      else { t.select(); document.execCommand('copy'); fertig(); }
+      return false;
+    },
+  });
+  const n = document.querySelector<HTMLInputElement>('#siName'), t = document.querySelector<HTMLTextAreaElement>('#siText');
+  if (n && t) { t.value = text(n.value); n.addEventListener('input', () => { t.value = text(n.value); }); }
+  await p;
 }
 
 /** Projektordner eines Teams für die Lehrkraft lesen: entschlüsselt, wenn geschützt */
@@ -1375,8 +1439,8 @@ async function teamTexte(ordner: string): Promise<{ dateien: Dateien; s: Schlues
   if (!kopf) { teamSchluessel.delete(ordner); return { dateien: roh, s: null }; }
   let s = teamSchluessel.get(ordner);
   if (!s || s.kopf.kid !== kopf.kid) {
-    const p = await lehrPrivatHolen(kopf.lehrkraft.fp);
-    if (!p) throw new Error(`Mit Passwort geschützt (Schlüssel ${kopf.lehrkraft.fp}). Öffne deinen Schlüssel, um es zu sehen.`);
+    const p = await lehrPrivatHolen(lehrFps(kopf));
+    if (!p) throw new Error(`Mit Passwort geschützt (${lehrEintraege(kopf).map(l => l.name ? `${l.name} ${l.fp}` : `Schlüssel ${l.fp}`).join(', ')}). Öffne deinen Schlüssel, um es zu sehen.`);
     s = await mitLehrkraft(kopf, p.privat, p.fp); teamSchluessel.set(ordner, s);
   } else s = { kopf, k: s.k };
   return { dateien: (await dateienEnt(roh, s)).dateien, s };
@@ -1469,6 +1533,7 @@ function geladen(dateien: Dateien, ort: Ort, bilder: Record<string, Uint8Array>,
     knoepfe: [{ wert: 'ok', text: 'Verstanden', art: 'primaer' }],
   });
   else meldung(`„${projekt.name}“ geöffnet${s ? lk ? ', als Lehrkraft' : ', geschützt' : ''}.`);
+  if (s) void lehrAbgleichen();
 }
 
 async function oeffnenFehler(e: unknown) {

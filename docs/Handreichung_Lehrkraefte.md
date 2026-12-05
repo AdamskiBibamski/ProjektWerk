@@ -116,6 +116,8 @@ Teams können ihr Projekt mit einem Passwort schützen (**Datei → Mit Passwort
 
 Ohne diesen Schlüssel können Teams ihr Projekt nicht schützen. Für mehrere Klassen reicht ein Schlüssel: Legen Sie dieselbe Datei in jeden Tauschordner (**Datei laden …**) oder lassen Sie die Schul-IT den öffentlichen Schlüssel in die Einstellungsdatei schreiben.
 
+**Mehrere Lehrkräfte, Notfall-Schlüssel:** Unterrichten mehrere Kolleginnen und Kollegen NIT, legt jede und jeder einen eigenen Schlüssel an und schickt der Schul-IT den Eintrag: **Geschützte Projekte … → Für die Schul-IT …**, Namen eintragen, **Kopieren**. Die Schul-IT führt alle Schlüssel als Liste in der Einstellungsdatei, auf Wunsch mit einem versiegelt verwahrten Notfall-Schlüssel. Jedes geschützte Projekt öffnet dann jede Lehrkraft aus der Liste mit ihrem eigenen Schlüssel-Passwort. Bestehende Projekte übernehmen eine neue Liste, sobald ein Team sie öffnet. Fehlt Ihr Schlüssel in der Liste, warnt der Dialog **Geschützte Projekte …**.
+
 **Im Unterricht:**
 
 - Am PC eines Teams: Projekt öffnen → **Als Lehrkraft öffnen …** → PIN → Schlüssel-Passwort. Danach können Sie ein neues Passwort setzen, ohne das alte zu kennen.

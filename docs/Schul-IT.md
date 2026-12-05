@@ -62,7 +62,7 @@ Alle Schlüssel sind freiwillig. Unbekannte Schlüssel und ungültige Werte werd
 | `pruefungenAus` | Liste | abgeschaltete Prüfgruppen des Projektchecks: `steckbrief`, `machbar`, `team`, `teamvertrag`, `termine`, `anforderungen`, `loesung`, `backlog`, `sprints`, `arbeitspakete`, `wip`, `tests`, `doku`, `reflexion`, `freigabe` |
 | `fotosMaxKantenlaenge` | 640–4000 | längste Kante von Fotos in Pixeln (Standard 1600). Kleiner schont das Tauschlaufwerk. |
 | `notfallSicherung` | `true` / `false` | ungespeicherte Arbeit zusätzlich am PC sichern (Standard `true`) |
-| `lehrkraftSchluessel` | öffentlicher Schlüssel | Schlüssel der Lehrkraft für geschützte Projekte: der Block `oeffentlich` aus `projektwerk-lehrkraft.json` (oder die ganze Datei). Hat Vorrang vor der Datei im Tauschordner. |
+| `lehrkraftSchluessel` | Liste öffentlicher Schlüssel | Schlüssel für geschützte Projekte: alle Lehrkräfte, die geschützte Projekte öffnen sollen, und auf Wunsch ein Notfall-Schlüssel (höchstens 20). Jedes geschützte Projekt wird für alle in der Liste verschlüsselt. Hat Vorrang vor der Datei im Tauschordner. Ein einzelner Schlüssel ohne Liste geht auch. |
 
 Den `pinHash` erzeugt zum Beispiel PowerShell:
 
@@ -70,11 +70,19 @@ Den `pinHash` erzeugt zum Beispiel PowerShell:
 pwsh -c "[BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes('projektwerk:4711'))).Replace('-','').ToLower()"
 ```
 
-Den `lehrkraftSchluessel` übernehmen Sie aus der Schlüsseldatei der Lehrkraft (nur der öffentliche Teil, er ist nicht geheim):
+Den Eintrag für `lehrkraftSchluessel` schickt Ihnen die Lehrkraft: **Einstellungen für die Lehrkraft → Geschützte Projekte … → Für die Schul-IT … → Kopieren**. Er enthält nur öffentliche Schlüssel; die sind nicht geheim. Bei einer zweiten Lehrkraft kopiert diese den Eintrag mit der bisherigen Liste und ihrem Schlüssel dazu, Sie ersetzen den alten.
 
 ```json
-"lehrkraftSchluessel": { "kty": "EC", "crv": "P-256", "x": "…", "y": "…" }
+"lehrkraftSchluessel": [
+  { "name": "Frau Berg", "kty": "EC", "crv": "P-256", "x": "…", "y": "…" },
+  { "name": "Herr Kunz", "kty": "EC", "crv": "P-256", "x": "…", "y": "…" },
+  { "name": "Notfall",   "kty": "EC", "crv": "P-256", "x": "…", "y": "…" }
+]
 ```
+
+- **Bestehende Projekte** übernehmen eine geänderte Liste beim nächsten Öffnen: ProjektWerk packt den Projektschlüssel für alle Einträge neu ein. Nur `projekt.pw` ändert sich, das Passwort des Teams bleibt.
+- **Notfall-Schlüssel**, falls eine Lehrkraft geht oder ihr Schlüssel-Passwort vergisst: Unter einem eigenen Konto ProjektWerk starten, PIN setzen, unter **Geschützte Projekte …** einen Schlüssel anlegen, **Sicherung speichern …** und **Für die Schul-IT …** kopieren. Datei und Schlüssel-Passwort getrennt und versiegelt aufbewahren (zum Beispiel Datei auf USB-Stick im Tresor, Passwort im Umschlag bei der Schulleitung). Die Schlüsseldatei des Notfalls gehört nicht in den Tauschordner. Öffnen: Projekt öffnen → **Als Lehrkraft öffnen …** → PIN; ProjektWerk fragt nach der Schlüsseldatei, wenn es keine passende findet: Notfall-Datei wählen, dann ihr Schlüssel-Passwort. Liegt im Tauschordner noch die Datei der bisherigen Lehrkraft, nimmt ProjektWerk zuerst diese; dann die Datei vorher dort entfernen.
+- **Lehrkraft entfernen:** den Eintrag löschen. Neu geschützte Projekte sind dann nicht mehr für sie lesbar; bestehende erst, wenn das Team sie wieder geöffnet hat. Wer den Projektschlüssel einmal hatte, behält ihn, bis das Team den Schutz aus- und wieder einschaltet.
 
 Die Datei darf mit oder ohne BOM in UTF-8 gespeichert sein. Pfade in JSON brauchen doppelte Backslashes.
 
@@ -102,7 +110,7 @@ Die Datei darf mit oder ohne BOM in UTF-8 gespeichert sein. Pfade in JSON brauch
 - **Benötigte Rechte für die Schülerinnen und Schüler:** im Ordner der Klasse Ordner anlegen; im eigenen Projektordner lesen, schreiben, umbenennen und löschen (gelöscht werden nur Einträge in den Unterordnern, die ProjektWerk verwaltet). Lesend auf `vorlagen\`.
 - **Lehrkraft:** lesend auf alle Projektordner der Klasse; schreibend nur für Freigaben und Rückmeldungen. Die Klassenübersicht löscht nie etwas.
 - Für die **Abgabe** wählen die Teams einen Ordner der Lehrkraft. Dorthin werden ein Paket (`.pwz`), eine `abgabe.json` und das PDF geschrieben.
-- **Schlüssel der Lehrkraft** `projektwerk-lehrkraft.json`: ProjektWerk sucht ihn im Tauschordner, im Ordner über dem Projekt und eine Ebene darüber. Teams brauchen nur **Lesezugriff**. Wer dort schreiben darf, könnte eine falsche Datei ablegen; dann wären neu geschützte Projekte nicht mehr für die Lehrkraft lesbar. Daher: Schreibrecht auf diese Datei nur für Lehrkräfte, oder den öffentlichen Schlüssel in die Einstellungsdatei (`lehrkraftSchluessel`).
+- **Schlüssel der Lehrkraft** `projektwerk-lehrkraft.json`: ProjektWerk sucht ihn im Tauschordner, im Ordner über dem Projekt und eine Ebene darüber. Teams brauchen nur **Lesezugriff**. Wer dort schreiben darf, könnte eine falsche Datei ablegen; dann wären neu geschützte Projekte nicht mehr für die Lehrkraft lesbar. Daher: Schreibrecht auf diese Datei nur für Lehrkräfte, oder die Liste `lehrkraftSchluessel` in die Einstellungsdatei (empfohlen bei mehreren Lehrkräften).
 - **Geschützte Projekte:** Dateien beginnen mit `{"format":"projektwerk-geschuetzt"…` (Texte) oder `PWG1` (Fotos, Werkdateien). Verfahren: AES-GCM 256 je Datei; der Projektschlüssel ist für das Team-Passwort (PBKDF2-SHA-256, 600 000 Runden) und für die Lehrkraft (ECDH P-256) eingepackt. Alles läuft über WebCrypto, ohne Netz.
 - Ein Ordner reicht bei Bedarf eine Ebene tiefer (zum Beispiel `8a\Gruppe1\Team_Blau`); die Klassenübersicht findet auch diese Projekte.
 

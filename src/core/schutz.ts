@@ -39,12 +39,18 @@ export class SchutzFehler extends Error {
 }
 
 interface Eingepackt { iv: string; daten: string }
+type FuerLehrkraft = Eingepackt & { fp: string; einmal: JsonWebKey; name?: string };
+/** Öffentlicher Schlüssel einer Lehrkraft, mit Namen für Menschen (zum Beispiel „Frau Berger“ oder „Notfall Schulleitung“) */
+export interface LehrOeffentlich { jwk: JsonWebKey; fp: string; name: string }
 export interface SchutzKopf {
   v: 1;
   /** Kennung des Projektschlüssels: gleich = derselbe Schlüssel (nur das Passwort hat sich geändert) */
   kid: string;
   passwort: Eingepackt & { salz: string; runden: number };
-  lehrkraft: Eingepackt & { fp: string; einmal: JsonWebKey };
+  /** eingepackt für den ersten Schlüssel der Lehrkräfte (so lesen auch Versionen bis 0.8 den Kopf) */
+  lehrkraft: FuerLehrkraft;
+  /** eingepackt für weitere Lehrkräfte (Liste `lehrkraftSchluessel` der Einstellungsdatei) */
+  weitere?: FuerLehrkraft[];
   gesetztVon: string;
   gesetztAm: string;
 }
@@ -73,23 +79,39 @@ export async function fingerabdruck(jwk: JsonWebKey): Promise<string> {
   return Array.from(h.slice(0, 8), b => b.toString(16).padStart(2, '0')).join('').toUpperCase().replace(/(.{4})(?!$)/g, '$1 ');
 }
 
-async function fuerLehrkraft(roh: Uint8Array, oeffentlich: JsonWebKey, kid: string): Promise<SchutzKopf['lehrkraft']> {
+async function fuerLehrkraft(roh: Uint8Array, oeffentlich: JsonWebKey, kid: string, name = ''): Promise<FuerLehrkraft> {
   const lk = await sub().importKey('jwk', oeffentlich, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
   const einmal = await sub().generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveKey']);
   const geteilt = await sub().deriveKey({ name: 'ECDH', public: lk }, einmal.privateKey, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
   const pub = await sub().exportKey('jwk', einmal.publicKey);
-  return { ...(await einpacken(geteilt, roh, `lehrkraft|${kid}`)), fp: await fingerabdruck(oeffentlich), einmal: { kty: pub.kty, crv: pub.crv, x: pub.x, y: pub.y } };
+  return { ...(await einpacken(geteilt, roh, `lehrkraft|${kid}`)), fp: await fingerabdruck(oeffentlich), einmal: { kty: pub.kty, crv: pub.crv, x: pub.x, y: pub.y }, ...(name ? { name: name.slice(0, 80) } : {}) };
+}
+
+/** K für alle Lehrkräfte einpacken (doppelte Fingerabdrücke fallen weg); mindestens eine */
+async function fuerLehrkraefte(roh: Uint8Array, lehr: readonly LehrOeffentlich[], kid: string): Promise<Pick<SchutzKopf, 'lehrkraft' | 'weitere'>> {
+  const eindeutig = lehr.filter((l, i) => lehr.findIndex(x => x.fp === l.fp) === i);
+  if (!eindeutig.length) throw new SchutzFehler('fehlt', 'Es gibt keinen Schlüssel der Lehrkraft.');
+  const alle = await Promise.all(eindeutig.map(l => fuerLehrkraft(roh, l.jwk, kid, l.name)));
+  return { lehrkraft: alle[0], ...(alle.length > 1 ? { weitere: alle.slice(1) } : {}) };
+}
+/** Für wen der Kopf eingepackt ist */
+export const lehrEintraege = (kopf: SchutzKopf): FuerLehrkraft[] => [kopf.lehrkraft, ...(kopf.weitere ?? [])];
+export const lehrFps = (kopf: SchutzKopf): string[] => lehrEintraege(kopf).map(l => l.fp);
+/** Ist der Kopf genau für diese Lehrkräfte eingepackt? */
+export function lehrGleich(kopf: SchutzKopf, lehr: readonly LehrOeffentlich[]): boolean {
+  const a = new Set(lehrFps(kopf)), b = new Set(lehr.map(l => l.fp));
+  return a.size === b.size && [...a].every(x => b.has(x));
 }
 async function fuerPasswort(roh: Uint8Array, passwort: string, kid: string, runden: number): Promise<SchutzKopf['passwort']> {
   const salz = zufall(16);
   return { ...(await einpacken(await ausPasswort(passwort, salz, runden), roh, `passwort|${kid}`)), salz: b64(salz), runden };
 }
 
-/** Neuen Schutz anlegen: Projektschlüssel K, eingepackt für das Passwort und für die Lehrkraft */
-export async function schutzAnlegen(passwort: string, lehrOeffentlich: JsonWebKey, wer: string, jetzt: string, runden = RUNDEN): Promise<Schluessel> {
+/** Neuen Schutz anlegen: Projektschlüssel K, eingepackt für das Passwort und für jede Lehrkraft der Liste */
+export async function schutzAnlegen(passwort: string, lehr: readonly LehrOeffentlich[], wer: string, jetzt: string, runden = RUNDEN): Promise<Schluessel> {
   if (passwort.length < PASSWORT_MIN) throw new SchutzFehler('passwort', `Das Passwort braucht mindestens ${PASSWORT_MIN} Zeichen.`);
   const roh = zufall(32); const kid = b64(zufall(9));
-  const kopf: SchutzKopf = { v: 1, kid, passwort: await fuerPasswort(roh, passwort, kid, runden), lehrkraft: await fuerLehrkraft(roh, lehrOeffentlich, kid), gesetztVon: wer, gesetztAm: jetzt };
+  const kopf: SchutzKopf = { v: 1, kid, passwort: await fuerPasswort(roh, passwort, kid, runden), ...(await fuerLehrkraefte(roh, lehr, kid)), gesetztVon: wer, gesetztAm: jetzt };
   return { kopf, k: await kAusRoh(roh) };
 }
 
@@ -101,26 +123,35 @@ export async function mitPasswort(kopf: SchutzKopf, passwort: string): Promise<S
   } catch { throw new SchutzFehler('passwort', 'Das Passwort stimmt nicht.'); }
 }
 
-/** Mit dem privaten Schlüssel der Lehrkraft öffnen */
+/** Mit dem privaten Schlüssel einer Lehrkraft öffnen, für die der Kopf eingepackt ist */
 export async function mitLehrkraft(kopf: SchutzKopf, privat: CryptoKey, fp: string): Promise<Schluessel> {
-  if (kopf.lehrkraft.fp !== fp) throw new SchutzFehler('lehrkraft', `Dieses Projekt ist für einen anderen Schlüssel der Lehrkraft geschützt (${kopf.lehrkraft.fp}).`);
+  const e = lehrEintraege(kopf).find(l => l.fp === fp);
+  if (!e) throw new SchutzFehler('lehrkraft', `Dieses Projekt ist für andere Schlüssel geschützt (${lehrEintraege(kopf).map(l => l.name ? `${l.name} ${l.fp}` : l.fp).join(', ')}).`);
   try {
-    const einmal = await sub().importKey('jwk', kopf.lehrkraft.einmal, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+    const einmal = await sub().importKey('jwk', e.einmal, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
     const geteilt = await sub().deriveKey({ name: 'ECDH', public: einmal }, privat, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
-    return { kopf, k: await kAusRoh(await auspacken(geteilt, kopf.lehrkraft, `lehrkraft|${kopf.kid}`)) };
+    return { kopf, k: await kAusRoh(await auspacken(geteilt, e, `lehrkraft|${kopf.kid}`)) };
   } catch { throw new SchutzFehler('lehrkraft', 'Der Schlüssel der Lehrkraft passt nicht zu diesem Projekt.'); }
 }
 
-/** Neues Passwort: K bleibt, nur der Kopf ändert sich; dabei auch für den aktuellen Schlüssel der Lehrkraft neu einpacken */
-export async function passwortNeu(s: Schluessel, passwort: string, lehrOeffentlich: JsonWebKey | null, wer: string, jetzt: string, runden = RUNDEN): Promise<Schluessel> {
+/** Neues Passwort: K bleibt, nur der Kopf ändert sich; dabei auch für die aktuellen Lehrkräfte neu einpacken (leer: wie bisher) */
+export async function passwortNeu(s: Schluessel, passwort: string, lehr: readonly LehrOeffentlich[] | null, wer: string, jetzt: string, runden = RUNDEN): Promise<Schluessel> {
   if (passwort.length < PASSWORT_MIN) throw new SchutzFehler('passwort', `Das Passwort braucht mindestens ${PASSWORT_MIN} Zeichen.`);
   const roh = new Uint8Array(await sub().exportKey('raw', s.k));
+  const { weitere: _alt, ...ohne } = s.kopf;
   const kopf: SchutzKopf = {
-    ...s.kopf, passwort: await fuerPasswort(roh, passwort, s.kopf.kid, runden),
-    ...(lehrOeffentlich ? { lehrkraft: await fuerLehrkraft(roh, lehrOeffentlich, s.kopf.kid) } : {}),
+    ...(lehr?.length ? ohne : s.kopf), passwort: await fuerPasswort(roh, passwort, s.kopf.kid, runden),
+    ...(lehr?.length ? await fuerLehrkraefte(roh, lehr, s.kopf.kid) : {}),
     gesetztVon: wer, gesetztAm: jetzt,
   };
   return { kopf, k: s.k };
+}
+
+/** Nur die Lehrkräfte neu einpacken (Liste der Schul-IT hat sich geändert); Passwort und K bleiben */
+export async function lehrkraefteNeu(s: Schluessel, lehr: readonly LehrOeffentlich[]): Promise<Schluessel> {
+  const roh = new Uint8Array(await sub().exportKey('raw', s.k));
+  const { weitere: _alt, ...ohne } = s.kopf;
+  return { kopf: { ...ohne, ...(await fuerLehrkraefte(roh, lehr, s.kopf.kid)) }, k: s.k };
 }
 
 /* ───────── Dateien ───────── */
@@ -133,7 +164,9 @@ function kopfPruefen(v: unknown): SchutzKopf | null {
   const k = obj(v); if (!k || k.v !== 1 || typeof k.kid !== 'string') return null;
   const p = obj(k.passwort), l = obj(k.lehrkraft);
   if (!p || !l || typeof p.salz !== 'string' || typeof p.runden !== 'number' || typeof p.iv !== 'string' || typeof p.daten !== 'string') return null;
-  if (typeof l.fp !== 'string' || !obj(l.einmal) || typeof l.iv !== 'string' || typeof l.daten !== 'string') return null;
+  const lehrOk = (x: Record<string, unknown> | null) => !!x && typeof x.fp === 'string' && !!obj(x.einmal) && typeof x.iv === 'string' && typeof x.daten === 'string';
+  if (!lehrOk(l)) return null;
+  if (k.weitere !== undefined && (!Array.isArray(k.weitere) || !k.weitere.every(x => lehrOk(obj(x))))) return null;
   return k as unknown as SchutzKopf;
 }
 
@@ -244,12 +277,28 @@ export function lehrSchluesselLesen(text: string | null | undefined): LehrSchlue
     return o as unknown as LehrSchluesselDatei;
   } catch { return null; }
 }
-/** öffentlicher Schlüssel aus der Einstellungsdatei (`lehrkraftSchluessel`): JWK oder ganze Schlüsseldatei */
+/** öffentlicher Schlüssel: JWK oder ganze Schlüsseldatei */
 export function oeffentlichLesen(v: unknown): JsonWebKey | null {
   const o = obj(v); if (!o) return null;
   const jwk = obj(o.oeffentlich) ?? o;
   return jwk.kty === 'EC' && jwk.crv === 'P-256' && typeof jwk.x === 'string' && typeof jwk.y === 'string' ? { kty: 'EC', crv: 'P-256', x: jwk.x, y: jwk.y } : null;
 }
+/**
+ * `lehrkraftSchluessel` der Einstellungsdatei: ein Schlüssel oder eine Liste; jeder Eintrag ein JWK (mit `name`) oder
+ * eine ganze Schlüsseldatei. Ungültige Einträge und doppelte fallen weg.
+ */
+export async function oeffentlicheLesen(v: unknown): Promise<LehrOeffentlich[]> {
+  const r: LehrOeffentlich[] = [];
+  for (const e of (Array.isArray(v) ? v : [v]).slice(0, 20)) {
+    const jwk = oeffentlichLesen(e); if (!jwk) continue;
+    const fp = await fingerabdruck(jwk);
+    const n = obj(e)?.name;
+    if (!r.some(x => x.fp === fp)) r.push({ jwk, fp, name: typeof n === 'string' ? n.trim().slice(0, 80) : '' });
+  }
+  return r;
+}
+/** Eintrag für die Einstellungsdatei (öffentlicher Teil mit Namen) */
+export const eintragFuerEinstellungen = (l: LehrOeffentlich): Record<string, string> => ({ name: l.name, kty: 'EC', crv: 'P-256', x: l.jwk.x ?? '', y: l.jwk.y ?? '' });
 
 export async function lehrSchluesselOeffnen(datei: LehrSchluesselDatei, passwort: string): Promise<CryptoKey> {
   try {
