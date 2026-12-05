@@ -114,7 +114,8 @@ ProjektWerk ist eine Tauri-2-App mit eng gefassten Rechten (`src-tauri/capabilit
 
 - nur Dateien, die zu einem Projektordner gehören (`projekt.pw` und die Unterordner oben), Pakete `.pwz`, Vorlagen `.pwvorlage`, PDF und CSV der Lehrkraft und der Ordner des Laufwerktests
 - der Tauschordner aus der Einstellungsdatei
-- Ordner, die eine Person im Dateidialog gewählt hat. Diese Freigaben bleiben nach einem Neustart erhalten (Tauri-Plugin `persisted-scope`).
+- Ordner, die eine Person im Dateidialog gewählt hat, bis zum Ende der Sitzung.
+- **Gemerkte Ordner:** Der Ordner der Klasse und der Tauschordner, wenn die Lehrkraft sie im Dialog wählt, bleiben nach einem Neustart freigegeben. Höchstens 10, der zuletzt gewählte zuerst. Nie gemerkt werden ganze Laufwerke und Freigaben (`T:\`, `\\server\tausch`), der Benutzerordner und Ordner darüber, Ordner direkt im Benutzerordner (Dokumente, Desktop) und Ordner von Windows und Programmen; dann kommt ein Hinweis, und der Ordner gilt nur bis zum Neustart. Gemerkt wird nur, was in der laufenden Sitzung im Dialog gewählt wurde (geprüft in Rust), nie ein Pfad aus der Oberfläche. Die Liste steht unter Einstellungen für die Lehrkraft › **Gemerkte Ordner …** und lässt sich dort leeren. Ab 0.8: Die Freigaben des früheren Plugins `persisted-scope` (`.persisted-scope`) werden beim ersten Start gelöscht.
 - Öffnen mit einem anderen Programm nur für Dateien der Werk-Familie in `anhaenge\`; bei geschützten Projekten eine entschlüsselte Kopie in `%TEMP%\ProjektWerk\`
 - `projektwerk-lehrkraft.json` lesen und schreiben
 - Vollbild für die Präsentation
@@ -124,7 +125,7 @@ ProjektWerk ist eine Tauri-2-App mit eng gefassten Rechten (`src-tauri/capabilit
 | Was | Wo |
 |---|---|
 | Einstellungen der Oberfläche (Farbschema, Größe), Einstellungen der Lehrkraft, Bewertungsraster, Notfall-Sicherung, zuletzt gewählter Ordner der Klasse | Speicher der WebView2 im Benutzerprofil: `%LOCALAPPDATA%\de.projektwerk.app\` |
-| Freigegebene Ordner aus dem Dialog | App-Datenordner: `%APPDATA%\de.projektwerk.app\` |
+| Gemerkte Ordner (höchstens 10) | App-Datenordner: `%APPDATA%\de.projektwerk.app\gemerkte-ordner.json` |
 | Projekte | nur im Projektordner, den die Teams wählen (Tauschordner) |
 | Entschlüsselte Kopien geöffneter Werkdateien (geschützte Projekte) | `%TEMP%\ProjektWerk\` (beim Abmelden leeren, wenn das Profil nicht ohnehin gelöscht wird) |
 | Schlüssel der Lehrkraft (Kopie, privater Teil verschlüsselt) | Speicher der WebView2 am PC der Lehrkraft |

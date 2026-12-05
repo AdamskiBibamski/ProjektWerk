@@ -1731,7 +1731,8 @@ async function lehrkraftEinstellungen(): Promise<void> {
   if (!(await lehrkraftAusweisen('Die Einstellungen für die Lehrkraft sind durch eine PIN geschützt.'))) return;
   const neu = await lehrkraftDialog(z.lehr, z.lehrPc, {
     pinAendern: () => void pinAendern(hash => { lehrPcMerken({ ...z.lehrPc, pinHash: hash }); meldung('Die neue PIN gilt ab jetzt.'); }),
-    ordnerWaehlen: () => speicher.ordnerWaehlen('Tauschordner der Klasse wählen'),
+    ordnerWaehlen: async () => { const o = await speicher.ordnerWaehlen('Tauschordner der Klasse wählen'); if (o) await ordnerMerkenMelden(o); return o; },
+    gemerkt: () => gemerkteOrdnerDialog(),
     schluessel: () => lehrSchluesselVerwalten(),
   });
   if (!neu) return;
@@ -1781,10 +1782,38 @@ async function teamSchreiben(ordner: string, was: string, fn: (p: Projekt) => vo
   }
 }
 
+/** Im Dialog gewählten Ordner für den nächsten Start merken; ist er zu weit gefasst, sagen, warum nicht */
+async function ordnerMerkenMelden(o: string): Promise<void> {
+  const grund = await speicher.ordnerMerken(o);
+  if (grund) meldung(`${nurName(o) || o}: wird nicht gemerkt. ${grund} Nach einem Neustart wählst du ihn neu.`);
+}
+
+/** Einstellungen für die Lehrkraft › Gemerkte Ordner: ansehen und vergessen */
+async function gemerkteOrdnerDialog(): Promise<void> {
+  for (;;) {
+    const liste = await speicher.gemerkteOrdner();
+    let weg = -1;
+    const offen = dialog({
+      titel: 'Gemerkte Ordner', abbruch: 'zu', breite: 560, klasse: 'go',
+      inhalt: `<p>Ordner, die du im Dialog gewählt hast (Ordner der Klasse, Tauschordner), darf ProjektWerk auch nach einem Neustart lesen und schreiben. Gemerkt werden höchstens 10, ganze Laufwerke, der Benutzerordner und Systemordner nie.</p>
+        ${liste.length ? `<ul class="go-liste">${liste.map((o, i) => `<li><span class="mono">${esc(o)}</span><button type="button" class="knopf klein still" data-go="${i}">Vergessen</button></li>`).join('')}</ul>`
+          : '<p class="leer-text">Keine Ordner gemerkt.</p>'}
+        <p class="leer-text klein">Vergessene Ordner bleiben bis zum Neustart freigegeben. Der Tauschordner aus der Einstellungsdatei der Schul-IT ist immer freigegeben und steht hier nicht.</p>`,
+      knoepfe: [...(liste.length ? [{ wert: 'alle', text: 'Alle vergessen', art: 'gefahr' as const }] : []), { wert: 'zu', text: 'Schließen', art: 'primaer' }],
+    });
+    const d = document.querySelector<HTMLDialogElement>('dialog.go')!;
+    d.addEventListener('click', e => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-go]'); if (b) { weg = Number(b.dataset.go); d.querySelector<HTMLButtonElement>('footer [data-wert="zu"]')!.click(); } });
+    const w = await offen;
+    if (w === 'alle') { await speicher.ordnerVergessen(); meldung('Alle gemerkten Ordner sind vergessen. Ab dem nächsten Start wählst du sie neu.'); continue; }
+    if (weg >= 0) { const o = liste[weg]; if (o) { await speicher.ordnerVergessen(o); meldung(`${nurName(o) || o} ist vergessen.`); } continue; }
+    return;
+  }
+}
+
 /** Ordner der Klasse im Dialog wählen und merken (der Dialog gibt ihn frei, auch nach einem Neustart) */
 async function klassenordnerWaehlen(start: string): Promise<string | null> {
   const o = await speicher.ordnerWaehlen('Ordner der Klasse wählen (darin die Projektordner der Teams)', start);
-  if (o) lsSchreiben(SPEICHER.klassenordner, o);
+  if (o) { lsSchreiben(SPEICHER.klassenordner, o); await ordnerMerkenMelden(o); }
   return o;
 }
 

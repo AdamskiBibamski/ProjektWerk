@@ -68,7 +68,7 @@ let pinNeu = '';
  * Dialog „Einstellungen für die Lehrkraft“. Ergebnis: neue Einstellungen für diesen PC oder null (abgebrochen).
  * Was die Datei der Schul-IT vorgibt, ist gesperrt und so beschriftet.
  */
-export async function lehrkraftDialog(w: Wirksam, pc: LehrEinstellungen, aktionen: { pinAendern(): void; ordnerWaehlen(): Promise<string | null>; schluessel(): Promise<void> }): Promise<LehrEinstellungen | null> {
+export async function lehrkraftDialog(w: Wirksam, pc: LehrEinstellungen, aktionen: { pinAendern(): void; ordnerWaehlen(): Promise<string | null>; schluessel(): Promise<void>; gemerkt(): Promise<void> }): Promise<LehrEinstellungen | null> {
   const e = w.e;
   const fest = (k: keyof LehrEinstellungen) => w.festgelegt || w.ausDatei.has(k);
   const aus = (k: keyof LehrEinstellungen) => fest(k) ? ' disabled' : '';
@@ -88,7 +88,7 @@ export async function lehrkraftDialog(w: Wirksam, pc: LehrEinstellungen, aktione
       <label class="feld"><span>Vorgehen bei neuen Projekten ${notiz('vorgehen')}</span>
         <select id="lkVorgehen"${aus('vorgehen')}>${VORGEHEN.map(v => `<option value="${v.id}"${v.id === e.vorgehen ? ' selected' : ''}>${esc(v.name)}</option>`).join('')}</select></label>
     </div>
-    <p class="lk-pin"><button type="button" class="knopf still" id="lkSchluessel">${symbolHtml('schloss', 13)}Geschützte Projekte …</button>${!w.festgelegt && !w.ausDatei.has('pinHash') ? '<button type="button" class="knopf still" id="lkPin">PIN ändern …</button>' : ''}</p>`;
+    <p class="lk-pin"><button type="button" class="knopf still" id="lkSchluessel">${symbolHtml('schloss', 13)}Geschützte Projekte …</button>${isTauri() ? `<button type="button" class="knopf still" id="lkGemerkt">${symbolHtml('ordner', 13)}Gemerkte Ordner …</button>` : ''}${!w.festgelegt && !w.ausDatei.has('pinHash') ? '<button type="button" class="knopf still" id="lkPin">PIN ändern …</button>' : ''}</p>`;
   let neu: LehrEinstellungen | null = null;
   const p = dialog({
     titel: 'Einstellungen für die Lehrkraft', abbruch: 'nein', breite: 620, klasse: 'lehrkraft',
@@ -110,6 +110,7 @@ export async function lehrkraftDialog(w: Wirksam, pc: LehrEinstellungen, aktione
   const d = document.querySelector<HTMLDialogElement>('dialog.lehrkraft')!;
   d.querySelector<HTMLButtonElement>('#lkPin')?.addEventListener('click', () => aktionen.pinAendern());
   d.querySelector<HTMLButtonElement>('#lkSchluessel')?.addEventListener('click', () => void aktionen.schluessel());
+  d.querySelector<HTMLButtonElement>('#lkGemerkt')?.addEventListener('click', () => void aktionen.gemerkt());
   d.querySelector<HTMLButtonElement>('#lkOrdnerWahl')?.addEventListener('click', () => void aktionen.ordnerWaehlen().then(o => { if (o) d.querySelector<HTMLInputElement>('#lkOrdner')!.value = o; }));
   const w1 = await p;
   return w1 === 'ja' ? neu : null;

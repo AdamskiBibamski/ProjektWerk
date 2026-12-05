@@ -61,7 +61,7 @@ Den `pinHash` erzeugt zum Beispiel PowerShell:
 pwsh -c "[BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes('projektwerk:4711'))).Replace('-','').ToLower()"
 ```
 
-Den Tauschordner aus der Datei darf ProjektWerk ohne Rückfrage lesen und schreiben. Andere Ordner wählt die Lehrkraft einmal im Dialog; sie bleiben nach einem Neustart freigegeben (Tauri-Plugin `persisted-scope`, gespeichert im App-Datenordner), und die Klassenübersicht öffnet den zuletzt gewählten Ordner der Klasse wieder.
+Den Tauschordner aus der Datei darf ProjektWerk ohne Rückfrage lesen und schreiben. Andere Ordner wählt die Lehrkraft einmal im Dialog; sie bleiben nach einem Neustart freigegeben (höchstens 10, nie ganze Laufwerke, Benutzer- oder Systemordner; Liste unter Einstellungen für die Lehrkraft › „Gemerkte Ordner …“), und die Klassenübersicht öffnet den zuletzt gewählten Ordner der Klasse wieder.
 
 ## Entwickeln
 

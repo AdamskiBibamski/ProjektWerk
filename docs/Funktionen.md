@@ -174,6 +174,7 @@ Alles Folgende liegt hinter einer **PIN** (4–8 Ziffern). Nach der Eingabe blei
 - Abgabe-Sperre auch ohne Vorlage.
 - Prüfungen des Projektchecks lassen sich in 15 Gruppen einzeln abschalten.
 - Tauschordner der Klasse, Vorgehen für neue Projekte, PIN ändern.
+- **Gemerkte Ordner …:** Ordner der Klasse und Tauschordner, die im Dialog gewählt wurden, bleiben nach einem Neustart freigegeben: höchstens 10, nie ganze Laufwerke, der Benutzerordner oder Systemordner (dann ein Hinweis). Die Liste lässt sich einzeln oder ganz leeren.
 
 ### Einstellungsdatei der Schul-IT
 

@@ -1090,3 +1090,6 @@ dialog.pv .dlg-inhalt { max-height: min(68vh, 640px); }
   .pr-drucknotiz b { font-size: 9pt; text-transform: uppercase; letter-spacing: .06em; color: #1f8288; }
   .pr-drucknotiz p { margin: 1mm 0 0; white-space: normal; }
 }
+.go-liste { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 6px; }
+.go-liste li { display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.go-liste .mono { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: var(--fs-1); }

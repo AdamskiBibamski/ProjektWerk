@@ -1,3 +1,5 @@
+mod freigaben;
+
 /// Erste ProjektWerk-Datei unter den Argumenten eines Programmstarts: Einstieg in einen Projektordner (`projekt.pw`),
 /// gepacktes Projekt (`.pwz`) oder Projektvorlage (`.pwvorlage`). Groß- und Kleinschreibung egal.
 fn projektdatei<I: IntoIterator<Item = String>>(args: I) -> Option<String> {
@@ -53,6 +55,75 @@ fn tauschordner(text: &str) -> Option<String> {
     if t.is_empty() { None } else { Some(t.to_string()) }
 }
 
+/* ───────── Gemerkte Ordner (statt persisted-scope) ───────── */
+
+const FREIGABEN_DATEI: &str = "gemerkte-ordner.json";
+
+fn freigaben_pfad(app: &tauri::AppHandle) -> Option<std::path::PathBuf> {
+    use tauri::Manager;
+    app.path().app_data_dir().ok().map(|d| d.join(FREIGABEN_DATEI))
+}
+fn freigaben_lesen(app: &tauri::AppHandle) -> Vec<String> {
+    let Some(p) = freigaben_pfad(app) else { return Vec::new() };
+    let Ok(t) = std::fs::read_to_string(p) else { return Vec::new() };
+    serde_json::from_str::<serde_json::Value>(&t).ok()
+        .and_then(|v| v.get("ordner").and_then(|o| o.as_array()).cloned())
+        .map(|a| a.iter().filter_map(|x| x.as_str().map(str::to_string)).take(freigaben::MAX).collect())
+        .unwrap_or_default()
+}
+fn freigaben_schreiben(app: &tauri::AppHandle, liste: &[String]) -> Result<(), String> {
+    let p = freigaben_pfad(app).ok_or("Kein Ordner für Programmdaten.")?;
+    if let Some(d) = p.parent() { std::fs::create_dir_all(d).map_err(|e| e.to_string())?; }
+    let tmp = p.with_extension("json.tmp");
+    std::fs::write(&tmp, serde_json::json!({ "ordner": liste }).to_string()).map_err(|e| e.to_string())?;
+    std::fs::rename(&tmp, &p).map_err(|e| e.to_string())
+}
+/// Benutzer- und Systemordner, die nie gemerkt werden
+fn grenzen(app: &tauri::AppHandle) -> (Option<String>, Vec<String>) {
+    use tauri::Manager;
+    let home = app.path().home_dir().ok().map(|p| p.to_string_lossy().into_owned());
+    let mut system: Vec<String> = ["SystemRoot", "windir", "ProgramFiles", "ProgramFiles(x86)", "ProgramData", "APPDATA", "LOCALAPPDATA"]
+        .iter().filter_map(|k| std::env::var(k).ok()).filter(|v| !v.trim().is_empty()).collect();
+    for p in [app.path().app_data_dir(), app.path().app_local_data_dir(), app.path().temp_dir()].into_iter().flatten() {
+        system.push(p.to_string_lossy().into_owned());
+    }
+    (home, system)
+}
+
+/// Ordner merken, damit er nach einem Neustart freigegeben bleibt. Nur Ordner, die schon freigegeben sind (in dieser
+/// Sitzung im Dialog gewählt): Die Oberfläche kann so keinen beliebigen Pfad freischalten. Fehler: Grund für Menschen.
+#[tauri::command]
+fn ordner_merken(app: tauri::AppHandle, pfad: String) -> Result<(), String> {
+    use tauri_plugin_fs::FsExt;
+    let (home, system) = grenzen(&app);
+    if let Some(grund) = freigaben::zu_breit(&pfad, home.as_deref(), &system) { return Err(grund.to_string()); }
+    if !app.fs_scope().is_allowed(&pfad) { return Err("Der Ordner wurde nicht im Dialog gewählt.".to_string()); }
+    freigaben_schreiben(&app, &freigaben::dazu(&freigaben_lesen(&app), &pfad))
+}
+
+/// Gemerkte Ordner, der zuletzt gemerkte zuerst
+#[tauri::command]
+fn gemerkte_ordner(app: tauri::AppHandle) -> Vec<String> { freigaben_lesen(&app) }
+
+/// Ordner vergessen (ohne Pfad: alle). Freigegeben bleiben sie bis zum Ende dieser Sitzung.
+#[tauri::command]
+fn ordner_vergessen(app: tauri::AppHandle, pfad: Option<String>) -> Result<(), String> {
+    freigaben_schreiben(&app, &freigaben::weg(&freigaben_lesen(&app), pfad.as_deref()))
+}
+
+/// Beim Start: gemerkte Ordner wieder freigeben (was inzwischen als zu breit gilt, fällt heraus) und die Datei des
+/// früheren Plugins persisted-scope löschen, damit alte, unbegrenzte Freigaben nicht liegen bleiben.
+fn freigaben_herstellen(app: &tauri::AppHandle) {
+    use tauri::Manager;
+    use tauri_plugin_fs::FsExt;
+    if let Ok(d) = app.path().app_data_dir() {
+        for alt in [".persisted-scope", ".persisted-scope-asset"] { let _ = std::fs::remove_file(d.join(alt)); }
+    }
+    let (home, system) = grenzen(app);
+    let liste: Vec<String> = freigaben_lesen(app).into_iter().filter(|o| freigaben::zu_breit(o, home.as_deref(), &system).is_none()).collect();
+    for o in &liste { let _ = app.fs_scope().allow_directory(o, true); }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let builder = tauri::Builder::default();
@@ -74,12 +145,11 @@ pub fn run() {
     builder
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
-        // Ordner, die im Dialog gewählt wurden (zum Beispiel der Ordner der Klasse), bleiben nach einem Neustart
-        // erlaubt. Gemerkt wird nur, was ein Mensch im Dialog gewählt hat; nach dem fs-Plugin registrieren.
-        .plugin(tauri_plugin_persisted_scope::init())
         // Dateien aus Maßwerk, RoboWerk und SimWerk im Projektordner mit ihrem Programm öffnen (Scope in capabilities)
         .plugin(tauri_plugin_opener::init())
-        .invoke_handler(tauri::generate_handler![startdatei, anmeldename, schuleinstellungen])
+        // Gemerkte Ordner (Ordner der Klasse, Tauschordner) nach einem Neustart wieder freigeben
+        .setup(|app| { freigaben_herstellen(app.handle()); Ok(()) })
+        .invoke_handler(tauri::generate_handler![startdatei, anmeldename, schuleinstellungen, ordner_merken, gemerkte_ordner, ordner_vergessen])
         .run(tauri::generate_context!())
         .expect("ProjektWerk konnte nicht gestartet werden");
 }

@@ -111,6 +111,18 @@ export async function ordnerWaehlen(titel: string, start = ''): Promise<string |
   const o = await open({ directory: true, recursive: true, title: titel, ...(start ? { defaultPath: start } : {}) });
   return !o || Array.isArray(o) ? null : o;
 }
+/* ───────── Gemerkte Ordner: bleiben nach einem Neustart freigegeben (höchstens 10, nicht zu weit gefasst) ───────── */
+
+const befehl = async <T>(name: string, args?: Record<string, unknown>): Promise<T> => (await import('@tauri-apps/api/core')).invoke<T>(name, args);
+/** Gerade im Dialog gewählten Ordner merken; Ergebnis: null oder der Grund, warum nicht */
+export async function ordnerMerken(pfad: string): Promise<string | null> {
+  if (!isTauri()) return null;
+  try { await befehl('ordner_merken', { pfad }); return null; } catch (e) { return String(e); }
+}
+export async function gemerkteOrdner(): Promise<string[]> { return isTauri() ? befehl<string[]>('gemerkte_ordner').catch(() => []) : []; }
+/** Ordner vergessen (ohne Pfad alle); freigegeben bleiben sie bis zum Neustart */
+export async function ordnerVergessen(pfad?: string): Promise<void> { if (isTauri()) await befehl('ordner_vergessen', { pfad: pfad ?? null }); }
+
 /** Ordner über dem Projektordner (dort liegt meist der Tauschordner der Klasse) */
 export const elternVon = (pfad: string): string => elternOrdner(pfad);
 
