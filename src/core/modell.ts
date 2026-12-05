@@ -254,7 +254,10 @@ export interface Doku {
   bedienung: string;
   /** letzte Abgabe */
   abgegeben: { zeit: string; von: string; datei: string } | null;
+  /** Präsentation: Folien aus (volle) oder an (leere), Notizen je Folie */
+  praesentation: PraesentationEinstellungen;
 }
+export interface PraesentationEinstellungen { aus: string[]; an: string[]; notizen: Record<string, string> }
 /** Rückmeldung der Lehrkraft an das Team (Konzept 5.9), aus der Klassenübersicht; das Team liest sie nur */
 export interface Rueckmeldung {
   id: string;
@@ -298,7 +301,7 @@ export interface Projekt {
 
 export const leererSteckbrief = (): Steckbrief => ({ thema: '', problem: '', ziel: '', fuerWen: '', machbarZeit: '', machbarMaterial: '', machbarKoennen: '', machbarNotiz: '' });
 export const leereProduktbewertung = (): Produktbewertung => ({ punkte: {}, text: {}, ideen: [] });
-export const leereDoku = (): Doku => ({ kapitel: {}, untertitel: '', schule: '', lehrkraft: '', titelbild: '', stueckliste: [], plaene: [], code: '', bedienung: '', abgegeben: null });
+export const leereDoku = (): Doku => ({ kapitel: {}, untertitel: '', schule: '', lehrkraft: '', titelbild: '', stueckliste: [], plaene: [], code: '', bedienung: '', abgegeben: null, praesentation: { aus: [], an: [], notizen: {} } });
 export const leereLoesung = (): Loesung => ({ gesamtfunktion: '', funktionen: [], teilloesungen: [], varianten: [], kriterien: [], punkte: {}, gewaehlt: null, begruendung: '' });
 
 /** Zufällige Kennung für das Projekt (keine Personendaten) */

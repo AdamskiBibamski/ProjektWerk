@@ -7,7 +7,7 @@ Werkzeug zur Verwaltung und Dokumentation von Schülerprojekten nach **VDI 2222*
 - Alle Funktionen im Überblick: [`docs/Funktionen.md`](docs/Funktionen.md)
 - Anleitungen: [Kurzanleitung für Schüler](docs/Kurzanleitung_Schueler.md) · [Handreichung für Lehrkräfte](docs/Handreichung_Lehrkraefte.md) · [Hinweise für die Schul-IT](docs/Schul-IT.md)
 
-## Stand: Etappe 6 (0.7.0)
+## Stand: Etappe 7 (0.8.0)
 
 - **① Auftrag:** Steckbrief, „Ist das machbar?“, Team mit Rollen, Aufgaben und Stärken, Teamvertrag, Termine, Sprintlänge
 - **② Anforderungen:** Anforderungsliste mit Fest- und Wunschforderung, Wert, Einheit, Prüfkriterium, Quelle, Änderungsvermerk
@@ -33,6 +33,9 @@ Werkzeug zur Verwaltung und Dokumentation von Schülerprojekten nach **VDI 2222*
 - **Werk-Familie** (Etappe 6): Dateien aus Maßwerk (`.mwz`, `.mwteil`, `.mwfw`), RoboWerk (`.rml`, `.rcode`, `.py`) und SimWerk (`.simwerk`) an Arbeitspaketen und Tests, als Kopie in `anhaenge/`; Öffnen mit dem zuständigen Programm; Teile aus Maßwerk ansehen und in die Stückliste der Doku übernehmen; Liste in der Doku
 - **Methode kennenlernen** (Etappe 6): Übungsprojekt Papierturm mit Mitmach-Rundgang durch die sechs Schritte (Startbild, Menü › „Rundgang“)
 - **Farbschema „Farbenblind (Okabe-Ito)“**, Audit bei 1024 × 640, Kontrastmessung aller Farbschemata (`npm run kontrast` → [`docs/Kontrast.md`](docs/Kontrast.md), alles WCAG 2.2 AA)
+
+- **Präsentation** (Etappe 7, BP 2.3 (11)): Datei › „Präsentation …“ oder `F5`; Folien aus dem Projekt (Titel, Auftrag, Team, Anforderungen, Ideen, Bewertung, Lösung, Umsetzung, Fotos, Tests, Produktbewertung, Verbesserungen, Reflexion), an- und abschaltbar, mit Notizen; Vollbild hell für den Beamer, Handzettel mit Notizen drucken
+- **Passwortschutz** (Etappe 7): Datei › „Mit Passwort schützen …“ verschlüsselt den ganzen Projektordner (AES-GCM je Datei); die Lehrkraft öffnet jedes geschützte Projekt mit ihrem Schlüssel (`projektwerk-lehrkraft.json` im Tauschordner, angelegt unter Einstellungen für die Lehrkraft › „Geschützte Projekte …“) und setzt vergessene Passwörter neu; Teamabgleich und Klassenübersicht funktionieren weiter
 
 ### Einstellungsdatei der Schul-IT
 

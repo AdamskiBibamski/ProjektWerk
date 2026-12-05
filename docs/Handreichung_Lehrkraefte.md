@@ -14,6 +14,7 @@ Bezug zum Bildungsplan: [`Bildungsplan_NIT.md`](Bildungsplan_NIT.md). Alle Funkt
 2. **PIN setzen.** Beim ersten Aufruf einer Lehrkraft-Funktion legen Sie eine PIN mit 4–8 Ziffern fest. Danach bleibt der Zugang 15 Minuten offen. **Menü → Lehrkraft-Zugang sperren** schließt ihn sofort, zum Beispiel bevor Sie den PC an ein Team übergeben.
 3. **Laufwerk testen.** **Menü → Laufwerk testen …** prüft, ob Lesen und Schreiben im Tauschordner klappt und ob sich zwei PCs sehen. Machen Sie das einmal je Raum.
 4. **Vorlage wählen oder anlegen** (Abschnitt 3).
+5. **Schlüssel für geschützte Projekte anlegen** (Abschnitt 7), wenn Teams ihr Projekt mit einem Passwort schützen sollen.
 
 ## 2. Einstieg: „Methode kennenlernen“ (2 Doppelstunden)
 
@@ -102,18 +103,48 @@ Das **Bewertungsraster** im Detail eines Teams enthält die Teilkompetenzen nach
 - Das Raster bleibt **an Ihrem PC**, nicht im Ordner des Teams.
 - Export als **CSV** (öffnet in Excel) und **PDF**.
 
-## 7. Abgabe
+## 7. Geschützte Projekte
+
+Teams können ihr Projekt mit einem Passwort schützen (**Datei → Mit Passwort schützen …**). Dann ist alles im Projektordner verschlüsselt, auch Fotos und Dateien aus der Werk-Familie. **Sie öffnen jedes geschützte Projekt trotzdem**, mit Ihrem Schlüssel.
+
+**Einrichten (einmal):**
+
+1. **Menü → Einstellungen für die Lehrkraft … → Geschützte Projekte … → Schlüssel anlegen.**
+2. Ein **Schlüssel-Passwort** mit mindestens 10 Zeichen festlegen. Es ist etwas anderes als die PIN.
+3. Der Schlüssel liegt danach als `projektwerk-lehrkraft.json` im Tauschordner der Klasse. Der öffentliche Teil ist lesbar, der private Teil ist mit dem Schlüssel-Passwort verschlüsselt.
+4. **Sicherung speichern …** und die Datei zum Beispiel auf einen USB-Stick legen. **Ohne Datei und Schlüssel-Passwort öffnet niemand mehr geschützte Projekte, auch Sie nicht.**
+
+Ohne diesen Schlüssel können Teams ihr Projekt nicht schützen. Für mehrere Klassen reicht ein Schlüssel: Legen Sie dieselbe Datei in jeden Tauschordner (**Datei laden …**) oder lassen Sie die Schul-IT den öffentlichen Schlüssel in die Einstellungsdatei schreiben.
+
+**Im Unterricht:**
+
+- Am PC eines Teams: Projekt öffnen → **Als Lehrkraft öffnen …** → PIN → Schlüssel-Passwort. Danach können Sie ein neues Passwort setzen, ohne das alte zu kennen.
+- In der **Klassenübersicht** fragt ProjektWerk einmal nach dem Schlüssel-Passwort und zeigt dann auch geschützte Teams. Freigaben und Rückmeldungen werden verschlüsselt geschrieben.
+- **Menü → Lehrkraft-Zugang sperren** schließt auch den Schlüssel wieder.
+
+**Was der Schutz nicht leistet:** Er schützt vor Lesen und unbemerktem Ändern, nicht vor Löschen; dafür sorgen die Rechte im Tauschordner. Die Notfall-Sicherung am PC, das PDF in der Abgabe und geöffnete Werkdateien (Kopie im Temp-Ordner) sind nicht verschlüsselt.
+
+## 8. Präsentation
+
+Für die Abschlusspräsentation (BP 2.3 (11)) machen die Teams aus ihrem Projekt Folien: **Datei → Präsentation …** oder `F5`.
+
+- Die Folien entstehen aus dem Projekt: Auftrag, Team, Anforderungen, Ideen und Bewertung, Lösung, Umsetzung, Fotos, Tests, Produktbewertung, Verbesserungen und Reflexion. Was leer ist, bleibt aus.
+- Die Teams schalten Folien an und aus, schreiben Notizen und drucken Handzettel zum Üben.
+- Im Vortrag sind die Folien immer hell und groß, auch wenn ProjektWerk dunkel eingestellt ist. Mit `B` wird das Bild schwarz, mit `Esc` endet die Präsentation.
+- Eine grobe Redezeit steht im Dialog (etwa eine Minute je Folie).
+
+## 9. Abgabe
 
 Die Teams geben über **Datei → Abgeben …** ab: ein Paket (`.pwz`) mit dem ganzen Projekt, eine `abgabe.json` mit Zeitpunkt und dem PDF der Doku, im Ordner, den Sie nennen. Ist die Abgabe-Sperre an (in der Vorlage, in Ihren Einstellungen oder im Prüfungsmodus), geht das erst ohne Fehler im Projektcheck. Ein `.pwz` öffnen Sie per Doppelklick in ProjektWerk.
 
-## 8. Barrierefreiheit und Beamer
+## 10. Barrierefreiheit und Beamer
 
 - **Menü → Farbschema:** Dunkel, Hell, **Hoher Kontrast (Beamer)** und **Farbenblind (Okabe-Ito)**. Alle Farbschemata erfüllen WCAG 2.2 AA (Messung: [`Kontrast.md`](Kontrast.md)). Zustände wie „erfüllt“ oder „überfällig“ stehen immer auch als Text oder Symbol da.
 - **Menü → Größe:** 90 % bis 150 %.
 - **Bewegung reduzieren** schaltet Übergänge ab.
 - Alles ist mit der Tastatur bedienbar; die Oberfläche ist für 1024 × 640 Pixel ausgelegt.
 
-## 9. Datenschutz
+## 11. Datenschutz
 
 - Keine Cloud, kein Konto, keine Übertragung ins Internet. Gespeichert wird nur im Projektordner im Tauschordner und in den Programmeinstellungen am PC.
 - Im Projekt stehen Namen der Teammitglieder, Anmeldenamen (für „wer hat was geändert“), Tagebucheinträge und Fotos vom Bau.
@@ -121,7 +152,7 @@ Die Teams geben über **Datei → Abgeben …** ab: ein Paket (`.pwz`) mit dem g
 - Bewertungen bleiben am PC der Lehrkraft.
 - Nach dem Schuljahr löschen Sie die Projektordner im Tauschordner; ProjektWerk hält keine weiteren Kopien.
 
-## 10. Häufige Fragen
+## 12. Häufige Fragen
 
 | Frage | Antwort |
 |---|---|
@@ -130,4 +161,6 @@ Die Teams geben über **Datei → Abgeben …** ab: ein Paket (`.pwz`) mit dem g
 | Das Laufwerk war weg. | Die Teams arbeiten weiter; die Änderungen werden geschrieben, sobald das Laufwerk wieder da ist. Zur Sicherheit gibt es die Notfall-Sicherung am PC. |
 | Ich habe die PIN vergessen. | Die Schul-IT setzt über die Einstellungsdatei einen neuen `pinHash` (siehe [`Schul-IT.md`](Schul-IT.md)). |
 | Ich möchte ein Team-Projekt mitnehmen. | **Datei → Als Paket speichern (.pwz) …** Das Paket enthält alle Einträge, Fotos und angehängten Dateien. |
+| Ein Team hat sein Passwort vergessen. | Projekt am PC des Teams öffnen → **Als Lehrkraft öffnen …** → Klick auf „geschützt“ → neues Passwort setzen. |
+| Ich habe mein Schlüssel-Passwort vergessen. | Dann lassen sich die geschützten Projekte nicht mehr öffnen. Legen Sie einen neuen Schlüssel an; Teams schützen ihr Projekt danach neu (Schutz aus und wieder ein). |
 | Kann ich die Klassenübersicht ohne Tauschordner nutzen? | Ja. Sie wählen den Ordner der Klasse einmal im Dialog; er bleibt gemerkt. |

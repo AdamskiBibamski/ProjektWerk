@@ -114,6 +114,11 @@ Die Projektdaten stehen nur im Projektordner bzw. im Paket des Teams. Eine Ausna
   - Paket `Klasse_Projekt.pwz` mit dem ganzen Projekt, `abgabe.json` und `Dokumentation.pdf`
   - wird im Tauschordner vorgeschlagen; danach steht in ⑥ „Abgegeben am …“
 - **Abgabe-Sperre** (Vorlage, Lehrkraft oder Prüfungsmodus): PDF und Abgabe erst ohne Fehler im Projektcheck.
+- **Präsentation** (BP 2.3 (11)), Werkzeug in ⑥, Datei-Menü oder `F5`:
+  - Folien entstehen aus dem Projekt: Titel mit Team und Titelfoto, Auftrag, Team, Anforderungen, Ideen, Bewertung der Varianten als Balken, gewählte Lösung, Umsetzung mit Kennzahlen, Fotos vom Bau und Pläne, Tests mit Ergebnis, Produktbewertung, Verbesserungen, Reflexion, „Danke“.
+  - **Vorbereiten:** Folien an und aus, Notiz je Folie, „Ab hier“ starten; grobe Redezeit (etwa eine Minute je Folie).
+  - **Vortrag im Vollbild**, immer hell und groß für den Beamer (16:9, Schrift ab 17 px auf 1280 × 720). Blättern mit Pfeiltasten, Leertaste, Bild auf/ab oder Klick (linkes Drittel zurück); `N` Notizen, `B` Bild schwarz, `F` Vollbild, `Esc` beenden. Die Steuerleiste mit Uhr erscheint nur bei Mausbewegung.
+  - **Handzettel drucken:** eine Folie je A4-Seite quer, Notiz darunter; im Druckdialog auch als PDF.
 
 ---
 
@@ -150,6 +155,12 @@ Die Projektdaten stehen nur im Projektordner bzw. im Paket des Teams. Eine Ausna
 - **Dateien aus Maßwerk, RoboWerk und SimWerk** (Abschnitt 6) liegen ebenfalls in `anhaenge/`, mit einer Prüfsumme vorn im Namen. Sie werden nie überschrieben oder gelöscht und sind in Paket und Abgabe enthalten.
 - **Laufwerk testen …:** prüft, ob ein Tauschordner zum gemeinsamen Arbeiten taugt.
 - Doppelklick auf `projekt.pw`, `.pwz` oder `.pwvorlage` öffnet die Datei. Es läuft immer nur ein Programmfenster.
+- **Passwortschutz** (Datei › Mit Passwort schützen …):
+  - Das Team setzt ein Passwort (mindestens 6 Zeichen). Alle Dateien im Projektordner werden verschlüsselt, auch Fotos und Werkdateien, ebenso Paket und Abgabe (außer `abgabe.json` und `Dokumentation.pdf`).
+  - **Die Lehrkraft öffnet jedes geschützte Projekt** mit ihrem Schlüssel (PIN, dann Schlüssel-Passwort) und kann ein vergessenes Passwort neu setzen, ohne das alte zu kennen.
+  - Im Team fragt jeder PC einmal nach dem Passwort. Schaltet ein PC den Schutz ein oder aus oder ändert das Passwort, merken es die anderen beim nächsten Einlesen; bis zur Eingabe ruht der Abgleich (Chip „Passwort nötig“).
+  - Werkdateien öffnen als entschlüsselte Kopie im Temp-Ordner.
+  - Technik: AES-GCM 256 je Datei, Schlüssel des Projekts für das Passwort (PBKDF2, 600 000 Runden) und für die Lehrkraft (ECDH P-256) eingepackt.
 
 ---
 
@@ -201,6 +212,13 @@ Alles Folgende liegt hinter einer **PIN** (4–8 Ziffern). Nach der Eingabe blei
   - Anforderungsliste vollständig, Backlog angelegt, Lösung festgelegt
   - erstes Arbeitspaket erledigt, Sprint 1–4 abgeschlossen
   - Festforderungen getestet, Produkt bewertet, Reflexion von allen, Dokumentation abgegeben
+
+### Schlüssel für geschützte Projekte
+
+- Einstellungen für die Lehrkraft › **Geschützte Projekte …:** Schlüssel anlegen (Schlüssel-Passwort, mindestens 10 Zeichen), Datei laden, Sicherung speichern.
+- Die Datei `projektwerk-lehrkraft.json` liegt im Tauschordner: öffentlicher Teil offen, privater Teil mit dem Schlüssel-Passwort verschlüsselt. Ohne sie können Teams ihr Projekt nicht schützen.
+- Die Schul-IT kann den öffentlichen Schlüssel fest in die Einstellungsdatei schreiben (`lehrkraftSchluessel`); er hat dann Vorrang.
+- Die Klassenübersicht liest geschützte Projekte mit dem Schlüssel; Freigaben und Rückmeldungen werden verschlüsselt geschrieben.
 
 ### Klassenübersicht
 
@@ -283,6 +301,5 @@ Alles Folgende liegt hinter einer **PIN** (4–8 Ziffern). Nach der Eingabe blei
 
 ## 10. Noch nicht drin
 
-- Präsentationsansicht für die Abschlusspräsentation (BP 2.3 (11)).
 - Vorlagen nach dem Pilot überarbeiten.
 - Pilot mit 1–2 Lerngruppen, Code-Signatur (Version 1.0).

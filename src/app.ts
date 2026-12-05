@@ -33,6 +33,8 @@ import {
   oeffentlichLesen, passwortNeu, schutzAnlegen, schutzKopfLesen, SchutzFehler, type LehrSchluesselDatei, type Schluessel, type SchutzKopf,
 } from './core/schutz';
 import { geschuetzt, type SchutzZustand } from './schutzlaufwerk';
+import { alleFolien, folieSchalten, notizSetzen, vortragsFolien } from './core/praesentation';
+import { handzettelDrucken, praesentationVorbereiten, praesentieren } from './ui/praesentation';
 import { keinLehrSchluessel, lehrPasswortFragen, lehrSchluesselNeuDialog, passwortFragen, schutzAendernDialog, schutzEinschaltenDialog } from './ui/schutz';
 import { laufwerk, testModus, testOrdner, type Stand } from './laufwerk';
 import * as speicher from './speicher';
@@ -332,6 +334,7 @@ function kopfZeichnen() {
   ($('#mPaket') as HTMLButtonElement).disabled = !kannSpeichern;
   ($('#mPdf') as HTMLButtonElement).disabled = !p;
   ($('#mAbgabe') as HTMLButtonElement).disabled = !p;
+  ($('#mPraes') as HTMLButtonElement).disabled = !p;
   ($('#kRueck') as HTMLButtonElement).disabled = !p || !verlauf.kannRueck();
   ($('#kVor') as HTMLButtonElement).disabled = !p || !verlauf.kannVor();
   document.title = p ? `${z.geaendert ? '● ' : ''}${p.name} – ProjektWerk` : 'ProjektWerk';
@@ -459,6 +462,7 @@ const AKTIONEN: Partial<Record<WerkzeugId, () => void>> = {
   plan: () => { z.teile.doku = 'ergaenzen'; void planDazu(kontext); },
   reflexion: () => kontext.teilWaehlen('reflexion'),
   pdf: () => void pdfSpeichern(),
+  praesentation: () => void praesentation(),
 };
 
 function flaecheZeichnen() {
@@ -749,6 +753,7 @@ function hilfeInhalt(): string {
       <dt><kbd>Umschalt</kbd> + <kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Arbeitspaket in der Spalte nach oben oder unten</dd>
       <dt><kbd>Esc</kbd></dt><dd>bricht ab und schließt Menüs</dd>
       <dt><kbd>F1</kbd></dt><dd>Hilfe auf und zu</dd>
+      <dt><kbd>F5</kbd></dt><dd>Präsentation vorbereiten und zeigen (mit <kbd>Umschalt</kbd> sofort starten); darin <kbd>→</kbd> <kbd>←</kbd> blättern, <kbd>N</kbd> Notizen, <kbd>B</kbd> schwarz, <kbd>Esc</kbd> beenden</dd>
     </dl>
   </div>`;
 }
@@ -1082,6 +1087,24 @@ async function dokuFehler(titel: string, e: unknown): Promise<void> {
     inhalt: `<p>Das hat nicht geklappt.</p><p class="leer-text mono">${esc(e instanceof Error ? e.message : String(e))}</p>`,
     knoepfe: [{ wert: 'ok', text: 'Verstanden', art: 'primaer' }],
   });
+}
+
+/** Präsentation (BP 2.3 (11)): vorbereiten, dann im Vollbild zeigen oder als Handzettel drucken */
+async function praesentation(sofort = false): Promise<void> {
+  if (!z.projekt) return;
+  let r: { was: 'starten' | 'drucken' | ''; ab: string } = { was: 'starten', ab: '' };
+  if (!sofort) {
+    (document.activeElement as HTMLElement | null)?.blur();
+    r = await praesentationVorbereiten(z.projekt, {
+      schalten: (id, an) => aendern(an ? 'Folie angeschaltet' : 'Folie ausgeschaltet', q => { const f = alleFolien(q).find(x => x.id === id); if (f) folieSchalten(q.doku.praesentation, f, an); }),
+      notiz: (id, text) => aendern('Notiz zur Folie', q => notizSetzen(q.doku.praesentation, id, text)),
+    });
+  }
+  const p = z.projekt; if (!p || !r.was) return;
+  const folien = vortragsFolien(p);
+  if (!folien.length) { meldung('Alle Folien sind ausgeschaltet. Schalte im Dialog „Präsentation“ welche an.'); return; }
+  if (r.was === 'drucken') { handzettelDrucken(folien, p.doku.praesentation.notizen, p.name); return; }
+  await praesentieren(folien, p.doku.praesentation.notizen, p.name, Math.max(0, folien.findIndex(f => f.id === r.ab)));
 }
 
 async function pdfSpeichern(): Promise<void> {
@@ -1675,7 +1698,7 @@ async function rundgangStarten(): Promise<void> {
 
 async function ueberDialog(): Promise<void> {
   const inhalt = `
-    <p><b>ProjektWerk 0.7</b>. Schülerprojekte nach VDI 2222 und Scrum planen, umsetzen und dokumentieren. Teil der Werk-Familie mit Maßwerk, RoboWerk und SimWerk: deren Dateien hängt ihr an Arbeitspakete und Tests.</p>
+    <p><b>ProjektWerk 0.8</b>. Schülerprojekte nach VDI 2222 und Scrum planen, umsetzen und dokumentieren. Teil der Werk-Familie mit Maßwerk, RoboWerk und SimWerk: deren Dateien hängt ihr an Arbeitspakete und Tests.</p>
     <p>Freie Software unter der GNU General Public License, Version 3 oder später. Läuft offline, ohne Konto und ohne Cloud.</p>
     <p class="hkopf">Verwendete Bibliotheken</p>
     <div id="biblListe" class="bibl"><p class="leer-text">Wird geladen …</p></div>`;
@@ -1840,6 +1863,7 @@ function menusAufbauen() {
   $('#mPaket').onclick = () => void alsPaketSpeichern();
   $('#mPdf').onclick = () => void pdfSpeichern();
   $('#mAbgabe').onclick = () => void abgeben();
+  $('#mPraes').onclick = () => void praesentation();
   $('#mSchutz').onclick = () => void schutzMenue();
   $('#schutzChip').onclick = () => void (z.schutzWartet ? schutzNeuErfragen() : schutzMenue());
   $('#kSpeichern').onclick = () => void speichern();
@@ -1876,6 +1900,7 @@ function tastenAnmelden() {
       return;
     }
     if (e.key === 'F1') { e.preventDefault(); hilfeUmschalten(); return; }
+    if (e.key === 'F5' && z.projekt) { e.preventDefault(); void praesentation(e.shiftKey); return; }
     if (e.altKey && !e.ctrlKey && /^[1-6]$/.test(e.key)) {
       const s = schrittZurZiffer(Number(e.key), vorgehen());
       if (s) { e.preventDefault(); (document.activeElement as HTMLElement | null)?.blur(); setTimeout(() => schrittWaehlen(s), 0); }

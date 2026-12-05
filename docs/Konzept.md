@@ -270,7 +270,7 @@ Priorität: **P1** = für die erste Unterrichtsversion nötig, **P2** = bald dan
 | Kapitel nach BP 2.2 (11): normorientierte Zeichnungen, Stückliste, Schaltpläne, Datenblätter, Programmcode, **Bedienungsanleitung** | P1 |
 | Abgabe in den Tauschordner (`Team_Projekt.pwz` mit Block `abgabe`), wie Maßwerk | P1 |
 | Export als Markdown/HTML für die Lernplattform | P3 |
-| Präsentationsansicht für die Abschlusspräsentation am Beamer (BP 2.3 (11)) | P2 |
+| Präsentationsansicht für die Abschlusspräsentation am Beamer (BP 2.3 (11)) | P1 (Etappe 7) |
 
 ### 5.7 Projektcheck (rechte Leiste, Ampel in der Statuszeile)
 
@@ -513,6 +513,12 @@ Jede Etappe endet wie in Maßwerk mit einer lauffähigen Windows-EXE (GitHub-Lau
 - [ ] Vorlagen nach dem Pilot überarbeiten (wartet auf den Pilot)
 - [x] Farbschema „Farbenblind (Okabe-Ito)“; Audit bei 1024 × 640 in Dunkel, Hoher Kontrast und Farbenblind (kein Überlauf; Vorlagenfenster startet dort zugeklappt); Kontrastmessung `npm run kontrast` → [`Kontrast.md`](Kontrast.md), alle Paare WCAG 2.2 AA
 - [x] [Kurzanleitung für Schüler](Kurzanleitung_Schueler.md), [Handreichung für Lehrkräfte](Handreichung_Lehrkraefte.md), [Hinweise für die Schul-IT](Schul-IT.md) mit Beispiel der Einstellungsdatei
+
+### Etappe 7 · Präsentation und Passwortschutz (M)
+
+- [x] Präsentationsansicht (BP 2.3 (11)): Folien aus dem Projekt (Titel, Auftrag, Team, Anforderungen, Ideen, Bewertung, Lösung, Umsetzung, Fotos, Tests, Produktbewertung, Verbesserungen, Reflexion, Danke); leere Folien aus, bis das Team sie anschaltet; Notizen je Folie in `doku/doku.json`; Vollbild hell für den Beamer, Tasten wie in üblichen Präsentationsprogrammen, Bild schwarz, Uhr; Handzettel mit Notizen über den Druckdialog (auch als PDF)
+- [x] Passwortschutz für Projekte: das Team schützt den Projektordner mit einem Passwort, die Lehrkraft öffnet immer (Schlüssel der Lehrkraft, `projektwerk-lehrkraft.json` im Tauschordner oder `lehrkraftSchluessel` in der Einstellungsdatei); AES-GCM je Datei mit dem Pfad als Zusatzdaten, Projektschlüssel mit PBKDF2 (600 000 Runden) für das Passwort und mit ECDH P-256 für die Lehrkraft eingepackt; Passwort ändern packt nur neu ein; Abgleich im Team erkennt Ein- und Ausschalten und neue Passwörter; Klassenübersicht liest und schreibt geschützte Projekte
+- **Grenzen (bewusst):** Notfall-Sicherung im Browser-Speicher, `Dokumentation.pdf` und `abgabe.json` in der Abgabe und Arbeitskopien von Werkdateien im Temp-Ordner bleiben unverschlüsselt; das Passwort schützt vor Lesen und unbemerktem Ändern, nicht vor Löschen; wer im Ordner der Klasse schreiben darf, könnte eine falsche Schlüsseldatei ablegen (deshalb: Schreibrechte dort nur für die Lehrkraft, oder `lehrkraftSchluessel` in der Einstellungsdatei)
 
 ### Version 1.0
 

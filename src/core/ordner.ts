@@ -222,6 +222,12 @@ export function dateienZuProjekt(d: Dateien): Gelesen {
     plaene: liste(dk.plaene).map(obj).filter(x => s(x.id)).map(x => ({ id: s(x.id, 40), titel: s(x.titel, 200), art: eins(x.art, PLANARTEN, 'zeichnung'), foto: /^[0-9a-f]{8,64}\.jpg$/.test(s(x.foto, 80)) ? s(x.foto, 80) : '' })),
     code: s(dk.code, 60000), bedienung: s(dk.bedienung, 20000),
     abgegeben: s(ab.zeit) ? { zeit: s(ab.zeit, 40), von: s(ab.von, 80), datei: s(ab.datei, 200) } : null,
+    praesentation: (() => {
+      const pr = obj(dk.praesentation); const ids = (v: unknown) => [...new Set(liste(v).map(x => s(x, 40)).filter(Boolean))].slice(0, 100);
+      const notizen: Record<string, string> = {};
+      for (const [k, v] of Object.entries(obj(pr.notizen)).slice(0, 100)) { const t = s(v, 2000); if (t && /^[a-z0-9-]{1,40}$/.test(k)) notizen[k] = t; }
+      return { aus: ids(pr.aus), an: ids(pr.an), notizen };
+    })(),
   };
   const reflexionen: Reflexion[] = imOrdner('reflexion').map(p => json(p)).filter((o): o is Record<string, unknown> => !!o && !!s(o.person))
     .map(o => ({ person: s(o.person, 40), produkt: s(o.produkt, 5000), prozess: s(o.prozess, 5000) }));

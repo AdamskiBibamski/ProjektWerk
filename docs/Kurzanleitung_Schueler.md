@@ -82,7 +82,31 @@ Am Ende jeder Stunde: unten rechts **Stundenabschluss** (oder das Kamera-Werkzeu
 4. **Datei → Dokumentation als PDF …** speichert das PDF.
 5. **Datei → Abgeben …** legt euer Projekt als Paket mit dem PDF in den Abgabeordner eurer Lehrkraft. Den Ordner wählt ihr im nächsten Fenster.
 
-## 9. Wenn etwas schiefgeht
+## 9. Präsentation
+
+1. **Datei → Präsentation …** (oder `F5`) zeigt alle Folien, die aus eurem Projekt entstehen.
+2. Schaltet aus, was ihr nicht zeigen wollt. Leere Folien sind aus, bis ihr sie anschaltet.
+3. Schreibt zu jeder Folie eine **Notiz**: Was sagst du? Wer spricht?
+4. **Handzettel drucken …** druckt jede Folie mit eurer Notiz darunter, gut zum Üben.
+5. **Präsentation starten** zeigt die Folien im Vollbild.
+
+| Taste | Was passiert |
+|---|---|
+| `→` `Leertaste` | nächste Folie |
+| `←` | Folie zurück |
+| `N` | Notiz einblenden (Achtung: am Beamer sehen sie alle) |
+| `B` | Bild schwarz, zum Beispiel für eine Frage; nochmal `B` zeigt die Folie wieder |
+| `Esc` | Präsentation beenden |
+
+## 10. Projekt mit Passwort schützen
+
+- **Datei → Mit Passwort schützen …** Dann kann nur öffnen, wer das Passwort kennt. Alles im Projektordner wird verschlüsselt, auch Fotos.
+- Sagt das Passwort allen im Team. Jeder PC fragt einmal danach.
+- **Eure Lehrkraft kann das Projekt immer öffnen** und ein vergessenes Passwort neu setzen.
+- Ändern oder ausschalten: Klick auf **geschützt** oben neben dem Projektnamen.
+- Geht der Schutz nicht, hat eure Lehrkraft noch keinen Schlüssel eingerichtet.
+
+## 11. Wenn etwas schiefgeht
 
 | Problem | Lösung |
 |---|---|
@@ -92,4 +116,6 @@ Am Ende jeder Stunde: unten rechts **Stundenabschluss** (oder das Kamera-Werkzeu
 | Projektordner nicht gefunden | Im Tauschordner der Klasse suchen; jedes Team hat einen eigenen Ordner mit `projekt.pw` |
 | Datei aus Maßwerk öffnet nicht | Ist Maßwerk auf dem PC installiert? Sonst ist die Datei trotzdem in der Doku aufgeführt |
 | Schrift zu klein, Beamer zu blass | **Menü → Größe** oder **Farbschema → Hoher Kontrast (Beamer)** |
+| Passwort vergessen | Die Lehrkraft öffnet das Projekt und setzt ein neues Passwort |
+| Oben steht „Passwort nötig“ | Jemand im Team hat das Projekt geschützt. Klicken und das Passwort eingeben |
 | Farben schwer zu unterscheiden | **Menü → Farbschema → Farbenblind (Okabe-Ito)**. Alle Zustände stehen zusätzlich als Text da. |

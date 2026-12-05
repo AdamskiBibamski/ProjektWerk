@@ -12,7 +12,7 @@ export type WerkzeugId =
   | 'funktion' | 'variante' | 'kriterium' | 'wunsch'
   | 'karte' | 'standup' | 'foto' | 'anhang'
   | 'test' | 'review' | 'retro'
-  | 'kapitel' | 'deckblatt' | 'plan' | 'reflexion' | 'pdf';
+  | 'kapitel' | 'deckblatt' | 'plan' | 'reflexion' | 'pdf' | 'praesentation';
 
 export interface Werkzeug { id: WerkzeugId; symbol: SymbolName; name: string; taste?: string; spaeter?: string }
 
@@ -47,6 +47,7 @@ export function werkzeugeImSchritt(s: Schritt, stufe: Stufe, vorgehen: Vorgehen 
       { id: 'plan', symbol: 'foto', name: 'Zeichnung oder Plan hinzufügen' },
       { id: 'reflexion', symbol: 'reflexion', name: 'Reflexion schreiben', taste: 'R' },
       { id: 'pdf', symbol: 'speichern', name: 'PDF speichern' },
+      { id: 'praesentation', symbol: 'praesentation', name: 'Präsentation', taste: 'P' },
     ];
   }
 }

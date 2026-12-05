@@ -62,11 +62,18 @@ Alle Schlüssel sind freiwillig. Unbekannte Schlüssel und ungültige Werte werd
 | `pruefungenAus` | Liste | abgeschaltete Prüfgruppen des Projektchecks: `steckbrief`, `machbar`, `team`, `teamvertrag`, `termine`, `anforderungen`, `loesung`, `backlog`, `sprints`, `arbeitspakete`, `wip`, `tests`, `doku`, `reflexion`, `freigabe` |
 | `fotosMaxKantenlaenge` | 640–4000 | längste Kante von Fotos in Pixeln (Standard 1600). Kleiner schont das Tauschlaufwerk. |
 | `notfallSicherung` | `true` / `false` | ungespeicherte Arbeit zusätzlich am PC sichern (Standard `true`) |
+| `lehrkraftSchluessel` | öffentlicher Schlüssel | Schlüssel der Lehrkraft für geschützte Projekte: der Block `oeffentlich` aus `projektwerk-lehrkraft.json` (oder die ganze Datei). Hat Vorrang vor der Datei im Tauschordner. |
 
 Den `pinHash` erzeugt zum Beispiel PowerShell:
 
 ```bash
 pwsh -c "[BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes('projektwerk:4711'))).Replace('-','').ToLower()"
+```
+
+Den `lehrkraftSchluessel` übernehmen Sie aus der Schlüsseldatei der Lehrkraft (nur der öffentliche Teil, er ist nicht geheim):
+
+```json
+"lehrkraftSchluessel": { "kty": "EC", "crv": "P-256", "x": "…", "y": "…" }
 ```
 
 Die Datei darf mit oder ohne BOM in UTF-8 gespeichert sein. Pfade in JSON brauchen doppelte Backslashes.
@@ -78,6 +85,7 @@ Die Datei darf mit oder ohne BOM in UTF-8 gespeichert sein. Pfade in JSON brauch
 ```
 \\server\tausch\NIT\8a\
 ├── vorlagen\                      Projektvorlagen (.pwvorlage) der Lehrkraft
+├── projektwerk-lehrkraft.json     Schlüssel der Lehrkraft für geschützte Projekte
 ├── Solarfahrzeug_Team_Blau\       ein Projektordner je Team
 │   ├── projekt.pw                 Projektdaten (Doppelklick öffnet)
 │   ├── anforderungen\  loesung\  backlog\  karten\  sprints\
@@ -94,6 +102,8 @@ Die Datei darf mit oder ohne BOM in UTF-8 gespeichert sein. Pfade in JSON brauch
 - **Benötigte Rechte für die Schülerinnen und Schüler:** im Ordner der Klasse Ordner anlegen; im eigenen Projektordner lesen, schreiben, umbenennen und löschen (gelöscht werden nur Einträge in den Unterordnern, die ProjektWerk verwaltet). Lesend auf `vorlagen\`.
 - **Lehrkraft:** lesend auf alle Projektordner der Klasse; schreibend nur für Freigaben und Rückmeldungen. Die Klassenübersicht löscht nie etwas.
 - Für die **Abgabe** wählen die Teams einen Ordner der Lehrkraft. Dorthin werden ein Paket (`.pwz`), eine `abgabe.json` und das PDF geschrieben.
+- **Schlüssel der Lehrkraft** `projektwerk-lehrkraft.json`: ProjektWerk sucht ihn im Tauschordner, im Ordner über dem Projekt und eine Ebene darüber. Teams brauchen nur **Lesezugriff**. Wer dort schreiben darf, könnte eine falsche Datei ablegen; dann wären neu geschützte Projekte nicht mehr für die Lehrkraft lesbar. Daher: Schreibrecht auf diese Datei nur für Lehrkräfte, oder den öffentlichen Schlüssel in die Einstellungsdatei (`lehrkraftSchluessel`).
+- **Geschützte Projekte:** Dateien beginnen mit `{"format":"projektwerk-geschuetzt"…` (Texte) oder `PWG1` (Fotos, Werkdateien). Verfahren: AES-GCM 256 je Datei; der Projektschlüssel ist für das Team-Passwort (PBKDF2-SHA-256, 600 000 Runden) und für die Lehrkraft (ECDH P-256) eingepackt. Alles läuft über WebCrypto, ohne Netz.
 - Ein Ordner reicht bei Bedarf eine Ebene tiefer (zum Beispiel `8a\Gruppe1\Team_Blau`); die Klassenübersicht findet auch diese Projekte.
 
 **Kontrolle:** **Menü → Laufwerk testen …** prüft im gewählten Ordner Lesen, Schreiben, Umbenennen und ob ein zweiter PC die Datei sieht.
@@ -105,7 +115,9 @@ ProjektWerk ist eine Tauri-2-App mit eng gefassten Rechten (`src-tauri/capabilit
 - nur Dateien, die zu einem Projektordner gehören (`projekt.pw` und die Unterordner oben), Pakete `.pwz`, Vorlagen `.pwvorlage`, PDF und CSV der Lehrkraft und der Ordner des Laufwerktests
 - der Tauschordner aus der Einstellungsdatei
 - Ordner, die eine Person im Dateidialog gewählt hat. Diese Freigaben bleiben nach einem Neustart erhalten (Tauri-Plugin `persisted-scope`).
-- Öffnen mit einem anderen Programm nur für Dateien der Werk-Familie in `anhaenge\`
+- Öffnen mit einem anderen Programm nur für Dateien der Werk-Familie in `anhaenge\`; bei geschützten Projekten eine entschlüsselte Kopie in `%TEMP%\ProjektWerk\`
+- `projektwerk-lehrkraft.json` lesen und schreiben
+- Vollbild für die Präsentation
 
 ## 4. Speicherorte am PC
 
@@ -114,6 +126,8 @@ ProjektWerk ist eine Tauri-2-App mit eng gefassten Rechten (`src-tauri/capabilit
 | Einstellungen der Oberfläche (Farbschema, Größe), Einstellungen der Lehrkraft, Bewertungsraster, Notfall-Sicherung, zuletzt gewählter Ordner der Klasse | Speicher der WebView2 im Benutzerprofil: `%LOCALAPPDATA%\de.projektwerk.app\` |
 | Freigegebene Ordner aus dem Dialog | App-Datenordner: `%APPDATA%\de.projektwerk.app\` |
 | Projekte | nur im Projektordner, den die Teams wählen (Tauschordner) |
+| Entschlüsselte Kopien geöffneter Werkdateien (geschützte Projekte) | `%TEMP%\ProjektWerk\` (beim Abmelden leeren, wenn das Profil nicht ohnehin gelöscht wird) |
+| Schlüssel der Lehrkraft (Kopie, privater Teil verschlüsselt) | Speicher der WebView2 am PC der Lehrkraft |
 
 Bei servergespeicherten Profilen (Roaming) wandern die Einstellungen mit. In Umgebungen, die das Profil bei der Abmeldung löschen, gehen Bewertungsraster und gemerkte Ordner verloren. Die Lehrkraft exportiert das Raster deshalb als CSV oder PDF. Setzen Sie den Tauschordner in der Einstellungsdatei, damit Lehrkräfte ihn nicht jedes Mal wählen müssen.
 
@@ -135,4 +149,7 @@ Der **Anmeldename** von Windows (`USERNAME`) erscheint im Verlauf („wer hat wa
 | Klassenübersicht leer | Falscher Ordner gewählt, oder die Projekte liegen mehr als eine Ebene tiefer |
 | Einstellungsdatei wirkt nicht | Name und Ort prüfen; JSON gültig? Die Lehrkraft sieht in **Einstellungen für die Lehrkraft**, welche Werte aus der Datei kommen. |
 | „Öffnen“ einer Maßwerk-Datei scheitert | Maßwerk nicht installiert oder keine Dateizuordnung für die Endung |
+| „Noch kein Schlüssel der Lehrkraft“ beim Schützen | `projektwerk-lehrkraft.json` fehlt im Tauschordner oder ist nicht lesbar, und die Einstellungsdatei nennt keinen `lehrkraftSchluessel` |
+| Klassenübersicht: „anderer Schlüssel“ | Das Projekt wurde mit einem früheren Schlüssel geschützt. Alte Schlüsseldatei laden (**Geschützte Projekte → Datei laden**). |
+| Druck der Handzettel ohne Farbe | Im Druckdialog „Hintergrundgrafiken“ einschalten |
 | Fenster bleibt weiß | WebView2-Laufzeit fehlt oder ist durch eine Richtlinie blockiert |
