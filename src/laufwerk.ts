@@ -20,8 +20,11 @@ export interface Laufwerk {
   stand(ordner: string): Promise<Stand>;
   texteLesen(ordner: string, pfade: readonly string[]): Promise<Dateien>;
   bilderLesen(ordner: string, namen: readonly string[]): Promise<Bilder>;
-  /** schreiben, löschen; Fotos nur dazu, nie überschreiben oder löschen; `projekt.pw` zuletzt */
-  schreiben(ordner: string, schreiben: Dateien, loeschen: readonly string[], bilder: Bilder): Promise<void>;
+  /**
+   * schreiben, löschen; Fotos nur dazu, nie überschreiben oder löschen; `projekt.pw` zuletzt. `ersetzen`: vorhandene
+   * Anhänge doch überschreiben (nur beim Ein- und Ausschalten des Passwortschutzes, gleicher Inhalt, anders verpackt)
+   */
+  schreiben(ordner: string, schreiben: Dateien, loeschen: readonly string[], bilder: Bilder, ersetzen?: boolean): Promise<void>;
   /** gibt es den Ordner mit projekt.pw? */
   istProjekt(ordner: string): Promise<boolean>;
 }
@@ -73,13 +76,13 @@ export const tauriLaufwerk: Laufwerk = {
     for (const n of namen) if (anhangnameOk(n)) { try { b[n] = await f.readFile(verbinden(ordner, ANHAENGE, n)); } catch { /* fehlt */ } }
     return b;
   },
-  async schreiben(ordner, schreiben, loeschen, bilder) {
+  async schreiben(ordner, schreiben, loeschen, bilder, ersetzen = false) {
     const f = await fs();
     if (!(await f.exists(ordner))) await f.mkdir(ordner, { recursive: true });
     const neu = Object.keys(bilder).filter(anhangnameOk);
     if (neu.length) {
       const d = verbinden(ordner, ANHAENGE); if (!(await f.exists(d))) await f.mkdir(d, { recursive: true });
-      for (const n of neu) { const z = verbinden(d, n); if (!(await f.exists(z))) await sicherSchreiben(z, bilder[n]); }
+      for (const n of neu) { const z = verbinden(d, n); if (ersetzen || !(await f.exists(z))) await sicherSchreiben(z, bilder[n]); }
     }
     for (const u of new Set(Object.keys(schreiben).filter(p => p.includes('/')).map(p => p.split('/')[0]))) {
       const d = verbinden(ordner, u); if (!(await f.exists(d))) await f.mkdir(d, { recursive: true });
@@ -119,10 +122,10 @@ export const testLaufwerk: Laufwerk = {
     for (const n of namen) { const v = localStorage.getItem(testSchluessel(ordner, `${ANHAENGE}/${n}`)); if (v !== null) b[n] = unb64(v); }
     return b;
   },
-  async schreiben(ordner, schreiben, loeschen, bilder) {
+  async schreiben(ordner, schreiben, loeschen, bilder, ersetzen = false) {
     pruefen();
     const setze = (p: string, v: string) => { const k = testSchluessel(ordner, p); localStorage.setItem(k, v); localStorage.setItem(k + '#stempel', `${Date.now()}|${zufall()}`); };
-    for (const [n, d] of Object.entries(bilder)) if (anhangnameOk(n) && localStorage.getItem(testSchluessel(ordner, `${ANHAENGE}/${n}`)) === null) setze(`${ANHAENGE}/${n}`, b64(d));
+    for (const [n, d] of Object.entries(bilder)) if (anhangnameOk(n) && (ersetzen || localStorage.getItem(testSchluessel(ordner, `${ANHAENGE}/${n}`)) === null)) setze(`${ANHAENGE}/${n}`, b64(d));
     for (const p of reihe(schreiben)) setze(p, schreiben[p]);
     for (const p of loeschen) { const k = testSchluessel(ordner, p); localStorage.removeItem(k); localStorage.removeItem(k + '#stempel'); }
   },

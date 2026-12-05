@@ -966,3 +966,16 @@ dialog.klasse textarea:focus, dialog.klasse select:focus { border-color: var(--a
 .rg-ring { position: fixed; z-index: 59; pointer-events: none; border: 2px solid var(--accent); border-radius: var(--radius-md); box-shadow: 0 0 0 4px var(--accent-bg); transition: all .2s ease; }
 @media (prefers-reduced-motion: reduce) { .rg-ring { transition: none; } }
 body.wenig-bewegung .rg-ring { transition: none; }
+
+/* ───────── Passwortschutz ───────── */
+.chip.schutz[hidden] { display: none; }
+.chip.schutz { gap: 5px; flex: none; cursor: pointer; background: none; font-family: var(--sans); }
+.chip.schutz:hover { border-color: var(--accent); color: var(--text); }
+.chip.schutz.wartet { color: var(--hinweis-text); border-color: var(--hinweis); background: var(--hinweis-bg); }
+.sw-kopf { display: flex; gap: 10px; align-items: flex-start; }
+.sw-kopf > svg, .sw-kopf > .symbol { flex: none; margin-top: 2px; color: var(--accent); }
+.sw-liste { margin: 12px 0 0; padding-left: 18px; display: grid; gap: 6px; font-size: var(--fs-2); color: var(--text2); }
+.sw-liste svg { vertical-align: -2px; color: var(--accent); }
+dialog .fehlertext[hidden] { display: none; }
+.lk-pin { display: flex; gap: 8px; flex-wrap: wrap; }
+.sw-liste .mono, .sw-kopf .mono { white-space: nowrap; }

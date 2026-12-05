@@ -20,6 +20,7 @@ import { ANHAENGE, dateienZuProjekt, ordnerName, schreibplan, type Dateien } fro
 import { neuesProjekt, unterzeile, NAME_MAX } from './core/projekt';
 import { SCHRITTE, STUFEN, VORGEHEN, schrittInfo, schrittNachWechsel, schrittSichtbar, schrittZurZiffer, type Schritt, type Stufe, type Vorgehen } from './core/schritte';
 import { BREIT_AB, REITER_NAME, REITER_TITEL, merkLesen, reiterImSchritt, zustandBeimBetreten, zustandMerken, type LeistenMerk, type ReiterId } from './core/seitenleiste';
+import { fingerabdruck as schluesselFp, LEHR_DATEI } from './core/schutz';
 import { betroffen, fingerabdruck, nameZuKonto, verlaufAnhaengen, verlaufDatei, verlaufLesen, werArbeitet, zielDerDatei, type VerlaufEintrag } from './core/teamverlauf';
 import { esc } from './core/text';
 import { verlauf as neuerVerlauf } from './core/verlauf';
@@ -27,6 +28,12 @@ import { METHODE, VORLAGEN, ausVorlage, leereVorlage, vorlageDateiname, vorlageL
 import { bewertungCsv, bewertungDateiname, bewertungenLesen, bewertungSetzen, neueBewertung, type Bewertung } from './core/bewertung';
 import { LEHRKRAFT, rueckmeldungId, teamStand, type TeamStand } from './core/klasse';
 import { anmeldename, beiDateiVonAussen, isTauri, schulDatei, startDatei } from './platform';
+import {
+  bilderEnt, bilderVer, dateienEnt, dateienVer, EINSTIEG, lehrSchluesselAnlegen, lehrSchluesselLesen, lehrSchluesselOeffnen, mitLehrkraft, mitPasswort,
+  oeffentlichLesen, passwortNeu, schutzAnlegen, schutzKopfLesen, SchutzFehler, type LehrSchluesselDatei, type Schluessel, type SchutzKopf,
+} from './core/schutz';
+import { geschuetzt, type SchutzZustand } from './schutzlaufwerk';
+import { keinLehrSchluessel, lehrPasswortFragen, lehrSchluesselNeuDialog, passwortFragen, schutzAendernDialog, schutzEinschaltenDialog } from './ui/schutz';
 import { laufwerk, testModus, testOrdner, type Stand } from './laufwerk';
 import * as speicher from './speicher';
 import type { Ort } from './speicher';
@@ -57,7 +64,7 @@ import { werkzeugeImSchritt, type WerkzeugId } from './ui/werkzeuge';
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector(sel) as T;
 
 /* ───────── Speicher am PC (Einstellungen, gemerkte Leiste, Notfall-Sicherung) ───────── */
-const SPEICHER = { einstellungen: 'projektwerk-einstellungen-v1', leiste: 'projektwerk-seitenleiste-v1', notfall: 'projektwerk-notfall-v1', lehrkraft: 'projektwerk-lehrkraft-v1', vorlagenfenster: 'projektwerk-vorlagenfenster-v1', bewertung: 'projektwerk-bewertung-v1', gelesen: 'projektwerk-gelesen-v1', klassenordner: 'projektwerk-klassenordner-v1', rundgang: 'projektwerk-rundgang-v1' };
+const SPEICHER = { einstellungen: 'projektwerk-einstellungen-v1', leiste: 'projektwerk-seitenleiste-v1', notfall: 'projektwerk-notfall-v1', lehrkraft: 'projektwerk-lehrkraft-v1', vorlagenfenster: 'projektwerk-vorlagenfenster-v1', bewertung: 'projektwerk-bewertung-v1', gelesen: 'projektwerk-gelesen-v1', klassenordner: 'projektwerk-klassenordner-v1', rundgang: 'projektwerk-rundgang-v1', lehrschluessel: 'projektwerk-lehrschluessel-v1' };
 const lsLesen = (k: string): string | null => { try { return localStorage.getItem(k); } catch { return null; } };
 const lsSchreiben = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* voller oder gesperrter Speicher: nur nicht merken */ } };
 const lsLoeschen = (k: string) => { try { localStorage.removeItem(k); } catch { /* egal */ } };
@@ -108,6 +115,14 @@ interface Zustand {
   /** zählt Änderungen; so merkt Speichern, ob während des Schreibens etwas dazukam */
   zaehler: number;
   gespeichertBei: number;
+  /** Passwortschutz: geöffneter Projektschlüssel; null = Projekt ungeschützt */
+  schutz: Schluessel | null;
+  /** als Lehrkraft geöffnet (Passwort ändern ohne das alte) */
+  schutzLehrkraft: boolean;
+  /** ein anderer PC hat den Schutz eingeschaltet: Abgleich ruht, bis das Passwort eingegeben ist */
+  schutzWartet: boolean;
+  /** Text der Einstellungsdatei der Schul-IT (für den öffentlichen Schlüssel der Lehrkraft) */
+  schulText: string | null;
 }
 function teileAnfang(): Record<Schritt, string> { return { auftrag: '', anforderungen: 'liste', loesung: 'funktionen', umsetzung: 'board', pruefen: 'testplan', doku: 'vorschau' }; }
 const z: Zustand = {
@@ -118,9 +133,18 @@ const z: Zustand = {
   vf: (() => { try { const v = JSON.parse(lsLesen(SPEICHER.vorlagenfenster) || '{}'); return { offen: v.offen !== false, zu: v.zu === true }; } catch { return { offen: true, zu: false }; } })(),
   auswahl: null, teile: teileAnfang(), sprintAnsicht: null, variante: null, befunde: [],
   platte: {}, stand: {}, verbunden: true, konflikte: [], neu: new Set(), offen: [], team: [], speichert: false, zaehler: 0, gespeichertBei: 0,
+  schutz: null, schutzLehrkraft: false, schutzWartet: false, schulText: null,
 };
 /** Kennung dieses PCs (für den Dateinamen im Verlauf), einmal gewürfelt und gemerkt */
 const PC_ID = (() => { let id = lsLesen('projektwerk-pc-v1'); if (!id) { id = Math.random().toString(36).slice(2, 8); lsSchreiben('projektwerk-pc-v1', id); } return id; })();
+/** Laufwerk des offenen Projekts: ver- und entschlüsselt, wenn das Projekt geschützt ist */
+const schutzZustand: SchutzZustand = {
+  aktuell: () => z.schutz,
+  kopfNeu(kopf) { if (z.schutz) z.schutz = { kopf, k: z.schutz.k }; meldung('Das Passwort des Projekts wurde auf einem anderen PC geändert. Es gilt ab jetzt.'); },
+  entfernt() { z.schutz = null; z.schutzLehrkraft = false; meldung('Der Passwortschutz wurde auf einem anderen PC ausgeschaltet.'); kopfZeichnen(); },
+  klar: new Set(),
+};
+const projektLw = () => geschuetzt(laufwerk(), schutzZustand);
 /** Projektordner, in dem mehrere PCs zugleich arbeiten können (Windows-App, im Browser der Testordner) */
 const ordnerModus = (): boolean => z.ort?.art === 'ordner' && (isTauri() || testModus());
 const befehle = befehlsliste();
@@ -232,10 +256,16 @@ const kontext: Kontext = {
 async function dateiOeffnen(datei: string): Promise<void> {
   const d = anhangDaten(datei); const name = datei.replace(/^[0-9a-f]{8}-/, '');
   if (!d) { meldung(`Die Datei ${name} fehlt im Projektordner.`); return; }
-  if (isTauri() && z.ort?.art === 'ordner') {
-    if (!anhangGespeichert(datei) && !(await speichern())) return;
+  if (isTauri() && (z.ort?.art === 'ordner' || z.schutz)) {
     try {
       const { openPath } = await import('@tauri-apps/plugin-opener');
+      if (z.schutz || z.ort?.art !== 'ordner') {
+        // geschützt: im Projektordner liegt nur Verschlüsseltes, geöffnet wird eine Kopie im Temp-Ordner
+        await openPath(await speicher.arbeitskopie(datei.slice(0, 8), name, d));
+        meldung(`${name} ist als Kopie geöffnet. Änderungen speicherst du im Programm unter einem eigenen Namen und hängst die Datei neu an.`);
+        return;
+      }
+      if (!anhangGespeichert(datei) && !(await speichern())) return;
       await openPath(speicher.verbinden(z.ort.pfad, ANHAENGE, datei));
       return;
     } catch (e) {
@@ -288,6 +318,13 @@ function kopfZeichnen() {
   const p = z.projekt;
   $('#projName').textContent = p ? p.name : 'Kein Projekt geöffnet';
   $('#projSub').textContent = p ? unterzeile(p) + (p.vorlage ? ` · Vorlage ${p.vorlage.name}` : '') : 'Lege über Datei ein neues Projekt an';
+  $('#schutzChip').hidden = !p || (!z.schutz && !z.schutzWartet);
+  $('#schutzChip').classList.toggle('wartet', z.schutzWartet);
+  $('#schutzChip').title = z.schutzWartet ? 'Ein anderer PC hat das Projekt mit einem Passwort geschützt. Klicken und das Passwort eingeben, dann geht es weiter.'
+    : z.schutzLehrkraft ? 'Geschützt, als Lehrkraft geöffnet. Klicken: Passwort neu setzen.' : 'Mit Passwort geschützt. Klicken: Passwort ändern oder Schutz ausschalten.';
+  $('#schutzChip').innerHTML = `${symbolHtml('schloss', 13)}<span>${z.schutzWartet ? 'Passwort nötig' : 'geschützt'}</span>`;
+  ($('#mSchutz') as HTMLButtonElement).disabled = !p;
+  $('#mSchutz').lastChild!.textContent = z.schutz ? 'Passwortschutz ändern …' : 'Mit Passwort schützen …';
   $('#ungespeichert').hidden = !p || !z.geaendert || (ordnerModus() && z.verbunden);
   const kannSpeichern = !!p;
   ($('#kSpeichern') as HTMLButtonElement).disabled = !kannSpeichern;
@@ -777,7 +814,8 @@ function allesZeichnen() {
 /* ───────── Projekt laden, speichern ───────── */
 
 /** Projekt übernehmen (neu, geöffnet, wiederhergestellt) */
-function projektSetzen(p: Projekt, ort: Ort | null, alt: Dateien, geaendert: boolean, platte: Dateien = {}, stand: Stand = {}) {
+function projektSetzen(p: Projekt, ort: Ort | null, alt: Dateien, geaendert: boolean, platte: Dateien = {}, stand: Stand = {}, schutz: Schluessel | null = null, alsLehrkraft = false) {
+  z.schutz = schutz; z.schutzLehrkraft = !!schutz && alsLehrkraft; z.schutzWartet = false; schutzZustand.klar.clear();
   z.projekt = p; z.ort = ort; z.alt = alt; z.geaendert = geaendert; z.gespeichertUm = '';
   z.platte = { ...platte }; z.stand = { ...stand }; z.team = verlaufLesen(platte); z.verbunden = true;
   z.konflikte = []; z.neu.clear(); z.offen = []; z.zaehler = geaendert ? 1 : 0; z.gespeichertBei = 0;
@@ -803,7 +841,8 @@ async function speichern(): Promise<boolean> {
     if (!isTauri()) {
       const plan = schreibplan(p, z.alt, z.person, jetzt());
       const name = z.ort?.art === 'download' ? z.ort.name : `${p.name.replace(/[^\p{L}\p{N}_-]+/gu, '_')}.pwz`;
-      speicher.herunterladen(name, plan.dateien, fotosImProjekt());
+      const v = await fuerPaket(plan.dateien, fotosImProjekt());
+      speicher.herunterladen(name, v.dateien, v.bilder);
       gespeichert({ art: 'download', name }, plan.dateien, 'Als Paket heruntergeladen. In der Windows-App speichert ProjektWerk in den Projektordner.');
       return true;
     }
@@ -811,8 +850,8 @@ async function speichern(): Promise<boolean> {
   }
   try {
     const plan = schreibplan(p, z.alt, z.person, jetzt());
-    if (z.ort.art === 'ordner') await speicher.ordnerSchreiben(z.ort.pfad, plan.schreiben, plan.loeschen, neueBilder());
-    else await speicher.paketSchreiben(z.ort.pfad, plan.dateien, fotosImProjekt());
+    if (z.ort.art === 'ordner') await projektLw().schreiben(z.ort.pfad, plan.schreiben, plan.loeschen, neueBilder());
+    else { const v = await fuerPaket(plan.dateien, fotosImProjekt()); await speicher.paketSchreiben(z.ort.pfad, v.dateien, v.bilder); }
     const n = Object.keys(plan.schreiben).length + plan.loeschen.length;
     gespeichert(z.ort, plan.dateien, n ? `Gespeichert (${n} ${n === 1 ? 'Datei' : 'Dateien'} geändert).` : 'Gespeichert. Es war nichts zu ändern.');
     return true;
@@ -838,7 +877,7 @@ async function ordnerAnlegen(ordner: string): Promise<boolean> {
   const plan = schreibplan(p, {}, z.person, jetzt());
   const schreiben = { ...plan.schreiben }; const n = z.offen.length;
   if (n) schreiben[verlaufDatei(heute(), z.person, PC_ID)] = verlaufAnhaengen(undefined, z.offen);
-  await speicher.ordnerSchreiben(ordner, schreiben, [], fotosImProjekt());
+  await projektLw().schreiben(ordner, schreiben, [], fotosImProjekt());
   z.platte = schreiben; z.stand = {}; z.offen.splice(0, n); z.team = verlaufLesen(z.platte); z.verbunden = true; z.gespeichertBei = z.zaehler;
   gespeichert({ art: 'ordner', pfad: ordner }, plan.dateien, `Projektordner „${speicher.ortName({ art: 'ordner', pfad: ordner })}“ angelegt und gespeichert.${ordnerModus() ? ' Ab jetzt speichert ProjektWerk von selbst.' : ''}`);
   return true;
@@ -864,7 +903,7 @@ function exklusiv<T>(fn: () => Promise<T>): Promise<T> {
 
 /** Was hat sich im Ordner geändert? Nur Dateien mit neuem Stempel werden gelesen. Ergebnis: ob es Neues gibt */
 async function einlesen(ordner: string): Promise<boolean> {
-  const lw = laufwerk();
+  const lw = projektLw();
   const st = await lw.stand(ordner);
   if (st['projekt.pw'] === undefined) throw new Error('Im Projektordner fehlt projekt.pw.');
   const texte = Object.keys(st).filter(x => !x.startsWith(ANHAENGE + '/') && st[x] !== z.stand[x]);
@@ -928,7 +967,7 @@ function ruhigZeichnen() {
 
 /** Alle 5 Sekunden: Ordner einlesen, Neues übernehmen, Wartendes speichern */
 async function pollen(): Promise<void> {
-  if (!z.projekt || !ordnerModus() || beschaeftigt || dialogOffen()) return;
+  if (!z.projekt || !ordnerModus() || beschaeftigt || dialogOffen() || z.schutzWartet) return;
   const ordner = (z.ort as { pfad: string }).pfad; const warWeg = !z.verbunden;
   await exklusiv(async () => {
     try {
@@ -936,7 +975,7 @@ async function pollen(): Promise<void> {
       z.verbunden = true;
       if (neu) abgleichAnwenden();
       if (warWeg) meldung('Das Laufwerk ist wieder erreichbar.');
-    } catch { z.verbunden = false; }
+    } catch (e) { if (e instanceof SchutzFehler) schutzNeuBemerkt(); else z.verbunden = false; }
   });
   if (z.verbunden && z.zaehler !== z.gespeichertBei) await ordnerSpeichern(true);
   statusZeichnen(); kopfZeichnen();
@@ -957,7 +996,7 @@ function autoPlanen() {
  */
 function ordnerSpeichern(still: boolean): Promise<boolean> {
   return exklusiv(async () => {
-    if (!z.projekt || !z.ort || z.ort.art !== 'ordner') return false;
+    if (!z.projekt || !z.ort || z.ort.art !== 'ordner' || z.schutzWartet) return false;
     const ordner = z.ort.pfad; const zaehler = z.zaehler;
     z.speichert = true; if (!still) statusZeichnen();
     try {
@@ -982,8 +1021,10 @@ function ordnerSpeichern(still: boolean): Promise<boolean> {
       const schreiben = { ...plan.schreiben }; const n = z.offen.length;
       const vd = verlaufDatei(heute(), z.person, PC_ID);
       if (n) schreiben[vd] = verlaufAnhaengen(z.platte[vd], z.offen.slice(0, n));
+      // Unverschlüsseltes im geschützten Ordner (von einem PC, der vom Schutz noch nichts wusste) jetzt verschlüsseln
+      for (const d of schutzZustand.klar) if (z.platte[d] !== undefined && schreiben[d] === undefined && !loeschen.includes(d)) schreiben[d] = z.platte[d];
       const bilder = neueBilder();
-      if (Object.keys(schreiben).length || loeschen.length || Object.keys(bilder).length) await laufwerk().schreiben(ordner, schreiben, loeschen, bilder);
+      if (Object.keys(schreiben).length || loeschen.length || Object.keys(bilder).length) await projektLw().schreiben(ordner, schreiben, loeschen, bilder);
       // Geschriebenes ist die neue Basis; die Stempel dazu holt das nächste Einlesen
       alsGespeichert();
       z.alt = plan.dateien;
@@ -1001,6 +1042,7 @@ function ordnerSpeichern(still: boolean): Promise<boolean> {
       ruhigZeichnen();
       return true;
     } catch (e) {
+      if (e instanceof SchutzFehler) { schutzNeuBemerkt(); return false; }
       z.verbunden = false;
       if (z.projekt) lsSchreiben(SPEICHER.notfall, JSON.stringify({ zeit: jetzt(), projekt: z.projekt, ort: z.ort, alt: z.alt }));
       if (!still) meldung(`Das Laufwerk ist nicht erreichbar (${e instanceof Error ? e.message : String(e)}). Deine Änderungen warten und werden gespeichert, sobald es wieder da ist.`);
@@ -1014,10 +1056,11 @@ function ordnerSpeichern(still: boolean): Promise<boolean> {
 async function alsPaketSpeichern(): Promise<void> {
   const p = z.projekt; if (!p) return;
   const plan = schreibplan(p, z.alt, z.person, jetzt());
-  if (!isTauri()) { speicher.herunterladen(`${p.name.replace(/[^\p{L}\p{N}_-]+/gu, '_')}.pwz`, plan.dateien, fotosImProjekt()); meldung('Paket heruntergeladen.'); return; }
+  const v = await fuerPaket(plan.dateien, fotosImProjekt());
+  if (!isTauri()) { speicher.herunterladen(`${p.name.replace(/[^\p{L}\p{N}_-]+/gu, '_')}.pwz`, v.dateien, v.bilder); meldung('Paket heruntergeladen.'); return; }
   try {
     const ziel = await speicher.paketZielWaehlen(p.name); if (!ziel) return;
-    await speicher.paketSchreiben(ziel, plan.dateien, fotosImProjekt());
+    await speicher.paketSchreiben(ziel, v.dateien, v.bilder);
     meldung(`Paket „${speicher.ortName({ art: 'paket', pfad: ziel })}“ gespeichert. Weiter gespeichert wird ${z.ort ? 'wie bisher' : 'noch nicht'}.`);
   } catch (e) { await speicherFehler(e); }
 }
@@ -1084,7 +1127,8 @@ async function abgeben(): Promise<void> {
       vorlage: p.vorlage?.id ?? null, team: p.team.map(m => ({ name: m.name, klasse: m.klasse })),
       projektcheck: { fehler: f, hinweise: z.befunde.length - f },
     };
-    const daten = packen(schreibplan(q, {}, z.person, zeit).dateien, fotosImProjekt(), {
+    const v = await fuerPaket(schreibplan(q, {}, z.person, zeit).dateien, fotosImProjekt());
+    const daten = packen(v.dateien, v.bilder, {
       'abgabe.json': new TextEncoder().encode(JSON.stringify(info, null, 2) + '\n'),
       'Dokumentation.pdf': pdf,
     });
@@ -1094,6 +1138,225 @@ async function abgeben(): Promise<void> {
     aendern('Abgegeben', x => { x.doku.abgegeben = { zeit, von, datei: nurName(ziel) }; });
     meldung(`Abgegeben als „${nurName(ziel)}“.`);
   } catch (e) { await dokuFehler('Abgeben', e); }
+}
+
+/* ───────── Passwortschutz (Projektdateien verschlüsselt, die Lehrkraft öffnet immer) ───────── */
+
+interface Entsperrt { dateien: Dateien; bilder: Record<string, Uint8Array>; schutz: Schluessel | null; alsLehrkraft: boolean; klar: string[]; kaputt: string[] }
+/** offener privater Schlüssel der Lehrkraft (bis „Lehrkraft-Zugang sperren“) */
+let lehrPrivat: { privat: CryptoKey; fp: string } | null = null;
+
+const elternOrdner = (p: string) => p.replace(/[\\/]+$/, '').replace(/[\\/][^\\/]*$/, '');
+/** Wo die Schlüsseldatei der Lehrkraft liegen kann: Tauschordner, Ordner über dem Projekt und darüber */
+function lehrOrdner(ort: Ort | null = z.ort): string[] {
+  const o = [lehr().tauschordner];
+  if (ort && ort.art !== 'download') { const e = ort.art === 'ordner' ? elternOrdner(ort.pfad) : elternOrdner(ort.pfad); o.push(e, elternOrdner(e)); }
+  return o.filter(Boolean);
+}
+/** Schlüsseldateien der Lehrkraft, die dieser PC findet (zuerst die auf dem PC der Lehrkraft gemerkte) */
+async function lehrDateien(ort: Ort | null = z.ort): Promise<LehrSchluesselDatei[]> {
+  const r: LehrSchluesselDatei[] = [];
+  const dazu = async (d: LehrSchluesselDatei | null) => { if (d && !r.some(x => x.fp === d.fp)) { if ((await schluesselFp(d.oeffentlich)) === d.fp) r.push(d); } };
+  await dazu(lehrSchluesselLesen(lsLesen(SPEICHER.lehrschluessel)));
+  for (const t of await speicher.lehrSchluesselTexte(lehrOrdner(ort))) await dazu(lehrSchluesselLesen(t.text));
+  return r;
+}
+/** Öffentlicher Schlüssel der Lehrkraft zum Schützen: zuerst aus der Einstellungsdatei der Schul-IT, sonst die Schlüsseldatei */
+async function lehrOeffentlichFinden(ort: Ort | null = z.ort): Promise<{ jwk: JsonWebKey; fp: string } | null> {
+  try {
+    const jwk = oeffentlichLesen((JSON.parse((z.schulText ?? '').replace(/^﻿/, '') || 'null') as Record<string, unknown> | null)?.lehrkraftSchluessel);
+    if (jwk) return { jwk, fp: await schluesselFp(jwk) };
+  } catch { /* keine oder kaputte Einstellungsdatei */ }
+  const d = (await lehrDateien(ort))[0];
+  return d ? { jwk: d.oeffentlich, fp: d.fp } : null;
+}
+
+/** Privaten Schlüssel der Lehrkraft öffnen: PIN, dann Schlüssel-Passwort. `fp`: dieser Schlüssel wird gebraucht */
+async function lehrPrivatHolen(fp?: string): Promise<{ privat: CryptoKey; fp: string } | null> {
+  if (lehrPrivat && (!fp || lehrPrivat.fp === fp)) return lehrPrivat;
+  if (!(await lehrkraftAusweisen('Geschützte Projekte öffnet die Lehrkraft mit PIN und Schlüssel-Passwort.'))) return null;
+  let d = (await lehrDateien()).find(x => !fp || x.fp === fp);
+  if (!d) {
+    const w = await dialog({
+      titel: 'Schlüssel der Lehrkraft nicht gefunden', abbruch: 'nein', breite: 480,
+      inhalt: `<p>${fp ? `Dieses Projekt ist mit dem Schlüssel <span class="mono">${esc(fp)}</span> geschützt.` : ''} Die passende Datei <span class="mono">projektwerk-lehrkraft.json</span> liegt weder im Tauschordner noch neben dem Projekt.</p><p>Wähle die Datei, zum Beispiel deine Sicherung vom USB-Stick.</p>`,
+      knoepfe: [{ wert: 'nein', text: 'Abbrechen' }, { wert: 'ja', text: 'Datei wählen …', art: 'primaer' }],
+    });
+    if (w !== 'ja') return null;
+    const t = await speicher.lehrSchluesselWaehlen(); const g = lehrSchluesselLesen(t);
+    if (!g || (fp && g.fp !== fp)) { meldung(!g ? 'Das ist keine Schlüsseldatei von ProjektWerk.' : `Das ist ein anderer Schlüssel (${g.fp}).`); return null; }
+    d = g;
+  }
+  let fehler = '';
+  for (;;) {
+    const pw = await lehrPasswortFragen(d.fp, fehler); if (pw === null) return null;
+    try { lehrPrivat = { privat: await lehrSchluesselOeffnen(d, pw), fp: d.fp }; return lehrPrivat; }
+    catch (e) { fehler = e instanceof Error ? e.message : String(e); }
+  }
+}
+
+/** Kopf eines geschützten Projekts öffnen: Passwort des Teams oder als Lehrkraft; null = abgebrochen */
+async function kopfOeffnen(kopf: SchutzKopf, name: string): Promise<{ s: Schluessel; lk: boolean } | null> {
+  let fehler = '';
+  for (;;) {
+    const w = await passwortFragen(name, fehler, true); if (!w) return null;
+    try {
+      if (w.art === 'lehrkraft') {
+        const p = await lehrPrivatHolen(kopf.lehrkraft.fp); if (!p) { fehler = ''; continue; }
+        return { s: await mitLehrkraft(kopf, p.privat, p.fp), lk: true };
+      }
+      return { s: await mitPasswort(kopf, w.passwort), lk: false };
+    } catch (e) { fehler = e instanceof Error ? e.message : String(e); }
+  }
+}
+
+/** Gelesenes Projekt entschlüsseln, wenn es geschützt ist; null = abgebrochen */
+async function entsperren(dateien: Dateien, bilder: Record<string, Uint8Array>, ort: Ort): Promise<Entsperrt | null> {
+  const kopf = schutzKopfLesen(dateien[EINSTIEG]);
+  let o: { s: Schluessel; lk: boolean } | null = null;
+  if (kopf) { o = await kopfOeffnen(kopf, speicher.ortName(ort)); if (!o) return null; }
+  const s = o?.s ?? null;
+  const t = await dateienEnt(dateien, s); const b = await bilderEnt(bilder, s);
+  return { dateien: t.dateien, bilder: b.bilder, schutz: s, alsLehrkraft: !!o?.lk, klar: s ? t.klar : [], kaputt: [...t.kaputt, ...b.kaputt] };
+}
+
+/** Für Paket, Download und Abgabe: verschlüsseln, wenn das Projekt geschützt ist */
+async function fuerPaket(dateien: Dateien, bilder: Record<string, Uint8Array>): Promise<{ dateien: Dateien; bilder: Record<string, Uint8Array> }> {
+  return z.schutz ? { dateien: await dateienVer(dateien, z.schutz), bilder: await bilderVer(bilder, z.schutz) } : { dateien, bilder };
+}
+
+/** Ein anderer PC hat den Schutz eingeschaltet: Abgleich anhalten, Passwort erfragen */
+function schutzNeuBemerkt(): void {
+  if (z.schutzWartet) return;
+  z.schutzWartet = true; kopfZeichnen(); statusZeichnen();
+  meldung('Ein anderer PC hat das Projekt mit einem Passwort geschützt. Gib es ein, dann geht der Abgleich weiter.');
+  if (!dialogOffen()) void schutzNeuErfragen();
+}
+let schutzFragt = false;
+async function schutzNeuErfragen(): Promise<void> {
+  if (schutzFragt || !z.projekt || z.ort?.art !== 'ordner') return;
+  schutzFragt = true;
+  try {
+    const ordner = z.ort.pfad;
+    const kopf = schutzKopfLesen((await laufwerk().texteLesen(ordner, [EINSTIEG]))[EINSTIEG]);
+    if (kopf && z.schutz?.kopf.kid === kopf.kid) { z.schutzWartet = false; return; }
+    if (!kopf) { z.schutz = null; z.schutzLehrkraft = false; z.schutzWartet = false; return; }
+    const o = await kopfOeffnen(kopf, z.projekt.name || speicher.ortName(z.ort)); if (!o) return;
+    z.schutz = o.s; z.schutzLehrkraft = o.lk; z.schutzWartet = false; schutzZustand.klar.clear();
+    meldung('Entsperrt. Der Abgleich im Team geht weiter.');
+    void pollen();
+  } catch (e) { meldung(`Das Projekt ließ sich nicht entsperren (${e instanceof Error ? e.message : String(e)}).`); }
+  finally { schutzFragt = false; kopfZeichnen(); statusZeichnen(); }
+}
+
+/**
+ * Schutz ein- oder ausschalten: Im Projektordner wird alles neu geschrieben (verschlüsselt oder im Klartext),
+ * auch Fotos und Werkdateien. Pakete werden beim nächsten Speichern ganz neu geschrieben.
+ */
+async function schutzUmstellen(s: Schluessel | null, text: string): Promise<void> {
+  if (z.ort?.art === 'ordner') {
+    const ordner = z.ort.pfad;
+    if (!(await ordnerSpeichern(true))) { meldung('Erst speichern klappte nicht. Am Schutz hat sich nichts geändert.'); return; }
+    await exklusiv(async () => {
+      const vorher = z.schutz; z.schutz = s;
+      try { await projektLw().schreiben(ordner, { ...z.platte }, [], alleBilder(), true); }
+      catch (e) { z.schutz = vorher; throw e; }
+      z.stand = {}; schutzZustand.klar.clear();
+    }).catch(async e => { await speicherFehler(e); throw e; });
+  } else {
+    z.schutz = s;
+    if (z.ort) { z.geaendert = true; if (!(await speichern())) return; }
+  }
+  z.schutzLehrkraft = false;
+  kopfZeichnen(); statusZeichnen(); meldung(text);
+}
+
+/** Menü Datei › Passwortschutz */
+async function schutzMenue(): Promise<void> {
+  if (!z.projekt) return;
+  if (z.schutzWartet) return schutzNeuErfragen();
+  try {
+    if (!z.schutz) {
+      const lk = await lehrOeffentlichFinden(); if (!lk) { await keinLehrSchluessel(); return; }
+      let fehler = '';
+      for (;;) {
+        const pw = await schutzEinschaltenDialog(lk.fp, fehler); if (pw === null) return;
+        try { const s = await schutzAnlegen(pw, lk.jwk, z.person, jetzt()); await schutzUmstellen(s, 'Das Projekt ist jetzt mit einem Passwort geschützt. Sagt es allen im Team.'); return; }
+        catch (e) { if (e instanceof SchutzFehler) fehler = e.message; else return; }
+      }
+    }
+    const lk = await lehrOeffentlichFinden();
+    let fehler = '';
+    for (;;) {
+      const w = await schutzAendernDialog(!z.schutzLehrkraft, z.schutz.kopf.lehrkraft.fp, fehler); if (!w) return;
+      try {
+        if (!z.schutzLehrkraft) await mitPasswort(z.schutz.kopf, w.alt);
+        if (w.art === 'aus') { await schutzUmstellen(null, 'Der Passwortschutz ist aus. Die Dateien liegen wieder unverschlüsselt im Projektordner.'); return; }
+        const s = await passwortNeu(z.schutz, w.neu, lk?.jwk ?? null, z.person, jetzt());
+        if (z.ort?.art === 'ordner') {
+          const ordner = z.ort.pfad;
+          await exklusiv(async () => { const vorher = z.schutz; z.schutz = s; try { await projektLw().schreiben(ordner, { [EINSTIEG]: z.platte[EINSTIEG] ?? '' }, [], {}); } catch (e) { z.schutz = vorher; throw e; } });
+        } else { z.schutz = s; if (z.ort) { z.geaendert = true; if (!(await speichern())) return; } }
+        z.schutzLehrkraft = false; kopfZeichnen();
+        meldung('Das neue Passwort gilt ab jetzt, auch auf den anderen PCs des Teams.');
+        return;
+      } catch (e) { if (e instanceof SchutzFehler) fehler = e.message; else { await speicherFehler(e); return; } }
+    }
+  } catch (e) { if (!(e instanceof SchutzFehler)) return; meldung(e.message); }
+}
+
+/** Einstellungen für die Lehrkraft › Geschützte Projekte: Schlüssel anlegen, laden, sichern */
+async function lehrSchluesselVerwalten(): Promise<void> {
+  const d = (await lehrDateien(null))[0] ?? null;
+  const oeff = await lehrOeffentlichFinden(null);
+  const w = await dialog({
+    titel: 'Geschützte Projekte', abbruch: 'nein', breite: 520,
+    inhalt: `<p>Teams können ihr Projekt mit einem Passwort schützen. Du öffnest jedes geschützte Projekt mit deinem Schlüssel und deinem Schlüssel-Passwort, auch wenn das Team sein Passwort vergessen hat.</p>
+      ${d ? `<p class="sw-kopf">${symbolHtml('schloss', 17)}<span>Dein Schlüssel: <b class="mono">${esc(d.fp)}</b><br><small class="leer-text">angelegt ${esc(d.angelegt.slice(0, 10))}${lehrPrivat?.fp === d.fp ? ' · gerade offen' : ''}</small></span></p>`
+        : '<p class="hinweisbox"><span>Noch kein Schlüssel. Ohne ihn können Teams ihr Projekt nicht schützen.</span></p>'}
+      ${oeff && d && oeff.fp !== d.fp ? `<p class="hinweisbox"><span>Achtung: Die Einstellungsdatei der Schul-IT nennt einen anderen Schlüssel (<span class="mono">${esc(oeff.fp)}</span>). Neue Projekte werden für diesen geschützt.</span></p>` : ''}
+      <p class="leer-text klein">Die Datei liegt als <span class="mono">projektwerk-lehrkraft.json</span> im Tauschordner der Klasse${lehr().tauschordner ? ` (<span class="mono">${esc(lehr().tauschordner)}</span>)` : ''}. Teams brauchen Lesezugriff, aber keine Schreibrechte darauf. Lege eine Sicherung zum Beispiel auf einen USB-Stick.</p>`,
+    knoepfe: [
+      { wert: 'neu', text: d ? 'Neuen Schlüssel anlegen …' : 'Schlüssel anlegen …', art: d ? undefined : 'primaer' as const },
+      { wert: 'laden', text: 'Datei laden …' },
+      ...(d ? [{ wert: 'sichern', text: 'Sicherung speichern …' }] : []),
+      { wert: 'nein', text: 'Schließen', art: d ? 'primaer' as const : undefined },
+    ],
+  });
+  try {
+    if (w === 'neu') {
+      const pw = await lehrSchluesselNeuDialog(d?.fp ?? ''); if (!pw) return;
+      const r = await lehrSchluesselAnlegen(pw, jetzt());
+      const text = JSON.stringify(r.datei, null, 2);
+      lsSchreiben(SPEICHER.lehrschluessel, text);
+      const pfad = await speicher.lehrSchluesselSchreiben(lehr().tauschordner, text);
+      lehrPrivat = { privat: r.privat, fp: r.datei.fp };
+      meldung(pfad ? `Schlüssel ${r.datei.fp} angelegt und gespeichert: ${pfad}` : `Schlüssel ${r.datei.fp} angelegt. Er ist nur auf diesem PC gespeichert.`);
+    } else if (w === 'laden') {
+      const g = lehrSchluesselLesen(await speicher.lehrSchluesselWaehlen()); if (!g) { meldung('Das ist keine Schlüsseldatei von ProjektWerk.'); return; }
+      lsSchreiben(SPEICHER.lehrschluessel, JSON.stringify(g, null, 2));
+      if (lehr().tauschordner && !(await speicher.lehrSchluesselTexte([lehr().tauschordner])).some(t => lehrSchluesselLesen(t.text)?.fp === g.fp)) await speicher.lehrSchluesselSchreiben(lehr().tauschordner, JSON.stringify(g, null, 2));
+      meldung(`Schlüssel ${g.fp} geladen.`);
+    } else if (w === 'sichern' && d) {
+      const z1 = await speicher.dateiSpeichernUnter(LEHR_DATEI, new TextEncoder().encode(JSON.stringify(d, null, 2)), { name: 'Schlüssel der Lehrkraft', endung: 'json' });
+      if (z1) meldung(`Sicherung gespeichert: ${z1}`);
+    }
+  } catch (e) { meldung(`Das hat nicht geklappt (${e instanceof Error ? e.message : String(e)}).`); }
+}
+
+/** Projektordner eines Teams für die Lehrkraft lesen: entschlüsselt, wenn geschützt */
+const teamSchluessel = new Map<string, Schluessel>();
+async function teamTexte(ordner: string): Promise<{ dateien: Dateien; s: Schluessel | null }> {
+  const roh = await speicher.ordnerTexte(ordner);
+  const kopf = schutzKopfLesen(roh[EINSTIEG]);
+  if (!kopf) { teamSchluessel.delete(ordner); return { dateien: roh, s: null }; }
+  let s = teamSchluessel.get(ordner);
+  if (!s || s.kopf.kid !== kopf.kid) {
+    const p = await lehrPrivatHolen(kopf.lehrkraft.fp);
+    if (!p) throw new Error(`Mit Passwort geschützt (Schlüssel ${kopf.lehrkraft.fp}). Öffne deinen Schlüssel, um es zu sehen.`);
+    s = await mitLehrkraft(kopf, p.privat, p.fp); teamSchluessel.set(ordner, s);
+  } else s = { kopf, k: s.k };
+  return { dateien: (await dateienEnt(roh, s)).dateien, s };
 }
 
 /** Fotos, auf die das Projekt verweist (für Pakete; im Ordner bleiben auch alte Fotos liegen) */
@@ -1129,7 +1392,8 @@ async function oeffnen(): Promise<void> {
     } else {
       if (testModus()) { await testordnerOeffnen(); return; }
       const r = await speicher.hochladen(); if (!r) return;
-      geladen(r.dateien, r.ort, r.bilder);
+      const e = await entsperren(r.dateien, r.bilder, r.ort); if (!e) return;
+      geladen(e.dateien, r.ort, e.bilder, undefined, e);
     }
   } catch (e) { await oeffnenFehler(e); }
 }
@@ -1143,7 +1407,8 @@ async function oeffnenPfad(pfad: string, fragen = true): Promise<void> {
   }
   try {
     const r = await speicher.dateiLesen(pfad);
-    geladen(r.dateien, r.ort, r.bilder, r.stand);
+    const e = await entsperren(r.dateien, r.bilder, r.ort); if (!e) return;
+    geladen(e.dateien, r.ort, e.bilder, r.stand, e);
   } catch (e) { await oeffnenFehler(e); }
 }
 
@@ -1160,22 +1425,27 @@ async function testordnerOeffnen(): Promise<void> {
   });
   if (w !== 'oeffnen' || !wahl) return;
   const r = await speicher.ordnerLesen(wahl);
-  geladen(r.dateien, { art: 'ordner', pfad: wahl }, r.bilder, r.stand);
+  const ort: Ort = { art: 'ordner', pfad: wahl };
+  const e = await entsperren(r.dateien, r.bilder, ort); if (!e) return;
+  geladen(e.dateien, ort, e.bilder, r.stand, e);
 }
 
-function geladen(dateien: Dateien, ort: Ort, bilder: Record<string, Uint8Array>, stand?: Stand) {
+function geladen(dateien: Dateien, ort: Ort, bilder: Record<string, Uint8Array>, stand?: Stand, schutz?: Entsperrt) {
   const projektDateien = Object.fromEntries(Object.entries(dateien).filter(([k]) => istProjektdatei(k)));
   const { projekt, warnungen } = dateienZuProjekt(projektDateien);
   // aus einem Paket kommen die Fotos neu in einen Ordner; aus einem Ordner liegen sie schon dort
   bilderSetzen(bilder, ort.art === 'ordner');
-  if (ort.art === 'ordner') projektSetzen(projekt, ort, projektDateien, false, dateien, stand ?? {});
-  else projektSetzen(projekt, ort, projektDateien, false);
+  const s = schutz?.schutz ?? null; const lk = !!schutz?.alsLehrkraft;
+  if (ort.art === 'ordner') projektSetzen(projekt, ort, projektDateien, false, dateien, stand ?? {}, s, lk);
+  else projektSetzen(projekt, ort, projektDateien, false, {}, {}, s, lk);
+  for (const d of schutz?.klar ?? []) schutzZustand.klar.add(d);
+  if (schutz?.kaputt.length) warnungen.push(...schutz.kaputt.map(d => `${d}: beschädigt oder nicht zu diesem Projekt gehörig`));
   if (warnungen.length) void dialog({
     titel: 'Projekt geöffnet, mit Lücken', abbruch: 'ok', breite: 480,
     inhalt: `<p>Einige Dateien im Projektordner waren nicht lesbar und fehlen jetzt:</p><ul class="hliste">${warnungen.map(w => `<li>${esc(w)}</li>`).join('')}</ul><p>Beim nächsten Speichern werden sie nicht überschrieben.</p>`,
     knoepfe: [{ wert: 'ok', text: 'Verstanden', art: 'primaer' }],
   });
-  else meldung(`„${projekt.name}“ geöffnet.`);
+  else meldung(`„${projekt.name}“ geöffnet${s ? lk ? ', als Lehrkraft' : ', geschützt' : ''}.`);
 }
 
 async function oeffnenFehler(e: unknown) {
@@ -1429,7 +1699,7 @@ function lehrAnwenden() {
 }
 function lehrPcMerken(pc: LehrEinstellungen) {
   z.lehrPc = pc; lsSchreiben(SPEICHER.lehrkraft, JSON.stringify(pc));
-  void schulDatei().then(t => { z.lehr = wirksam(pc, t); lehrAnwenden(); });
+  void schulDatei().then(t => { z.schulText = t; z.lehr = wirksam(pc, t); lehrAnwenden(); });
 }
 /** PIN fragen (beim ersten Mal festlegen); `zweck` erklärt, wofür */
 const lehrkraftAusweisen = (zweck: string) => pinFragen(z.lehr, zweck, hash => lehrPcMerken({ ...z.lehrPc, pinHash: hash }));
@@ -1439,6 +1709,7 @@ async function lehrkraftEinstellungen(): Promise<void> {
   const neu = await lehrkraftDialog(z.lehr, z.lehrPc, {
     pinAendern: () => void pinAendern(hash => { lehrPcMerken({ ...z.lehrPc, pinHash: hash }); meldung('Die neue PIN gilt ab jetzt.'); }),
     ordnerWaehlen: () => speicher.ordnerWaehlen('Tauschordner der Klasse wählen'),
+    schluessel: () => lehrSchluesselVerwalten(),
   });
   if (!neu) return;
   lehrPcMerken({ ...neu, pinHash: z.lehrPc.pinHash });
@@ -1454,7 +1725,7 @@ async function klasseLaden(ordner: string): Promise<KlassenDaten> {
   const liste = await speicher.projekteIn(ordner);
   const teams: TeamStand[] = []; const fehler: KlassenDaten['fehler'] = [];
   for (const o of liste) {
-    try { teams.push(teamStand(o, await speicher.ordnerTexte(o), heute(), lehr().pruefungenAus)); }
+    try { teams.push(teamStand(o, (await teamTexte(o)).dateien, heute(), lehr().pruefungenAus)); }
     catch (e) { fehler.push({ ordner: o, grund: e instanceof Error ? e.message : String(e) }); }
   }
   teams.sort((a, b) => (a.projekt.name || a.ordner).localeCompare(b.projekt.name || b.ordner, 'de'));
@@ -1467,7 +1738,7 @@ async function klasseLaden(ordner: string): Promise<KlassenDaten> {
  */
 async function teamSchreiben(ordner: string, was: string, fn: (p: Projekt) => void): Promise<TeamStand | null> {
   try {
-    const dateien = await speicher.ordnerTexte(ordner);
+    const { dateien, s } = await teamTexte(ordner);
     const alt = Object.fromEntries(Object.entries(dateien).filter(([k]) => istProjektdatei(k)));
     const p = dateienZuProjekt(alt).projekt;
     const vorher = fingerabdruck(p);
@@ -1477,7 +1748,8 @@ async function teamSchreiben(ordner: string, was: string, fn: (p: Projekt) => vo
     if (Object.keys(schreiben).length) {
       const vd = verlaufDatei(heute(), LEHRKRAFT, PC_ID);
       schreiben[vd] = verlaufAnhaengen(dateien[vd], [{ zeit: jetzt(), wer: LEHRKRAFT, was, ziele: betroffen(vorher, fingerabdruck(p)) }]);
-      await laufwerk().schreiben(ordner, schreiben, [], {});
+      const lw = s ? geschuetzt(laufwerk(), { aktuell: () => s, kopfNeu() { /* nur für dieses Schreiben */ }, entfernt() { /* dito */ }, klar: new Set() }) : laufwerk();
+      await lw.schreiben(ordner, schreiben, [], {});
     }
     return teamStand(ordner, { ...dateien, ...schreiben }, heute(), lehr().pruefungenAus);
   } catch (e) {
@@ -1568,6 +1840,8 @@ function menusAufbauen() {
   $('#mPaket').onclick = () => void alsPaketSpeichern();
   $('#mPdf').onclick = () => void pdfSpeichern();
   $('#mAbgabe').onclick = () => void abgeben();
+  $('#mSchutz').onclick = () => void schutzMenue();
+  $('#schutzChip').onclick = () => void (z.schutzWartet ? schutzNeuErfragen() : schutzMenue());
   $('#kSpeichern').onclick = () => void speichern();
   $('#kRueck').onclick = rueckgaengig;
   $('#kVor').onclick = wiederholen;
@@ -1578,7 +1852,7 @@ function menusAufbauen() {
   $('#mLehrkraft').onclick = () => void lehrkraftEinstellungen();
   $('#mVorlagenEditor').onclick = () => void vorlagenEditor();
   $('#mKlasse').onclick = () => void klassenuebersichtOeffnen();
-  $('#mSperren').onclick = () => { lehrkraftSperren(); meldung('Der Zugang der Lehrkraft ist wieder gesperrt.'); };
+  $('#mSperren').onclick = () => { lehrkraftSperren(); lehrPrivat = null; meldung('Der Zugang der Lehrkraft ist wieder gesperrt.'); };
   $('#mLaufwerk').onclick = () => void laufwerkTesten(PC_ID, z.person);
   $('#stKonflikt').onclick = () => void ordnerSpeichern(false);
   $('#stCheck').onclick = () => { z.leisteOffen = true; z.hilfe = false; reiterWaehlen('check'); };
@@ -1671,7 +1945,8 @@ export async function appStarten(): Promise<void> {
   $('#stAbschluss').onclick = () => { if (z.projekt) void stundenabschlussDialog(kontext); };
 
   z.person = await anmeldename();
-  z.lehr = wirksam(z.lehrPc, await schulDatei()); lehrAnwenden();
+  z.schulText = await schulDatei();
+  z.lehr = wirksam(z.lehrPc, z.schulText); lehrAnwenden();
   statusZeichnen();
   window.setInterval(() => void pollen(), 5000);
   window.addEventListener('focus', () => void pollen());

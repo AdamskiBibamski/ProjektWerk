@@ -25,6 +25,8 @@
         <button role="menuitem" id="mPdf" disabled><span data-symbol="pdf" data-groesse="13"></span>Dokumentation als PDF …</button>
         <button role="menuitem" id="mAbgabe" disabled><span data-symbol="abgeben" data-groesse="13"></span>Abgeben …</button>
         <hr>
+        <button role="menuitem" id="mSchutz" disabled><span data-symbol="schloss" data-groesse="13"></span>Mit Passwort schützen …</button>
+        <hr>
         <button role="menuitem" id="mStart"><span data-symbol="auftrag" data-groesse="13"></span>Startbild zeigen …</button>
       </div>
     </div>
@@ -36,6 +38,7 @@
       <b id="projName">Kein Projekt geöffnet</b>
       <small id="projSub">Lege über Datei ein neues Projekt an</small>
     </div>
+    <button type="button" class="chip schutz" id="schutzChip" hidden></button>
     <span class="chip ungespeichert" id="ungespeichert" hidden title="Es gibt Änderungen, die noch nicht im Projektordner sind. Speichern mit Strg+S.">nicht gespeichert</span>
     <span class="luecke"></span>
     <span class="chip" id="modusChip" title="Lernmodus: Hilfen und Beispiele sind sichtbar. Den Modus stellt später die Lehrkraft ein.">Lernmodus</span>

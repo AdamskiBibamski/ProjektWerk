@@ -218,3 +218,52 @@ export async function ordnerTexte(ordner: string): Promise<Dateien> {
   const pfade = Object.keys(await lw.stand(ordner)).filter(p => !p.startsWith(ANHAENGE + '/'));
   return lw.texteLesen(ordner, pfade);
 }
+
+/* ───────── Passwortschutz: Schlüssel der Lehrkraft, entschlüsselte Arbeitskopie ───────── */
+
+/** im Browser: die Schlüsseldatei „im Tauschordner“ (für alle Tabs gemeinsam) */
+const TEST_LEHRSCHLUESSEL = 'projektwerk-testordner-lehrkraft';
+const LEHR_DATEI = 'projektwerk-lehrkraft.json';
+
+/** `projektwerk-lehrkraft.json` in diesen Ordnern lesen; Fehlendes und Unlesbares fällt weg */
+export async function lehrSchluesselTexte(ordner: readonly string[]): Promise<{ pfad: string; text: string }[]> {
+  if (!isTauri()) { const t = localStorage.getItem(TEST_LEHRSCHLUESSEL); return t ? [{ pfad: 'Testordner', text: t }] : []; }
+  const f = await fs(); const r: { pfad: string; text: string }[] = [];
+  for (const o of new Set(ordner.filter(Boolean))) {
+    const pfad = verbinden(o, LEHR_DATEI);
+    try { if (await f.exists(pfad)) r.push({ pfad, text: await f.readTextFile(pfad) }); } catch { /* nicht erreichbar */ }
+  }
+  return r;
+}
+
+/** Schlüsseldatei in den Ordner der Klasse schreiben (ohne Ordner: Speichern-Dialog); Ergebnis: Pfad oder null */
+export async function lehrSchluesselSchreiben(ordner: string, text: string): Promise<string | null> {
+  if (!isTauri()) { localStorage.setItem(TEST_LEHRSCHLUESSEL, text); return 'Testordner'; }
+  if (ordner) { const pfad = verbinden(ordner, LEHR_DATEI); await sicherSchreiben(pfad, text); return pfad; }
+  return dateiSpeichernUnter(LEHR_DATEI, new TextEncoder().encode(text), { name: 'Schlüssel der Lehrkraft', endung: 'json' });
+}
+
+/** Schlüsseldatei wählen (zum Beispiel die Sicherung vom USB-Stick) */
+export async function lehrSchluesselWaehlen(): Promise<string | null> {
+  if (!isTauri()) {
+    return new Promise(resolve => {
+      const i = document.createElement('input'); i.type = 'file'; i.accept = '.json';
+      i.onchange = async () => { const f = i.files?.[0]; resolve(f ? await f.text() : null); };
+      i.oncancel = () => resolve(null); i.click();
+    });
+  }
+  const { open } = await dlg();
+  const p = await open({ title: 'Schlüssel der Lehrkraft öffnen', filters: [{ name: 'Schlüssel der Lehrkraft', extensions: ['json'] }] });
+  return typeof p === 'string' ? (await fs()).readTextFile(p) : null;
+}
+
+/** Entschlüsselte Kopie einer Werkdatei in `%TEMP%\ProjektWerk\<Kennung>\Name` ablegen; Ergebnis: Pfad */
+export async function arbeitskopie(kennung: string, name: string, daten: Uint8Array): Promise<string> {
+  const { tempDir, join } = await import('@tauri-apps/api/path');
+  const f = await fs();
+  const ordner = await join(await tempDir(), 'ProjektWerk', kennung.replace(/[^0-9a-f]/gi, '').slice(0, 16) || 'datei');
+  if (!(await f.exists(ordner))) await f.mkdir(ordner, { recursive: true });
+  const pfad = await join(ordner, name.replace(/[\\/:*?"<>|]+/g, '_'));
+  await f.writeFile(pfad, daten);
+  return pfad;
+}
