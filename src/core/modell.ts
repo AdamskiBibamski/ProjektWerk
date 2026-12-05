@@ -5,7 +5,7 @@
  * Etappe 1: Auftrag, Anforderungen, Lösungsideen. Etappe 2: Backlog, Sprints mit Review und Retro, Arbeitspakete
  * (`Karte`), Tagebuch (Stand-up, Stundenabschluss), Testplan, Produktbewertung, Fotos.
  */
-import type { Stufe, Vorgehen } from './schritte';
+import type { Schritt, Stufe, Vorgehen } from './schritte';
 import type { Werkdatei } from './werkdateien';
 
 /** Dateiformat des Projektordners; steigt nur bei Änderungen, die ältere Versionen nicht lesen können */
@@ -57,6 +57,8 @@ export interface Termin {
   pruefung?: string;
   /** Meilenstein: die Lehrkraft gibt ihn frei */
   freigabe?: boolean;
+  /** Meilenstein: wo es im Arbeitsheft steht, zum Beispiel „S. 12–15“ */
+  heft?: string;
   /** Freigabe der Lehrkraft (Anmeldename, Zeitpunkt) */
   freigegeben?: { von: string; am: string };
 }
@@ -77,7 +79,8 @@ export interface Anforderung {
 }
 
 export interface Funktion { id: string; text: string }
-export interface Teilloesung { id: string; funktion: string; text: string }
+/** Teillösung im morphologischen Kasten; `foto`: Skizze oder Foto (Name in anhaenge/), leer = keins */
+export interface Teilloesung { id: string; funktion: string; text: string; foto?: string }
 /** Kombination im morphologischen Kasten: je Funktion eine Teillösung */
 export interface Variante { id: string; name: string; wahl: Record<string, string> }
 
@@ -106,6 +109,8 @@ export interface Loesung {
   /** festgelegte Lösung (Variante) und Begründung */
   gewaehlt: string | null;
   begruendung: string;
+  /** Ideenskizzen der gewählten Lösung (BP 2.2 (4)), Fotos in anhaenge/, zum Beispiel aus dem Arbeitsheft */
+  skizzen?: string[];
 }
 
 /** Eintrag im Backlog (Aufgabenliste): einfache Aufgabe oder User Story „Als … möchte ich …, damit …“ */
@@ -140,6 +145,8 @@ export interface Karte {
   haken: Haken[];
   /** Fotos (Namen in anhaenge/) */
   fotos: string[];
+  /** Rechnungen und Skizzen zum Arbeitspaket (BP 2.2 (5)), Fotos zum Beispiel aus dem Arbeitsheft; fehlt = keine */
+  rechnungen?: string[];
   /** Dateien aus Maßwerk, RoboWerk, SimWerk (in `anhaenge/`) */
   dateien: Werkdatei[];
   /** Datum, seit dem die Karte in ihrer Spalte liegt */
@@ -229,12 +236,18 @@ export interface VorlageInfo {
   fertigWenn?: string[];
   /** für welche Klasse(n), z. B. „Klasse 8“ */
   klasse?: string;
+  /** Verweise ins Arbeitsheft der Lehrkraft je Schritt */
+  heft?: HeftVerweise;
+  /** „Lösung festlegen“ braucht eine Ideenskizze */
+  skizzePflicht?: boolean;
 }
+/** Arbeitsheft zur Vorlage: Name und je Schritt, wo es im Heft steht (zum Beispiel „S. 12–15: Prüfkriterien“) */
+export interface HeftVerweise { titel: string; schritte: Partial<Record<Schritt, string>> }
 
 /* ───────── Dokumentation (⑥, Etappe 4) ───────── */
 
 /** Zeile der Stückliste (BP 2.2 (11)) */
-export interface Teil { id: string; benennung: string; anzahl: string; material: string; quelle: string; kosten: string }
+export interface Teil { id: string; benennung: string; anzahl: string; material: string; quelle: string; kosten: string; /** Warum dieses Material? (BP 2.2 (7)) */ warum?: string }
 export type PlanArt = 'zeichnung' | 'schaltplan' | 'datenblatt' | 'sonstiges';
 /** Zeichnung, Schaltplan oder Datenblatt als Foto oder Bildschirmfoto */
 export interface Plan { id: string; titel: string; art: PlanArt; foto: string }
@@ -445,7 +458,9 @@ export function testZu(p: Projekt, anforderung: string): Test {
 /** Alle Bildnamen, auf die das Projekt verweist */
 export function bilderImProjekt(p: Projekt): Set<string> {
   const b = new Set<string>();
-  for (const k of p.karten) k.fotos.forEach(f => b.add(f));
+  for (const k of p.karten) [...k.fotos, ...(k.rechnungen ?? [])].forEach(f => b.add(f));
+  for (const t of p.loesung.teilloesungen) if (t.foto) b.add(t.foto);
+  for (const f of p.loesung.skizzen ?? []) b.add(f);
   for (const t of p.tests) t.fotos.forEach(f => b.add(f));
   for (const x of [...p.karten, ...p.tests]) x.dateien.forEach(d => b.add(d.datei));
   for (const t of p.tagebuch) for (const e of t.eintraege) if (e.foto) b.add(e.foto);

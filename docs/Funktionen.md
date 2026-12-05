@@ -71,7 +71,8 @@ Die Projektdaten stehen nur im Projektordner bzw. im Paket des Teams. Eine Ausna
   - Ergebnis in %, beste Variante markiert
   - Kriterien lassen sich aus den Wunschforderungen übernehmen.
   - Aus der Vorlage können Gewichte oder Kriterien gesperrt sein.
-- **„Lösung festlegen“** mit Pflicht-Begründung.
+- **Skizzen** (BP 2.2 (4)): Foto je Idee im Kasten (Stift-Symbol), Ideenskizze der gewählten Lösung im Dialog „Lösung festlegen“ und darunter weitere (bis 12).
+- **„Lösung festlegen“** mit Pflicht-Begründung; die Ideenskizze ist Pflicht, wenn die Vorlage es verlangt.
 
 ### ④ Umsetzung (VDI: Entwerfen und Bauen)
 
@@ -82,6 +83,7 @@ Die Projektdaten stehen nur im Projektordner bzw. im Paket des Teams. Eine Ausna
 - **Arbeitspaket:**
   - Verantwortliche, verknüpfte Anforderungen, Größe, Notiz
   - Teilschritte zum Abhaken, Fotos
+  - **Rechnungen und Skizzen** (BP 2.2 (5)): Fotos von Rechnungen aus dem Heft, mit Zähler auf der Karte
   - „seit“-Datum: Zu lange in Bearbeitung wird gemeldet.
 - **Tagebuch je Person und Tag:**
   - Stand-up (Was habe ich gemacht? Was mache ich jetzt? Was hält mich auf?)
@@ -105,7 +107,8 @@ Die Projektdaten stehen nur im Projektordner bzw. im Paket des Teams. Eine Ausna
 - **Kapitel an und aus.** Pflichtkapitel aus der Vorlage; fehlt eins, steht „fehlt noch“ in der Doku.
 - **Ergänzen** (BP 2.2 (11)):
   - Deckblatt (Untertitel, Schule, Lehrkraft, Titelfoto)
-  - Stückliste mit Werkstoff, Quelle, Kosten und Summe
+  - Stückliste mit Werkstoff, Quelle, Kosten und Summe; ab Fortgeschritten je Teil „Warum dieses Material?“ (BP 2.2 (7)), im PDF als Tabelle „Werkstoffwahl“
+  - Kapitel **„Berechnungen“**: die Rechnungen aller Arbeitspakete, je Paket eine Überschrift
   - Zeichnungen, Schaltpläne und Datenblätter als Foto
   - Programmcode (ab Fortgeschritten), Bedienungsanleitung
 - **Reflexion je Person**, getrennt nach Produkt und Prozess. Ändern kann sie nur die Person selbst (am eigenen Anmeldenamen).
@@ -115,7 +118,7 @@ Die Projektdaten stehen nur im Projektordner bzw. im Paket des Teams. Eine Ausna
   - wird im Tauschordner vorgeschlagen; danach steht in ⑥ „Abgegeben am …“
 - **Abgabe-Sperre** (Vorlage, Lehrkraft oder Prüfungsmodus): PDF und Abgabe erst ohne Fehler im Projektcheck.
 - **Präsentation** (BP 2.3 (11)), Werkzeug in ⑥, Datei-Menü oder `F5`:
-  - Folien entstehen aus dem Projekt: Titel mit Team und Titelfoto, Auftrag, Team, Anforderungen, Ideen, Bewertung der Varianten als Balken, gewählte Lösung, Umsetzung mit Kennzahlen, Fotos vom Bau und Pläne, Tests mit Ergebnis, Produktbewertung, Verbesserungen, Reflexion, „Danke“.
+  - Folien entstehen aus dem Projekt: Titel mit Team und Titelfoto, Auftrag, Team, Anforderungen, Ideen, Bewertung der Varianten als Balken, gewählte Lösung, „Unsere Ideenskizze“, Umsetzung mit Kennzahlen, Fotos vom Bau und Pläne, Tests mit Ergebnis, Produktbewertung, Verbesserungen, Reflexion, „Danke“.
   - **Vorbereiten:** Folien an und aus, Notiz je Folie, „Ab hier“ starten; grobe Redezeit (etwa eine Minute je Folie).
   - **Vortrag im Vollbild**, immer hell und groß für den Beamer (16:9, Schrift ab 17 px auf 1280 × 720). Blättern mit Pfeiltasten, Leertaste, Bild auf/ab oder Klick (linkes Drittel zurück); `N` Notizen, `B` Bild schwarz, `F` Vollbild, `Esc` beenden. Die Steuerleiste mit Uhr erscheint nur bei Mausbewegung.
   - **Handzettel drucken:** eine Folie je A4-Seite quer, Notiz darunter; im Druckdialog auch als PDF.
@@ -204,10 +207,12 @@ Alles Folgende liegt hinter einer **PIN** (4–8 Ziffern). Nach der Eingabe blei
   - vorgegebene und sperrbare Anforderungen
   - Lösungsideen und Kriterien
   - Pflichtkapitel, Abgabe-Sperre, abgeschaltete Prüfungen
+  - „Ideenskizze ist Pflicht“
+  - **Arbeitsheft:** Titel des Hefts, Seiten je Schritt und je Meilenstein (Spalte „im Heft“)
 - **„Projekt aus Vorlage …“** findet Vorlagen im Tauschordner und im Unterordner `vorlagen`.
 - **Vorlagenfenster** im Projekt (links „Vorlage“):
   - schwebt über der Fläche, ist einklappbar
-  - zeigt den Auftrag, „Fertig, wenn …“ (mit automatischen Punkten wie „Festforderungen erfüllt 2 von 3“) und die Meilensteine mit Häkchen
+  - zeigt den Auftrag, „Fertig, wenn …“ (mit automatischen Punkten wie „Festforderungen erfüllt 2 von 3“) und die Meilensteine mit Häkchen, dazu die Heftverweise (nicht im Prüfungsmodus)
   - Meilensteine mit Freigabe gibt die Lehrkraft mit der PIN frei.
 - **Meilenstein-Bedingungen:**
   - Anforderungsliste vollständig, Backlog angelegt, Lösung festgelegt

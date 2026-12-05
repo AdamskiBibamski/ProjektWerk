@@ -43,7 +43,7 @@ import type { Ort } from './speicher';
 import { anforderungEigenschaften, anforderungenSortieren, anforderungenZeichnen, anforderungNeu, zeileGewaehlt } from './ui/anforderungen';
 import { auftragZeichnen, personHinzufuegen, terminHinzufuegen } from './ui/auftrag';
 import { backlogNeu, inDenBacklog } from './ui/backlog';
-import { alleBilder, alsGespeichert, anhangDaten, anhangGespeichert, bilderDazu, bilderSetzen, kanteSetzen, neueBilder } from './ui/bilder';
+import { alleBilder, alsGespeichert, anhangDaten, anhangGespeichert, bilderDazu, bilderSetzen, fotosWaehlen, kanteSetzen, neueBilder } from './ui/bilder';
 import { dialog, dialogOffen, frage } from './ui/dialog';
 import { DOKU_TEILE, dokuEigenschaften, dokuPdf, dokuZeichnen, planDazu } from './ui/doku';
 import { Formular } from './ui/formular';
@@ -395,7 +395,7 @@ function vfZeichnen() {
   // offen und aufgeklappt: rechts Platz auf der Fläche, damit das Fenster nichts verdeckt
   el.parentElement?.classList.toggle('vf-platz', !!p?.vorlage && z.vf.offen && !z.vf.zu);
   if (!p?.vorlage || !z.vf.offen) { el.hidden = true; el.innerHTML = ''; schrittleisteZeichnen(); return; }
-  vorlagenfensterZeichnen(el, p, heute(), z.vf.zu, {
+  vorlagenfensterZeichnen(el, p, heute(), z.vf.zu, lehr().modus !== 'pruefen', {
     einklappen: () => { z.vf.zu = !z.vf.zu; vfMerken(); vfZeichnen(); },
     schliessen: () => { z.vf.offen = false; vfMerken(); vfZeichnen(); },
     freigeben: id => void meilensteinFreigeben(id, true),
@@ -564,7 +564,15 @@ function optionenZeichnen() {
       break;
     }
   }
-  opt.innerHTML = `<span class="ohinweis">${esc(text)}</span>`;
+  const h = heftHinweis(p, z.schritt);
+  opt.innerHTML = `<span class="ohinweis">${esc(text)}</span>${h ? `<span class="heftchip" title="${esc(h.titel)}">${symbolHtml('heft', 13)}<span>${esc(h.text)}</span></span>` : ''}`;
+}
+
+/** Verweis ins Arbeitsheft für diesen Schritt (Vorlage der Lehrkraft); im Prüfungsmodus keiner */
+function heftHinweis(p: Projekt, schritt: Schritt): { text: string; titel: string } | null {
+  const h = p.vorlage?.heft; const t = h?.schritte[schritt];
+  if (!h || !t || lehr().modus === 'pruefen') return null;
+  return { text: `${h.titel || 'Arbeitsheft'}: ${t}`, titel: `Im ${h.titel || 'Arbeitsheft'} geht es hier weiter: ${t}` };
 }
 
 /* ───────── Rechte Leiste mit Reitern ───────── */
@@ -1679,26 +1687,34 @@ async function loesungFestlegenDialog(): Promise<void> {
   const kandidaten = l.varianten.filter(v => varianteVollstaendig(l, v) && ergebnis(l, v.id) !== null);
   const beste = besteVarianten(l);
   const vor = l.gewaehlt && kandidaten.some(v => v.id === l.gewaehlt) ? l.gewaehlt : beste[0] ?? kandidaten[0].id;
+  const pflicht = !!p.vorlage?.skizzePflicht;
   const inhalt = `
     <fieldset class="wahlgruppe"><legend>Variante</legend>${radios('lfV', kandidaten.map(v => ({ id: v.id, zeile1: v.name, zeile2: `Ergebnis ${String(ergebnis(l, v.id)).replace('.', ',')} %${beste.includes(v.id) ? ' · die meisten Punkte' : ''}` })), vor)}</fieldset>
     <label class="feld"><span>Begründung (Pflicht)</span><textarea id="lfBegr" rows="4" placeholder="Warum diese Variante? Zum Beispiel: die meisten Punkte, und die Zahnräder können wir selbst lasern.">${esc(l.begruendung)}</textarea></label>
     <p class="leer-text klein">Ihr dürft auch eine Variante mit weniger Punkten wählen, wenn ihr es begründet.</p>
+    <div class="feld"><span>Ideenskizze${pflicht ? ' (Pflicht)' : ''}</span><div class="lf-skizze"><span id="lfSkizzen" class="leer-text klein"></span><button type="button" class="knopf" id="lfSkizze">${symbolHtml('skizze', 15)}Foto der Skizze …</button></div></div>
     <p class="fehlertext" id="lfFehler" role="alert" hidden></p>`;
   let wahl = ''; let begr = '';
-  const w = await dialog({
-    titel: 'Lösung festlegen', inhalt, abbruch: 'abbrechen', breite: 480, fokus: '#lfBegr',
+  const skizzen = [...(l.skizzen ?? [])];
+  const w0 = dialog({
+    titel: 'Lösung festlegen', inhalt, abbruch: 'abbrechen', breite: 480, fokus: '#lfBegr', klasse: 'lf-dialog',
     knoepfe: [{ wert: 'abbrechen', text: 'Abbrechen' }, { wert: 'fest', text: 'Festlegen', art: 'primaer' }],
     pruefen: (_w, d) => {
       wahl = d.querySelector<HTMLInputElement>('input[name="lfV"]:checked')?.value || '';
       begr = d.querySelector<HTMLTextAreaElement>('#lfBegr')!.value.trim();
       const f = d.querySelector<HTMLElement>('#lfFehler')!;
       if (begr.length < 10) { f.textContent = 'Schreibt in ein, zwei Sätzen, warum ihr diese Variante wählt.'; f.hidden = false; d.querySelector<HTMLElement>('#lfBegr')!.focus(); return false; }
+      if (pflicht && !skizzen.length) { f.textContent = 'Fügt ein Foto eurer Ideenskizze ein, zum Beispiel aus dem Arbeitsheft.'; f.hidden = false; d.querySelector<HTMLElement>('#lfSkizze')!.focus(); return false; }
       return true;
     },
   });
+  const zahl = () => { const e = document.querySelector<HTMLElement>('dialog.lf-dialog #lfSkizzen'); if (e) e.textContent = skizzen.length ? `${skizzen.length} ${skizzen.length === 1 ? 'Skizze' : 'Skizzen'} eingefügt` : 'noch keine'; };
+  zahl();
+  document.querySelector<HTMLButtonElement>('dialog.lf-dialog #lfSkizze')?.addEventListener('click', () => void fotosWaehlen(true).then(n => { skizzen.push(...n); zahl(); }));
+  const w = await w0;
   if (w !== 'fest' || !wahl) return;
   const name = l.varianten.find(v => v.id === wahl)?.name ?? wahl;
-  aendern(`Lösung festgelegt: ${name}`, q => { q.loesung.gewaehlt = wahl; q.loesung.begruendung = begr; });
+  aendern(`Lösung festgelegt: ${name}`, q => { q.loesung.gewaehlt = wahl; q.loesung.begruendung = begr; if (skizzen.length) q.loesung.skizzen = skizzen.slice(0, 12); });
   meldung(`${name} ist eure Lösung.${p.vorlage ? ' Zeigt sie eurer Lehrkraft zur Freigabe.' : ''}`);
 }
 

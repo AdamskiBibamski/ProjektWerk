@@ -173,6 +173,12 @@ kbd { font-family: var(--mono); font-size: var(--fs-1); color: var(--text3); }
 .optionsleiste { min-height: 32px; display: flex; align-items: center; gap: 8px; padding: 4px 14px;
   border-bottom: 1px solid var(--border); background: var(--surf2); font-size: var(--fs-2); color: var(--text2); flex: none; }
 .ohinweis { color: var(--text3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.heftchip { margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; max-width: 45%;
+  border: 1px solid var(--border); border-radius: 999px; background: var(--surf); color: var(--text2); font-size: var(--fs-1); }
+.heftchip svg { color: var(--accent); flex: none; }
+.heftchip span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vf-heft { display: flex; align-items: center; gap: 4px; color: var(--text2); font-size: var(--fs-1); margin-top: 2px; }
+.vf-heft svg { color: var(--accent); flex: none; }
 .oschritt { display: inline-flex; align-items: center; gap: 4px; color: var(--text3); background: none; border: 0; }
 .oschritt.jetzt { color: var(--text); font-weight: 600; }
 .ostep { font-family: var(--mono); }
@@ -251,6 +257,7 @@ kbd { font-family: var(--mono); font-size: var(--fs-1); color: var(--text3); }
   border-radius: var(--radius-sm); font-size: var(--fs-3); }
 .feld input:focus { border-color: var(--accent); outline: none; }
 .feld input:focus-visible { outline: var(--fokus-b) solid var(--accent); }
+.lf-skizze { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .wahlgruppe { border: 0; display: flex; flex-direction: column; gap: 4px; }
 .wahlgruppe legend { margin-bottom: 4px; }
 .wahl { display: flex; align-items: flex-start; gap: 9px; padding: 7px 9px; border: 1px solid var(--border);
@@ -419,6 +426,7 @@ body.theme-hell .vmarke { color: #fff; }
 .tl textarea { min-height: 44px !important; background: transparent !important; border-color: transparent !important; }
 .tl textarea:focus { background: var(--surf) !important; border-color: var(--accent) !important; }
 .tl.gewaehlt { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.tl-bild { width: 100%; height: 72px; object-fit: cover; border-radius: var(--radius-sm, 4px); display: block; }
 .tl-fuss { display: flex; align-items: center; gap: 2px; min-height: 28px; }
 .marken { display: flex; gap: 3px; flex: 1; padding-left: 4px; }
 .wahlknopf[aria-pressed="false"] { color: var(--text3); }
@@ -719,6 +727,8 @@ body.wenig-bewegung *, body.wenig-bewegung *::before, body.wenig-bewegung *::aft
 .stueckliste th.nr, .stueckliste td.nr { width: 46px; color: var(--text3); font-family: var(--mono); font-size: var(--fs-1); }
 .stueckliste td.nr { padding-top: 9px; }
 .stueckliste .schmal { width: 80px; }
+.stueckliste tr.st-warum td { padding-top: 0; border-top: 0; }
+.stueckliste tr.st-warum input { width: 100%; font-size: var(--fs-1); }
 .stueckliste th.kosten, .stueckliste td.kosten { width: 112px; }
 .stueckliste th.rechts { text-align: right; padding-right: 13px; }
 .stueckliste td.kosten.text { text-align: right; padding-right: 13px; padding-left: 4px; }

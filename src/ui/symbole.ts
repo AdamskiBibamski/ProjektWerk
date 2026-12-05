@@ -7,7 +7,7 @@ import {
   FileBadge, FileClock, FileText, FolderOpen, Grid3x3, HardDrive, Lightbulb, ListChecks, ListPlus, Lock, Menu,
   MessagesSquare, PanelRightClose, PanelRightOpen, Paperclip, PenLine, Plus, Presentation, RotateCcw, Save, Scale,
   SlidersHorizontal, SquareKanban, Target, User, UserPlus, Workflow, X, Undo2, Redo2, ArrowUp, ArrowDown, Trash, Package, Route, Wand, RotateCw, Ruler, Award, NotebookPen, Hammer, Users, Send, FileDown,
-  School, MessageSquareText, FileSpreadsheet, RefreshCw, ArrowLeft, Hand, Compass, ChevronLeft, ChevronRight, StickyNote, Maximize, MonitorPlay,
+  School, MessageSquareText, FileSpreadsheet, RefreshCw, ArrowLeft, Hand, Compass, ChevronLeft, ChevronRight, StickyNote, Maximize, MonitorPlay, NotebookText, PencilRuler, Calculator,
   type IconNode,
 } from 'lucide';
 
@@ -22,6 +22,7 @@ const REGISTER = {
   drehen: RotateCw, messen: Ruler, tagebuch: NotebookPen, nachbessern: Hammer, produkt: Award, abgeben: Send, pdf: FileDown,
   klasse: School, rueckmeldung: MessageSquareText, tabelle: FileSpreadsheet, neuLaden: RefreshCw, zurueck: ArrowLeft, hand: Hand, rundgang: Compass,
   folieZurueck: ChevronLeft, folieWeiter: ChevronRight, notizen: StickyNote, vollbild: Maximize, praesentation: MonitorPlay,
+  heft: NotebookText, skizze: PencilRuler, rechnung: Calculator,
 } satisfies Record<string, IconNode>;
 
 export type SymbolName = keyof typeof REGISTER;

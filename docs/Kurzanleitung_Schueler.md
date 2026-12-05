@@ -64,6 +64,12 @@ Unten links zeigt eine **Ampel**, ob noch etwas fehlt. Ein Klick darauf öffnet 
 ## 6. Fotos und Dateien aus Maßwerk, RoboWerk und SimWerk
 
 - **Fotos:** In einem Arbeitspaket oder Test auf **Foto hinzufügen**. Am Tablet könnt ihr direkt die Kamera nehmen. Fotos werden automatisch verkleinert.
+- **Skizzen und Rechnungen aus dem Arbeitsheft:** fotografieren und anhängen.
+  - Skizze zu einer Idee: im morphologischen Kasten auf das **Stift-Symbol** an der Idee.
+  - Skizze eurer Lösung: beim **Lösung festlegen** auf **Foto der Skizze …**, später unter „Eure Lösung“ mit **Skizze hinzufügen …**.
+  - Rechnung: Arbeitspaket anklicken → rechts **Rechnung hinzufügen**. Sie steht dann in der Doku im Kapitel „Berechnungen“.
+- **Warum dieses Material?** In der Stückliste (⑥ → Ergänzen) schreibt ihr unter jedes Teil einen kurzen Grund, zum Beispiel „leicht und lässt sich lasern“ (ab Stufe Fortgeschritten).
+- **Heftverweise:** Steht oben im Schritt ein Hinweis wie „Arbeitsheft: S. 18–23“, findet ihr dort im Heft die passenden Seiten.
 - **Dateien aus der Werk-Familie:** Arbeitspaket anklicken → rechts **Datei anhängen** (oder das Büroklammer-Werkzeug in ④). Erlaubt sind Maßwerk (`.mwz`, `.mwteil`, `.mwfw`), RoboWerk (`.rml`, `.rcode`, `.py`) und SimWerk (`.simwerk`), höchstens 8 MB. Auch Tests haben diesen Abschnitt.
 - Die Datei wird **in den Projektordner kopiert**, damit alle im Team sie haben. **Öffnen** startet sie im passenden Programm.
 - Bei Maßwerk-Dateien zeigt **Teile …** alle Teile mit Anzahl, Werkstoff und Maß. **In die Stückliste übernehmen** trägt sie in die Stückliste der Doku ein; Kosten und Bezugsquelle ergänzt ihr dort.

@@ -13,7 +13,7 @@ import { VORGEHEN } from './schritte';
 import { anzeigeName, programmVon, PROGRAMME } from './werkdateien';
 
 export type KapitelId =
-  | 'auftrag' | 'anforderungen' | 'backlog' | 'loesung' | 'umsetzung' | 'tagebuch' | 'stueckliste' | 'plaene' | 'code'
+  | 'auftrag' | 'anforderungen' | 'backlog' | 'loesung' | 'umsetzung' | 'tagebuch' | 'stueckliste' | 'plaene' | 'rechnungen' | 'code'
   | 'tests' | 'produkt' | 'bedienung' | 'fotos' | 'reflexion';
 
 export interface KapitelInfo { id: KapitelId; titel: string; erklaerung: string; nurScrum?: boolean; nurVdi?: boolean }
@@ -28,6 +28,7 @@ export const KAPITEL: readonly KapitelInfo[] = [
   { id: 'tagebuch', titel: 'Projekttagebuch', erklaerung: 'Stand-ups und Stundenabschlüsse je Tag' },
   { id: 'stueckliste', titel: 'Stückliste', erklaerung: 'Teile mit Anzahl, Material, Bezugsquelle und Kosten' },
   { id: 'plaene', titel: 'Zeichnungen und Pläne', erklaerung: 'Zeichnungen, Schaltpläne, Datenblätter' },
+  { id: 'rechnungen', titel: 'Berechnungen', erklaerung: 'Rechnungen und Skizzen aus den Arbeitspaketen' },
   { id: 'code', titel: 'Programmcode', erklaerung: 'Programm, zum Beispiel für den Mikrocontroller' },
   { id: 'tests', titel: 'Testplan und Ergebnisse', erklaerung: 'Tests gegen die Anforderungen, Messreihen' },
   { id: 'produkt', titel: 'Produktbewertung', erklaerung: 'Funktionalität, Material, Reparierbarkeit, Umwelt; Optimierung' },
@@ -64,6 +65,7 @@ export function kapitelLeer(p: Projekt, id: KapitelId): boolean {
     case 'tagebuch': return !p.tagebuch.some(t => t.eintraege.length);
     case 'stueckliste': return !d.stueckliste.some(t => t.benennung.trim());
     case 'plaene': return !d.plaene.some(x => x.foto) && !p.karten.some(k => k.dateien.length) && !p.tests.some(t => t.dateien.length);
+    case 'rechnungen': return !p.karten.some(k => k.rechnungen?.length);
     case 'code': return !d.code.trim();
     case 'tests': return !p.tests.some(t => t.ergebnis || t.ist);
     case 'produkt': return !Object.keys(p.produkt.punkte).length && !Object.keys(p.produkt.text).length && !p.produkt.ideen.length;
@@ -195,7 +197,7 @@ const KAPITEL_SATZ: Record<KapitelId, KapitelSatz> = {
       p.backlog.map((b, i) => [String(i + 1), b.text, b.anforderungen.map(a => String(nummer(a))).join(', '), ...(p.stufe !== 'einstieg' ? [g[b.groesse]] : [])]));
     if (p.dod.length) { s.ueberschrift('Definition of Done', 3); s.punkte(p.dod); }
   },
-  loesung(s, p) {
+  loesung(s, p, mass) {
     const l = p.loesung;
     if (l.gesamtfunktion) s.felder([['Gesamtfunktion', l.gesamtfunktion]]);
     if (l.funktionen.length) {
@@ -207,6 +209,8 @@ const KAPITEL_SATZ: Record<KapitelId, KapitelSatz> = {
         return [{ text: f.text, f: 'fett' as const }, ...zellen];
       });
       s.tabelle([{ titel: 'Funktion', b: 2.6 }, ...Array.from({ length: max }, (_, i) => ({ titel: `Idee ${i + 1}`, b: 2 }))], zeilen);
+      const mitSkizze = l.funktionen.flatMap(f => l.teilloesungen.filter(t => t.funktion === f.id && t.foto).map(t => ({ name: t.foto!, unterschrift: `${f.text}: ${t.text || 'Idee'}`, mass: mass(t.foto!) })));
+      if (mitSkizze.length) { s.ueberschrift('Skizzen zu den Ideen', 3); s.bilderRaster(mitSkizze); }
     }
     if (l.varianten.length) {
       s.ueberschrift('Varianten', 2);
@@ -224,6 +228,7 @@ const KAPITEL_SATZ: Record<KapitelId, KapitelSatz> = {
     if (l.gewaehlt) {
       s.ueberschrift('Gewählte Lösung', 2);
       s.felder([['Variante', l.varianten.find(v => v.id === l.gewaehlt)?.name ?? ''], ['Begründung', l.begruendung]]);
+      (l.skizzen ?? []).forEach((n, i, a) => s.bild(n, mass(n), a.length > 1 ? `Ideenskizze ${i + 1}` : 'Ideenskizze', { maxH: 150 }));
     }
   },
   umsetzung(s, p) {
@@ -266,6 +271,18 @@ const KAPITEL_SATZ: Record<KapitelId, KapitelSatz> = {
     s.tabelle([{ titel: 'Pos.', b: 0.8, a: 'm' }, { titel: 'Benennung', b: 4 }, { titel: 'Anzahl', b: 1.2, a: 'm' }, { titel: 'Material, Norm', b: 2.8 }, { titel: 'Bezugsquelle', b: 2.4 }, { titel: 'Kosten', b: 1.5, a: 'r' }],
       [...teile.map((t, i) => [String(i + 1), t.benennung, t.anzahl, t.material, t.quelle, kosten[i] === null ? t.kosten : euro(kosten[i]!)]),
         ...(kosten.some(k => k !== null) ? [['', 'Summe', '', '', '', euro(summe)]] : [])], { letzteFett: kosten.some(k => k !== null) });
+    const warum = teile.map((t, i) => ({ t, i })).filter(x => x.t.warum?.trim());
+    if (warum.length) {
+      s.ueberschrift('Werkstoffwahl', 3);
+      s.tabelle([{ titel: 'Pos.', b: 0.8, a: 'm' }, { titel: 'Benennung', b: 3 }, { titel: 'Material', b: 2.4 }, { titel: 'Warum dieses Material?', b: 6 }],
+        warum.map(({ t, i }) => [String(i + 1), t.benennung, t.material, t.warum!]));
+    }
+  },
+  rechnungen(s, p, mass) {
+    for (const k of p.karten.filter(x => x.rechnungen?.length)) {
+      s.ueberschrift(`Arbeitspaket ${nummer(k.id)}${k.titel ? `: ${k.titel}` : ''}`, 3);
+      k.rechnungen!.forEach((n, i, a) => s.bild(n, mass(n), a.length > 1 ? `Rechnung ${i + 1}` : 'Rechnung', { maxH: 190 }));
+    }
   },
   plaene(s, p, mass) {
     let nr = 0;

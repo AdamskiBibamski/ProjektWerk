@@ -13,14 +13,14 @@
  * Beim Speichern wird nur geschrieben, was sich geändert hat (`schreibplan`). Rein und ohne Oberfläche, damit testbar;
  * das Schreiben selbst (temporäre Datei, dann umbenennen) macht `src/speicher.ts`.
  */
-import { STUFEN, VORGEHEN, type Stufe, type Vorgehen } from './schritte';
+import { SCHRITTE, STUFEN, VORGEHEN, type Stufe, type Vorgehen } from './schritte';
 import { werkdateinameOk, type Werkdatei } from './werkdateien';
 import {
   DATEIFORMAT, leereDoku, leereLoesung, leererSteckbrief,
   leereKarte, leererSprint, leereProduktbewertung, PRODUKTKRITERIEN,
   type Anforderung, type BacklogEintrag, type Einhaltung, type Ergebnis, type Haken, type Karte, type Kriterium, type Machbar,
   type Rueckmeldung, type Notiz, type Person, type Produktbewertung, type Projekt, type Sprint, type Steckbrief, type Tagebuch, type Termin,
-  type TerminArt, type Test, type Variante, type Doku, type PlanArt, type Reflexion,
+  type TerminArt, type Test, type Variante, type Doku, type PlanArt, type Reflexion, type HeftVerweise,
 } from './modell';
 
 export const EINSTIEG = 'projekt.pw';
@@ -57,7 +57,7 @@ export function projektZuInhalten(p: Projekt): Record<string, Record<string, unk
   const l = p.loesung;
   d['loesung/funktionen.json'] = { gesamtfunktion: l.gesamtfunktion, funktionen: l.funktionen };
   d['loesung/morph.json'] = { teilloesungen: l.teilloesungen, varianten: l.varianten };
-  d['loesung/bewertung.json'] = { kriterien: l.kriterien, punkte: l.punkte, gewichteGesperrt: !!l.gewichteGesperrt, kriterienGesperrt: !!l.kriterienGesperrt, gewaehlt: l.gewaehlt, begruendung: l.begruendung };
+  d['loesung/bewertung.json'] = { kriterien: l.kriterien, punkte: l.punkte, gewichteGesperrt: !!l.gewichteGesperrt, kriterienGesperrt: !!l.kriterienGesperrt, gewaehlt: l.gewaehlt, begruendung: l.begruendung, ...(l.skizzen?.length ? { skizzen: l.skizzen } : {}) };
   p.backlog.forEach((b, pos) => { d[`backlog/${sicherDateiname(b.id)}.json`] = { ...b, pos }; });
   p.karten.forEach((k, pos) => { d[`karten/${sicherDateiname(k.id)}.json`] = { ...k, pos }; });
   for (const s of p.sprints) d[`sprints/${sicherDateiname(s.id)}.json`] = { ...s, pos: Number(/\d+/.exec(s.id)?.[0] ?? 0) };
@@ -121,9 +121,12 @@ const terminLesen = (v: unknown): Termin | null => {
   return {
     id, titel: s(o.titel, 120), datum, art: eins(o.art, TERMINARTEN, 'meilenstein'), ...(o.gesperrt === true ? { gesperrt: true } : {}),
     ...(s(o.pruefung) ? { pruefung: s(o.pruefung, 30) } : {}), ...(o.freigabe === true ? { freigabe: true } : {}),
+    ...(s(o.heft) ? { heft: s(o.heft, 120) } : {}),
     ...(s(fg.am) ? { freigegeben: { von: s(fg.von, 80), am: s(fg.am, 40) } } : {}),
   };
 };
+const istFoto = (x: unknown): x is string => typeof x === 'string' && /^[0-9a-f]{8,64}\.jpg$/.test(x);
+const fotos = (v: unknown, max = 40): string[] => [...new Set(liste(v).filter(istFoto))].slice(0, max);
 const anforderungLesen = (o: Record<string, unknown>): Anforderung | null => {
   const id = s(o.id, 40); if (!id) return null;
   return { id, text: s(o.text, 500), art: eins(o.art, ['F', 'W'] as const, 'F'), wert: s(o.wert, 80), einheit: s(o.einheit, 30), pruefkriterium: s(o.pruefkriterium, 500), quelle: s(o.quelle, 120), aenderung: s(o.aenderung, 300), ...(o.gesperrt === true ? { gesperrt: true } : {}) };
@@ -154,7 +157,7 @@ export function dateienZuProjekt(d: Dateien): Gelesen {
 
   const fu = json('loesung/funktionen.json') || {}; const mo = json('loesung/morph.json') || {}; const be = json('loesung/bewertung.json') || {};
   const funktionen = liste(fu.funktionen).map(obj).filter(f => s(f.id)).map(f => ({ id: s(f.id, 40), text: s(f.text, 200) }));
-  const teilloesungen = liste(mo.teilloesungen).map(obj).filter(t => s(t.id) && s(t.funktion)).map(t => ({ id: s(t.id, 40), funktion: s(t.funktion, 40), text: s(t.text, 200) }));
+  const teilloesungen = liste(mo.teilloesungen).map(obj).filter(t => s(t.id) && s(t.funktion)).map(t => ({ id: s(t.id, 40), funktion: s(t.funktion, 40), text: s(t.text, 200), ...(istFoto(t.foto) ? { foto: t.foto } : {}) }));
   const varianten: Variante[] = liste(mo.varianten).map(obj).filter(v => s(v.id)).map(v => ({
     id: s(v.id, 40), name: s(v.name, 80),
     wahl: Object.fromEntries(Object.entries(obj(v.wahl)).filter(([, t]) => typeof t === 'string').map(([f, t]) => [f, t as string])),
@@ -168,7 +171,8 @@ export function dateienZuProjekt(d: Dateien): Gelesen {
   const loesung = { ...leereLoesung(), gesamtfunktion: s(fu.gesamtfunktion, 200), funktionen, teilloesungen, varianten, kriterien, punkte,
     ...(be.gewichteGesperrt === true ? { gewichteGesperrt: true } : {}),
     ...(be.kriterienGesperrt === true ? { kriterienGesperrt: true } : {}),
-    gewaehlt: varianten.some(v => v.id === be.gewaehlt) ? s(be.gewaehlt) : null, begruendung: s(be.begruendung) };
+    gewaehlt: varianten.some(v => v.id === be.gewaehlt) ? s(be.gewaehlt) : null, begruendung: s(be.begruendung),
+    ...(fotos(be.skizzen).length ? { skizzen: fotos(be.skizzen, 12) } : {}) };
 
   const werkdateien = (v: unknown): Werkdatei[] => liste(v).map(obj).filter(x => werkdateinameOk(s(x.datei, 120))).map(x => ({ datei: s(x.datei, 120), am: s(x.am, 40), von: s(x.von, 80) }));
   const ids = (v: unknown) => liste(v).map(x => s(x, 40)).filter(Boolean);
@@ -180,6 +184,7 @@ export function dateienZuProjekt(d: Dateien): Gelesen {
     sprint: s(o.sprint, 40), verantwortlich: ids(o.verantwortlich), anforderungen: ids(o.anforderungen), backlog: s(o.backlog, 40),
     groesse: groesse(o.groesse), notiz: s(o.notiz), haken: liste(o.haken).map(obj).map((h): Haken => ({ text: s(h.text, 200), ok: h.ok === true })).filter(h => h.text),
     fotos: liste(o.fotos).map(x => s(x, 80)).filter(f => /^[0-9a-f]{8,64}\.jpg$/.test(f)), dateien: werkdateien(o.dateien), seit: s(o.seit, 10),
+    ...(fotos(o.rechnungen).length ? { rechnungen: fotos(o.rechnungen) } : {}),
   } : null);
   const EINH: readonly Einhaltung[] = ['', 'ja', 'teilweise', 'nein'];
   const sprints = sortiert<Sprint>('sprints', o => s(o.id) ? {
@@ -218,7 +223,7 @@ export function dateienZuProjekt(d: Dateien): Gelesen {
     ...leereDoku(),
     kapitel: Object.fromEntries(Object.entries(obj(dk.kapitel)).filter(([, v]) => typeof v === 'boolean').map(([k, v]) => [k.slice(0, 40), v as boolean])),
     untertitel: s(dk.untertitel, 200), schule: s(dk.schule, 200), lehrkraft: s(dk.lehrkraft, 120), titelbild: /^[0-9a-f]{8,64}\.jpg$/.test(s(dk.titelbild, 80)) ? s(dk.titelbild, 80) : '',
-    stueckliste: liste(dk.stueckliste).map(obj).filter(t => s(t.id)).map(t => ({ id: s(t.id, 40), benennung: s(t.benennung, 200), anzahl: s(t.anzahl, 20), material: s(t.material, 120), quelle: s(t.quelle, 120), kosten: s(t.kosten, 20) })),
+    stueckliste: liste(dk.stueckliste).map(obj).filter(t => s(t.id)).map(t => ({ id: s(t.id, 40), benennung: s(t.benennung, 200), anzahl: s(t.anzahl, 20), material: s(t.material, 120), quelle: s(t.quelle, 120), kosten: s(t.kosten, 20), ...(s(t.warum) ? { warum: s(t.warum, 300) } : {}) })),
     plaene: liste(dk.plaene).map(obj).filter(x => s(x.id)).map(x => ({ id: s(x.id, 40), titel: s(x.titel, 200), art: eins(x.art, PLANARTEN, 'zeichnung'), foto: /^[0-9a-f]{8,64}\.jpg$/.test(s(x.foto, 80)) ? s(x.foto, 80) : '' })),
     code: s(dk.code, 60000), bedienung: s(dk.bedienung, 20000),
     abgegeben: s(ab.zeit) ? { zeit: s(ab.zeit, 40), von: s(ab.von, 80), datei: s(ab.datei, 200) } : null,
@@ -256,10 +261,20 @@ export function dateienZuProjekt(d: Dateien): Gelesen {
       ...(Array.isArray(vorlage.pruefungenAus) ? { pruefungenAus: liste(vorlage.pruefungenAus).map(x => s(x, 40)).filter(Boolean) } : {}),
       ...(Array.isArray(vorlage.fertigWenn) ? { fertigWenn: liste(vorlage.fertigWenn).map(x => s(x, 300)).filter(Boolean) } : {}),
       ...(s(vorlage.klasse) ? { klasse: s(vorlage.klasse, 60) } : {}),
+      ...(heftLesen(vorlage.heft) ? { heft: heftLesen(vorlage.heft)! } : {}),
+      ...(vorlage.skizzePflicht === true ? { skizzePflicht: true } : {}),
     } : null,
     doku, reflexionen, rueckmeldungen,
   };
   return { projekt, warnungen };
+}
+
+/** Verweise ins Arbeitsheft (Vorlage); null, wenn keine */
+export function heftLesen(v: unknown): HeftVerweise | null {
+  const o = obj(v); const schritte: HeftVerweise['schritte'] = {};
+  for (const x of SCHRITTE) { const t = s(obj(o.schritte)[x.id], 120).trim(); if (t) schritte[x.id] = t; }
+  const titel = s(o.titel, 120).trim();
+  return titel || Object.keys(schritte).length ? { titel, schritte } : null;
 }
 
 /** Meta einer Datei (für Verlauf und spätere Konfliktprüfung); null, wenn unlesbar */

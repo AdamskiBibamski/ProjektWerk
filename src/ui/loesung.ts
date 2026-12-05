@@ -5,6 +5,7 @@
  */
 import { besteVarianten, ergebnis, gewichtSumme, naechsteId, PUNKTE_MAX, varianteVollstaendig, type Loesung, type Projekt, type Variante } from '../core/modell';
 import { esc } from '../core/text';
+import { bildUrl, fotoDrehen, fotosWaehlen } from './bilder';
 import { Formular } from './formular';
 import { GESPERRT, teilreiter, type Kontext, type LoesungTeil } from './kontext';
 import { symbolHtml } from './symbole';
@@ -111,13 +112,16 @@ function kasten(k: Kontext, f: Formular): string {
     const zellen = tls.map(t => {
       const marken = l.varianten.filter(v => v.wahl[fn.id] === t.id);
       const gewaehlt = !!aktiv && l.varianten.find(v => v.id === aktiv)?.wahl[fn.id] === t.id;
+      const bild = t.foto && bildUrl(t.foto) ? `<img class="tl-bild" src="${bildUrl(t.foto)}" alt="Skizze: ${esc(t.text || 'Idee')}">` : '';
       return `<div class="tl${gewaehlt ? ' gewaehlt' : ''}" data-tl="${t.id}">
-        ${f.ta(`tl-${t.id}`, t.text, v => k.aendern('Teillösung geändert', q => { tl(q, t.id).text = v.trim(); }), { zeilen: 2, max: 200, label: `Teillösung für ${fn.text}` })}
+        ${bild}${f.ta(`tl-${t.id}`, t.text, v => k.aendern('Teillösung geändert', q => { tl(q, t.id).text = v.trim(); }), { zeilen: 2, max: 200, label: `Teillösung für ${fn.text}` })}
         <div class="tl-fuss">
           <span class="marken">${marken.map(v => `<span class="vmarke v${farbe(l, v.id)}" title="${esc(v.name)}">${v.id.slice(2)}</span>`).join('')}</span>
           ${aktiv ? f.sym(`tl-${t.id}-wahl`, 'haken', `Für ${l.varianten.find(v => v.id === aktiv)?.name} wählen`, () => k.aendern('Teillösung für Variante gewählt', q => {
             const v = va(q, aktiv); if (v.wahl[fn.id] === t.id) delete v.wahl[fn.id]; else v.wahl[fn.id] = t.id;
           }), { gedrueckt: gewaehlt, klasse: 'wahlknopf' }) : ''}
+          ${t.foto ? f.sym(`tl-${t.id}-bildweg`, 'schliessen', 'Skizze von dieser Idee entfernen', () => k.aendern('Skizze entfernt', q => { delete tl(q, t.id).foto; }))
+            : f.sym(`tl-${t.id}-bild`, 'skizze', 'Skizze oder Foto zu dieser Idee (zum Beispiel aus dem Arbeitsheft)', () => void fotosWaehlen(false).then(n => { if (n[0]) k.aendern('Skizze zur Idee', q => { tl(q, t.id).foto = n[0]; }); }))}
           ${f.sym(`tl-${t.id}-weg`, 'loeschen', 'Teillösung löschen', () => k.aendern('Teillösung gelöscht', q => {
             q.loesung.teilloesungen = q.loesung.teilloesungen.filter(x => x.id !== t.id);
             for (const v of q.loesung.varianten) if (v.wahl[fn.id] === t.id) delete v.wahl[fn.id];
@@ -132,7 +136,7 @@ function kasten(k: Kontext, f: Formular): string {
     </div>`;
   }).join('');
   const av = aktiv ? l.varianten.find(v => v.id === aktiv) : undefined;
-  return `${lern ? '<p class="erklaerung box">Sammelt je Funktion mehrere Ideen (Teillösungen). Dann stellt ihr Varianten zusammen: Variante anklicken und je Zeile mit dem Haken eine Idee wählen.</p>' : ''}
+  return `${lern ? '<p class="erklaerung box">Sammelt je Funktion mehrere Ideen (Teillösungen). Eine Skizze dazu könnt ihr mit dem Stift-Symbol als Foto anhängen. Dann stellt ihr Varianten zusammen: Variante anklicken und je Zeile mit dem Haken eine Idee wählen.</p>' : ''}
     <div class="variantenleiste"><span class="abschnitt-kopf">Varianten</span>${varianten}${f.knopf('v-neu', `${symbolHtml('plus', 15)}Variante`, () => varianteNeu(k), { klasse: 'knopf', aus: l.varianten.length >= VARIANTEN_MAX ? `Höchstens ${VARIANTEN_MAX} Varianten` : false })}</div>
     ${av ? `<p class="variante-hinweis">Wählt für <b>${esc(av.name)}</b> je Zeile eine Idee mit dem Haken. ${varianteVollstaendig(l, av) ? 'Fertig: Die Variante ist vollständig.' : ''}</p>` : ''}
     <div class="kasten" id="kasten">${zeilen}<svg class="linien" aria-hidden="true"></svg></div>`;
@@ -182,12 +186,29 @@ function bewertung(k: Kontext, f: Formular): string {
     <table class="tabelle bewertung"><thead>${kopf}</thead><tbody>${zeilen}</tbody><tfoot>${fuss}</tfoot></table>
     ${g ? '' : `<p class="zeilenknoepfe">${f.knopf('k-neu', `${symbolHtml('plus', 15)}Kriterium hinzufügen`, () => kriteriumNeu(k))}${f.knopf('k-wunsch', `${symbolHtml('uebernehmen', 15)}Aus Wunschforderungen übernehmen`, () => kriterienAusWunsch(k))}</p>`}
     ${l.varianten.length > voll.length ? `<p class="leer-text">${l.varianten.length - voll.length} ${l.varianten.length - voll.length === 1 ? 'Variante ist' : 'Varianten sind'} noch unvollständig und fehlen hier.</p>` : ''}
-    <section class="abschnitt festgelegt" id="ab-festgelegt">
+    <section class="abschnitt festgelegt" id="ab-festgelegt" data-ziel="ab-festgelegt">
       <h2>Eure Lösung</h2>
       ${gew ? `<p><span class="vmarke v${farbe(l, gew.id)}">${gew.id.slice(2)}</span><b>${esc(gew.name)}</b> ist festgelegt.</p>
-        <label class="feld"><span>Begründung</span>${f.ta('l-begruendung', l.begruendung, v => k.aendern('Begründung geändert', q => { q.loesung.begruendung = v.trim(); }), { zeilen: 3, ph: 'Warum habt ihr euch für diese Variante entschieden?' })}</label>`
+        <label class="feld"><span>Begründung</span>${f.ta('l-begruendung', l.begruendung, v => k.aendern('Begründung geändert', q => { q.loesung.begruendung = v.trim(); }), { zeilen: 3, ph: 'Warum habt ihr euch für diese Variante entschieden?' })}</label>
+        ${skizzen(k, f)}`
         : `<p class="leer-text">Noch nicht festgelegt. Wenn ihr bewertet habt, legt ihr oben mit <span class="schluessel">Lösung festlegen</span> eure Variante fest und begründet die Wahl.</p>`}
     </section>`;
+}
+
+/** Ideenskizzen der gewählten Lösung (BP 2.2 (4)): Fotos, zum Beispiel von der Skizze im Arbeitsheft */
+function skizzen(k: Kontext, f: Formular): string {
+  const p = k.projekt(); const l = p.loesung; const liste = l.skizzen ?? [];
+  const bilder = liste.map((n, i) => `<figure>${bildUrl(n) ? `<img src="${bildUrl(n)}" alt="Ideenskizze ${i + 1}">` : '<span class="fehlt leer-text klein">fehlt</span>'}
+    <figcaption>${f.sym(`ls-${i}-dreh`, 'drehen', 'Um 90° drehen', () => void fotoDrehen(n).then(neu => { if (neu !== n) k.aendern('Skizze gedreht', q => { (q.loesung.skizzen ??= [])[i] = neu; }); }))}${f.sym(`ls-${i}-weg`, 'loeschen', 'Skizze entfernen', () => k.aendern('Skizze entfernt', q => {
+      q.loesung.skizzen = (q.loesung.skizzen ?? []).filter((_, j) => j !== i); if (!q.loesung.skizzen.length) delete q.loesung.skizzen;
+    }))}</figcaption></figure>`).join('');
+  return `<div class="feld"><span>Ideenskizze${p.vorlage?.skizzePflicht ? ' (Pflicht)' : ''}</span>
+    ${bilder ? `<div class="fotos">${bilder}</div>` : `<p class="leer-text klein">Noch keine Skizze. Zeichnet eure Lösung, zum Beispiel im Arbeitsheft, und fügt ein Foto davon ein.</p>`}
+    <p class="zeilenknoepfe">${f.knopf('ls-neu', `${symbolHtml('skizze', 15)}Skizze hinzufügen …`, () => void skizzeHinzufuegen(k))}</p></div>`;
+}
+export async function skizzeHinzufuegen(k: Kontext): Promise<void> {
+  const n = await fotosWaehlen(true); if (!n.length) return;
+  k.aendern(n.length === 1 ? 'Ideenskizze hinzugefügt' : `${n.length} Ideenskizzen hinzugefügt`, q => { q.loesung.skizzen = [...(q.loesung.skizzen ?? []), ...n].slice(0, 12); });
 }
 
 /** Reiter „Eigenschaften“ für die gewählte Variante */

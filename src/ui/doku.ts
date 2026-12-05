@@ -126,6 +126,8 @@ function ergaenzenHtml(f: Formular, k: Kontext, p: Projekt): string {
     ${titelbild}
   </section>`;
 
+  // BP 2.2 (7): Werkstoffe begründet auswählen, ab Stufe Fortgeschritten je Teil eine Zeile dafür
+  const mitWarum = k.projekt().stufe !== 'einstieg';
   const kosten = d.stueckliste.map(t => zahlAus(t.kosten)); const summe = kosten.reduce<number>((a, x) => a + (x ?? 0), 0);
   const teilZeile = (t: Projekt['doku']['stueckliste'][number], i: number) => `<tr data-ziel="${t.id}">
     <td class="zahl nr">${i + 1}</td>
@@ -135,7 +137,7 @@ function ergaenzenHtml(f: Formular, k: Kontext, p: Projekt): string {
     <td>${f.inp(`st-${t.id}-quelle`, t.quelle, setze('Bezugsquelle geändert', (q, v) => { teil(q, t.id).quelle = v; }), { max: 120, label: 'Bezugsquelle', ph: lern && i === 0 ? 'z. B. Schule' : '' })}</td>
     <td class="kosten">${f.inp(`st-${t.id}-kosten`, t.kosten, setze('Kosten geändert', (q, v) => { teil(q, t.id).kosten = v; }), { max: 20, label: 'Kosten in Euro', klasse: 'rechts' })}</td>
     <td class="aktion">${f.sym(`st-${t.id}-weg`, 'loeschen', 'Zeile löschen', () => k.aendern('Teil aus der Stückliste gelöscht', q => { q.doku.stueckliste = q.doku.stueckliste.filter(x => x.id !== t.id); }))}</td>
-  </tr>`;
+  </tr>${mitWarum || t.warum ? `<tr class="st-warum"><td></td><td colspan="5">${f.inp(`st-${t.id}-warum`, t.warum ?? '', setze('Werkstoffwahl begründet', (q, v) => { const x = teil(q, t.id); if (v.trim()) x.warum = v.trim(); else delete x.warum; }), { max: 300, label: `Warum dieses Material? (${t.benennung || 'Teil ' + (i + 1)})`, ph: 'Warum dieses Material?' })}</td><td></td></tr>` : ''}`;
   const stueckliste = `<section class="abschnitt" id="ab-stueckliste" data-ziel="stueckliste">
     <h2>Stückliste</h2>
     ${lern ? '<p class="erklaerung">Alle Teile, die ihr verbaut habt: was, wie viele, woraus und woher. Die Kosten werden zusammengezählt.</p>' : ''}

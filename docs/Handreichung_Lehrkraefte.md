@@ -45,6 +45,8 @@ Mit einer Vorlage geben Sie Thema und Rahmen vor; die Teams starten daraus ihr P
 - vorgegebene Anforderungen, auf Wunsch gesperrt
 - Funktionen mit Beispiel-Ideen, Bewertungskriterien mit oder ohne Gewichte
 - Pflichtkapitel der Doku, Abgabe-Sperre, abgeschaltete Prüfungen
+- **Ideenskizze ist Pflicht** (Abschnitt Lösungsideen): Die Teams legen ihre Lösung erst fest, wenn ein Foto ihrer Skizze dabei ist.
+- Abschnitt **Arbeitsheft**: Titel Ihres Hefts und je Schritt die passenden Seiten, dazu in der Meilenstein-Tabelle die Spalte **im Heft**. Die Teams sehen die Verweise oben im Schritt und im Vorlagenfenster; im Prüfungsmodus sind sie ausgeblendet.
 
 Speichern Sie Vorlagen als `.pwvorlage` in den Tauschordner der Klasse oder in dessen Unterordner `vorlagen`. ProjektWerk bietet sie dann beim Start eines Projekts an. Ein Doppelklick auf eine `.pwvorlage` startet ebenfalls ein Projekt daraus.
 
@@ -86,13 +88,17 @@ Der Projektcheck prüft laufend, ob etwas fehlt oder nicht zur Methode passt (zu
 ### Lern- und Prüfungsmodus
 
 - **Lernmodus:** Hilfen und Beispiele sind sichtbar (bei der Stufe Einstieg).
-- **Prüfungsmodus:** keine Beispiele, und PDF und Abgabe gibt es erst ohne Fehler im Projektcheck.
+- **Prüfungsmodus:** keine Beispiele und keine Heftverweise, und PDF und Abgabe gibt es erst ohne Fehler im Projektcheck.
 
 Der Modus steht als Chip oben rechts in der Kopfzeile.
 
 ### Dateien aus Maßwerk, RoboWerk und SimWerk
 
 Die Teams hängen Dateien aus der Werk-Familie an Arbeitspakete und Tests. ProjektWerk kopiert sie in den Projektordner (`anhaenge/`), sodass sie im Team und in der Abgabe enthalten sind. Aus Maßwerk-Projekten übernimmt ProjektWerk auf Wunsch die Teile in die Stückliste der Doku. Die Doku listet alle angehängten Dateien im Kapitel „Zeichnungen und Pläne“ auf.
+
+### Skizzen, Rechnungen, Werkstoffwahl aus dem Heft
+
+Was im Arbeitsheft auf Papier entsteht, kommt als Foto ins Projekt: **Ideenskizzen** an die Ideen im morphologischen Kasten und an die festgelegte Lösung, **Rechnungen** an das Arbeitspaket (Abschnitt „Rechnungen und Skizzen“). In der Stückliste steht ab Stufe Fortgeschritten unter jedem Teil **„Warum dieses Material?“**. Die PDF-Doku zeigt die Skizzen im Kapitel „Lösungsfindung“, die Rechnungen im Kapitel **„Berechnungen“** und die Begründungen in der Tabelle „Werkstoffwahl“; das Bewertungsraster führt sie als Belege zu 2.2 (4), (5) und (7). Sicherheit (2.2 (10)) bildet ProjektWerk bewusst nicht ab, sie läuft über Ihre Gefährdungsbeurteilungen.
 
 ## 6. Bewertung
 

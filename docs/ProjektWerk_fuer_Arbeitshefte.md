@@ -1,6 +1,6 @@
 # ProjektWerk und Arbeitsheft: wie beide zusammenarbeiten
 
-*Für die Planung von Arbeitsheften NIT/NwT (Klasse 8–11). Stand: ProjektWerk 0.8, Dezember 2026. Alle Bezeichnungen in Anführungszeichen oder **fett** stehen genau so in der App, damit Arbeitsaufträge im Heft sie wörtlich übernehmen können. Bildungsplanbezüge: NIT(V3.0), Anhörungsfassung vom 21.10.2026.*
+*Für die Planung von Arbeitsheften NIT/NwT (Klasse 8–11). Stand: ProjektWerk 0.9, Dezember 2026. Alle Bezeichnungen in Anführungszeichen oder **fett** stehen genau so in der App, damit Arbeitsaufträge im Heft sie wörtlich übernehmen können. Bildungsplanbezüge: NIT(V3.0), Anhörungsfassung vom 21.10.2026.*
 
 ---
 
@@ -10,13 +10,17 @@
 |---|---|
 | **erklärt** die Methode (VDI 2222, Anforderungsliste, morphologischer Kasten, Nutzwertanalyse, Scrum, Testen) im Lehrbuchstil | **hält das Projekt fest**: Was die Teams eintragen, ist gleich ihre Dokumentation |
 | **übt** die Methode am **fremden Beispiel** (Aufgaben auf Klausurniveau, mit Lösungen) | wendet die Methode am **eigenen Projekt** an, im Team, an mehreren PCs |
-| enthält das **Vordenken auf Papier**: Ideenskizzen, Rechnungen, Dimensionieren, Sicherheitsüberlegungen | prüft laufend, was fehlt (**Projektcheck**), und zeigt der Lehrkraft den Stand (**Klassenübersicht**) |
+| enthält das **Vordenken auf Papier**: Ideenskizzen, Rechnungen, Dimensionieren; dazu die Sicherheit über die **Gefährdungsbeurteilungen (GBU)** | prüft laufend, was fehlt (**Projektcheck**), und zeigt der Lehrkraft den Stand (**Klassenübersicht**) |
 | liefert **Fachwissen** für das Projekt (Kennlinien, Getriebe, Wirkungsgrad …) | erzeugt am Ende **Dokumentation als PDF** und **Präsentation** aus den Einträgen |
 | regt **Reflexion** an und ordnet ein | sammelt Reflexion, Tagebuch und Rückblicke je Person als Beleg |
 
 **Grundregel:** Nichts doppelt. Was die Teams in ProjektWerk eintragen, schreiben sie nicht noch einmal ins Heft ab. Das Heft verweist mit einem klaren Auftrag in die App („Tragt in ProjektWerk unter **② Anforderungen** …“) und holt das Ergebnis höchstens als kurze Reflexion zurück.
 
 **Wechsel im Unterricht:** Heftseite (verstehen, üben) → Auftrag „In ProjektWerk“ (anwenden) → **Projektcheck** als Selbstkontrolle → nächste Heftseite.
+
+**Vom Papier in die App:** Was im Heft gezeichnet oder gerechnet wird, fotografieren die Teams und hängen es an der passenden Stelle an: **Ideenskizzen** an die Ideen im Kasten und an die festgelegte Lösung (③), **Rechnungen** an das Arbeitspaket (④). Die Fotos landen von selbst in der Dokumentation (Kapitel „Lösungsfindung“ und „Berechnungen“), in der Präsentation und als Beleg im Bewertungsraster.
+
+**Heftverweise in der App:** In der Vorlage kann die Lehrkraft eintragen, welche Heftseiten zu welchem Schritt und Meilenstein gehören (siehe Abschnitt 8). Die Teams sehen dann oben im Schritt einen Hinweis wie „Arbeitsheft Solarfahrzeug: S. 18–23“ und im Vorlagenfenster beim Meilenstein „S. 24“. Im **Prüfungsmodus** sind diese Hinweise ausgeblendet.
 
 ---
 
@@ -90,10 +94,12 @@ Je Schritt: **Wo** (Ort und Knöpfe) · **Felder** (wörtlich) · **Im PDF** (Ka
 - **Teilreiter:** **Funktionen** · **Morphologischer Kasten** · **Bewertung**.
 - **Knöpfe:** **Funktion hinzufügen** (`F`), **Variante hinzufügen** (`V`), **Kriterium hinzufügen**, **Kriterien aus Wunschforderungen übernehmen**, **Lösung festlegen**.
 - **Felder:** „Gesamtfunktion: Was macht das Produkt als Ganzes?“, Teilfunktionen; im Kasten je Funktion mehrere Ideen, Varianten als farbige, nummerierte Linien; Bewertung: Kriterium · **Gewicht in %** (zusammen 100 %) · 0–4 Punkte je Variante, Ergebnis in %. **Lösung festlegen** verlangt „Eure Lösung“ und eine **Begründung**.
+- **Skizzen:** An jeder Idee im Kasten hängt das Stift-Symbol **„Skizze oder Foto zu dieser Idee“** ein Foto an. Im Dialog **Lösung festlegen** gibt es das Feld **„Ideenskizze“** mit dem Knopf **„Foto der Skizze …“**; danach unter „Eure Lösung“ weitere Skizzen mit **„Skizze hinzufügen …“**. Ob die Ideenskizze **Pflicht** ist, legt die Vorlage fest.
 - Die Vorlage kann Kriterien und Gewichte sperren (dann vergibt das Team nur Punkte). Ein Meilenstein **„Lösung festgelegt“** kann eine Freigabe durch die Lehrkraft verlangen.
 - **Im PDF:** „Lösungsfindung“.
-- **Projektcheck:** keine Funktionen oder Varianten, Gewichte ≠ 100 %, fehlende Begründung; gebaut vor der Freigabe der Lösung.
-- **Heft:** Gesamt- und Teilfunktion (Verb + Substantiv: „Energie wandeln“), morphologischer Kasten an einem fremden Produkt, Nutzwertanalyse rechnen (Punkte × Gewicht), Gewichte begründen, Grenzen der Bewertung. **Ideenskizzen** (BP 2.2 (4)) entstehen auf Papier im Heft; die App verlangt keine Skizze. Wer sie in der Doku haben will: als Foto über **⑥ → Zeichnung oder Plan hinzufügen**.
+- **Im PDF und in der Präsentation:** Skizzen zu den Ideen und die Ideenskizze der gewählten Lösung im Kapitel „Lösungsfindung“; in der Präsentation eine eigene Folie „Unsere Ideenskizze“.
+- **Projektcheck:** keine Funktionen oder Varianten, Gewichte ≠ 100 %, fehlende Begründung, **„Zu eurer Lösung fehlt die Ideenskizze.“** (nur wenn die Vorlage sie verlangt); gebaut vor der Freigabe der Lösung.
+- **Heft:** Gesamt- und Teilfunktion (Verb + Substantiv: „Energie wandeln“), morphologischer Kasten an einem fremden Produkt, Nutzwertanalyse rechnen (Punkte × Gewicht), Gewichte begründen, Grenzen der Bewertung. **Ideenskizzen** (BP 2.2 (4)) entstehen auf Papier im Heft (Skizzierregeln, Beschriftung); in die App kommt nur das Foto.
 - **Auftrag:** „Rechnet die Bewertung von M 3 von Hand nach. Tragt dann eure eigenen Kriterien in **③ Lösungsideen → Bewertung** ein. Begründet in der App, warum euer wichtigstes Kriterium das höchste Gewicht hat.“
 
 ### ④ Umsetzung (VDI: Entwerfen und Bauen)
@@ -101,11 +107,12 @@ Je Schritt: **Wo** (Ort und Knöpfe) · **Felder** (wörtlich) · **Im PDF** (Ka
 - **Teilreiter:** **Board** (bei „nur VDI 2222“: **Arbeitspakete**) · **Tagebuch**.
 - **Sprint:** Knopf **Sprint starten**, Felder **Ziel des Sprints** („Was soll am Ende fertig sein?“), **Beginn**, **Ende**, **Phase (VDI 2222)**; dann **Aus dem Backlog aufs Board holen**. Am Ende **Sprint abschließen**.
 - **Knöpfe:** **Neues Arbeitspaket** (`N`), **Stand-up**, **Foto**, **Datei aus Maßwerk, RoboWerk oder SimWerk anhängen**.
-- **Arbeitspaket:** Titel, **Verantwortlich**, Spalte, **Größe (Schätzung)** ab Fortgeschritten, Sprint, **Anforderungen**, Notiz, **Teilschritte** (ab Profi „Teilschritte und Definition of Done“), Fotos, Anhänge. Verschieben mit Maus oder `Umschalt+Pfeile`.
+- **Arbeitspaket:** Titel, **Verantwortlich**, Spalte, **Größe (Schätzung)** ab Fortgeschritten, Sprint, **Anforderungen**, Notiz, **Teilschritte** (ab Profi „Teilschritte und Definition of Done“), Fotos, **Rechnungen und Skizzen** (Knopf **„Rechnung hinzufügen“**, BP 2.2 (5)), Anhänge. Eine Karte mit Rechnungen zeigt auf dem Board ein Taschenrechner-Zeichen mit der Anzahl. Verschieben mit Maus oder `Umschalt+Pfeile`.
 - **Tagebuch:** **Stand-up** mit drei Fragen: „Was habe ich seit dem letzten Mal gemacht?“, „Was mache ich jetzt?“, „Was hält mich auf?“. **Stundenabschluss**: „Was habe ich heute gemacht?“, dazu ein Foto.
-- **Im PDF:** „Umsetzung“, „Projekttagebuch“, „Fotos vom Bau“.
+- **Im PDF:** „Umsetzung“, „Projekttagebuch“, „Berechnungen“ (die Rechnungen je Arbeitspaket), „Fotos vom Bau“.
 - **Projektcheck:** Arbeitspaket ohne Titel oder Verantwortliche, zu viele Pakete gleichzeitig **In Bearbeitung**, ein Paket zu lange dort, Sprint ohne Ziel.
-- **Heft:** Arbeitspakete schneiden (klein genug für eine Doppelstunde, mit Ergebnis), Sprintziel als ein Satz, Kanban-Regeln. **Fachwissen** für Entwurf und Bau: Dimensionieren und Rechnungen (BP 2.2 (5)), Werkstoffwahl begründen (2.2 (7)), Fertigungsverfahren. **Sicherheit** beim praktischen Arbeiten (2.2 (10)): Die App hat dafür kein eigenes Feld; Gefährdungen und Schutzmaßnahmen gehören ins Heft (ggf. als Teilschritt im Arbeitspaket festhalten: „Sicherheitsunterweisung Laser erhalten“).
+- **Heft:** Arbeitspakete schneiden (klein genug für eine Doppelstunde, mit Ergebnis), Sprintziel als ein Satz, Kanban-Regeln. **Fachwissen** für Entwurf und Bau: Dimensionieren und Rechnungen (BP 2.2 (5)), Werkstoffwahl begründen (2.2 (7)), Fertigungsverfahren. **Sicherheit** beim praktischen Arbeiten (2.2 (10)) läuft über die **Gefährdungsbeurteilungen (GBU)** und das Heft; die App hat dafür bewusst kein eigenes Feld.
+- **Auftrag (Rechnung):** „Rechnet auf S. … die Übersetzung eures Getriebes aus. Fotografiert die Rechnung und hängt sie in **④ Umsetzung** an das Arbeitspaket **„Getriebe auslegen“** (**Rechnung hinzufügen**).“
 - **Auftrag:** „Startet in **④ Umsetzung** euren ersten Sprint. Das **Ziel des Sprints** ist ein Satz, der am Ende mit ja oder nein überprüfbar ist. Holt höchstens so viele Arbeitspakete aufs Board, wie ihr in zwei Wochen schafft.“
 
 ### ⑤ Prüfen (VDI: Ausarbeiten)
@@ -124,11 +131,11 @@ Je Schritt: **Wo** (Ort und Knöpfe) · **Felder** (wörtlich) · **Im PDF** (Ka
 
 - **Teilreiter:** **Vorschau** · **Ergänzen** · **Reflexion**.
 - **Knöpfe:** **Kapitel an und aus**, **Deckblatt**, **Zeichnung oder Plan hinzufügen**, **Reflexion schreiben** (`R`), **PDF speichern**, **Präsentation** (`P` oder `F5`). Im Menü **Datei**: **Dokumentation als PDF …**, **Abgeben …**.
-- **Ergänzen** (BP 2.2 (11)): Deckblatt (Untertitel, Schule, Lehrkraft, Foto auf dem Deckblatt), **Stückliste** (Pos. · Benennung · Anzahl · Material, Norm · Bezugsquelle · Kosten), **Zeichnungen und Pläne**, **Programmcode** (ab Fortgeschritten), **Bedienungsanleitung**.
+- **Ergänzen** (BP 2.2 (11)): Deckblatt (Untertitel, Schule, Lehrkraft, Foto auf dem Deckblatt), **Stückliste** (Pos. · Benennung · Anzahl · Material, Norm · Bezugsquelle · Kosten; ab Fortgeschritten unter jeder Zeile **„Warum dieses Material?“**, BP 2.2 (7)), **Zeichnungen und Pläne**, **Programmcode** (ab Fortgeschritten), **Bedienungsanleitung**.
 - **Reflexion** je Person, zwei Felder; nur die Person selbst kann sie ändern:
   - **Produkt:** „Was ist an eurem Produkt gut gelungen? Was erfüllt es, was nicht? Was würdest du beim nächsten Mal anders bauen?“
   - **Prozess:** „Wie habt ihr zusammengearbeitet? Was war dein Beitrag? Was hat gut geklappt, was willst du beim nächsten Projekt anders machen?“
-- **Kapitel der Doku** (Reihenfolge im PDF): Projektauftrag und Team · Anforderungsliste · Backlog · Lösungsfindung · Umsetzung · Projekttagebuch · Stückliste · Zeichnungen und Pläne · Programmcode · Testplan und Ergebnisse · Produktbewertung · Bedienungsanleitung · Fotos vom Bau · Reflexion. Pflichtkapitel legt die Vorlage fest; fehlt eins, steht „fehlt noch“ im PDF.
+- **Kapitel der Doku** (Reihenfolge im PDF): Projektauftrag und Team · Anforderungsliste · Backlog · Lösungsfindung · Umsetzung · Projekttagebuch · Stückliste (mit Tabelle „Werkstoffwahl“, wenn begründet) · Zeichnungen und Pläne · Berechnungen · Programmcode · Testplan und Ergebnisse · Produktbewertung · Bedienungsanleitung · Fotos vom Bau · Reflexion. Pflichtkapitel legt die Vorlage fest; fehlt eins, steht „fehlt noch“ im PDF.
 - **Projektcheck:** leere Pflichtkapitel, fehlende Reflexion. Mit **Abgabe-Sperre** gibt es PDF und Abgabe erst ohne Fehler.
 - **Heft:** Was eine technische Dokumentation leistet und für wen; Bedienungsanleitung schreiben (Zielgruppe, Schrittfolge, Warnhinweise); Stückliste und Normangaben; Reflexion: Produkt und Prozess unterscheiden, Belege nennen statt Gefühle.
 
@@ -156,15 +163,15 @@ Für Hefte im Scrum-Modell (feste Seiten für Planning, Review und Retro je Spri
 
 ## 5. Was nur im Heft passiert
 
-ProjektWerk deckt diese Bildungsplan-Inhalte **nicht oder nur als Ablage** ab. Sie müssen im Heft erarbeitet werden:
+ProjektWerk deckt diese Bildungsplan-Inhalte **nicht oder nur als Ablage** ab. Das Erarbeiten geschieht im Heft; die App sammelt höchstens das Ergebnis als Foto oder kurzen Text:
 
 | Thema | BP NIT | in der App |
 |---|---|---|
-| Ideenskizzen | 2.2 (4) | nur als Foto/Plan in ⑥ ablegbar, keine Pflicht |
-| Dimensionieren, Rechnungen | 2.2 (5) | Ablage als Foto oder Notiz am Arbeitspaket |
+| Ideenskizzen | 2.2 (4) | Foto an der Idee und an der festgelegten Lösung; Pflicht, wenn die Vorlage es verlangt |
+| Dimensionieren, Rechnungen | 2.2 (5) | Foto unter **Rechnungen und Skizzen** am Arbeitspaket, Kapitel „Berechnungen“ |
 | CAD, Zeichnungen, Programmablaufpläne, Schaltpläne | 2.2 (6) | entstehen in Maßwerk, RoboWerk oder auf Papier; in ProjektWerk nur angehängt |
-| Werkstoffe begründet auswählen | 2.2 (7) | Stückliste hat „Material, Norm“, aber kein Feld für die Begründung |
-| Risiken und Sicherheitsvorkehrungen | 2.2 (10) | **kein eigenes Feld** |
+| Werkstoffe begründet auswählen | 2.2 (7) | Stückliste: „Warum dieses Material?“ je Teil (ab Fortgeschritten); das Wissen über Werkstoffe kommt aus dem Heft |
+| Risiken und Sicherheitsvorkehrungen | 2.2 (10) | **kein Feld**, abgedeckt über die GBU |
 | Fachinhalte (Mechanik, Elektrik, Energie, Informationstechnik) | 3.2.x / 3.3.x | nicht in der App |
 | Forschungskreis, Hypothesen | 2.1 | ProjektWerk kennt nur Produktentwicklung, keine Forschungsvorhaben |
 | Technologie bewerten (Lebenszyklus) | 2.4 | nur über die Produktbewertung „Ökologischer Fußabdruck“ angedeutet |
@@ -180,10 +187,10 @@ ProjektWerk deckt diese Bildungsplan-Inhalte **nicht oder nur als Ablage** ab. S
 | 2.2 (1) Realisierbarkeit abschätzen | ① Ist das machbar? | Kriterien, fremdes Beispiel |
 | 2.2 (2) Anforderungen, Funktionen | ② Anforderungsliste, ③ Funktionen | Hauptmerkmale, Funktionen formulieren |
 | 2.2 (3) Teillösungen kombinieren, bewerten | ③ Kasten, Bewertung | Methode üben, Nutzwertanalyse rechnen |
-| 2.2 (4) Lösung auswählen, Ideenskizzen | ③ Lösung festlegen mit Begründung | **Skizzen** |
-| 2.2 (5)–(8) entwerfen, Werkstoffe, Fertigungsdateien | ④ Arbeitspakete, Anhänge, Stückliste | **Fachwissen, Rechnungen, Werkstoffwahl** |
+| 2.2 (4) Lösung auswählen, Ideenskizzen | ③ Lösung festlegen mit Begründung und Foto der Ideenskizze | **Skizzieren** |
+| 2.2 (5)–(8) entwerfen, Werkstoffe, Fertigungsdateien | ④ Arbeitspakete mit Rechnungen, Anhänge, Stückliste mit „Warum dieses Material?“ | **Fachwissen, Rechnen, Werkstoffkunde** |
 | 2.2 (9) Prototyp | ④ Fotos, Stundenabschluss | – |
-| 2.2 (10) Risiken, Sicherheit | – | **vollständig im Heft** |
+| 2.2 (10) Risiken, Sicherheit | – | **GBU und Heft** |
 | 2.2 (11) Dokumentation | ⑥ Kapitel, PDF | Anforderungen an technische Doku, Bedienungsanleitung |
 | 2.2 (12) Optimierungsansätze | ⑤ Nachbessern, Optimierungsansätze | – |
 | 2.2 (13) Qualität bewerten | ⑤ Produktbewertung (vier Kriterien) | Kriterien verstehen, ökologischer Fußabdruck |
@@ -219,6 +226,9 @@ Die Lehrkraft legt mit dem **Vorlagen-Editor** fest, was die App vorgibt. Heft u
 | In der Vorlage | Entsprechung im Heft |
 |---|---|
 | Auftrag, „Fertig, wenn …“ | Auftaktseite der Einheit |
+| Abschnitt **Arbeitsheft**: „Titel des Hefts“ und je Schritt die Seiten | Inhaltsverzeichnis des Hefts; die App zeigt die Verweise oben im Schritt |
+| Spalte **im Heft** bei jedem Meilenstein | Seite, auf der das Etappenziel steht |
+| **Ideenskizze ist Pflicht** (bei den Lösungsideen) | Skizzierseite im Heft vor „Lösung festlegen“ |
 | Phasen mit Wochen, Sprintlänge | Gliederung der Einheit |
 | Meilensteine (mit Freigabe) | Etappenziele, Kapitelenden |
 | gesperrte Anforderungen | Kundentext oder Lastenheft im Heft |

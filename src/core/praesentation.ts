@@ -96,6 +96,9 @@ export function alleFolien(p: Projekt): Folie[] {
   }
   if (l.begruendung.trim()) loes.push({ art: 'text', text: `Warum: ${kurz(l.begruendung, 280)}` });
   dazu('loesung', 'Lösung', 'Unsere Lösung', loes);
+  // Ideenskizze der gewählten Lösung (zum Beispiel aus dem Arbeitsheft)
+  const sk = (l.skizzen ?? []).slice(0, FOTOS_JE_FOLIE);
+  dazu('skizze', 'Lösung', 'Unsere Ideenskizze', sk.length ? [{ art: 'fotos', fotos: sk.map((name, i) => ({ name, unterschrift: sk.length > 1 ? `Skizze ${i + 1}` : gew?.name ?? 'Skizze' })) }] : []);
 
   // Umsetzung
   const fertig = p.karten.filter(k => k.spalte === 'erledigt').length;

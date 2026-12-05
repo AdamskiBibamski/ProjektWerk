@@ -6,7 +6,7 @@
 import { KAPITEL } from '../core/doku';
 import { PRUEFGRUPPEN } from '../core/lehrkraft';
 import { MEILENSTEIN_PRUEFUNGEN, PRUEFUNG_NAME } from '../core/meilensteine';
-import { STUFEN, VORGEHEN } from '../core/schritte';
+import { SCHRITTE, STUFEN, VORGEHEN } from '../core/schritte';
 import { esc } from '../core/text';
 import type { Vorlage } from '../core/vorlagen';
 import { dialog } from './dialog';
@@ -39,7 +39,8 @@ function html(v: Vorlage): string {
     <td>${inp(`meilensteine.${i}.titel`, m.titel, { max: 120, label: 'Meilenstein' })}</td>
     <td class="schmal">${inp(`meilensteine.${i}.tag`, m.tag, { typ: 'number', label: 'Tag ab Beginn', klasse: 'mitte' })}</td>
     <td><select data-p="meilensteine.${i}.pruefung" aria-label="Erreicht, wenn">${opt(bed, m.pruefung ?? '')}</select></td>
-    <td class="zahl"><input type="checkbox" data-p="meilensteine.${i}.freigabe"${m.freigabe ? ' checked' : ''} aria-label="Freigabe durch die Lehrkraft"></td>${knopfe('meilensteine', i, v.meilensteine.length)}</tr>`).join('');
+    <td class="zahl"><input type="checkbox" data-p="meilensteine.${i}.freigabe"${m.freigabe ? ' checked' : ''} aria-label="Freigabe durch die Lehrkraft"></td>
+    <td class="schmal">${inp(`meilensteine.${i}.heft`, m.heft ?? '', { max: 120, label: 'Im Arbeitsheft', ph: 'z. B. S. 12' })}</td>${knopfe('meilensteine', i, v.meilensteine.length)}</tr>`).join('');
   const anf = v.anforderungen.map((a, i) => `<tr>
     <td class="zahl nr">${i + 1}</td>
     <td class="schmal"><select data-p="anforderungen.${i}.art" aria-label="Fest- oder Wunschforderung">${opt([['F', 'F'], ['W', 'W']], a.art)}</select></td>
@@ -72,7 +73,7 @@ function html(v: Vorlage): string {
   </section>
   <section class="abschnitt"><h2>Meilensteine</h2>
     <p class="erklaerung">Der Tag zählt ab Projektbeginn (7 = nach einer Woche). Mit Bedingung bekommt der Meilenstein im Vorlagenfenster ein Häkchen, sobald das Team so weit ist. Mit Freigabe gibst du ihn mit deiner PIN frei.</p>
-    <table class="tabelle"><thead><tr><th>Meilenstein</th><th class="zahl schmal">Tag</th><th>Erreicht, wenn</th><th class="zahl">Freigabe</th><th class="aktion"></th></tr></thead><tbody>${ms}</tbody></table>
+    <table class="tabelle"><thead><tr><th>Meilenstein</th><th class="zahl schmal">Tag</th><th>Erreicht, wenn</th><th class="zahl">Freigabe</th><th class="schmal">im Heft</th><th class="aktion"></th></tr></thead><tbody>${ms}</tbody></table>
     ${plus('meilensteine', 'Meilenstein hinzufügen')}
     <div class="raster3">${feld('Abgabe', inp('abgabe.titel', v.abgabe.titel, { max: 120 }))}${feld('am Tag', inp('abgabe.tag', v.abgabe.tag, { typ: 'number', klasse: 'mitte' }))}</div>
   </section>
@@ -90,7 +91,13 @@ function html(v: Vorlage): string {
     ${plus('kriterien', 'Kriterium hinzufügen')}
     ${haken('gewichteGesperrt', v.gewichteGesperrt, 'Kriterien und Gewichte vorgegeben: Das Team vergibt nur Punkte')}
     ${haken('kriterienGesperrt', v.kriterienGesperrt, 'Nur die Kriterien vorgegeben: Das Team legt die Gewichte selbst fest und begründet sie')}
+    ${haken('skizzePflicht', !!v.skizzePflicht, 'Ideenskizze nötig: „Lösung festlegen“ verlangt ein Foto der Skizze, zum Beispiel aus dem Arbeitsheft')}
   </section>` : ''}
+  <section class="abschnitt"><h2>Arbeitsheft</h2>
+    <p class="erklaerung">Arbeiten die Teams mit einem Arbeitsheft, steht hier, wo es im Heft weitergeht. ProjektWerk zeigt den Hinweis im jeweiligen Schritt und bei den Meilensteinen, im Prüfungsmodus nicht. Leer lassen, was nicht gebraucht wird.</p>
+    ${feld('Titel des Hefts', inp('heft.titel', v.heft?.titel ?? '', { max: 120, ph: 'z. B. Arbeitsheft Solarfahrzeug' }))}
+    <div class="raster2">${SCHRITTE.filter(x => vdi || x.id !== 'loesung').map(x => feld(`${x.nr} ${esc(x.name)}`, inp(`heft.schritte.${x.id}`, v.heft?.schritte[x.id] ?? '', { max: 120, ph: x.nr === 2 ? 'z. B. S. 12–15: Prüfkriterien formulieren' : '' }))).join('')}</div>
+  </section>
   <section class="abschnitt"><h2>Dokumentation und Projektcheck</h2>
     <p class="erklaerung">Pflichtkapitel stehen immer in der Doku; sind sie leer, kann das Team nicht abgeben.</p>
     <div class="lk-pruefungen">${KAPITEL.map(k => haken(`pflicht:${k.id}`, v.pflichtkapitel.includes(k.id), esc(k.titel))).join('')}</div>
@@ -121,6 +128,7 @@ function setzen(v: Vorlage, el: HTMLInputElement | HTMLSelectElement | HTMLTextA
 /** Editor öffnen; Ergebnis: bearbeitete Vorlage (zum Speichern) oder null */
 export async function vorlageBearbeiten(start: Vorlage): Promise<Vorlage | null> {
   const v: Vorlage = structuredClone(start);
+  v.heft ??= { titel: '', schritte: {} };
   const p = dialog({
     titel: `Vorlagen-Editor: ${start.name}`, abbruch: 'nein', breite: 980, klasse: 'vorlageneditor',
     inhalt: '<div id="veInhalt"></div><p class="fehlertext" id="veFehler" role="alert" hidden></p>',
@@ -159,5 +167,18 @@ export async function vorlageBearbeiten(start: Vorlage): Promise<Vorlage | null>
     zeichnen();
     if (was === 'plus') box.querySelector<HTMLElement>(`[data-p^="${liste}.${l.length - 1}."]`)?.focus();
   });
-  return (await p) === 'ja' ? v : null;
+  return (await p) === 'ja' ? aufraeumen(v) : null;
+}
+
+/** Leere Heftverweise und abgeschaltete Häkchen fallen weg, damit die Datei schlank bleibt */
+function aufraeumen(v: Vorlage): Vorlage {
+  const h = v.heft;
+  if (h) {
+    h.titel = h.titel.trim();
+    for (const [k, t] of Object.entries(h.schritte)) { const x = (t ?? '').trim(); if (x) h.schritte[k as keyof typeof h.schritte] = x; else delete h.schritte[k as keyof typeof h.schritte]; }
+    if (!h.titel && !Object.keys(h.schritte).length) delete v.heft;
+  }
+  for (const m of v.meilensteine) { const x = (m.heft ?? '').trim(); if (x) m.heft = x; else delete m.heft; }
+  if (!v.skizzePflicht) delete v.skizzePflicht;
+  return v;
 }

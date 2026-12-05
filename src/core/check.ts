@@ -88,6 +88,7 @@ export function pruefen(p: Projekt, heute = ''): Befund[] {
         for (const v of l.varianten) if (varianteVollstaendig(l, v) && ergebnis(l, v.id) === null && summe > 0) add({ id: 'bew-punkte-' + v.id, art: 'hinweis', titel: `${v.name} ist noch nicht vollständig bewertet.`, warum: 'Vergebt für jedes Kriterium 0 bis 4 Punkte. Erst dann lässt sich vergleichen.', schritt: 'loesung', teil: 'bewertung', ziel: v.id });
       }
     }
+    if (l.gewaehlt && p.vorlage?.skizzePflicht && !l.skizzen?.length) add({ id: 'loe-skizze', art: 'fehler', titel: 'Zu eurer Lösung fehlt die Ideenskizze.', warum: 'Eine Skizze zeigt, wie ihr euch die Lösung vorstellt, bevor ihr baut. Zeichnet sie und fügt ein Foto davon ein.', schritt: 'loesung', teil: 'bewertung', ziel: 'ab-festgelegt' });
     if (l.gewaehlt && !l.begruendung.trim()) add({ id: 'loe-begr', art: 'fehler', titel: 'Die Begründung für eure Lösung fehlt.', warum: 'Eure Wahl muss nachvollziehbar sein. Schreibt, warum ihr euch so entschieden habt.', schritt: 'loesung', teil: 'bewertung' });
   }
 

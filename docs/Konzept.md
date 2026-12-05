@@ -522,6 +522,16 @@ Jede Etappe endet wie in Maßwerk mit einer lauffähigen Windows-EXE (GitHub-Lau
 - [x] Gemerkte Ordner statt Plugin `persisted-scope`: nur Ordner der Klasse und Tauschordner aus dem Dialog, höchstens 10, keine Laufwerke, Benutzer- oder Systemordner (Prüfung in Rust, nur bereits im Dialog freigegebene Pfade), sichtbar und löschbar in den Einstellungen für die Lehrkraft; alte Freigaben des Plugins werden gelöscht
 - **Grenzen (bewusst):** Notfall-Sicherung im Browser-Speicher, `Dokumentation.pdf` und `abgabe.json` in der Abgabe und Arbeitskopien von Werkdateien im Temp-Ordner bleiben unverschlüsselt; das Passwort schützt vor Lesen und unbemerktem Ändern, nicht vor Löschen; wer im Ordner der Klasse schreiben darf, könnte eine falsche Schlüsseldatei ablegen (deshalb: Schreibrechte dort nur für die Lehrkraft, oder `lehrkraftSchluessel` in der Einstellungsdatei); wer aus der Liste entfernt wird, kennt den Projektschlüssel bestehender Projekte weiter, bis das Team den Schutz neu einschaltet
 
+### Etappe 8 · Arbeitsheft und App (S)
+
+- [x] Heftverweise in der Vorlage: Titel des Hefts, Seiten je Schritt (`heft.schritte`) und je Meilenstein (`heft` am Termin); Anzeige als Hinweis oben im Schritt und im Vorlagenfenster, im Prüfungsmodus ausgeblendet
+- [x] Ideenskizze (BP 2.2 (4)): Foto je Teillösung (`foto`), Skizzen der gewählten Lösung (`skizzen` in `loesung/bewertung.json`), Feld im Dialog „Lösung festlegen“; Pflicht per Vorlage (`skizzePflicht`, Prüfung `loe-skizze`); im PDF unter „Lösungsfindung“, Folie „Unsere Ideenskizze“
+- [x] Rechnungen am Arbeitspaket (BP 2.2 (5)): `rechnungen` in der Karte, eigener Abschnitt und Zähler auf der Karte, Kapitel „Berechnungen“ in der Doku
+- [x] Werkstoffwahl (BP 2.2 (7)): „Warum dieses Material?“ je Stücklisten-Teil (`warum`, ab Fortgeschritten), Tabelle „Werkstoffwahl“ im PDF
+- [x] Belege im Bewertungsraster für 2.2 (4), (5) und (7)
+- **Bewusst nicht:** Sicherheit am Arbeitspaket (2.2 (10)); das deckt die Schule über Gefährdungsbeurteilungen ab
+- Alle neuen Felder sind optional und werden nur geschrieben, wenn sie gefüllt sind; Projekte und Vorlagen aus 0.8 bleiben unverändert lesbar
+
 ### Version 1.0
 
 - [ ] Pilot mit 1–2 Lerngruppen über ein ganzes Projekt, Rückmeldungen eingearbeitet

@@ -75,6 +75,14 @@ export function karteVerschieben(k: Kontext, id: string, spalte: Spalte, vor: st
   }
 }
 
+/** Rechnungen und Skizzen (Fotos, zum Beispiel aus dem Arbeitsheft) an ein Arbeitspaket hängen: Kapitel „Berechnungen“ */
+export async function rechnungAnKarte(k: Kontext, id: string): Promise<void> {
+  const namen = await fotosWaehlen(true); if (!namen.length) return;
+  k.aendern(`Rechnung an Arbeitspaket ${nummer(id)}`, q => {
+    const c = ka(q, id); const r = c.rechnungen ?? []; for (const n of namen) if (!r.includes(n)) r.push(n); c.rechnungen = r;
+  });
+}
+
 /** Fotos an das gewählte Arbeitspaket hängen */
 export async function fotoAnKarte(k: Kontext, id: string): Promise<void> {
   const namen = await fotosWaehlen(true); if (!namen.length) return;
@@ -120,13 +128,14 @@ function karteHtml(k: Kontext, c: Karte, gewaehlt: boolean): string {
   const wer = c.verantwortlich.map(id => p.team.find(m => m.id === id)).filter((m): m is Person => !!m);
   const haken = c.haken.length ? `<span class="kmarke" title="Häkchen">${symbolHtml('haken', 12)}${c.haken.filter(h => h.ok).length}/${c.haken.length}</span>` : '';
   const fotos = c.fotos.length ? `<span class="kmarke" title="Fotos">${symbolHtml('foto', 12)}${c.fotos.length}</span>` : '';
+  const rechnungen = c.rechnungen?.length ? `<span class="kmarke" title="Rechnungen und Skizzen">${symbolHtml('rechnung', 12)}${c.rechnungen.length}</span>` : '';
   const anf = c.anforderungen.length ? `<span class="kmarke" title="Anforderungen">${symbolHtml('anforderungen', 12)}${c.anforderungen.map(nummer).join(', ')}</span>` : '';
   const dat = c.dateien.length ? `<span class="kmarke" title="Dateien aus Maßwerk, RoboWerk, SimWerk">${symbolHtml('anhang', 12)}${c.dateien.length}</span>` : '';
   const gr = c.groesse && p.stufe !== 'einstieg' ? `<span class="kmarke groesse" title="Schätzung">${c.groesse}</span>` : '';
   return `<article class="karte${gewaehlt ? ' gewaehlt' : ''}" draggable="true" tabindex="0" data-k="karte-${c.id}" data-ziel="${c.id}" data-karte="${c.id}"
       aria-label="Arbeitspaket ${nummer(c.id)}: ${esc(c.titel || 'ohne Titel')}. Umschalt und Pfeiltasten verschieben.">
     <p class="ktitel"><span class="mono knr">${nummer(c.id)}</span>${esc(c.titel) || '<i class="leer-text">ohne Titel</i>'}</p>
-    <p class="kfuss">${anf}${haken}${fotos}${dat}${gr}<span class="luecke"></span>${wer.map(m => `<span class="kopfchen" title="${esc(m.name)}">${esc(kuerzel(m))}</span>`).join('')}</p>
+    <p class="kfuss">${anf}${haken}${fotos}${rechnungen}${dat}${gr}<span class="luecke"></span>${wer.map(m => `<span class="kopfchen" title="${esc(m.name)}">${esc(kuerzel(m))}</span>`).join('')}</p>
   </article>`;
 }
 
@@ -401,6 +410,11 @@ export function karteEigenschaften(ziel: HTMLElement, k: Kontext, id: string): b
       ${c.fotos.length ? `<div class="fotos">${c.fotos.map((n, i) => `<figure>${bildUrl(n) ? `<img src="${bildUrl(n)}" alt="Foto ${i + 1}">` : '<span class="fehlt leer-text klein">fehlt</span>'}
         <figcaption>${f.sym(`ek-${id}-fd${i}`, 'drehen', 'Um 90° drehen', () => void fotoDrehen(n).then(neu => { if (neu !== n) k.aendern('Foto gedreht', q => { ka(q, id).fotos[i] = neu; }); }), { klasse: 'drehen' })}${f.sym(`ek-${id}-fw${i}`, 'loeschen', 'Foto entfernen', () => k.aendern('Foto entfernt', q => { ka(q, id).fotos.splice(i, 1); }))}</figcaption></figure>`).join('')}</div>` : ''}
       <p class="zeilenknoepfe">${f.knopf(`ek-${id}-foto`, `${symbolHtml('foto', 15)}Foto hinzufügen`, () => void fotoAnKarte(k, id))}</p></div>
+    <div class="feld"><span>Rechnungen und Skizzen</span>
+      ${c.rechnungen?.length ? `<div class="fotos">${c.rechnungen.map((n, i) => `<figure>${bildUrl(n) ? `<img src="${bildUrl(n)}" alt="Rechnung ${i + 1}">` : '<span class="fehlt leer-text klein">fehlt</span>'}
+        <figcaption>${f.sym(`ek-${id}-rd${i}`, 'drehen', 'Um 90° drehen', () => void fotoDrehen(n).then(neu => { if (neu !== n) k.aendern('Rechnung gedreht', q => { ka(q, id).rechnungen![i] = neu; }); }), { klasse: 'drehen' })}${f.sym(`ek-${id}-rw${i}`, 'loeschen', 'Rechnung entfernen', () => k.aendern('Rechnung entfernt', q => { const x = ka(q, id); x.rechnungen = (x.rechnungen ?? []).filter((_, j) => j !== i); if (!x.rechnungen.length) delete x.rechnungen; }))}</figcaption></figure>`).join('')}</div>`
+        : (k.lern() ? '<p class="leer-text klein">Habt ihr etwas berechnet oder ausgelegt, zum Beispiel im Arbeitsheft? Ein Foto davon kommt in der Doku ins Kapitel „Berechnungen“.</p>' : '')}
+      <p class="zeilenknoepfe">${f.knopf(`ek-${id}-rechnung`, `${symbolHtml('rechnung', 15)}Rechnung hinzufügen`, () => void rechnungAnKarte(k, id))}</p></div>
     ${werkdateienAbschnitt(f, k, `ek-${id}`, c, `Arbeitspaket ${nr}`, q => ka(q, id))}
     ${verlaufAbschnitt(k.verlaufZu(id))}
     <p class="zeilenknoepfe">${f.knopf(`ek-${id}-weg`, `${symbolHtml('loeschen', 15)}Arbeitspaket löschen`, () => {

@@ -4,7 +4,8 @@
  * eigene Vorlagen schreibt der Vorlagen-Editor als `.pwvorlage` (JSON). Werte, die von Material, Bausatz und Raum
  * abhängen, stehen als „…“ da: Erfunden ist nichts außer dem Aufbau. Rein, damit testbar.
  */
-import { leeresProjekt, tageDazu, type Anforderung, type Art, type Kriterium, type Projekt, type Sprintlaenge, type Termin } from './modell';
+import { leeresProjekt, tageDazu, type Anforderung, type Art, type HeftVerweise, type Kriterium, type Projekt, type Sprintlaenge, type Termin } from './modell';
+import { heftLesen } from './ordner';
 import { MEILENSTEIN_PRUEFUNGEN, type MeilensteinPruefung } from './meilensteine';
 import { STUFEN, VORGEHEN, type Stufe, type Vorgehen } from './schritte';
 
@@ -18,6 +19,8 @@ export interface VorlageMeilenstein {
   pruefung?: MeilensteinPruefung;
   /** die Lehrkraft gibt ihn frei (PIN am PC oder in der Klassenübersicht) */
   freigabe?: boolean;
+  /** wo es im Arbeitsheft steht, zum Beispiel „S. 12–15“ */
+  heft?: string;
 }
 export interface VorlageAnforderung { art: Art; text: string; wert: string; einheit: string; pruefkriterium: string; gesperrt: boolean }
 
@@ -51,6 +54,10 @@ export interface Vorlage {
   pruefungenAus: string[];
   /** „Fertig, wenn …“ im Vorlagenfenster */
   fertigWenn: string[];
+  /** Arbeitsheft zur Vorlage: Titel und je Schritt, wo es im Heft steht; fehlt = keins */
+  heft?: HeftVerweise;
+  /** „Lösung festlegen“ braucht eine Ideenskizze (Foto) */
+  skizzePflicht?: boolean;
 }
 
 const nr3 = (i: number) => String(i + 1).padStart(3, '0');
@@ -178,7 +185,7 @@ function termineAus(v: Vorlage, beginn: string): Termin[] {
   const datum = (abTag: number) => beginn ? tageDazu(beginn, abTag) : '';
   const neu = (t: Omit<Termin, 'id'>) => termine.push({ id: `T-${String(nr++).padStart(2, '0')}`, ...t });
   v.phasen.forEach((ph, i) => { if (i > 0) neu({ titel: `Phase ${ph.name}`, datum: datum(tag), art: 'phase' }); tag += ph.wochen * 7; });
-  for (const m of v.meilensteine) neu({ titel: m.titel, datum: datum(m.tag), art: 'meilenstein', ...(m.pruefung ? { pruefung: m.pruefung } : {}), ...(m.freigabe ? { freigabe: true } : {}) });
+  for (const m of v.meilensteine) neu({ titel: m.titel, datum: datum(m.tag), art: 'meilenstein', ...(m.pruefung ? { pruefung: m.pruefung } : {}), ...(m.freigabe ? { freigabe: true } : {}), ...(m.heft ? { heft: m.heft } : {}) });
   neu({ titel: v.abgabe.titel, datum: datum(v.abgabe.tag), art: 'abgabe' });
   return termine;
 }
@@ -198,6 +205,8 @@ export function ausVorlage(vorlage: string | Vorlage, name: string, beginn: stri
     ...(v.pruefungenAus.length ? { pruefungenAus: [...v.pruefungenAus] } : {}),
     ...(v.fertigWenn.length ? { fertigWenn: [...v.fertigWenn] } : {}),
     ...(v.klasse ? { klasse: v.klasse } : {}),
+    ...(v.heft && (v.heft.titel || Object.keys(v.heft.schritte).length) ? { heft: { titel: v.heft.titel, schritte: { ...v.heft.schritte } } } : {}),
+    ...(v.skizzePflicht ? { skizzePflicht: true } : {}),
   };
   p.sprintlaenge = v.sprintlaenge;
   p.steckbrief.thema = v.thema;
@@ -244,7 +253,7 @@ export function vorlageLesen(text: string): Vorlage {
     phasen: liste(v.phasen).map(obj).map(x => ({ name: s(x.name, 80), wochen: zahl(x.wochen, 1, 52, 1) })).filter(x => x.name).slice(0, 12),
     meilensteine: liste(v.meilensteine).map(obj).map((x): VorlageMeilenstein => {
       const pr = s(x.pruefung, 30) as MeilensteinPruefung;
-      return { titel: s(x.titel, 120), tag: zahl(x.tag, 0, 400, 0), ...((MEILENSTEIN_PRUEFUNGEN as readonly string[]).includes(pr) ? { pruefung: pr } : {}), ...(x.freigabe === true ? { freigabe: true } : {}) };
+      return { titel: s(x.titel, 120), tag: zahl(x.tag, 0, 400, 0), ...((MEILENSTEIN_PRUEFUNGEN as readonly string[]).includes(pr) ? { pruefung: pr } : {}), ...(x.freigabe === true ? { freigabe: true } : {}), ...(s(x.heft, 120).trim() ? { heft: s(x.heft, 120).trim() } : {}) };
     }).filter(x => x.titel).slice(0, 30),
     abgabe: (() => { const a = obj(v.abgabe); return { titel: s(a.titel, 120) || l.abgabe.titel, tag: zahl(a.tag, 0, 400, l.abgabe.tag) }; })(),
     anforderungen: liste(v.anforderungen).map(obj).map(x => ({ art: art(x.art), text: s(x.text, 500), wert: s(x.wert, 60), einheit: s(x.einheit, 30), pruefkriterium: s(x.pruefkriterium, 500), gesperrt: x.gesperrt !== false }))
@@ -257,6 +266,8 @@ export function vorlageLesen(text: string): Vorlage {
     abgabeSperre: v.abgabeSperre === true,
     pruefungenAus: liste(v.pruefungenAus).map(x => s(x, 40)).filter(Boolean),
     fertigWenn: liste(v.fertigWenn).map(x => s(x, 300)).filter(Boolean).slice(0, 12),
+    ...(heftLesen(v.heft) ? { heft: heftLesen(v.heft)! } : {}),
+    ...(v.skizzePflicht === true ? { skizzePflicht: true } : {}),
   };
 }
 
