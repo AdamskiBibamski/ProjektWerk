@@ -141,7 +141,7 @@ Je Schritt: **Wo** (Ort und Knöpfe) · **Felder** (wörtlich) · **Im PDF** (Ka
 
 ### Präsentation (BP 2.3 (11))
 
-- **Datei → Präsentation …** oder `F5`. Die Folien entstehen aus dem Projekt: Titel, Auftrag, Team, Anforderungen, Ideen, Bewertung, Lösung, Umsetzung, Fotos, Tests, Produktbewertung, Verbesserungen, Reflexion, Danke.
+- **Datei → Präsentation …** oder `F5`. Die Folien entstehen aus dem Projekt: Titel, Auftrag, Team, Anforderungen, Ideen, Bewertung, Lösung, **Unsere Ideenskizze** (wenn ein Foto da ist), Umsetzung, Fotos, Tests, Produktbewertung, Verbesserungen, Reflexion, Danke.
 - **Vorbereiten:** Folien an und aus, **Notiz** je Folie, grobe Redezeit (etwa eine Minute je Folie), **Handzettel drucken**.
 - **Vortrag:** Vollbild hell; Pfeiltasten blättern, `N` Notizen, `B` Bild schwarz, `Esc` beenden.
 - **Heft:** Kriterien guter Präsentation (Struktur, Verständlichkeit, Visualisierung), Redeanteile im Team verteilen, Feedbackbogen für Zuhörende. Die Folien muss niemand gestalten; das Heft kann sich auf Auswahl, Reihenfolge und Sprechen konzentrieren.
@@ -215,7 +215,9 @@ Die Lehrkraft bewertet mit dem **Bewertungsraster** der Klassenübersicht (Teilk
 4. **Projektcheck als Selbstkontrolle** nutzen: „Öffnet den **Projektcheck** rechts. Behebt alle Fehler in ②, bevor ihr weitermacht.“
 5. **Meilensteine** der Vorlage im Heft als Etappenziele aufgreifen (z. B. „Lösung festgelegt“ mit Freigabe durch die Lehrkraft). Ein Heftkapitel endet sinnvoll dort, wo ein Meilenstein erreicht wird.
 6. **Keine Bildschirmfotos von Details**, die sich mit Stufe, Farbschema oder Version ändern. Die Schrittleiste ①–⑥ ist stabil.
-7. **Einstieg in die App:** Das Übungsprojekt **Papierturm** (Startbild → **Methode kennenlernen**, 2 Doppelstunden, Mitmach-Rundgang) eignet sich als erste Heftseite zur Bedienung, bevor das eigene Projekt beginnt.
+7. **Heftverweise pflegen:** Was im Heft „In ProjektWerk …“ heißt, sollte in der Vorlage als Seitenverweis zurückzeigen (Abschnitt **Arbeitsheft** im Vorlagen-Editor). Kurz halten, z. B. „S. 18–23“ oder „S. 20: Nutzwertanalyse“. Ändern sich die Seitenzahlen, nur die Vorlage anpassen; Projekte, die schon laufen, behalten die alten Verweise.
+8. **Fotos statt Abschreiben:** Skizzen und Rechnungen bleiben im Heft und kommen als Foto in die App. Aufträge dazu nennen den Ort: „Stift-Symbol an der Idee“, „Foto der Skizze …“, „Rechnung hinzufügen“.
+9. **Einstieg in die App:** Das Übungsprojekt **Papierturm** (Startbild → **Methode kennenlernen**, 2 Doppelstunden, Mitmach-Rundgang) eignet sich als erste Heftseite zur Bedienung, bevor das eigene Projekt beginnt.
 
 ---
 
