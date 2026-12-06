@@ -43,6 +43,7 @@ export const PRUEFGRUPPEN: readonly { id: string; name: string; vor: readonly st
   { id: 'sprints', name: 'Sprintziel, Vorführen und Rückblick', vor: ['sp-'] },
   { id: 'arbeitspakete', name: 'Arbeitspakete mit Titel und Verantwortlichen', vor: ['ka-titel', 'ka-wer'] },
   { id: 'wip', name: 'Zu viel oder zu lange in Bearbeitung', vor: ['ka-alt', 'ka-viel'] },
+  { id: 'versuche', name: 'Versuche mit Frage, Vermutung, Planung und Auswertung', vor: ['vs-'] },
   { id: 'tests', name: 'Tests mit Ergebnis und Beleg', vor: ['test-'] },
   { id: 'doku', name: 'Pflichtkapitel der Dokumentation', vor: ['doku-'] },
   { id: 'reflexion', name: 'Reflexion je Person', vor: ['refl-'] },

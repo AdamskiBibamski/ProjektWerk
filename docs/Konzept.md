@@ -532,6 +532,15 @@ Jede Etappe endet wie in Maßwerk mit einer lauffähigen Windows-EXE (GitHub-Lau
 - **Bewusst nicht:** Sicherheit am Arbeitspaket (2.2 (10)); das deckt die Schule über Gefährdungsbeurteilungen ab
 - Alle neuen Felder sind optional und werden nur geschrieben, wenn sie gefüllt sind; Projekte und Vorlagen aus 0.8 bleiben unverändert lesbar
 
+### Etappe 9 · Versuche und Messreihen (S)
+
+- [x] Versuch am Arbeitspaket (BP 2.1, 3.2.1 (4)): `versuch` in der Karte mit Art (`nawi` verstehen, `technik` gestalten), Frage, Vermutung, Kriterium, Größen (verändern, messen, gleich), Messreihe, Auswertung, Urteil bzw. Entscheidung, Heftverweis; Werkzeug „Neuer Versuch“, Marke auf der Karte; statt eigener Projektart, weil Forschung in NwT meist mitten in der Entwicklung steht
+- [x] Messreihe mit einer bis sechs Datenreihen (`core/messreihe.ts`): Datei mit einer Reihe im alten Format `{x, y, werte}`, ab zwei Reihen `{x, reihen, werte}`; Diagramm in App, PDF und Präsentation mit Legende, Farbe und Form der Marke je Reihe
+- [x] Projektcheck `vs-` (abschaltbar als „Versuche“), Doku-Kapitel „Versuche“, Folie je Versuch, Bewertungsraster-Zeile 2.1 mit Belegen
+- [x] Vorlagen: Abschnitt „Versuche“ im Editor; Solarfahrzeug und Windkraftanlage mit je einem naturwissenschaftlichen und einem technischen Versuch
+- **Grenze:** Eine reine Forschungseinheit ohne Produkt geht als Projekt, das fast nur aus Versuchen besteht; Schritte ② und ③ bleiben dann leer. Eine eigene Projektart „Forschungsvorhaben“ ist zurückgestellt, bis der Pilot zeigt, ob sie gebraucht wird
+- **Offen:** Die Zeile 2.1 im Bewertungsraster nutzt den Wortlaut aus 3.2.1 (4); die Teilkompetenzen von 2.1 sind noch nicht eingetragen
+
 ### Version 1.0
 
 - [ ] Pilot mit 1–2 Lerngruppen über ein ganzes Projekt, Rückmeldungen eingearbeitet

@@ -84,6 +84,11 @@ Die Projektdaten stehen nur im Projektordner bzw. im Paket des Teams. Eine Ausna
   - Verantwortliche, verknüpfte Anforderungen, Größe, Notiz
   - Teilschritte zum Abhaken, Fotos
   - **Rechnungen und Skizzen** (BP 2.2 (5)): Fotos von Rechnungen aus dem Heft, mit Zähler auf der Karte
+- **Versuche** (BP 2.1, Forschungskreis): Werkzeug „Neuer Versuch“ oder „Als Versuch planen“ am Arbeitspaket
+  - Art: naturwissenschaftlich (verstehen) oder technisch (gestalten); Karte mit Kolben und NW oder T
+  - 1 Forschungsfrage · 2 Hypothese bzw. „Was heißt am besten?“ und Erwartung · 3 Das verändern wir / Das messen wir / Das bleibt gleich · 4 Messreihe · 5 Auswertung mit Urteil (bestätigt, widerlegt, unklar) bzw. Entscheidung für das Produkt, daraus „Arbeitspaket daraus“
+  - Messreihe in jeder Stufe; Beispiele im Lernmodus, Satzanfänge sonst
+  - Projektcheck: Frage fehlt, Hypothese oder Kriterium fehlt nach dem Messen, Planung fehlt, erledigt ohne Auswertung (Fehler)
   - „seit“-Datum: Zu lange in Bearbeitung wird gemeldet.
 - **Tagebuch je Person und Tag:**
   - Stand-up (Was habe ich gemacht? Was mache ich jetzt? Was hält mich auf?)
@@ -95,6 +100,7 @@ Die Projektdaten stehen nur im Projektordner bzw. im Paket des Teams. Eine Ausna
 - **Testplan gegen die Anforderungen:**
   - Ist-Wert, Ergebnis (erfüllt/teilweise/nicht), Beleg, Datum, Fotos
   - ab Profi eine Messreihe mit Diagramm
+- **Messreihen** (Test und Versuch): erste Spalte und eine bis sechs Datenreihen, Diagramm mit Legende; Reihen unterscheiden sich in Farbe und Form der Marke
 - **Review** (Vorführen) und **Retro** (Rückblick: gut · schlecht · ändern wir) je Sprint, dazu die Frage, ob der Teamvertrag eingehalten wurde.
 - **Produktbewertung** nach BP 2.2 (13): Funktionalität, Materialeffizienz, Reparierbarkeit, ökologischer Fußabdruck; dazu Optimierungsansätze (BP 2.2 (12)).
 - „Nachbessern“ und „ändern wir“ werden mit einem Klick zu Arbeitspaketen.
@@ -109,6 +115,7 @@ Die Projektdaten stehen nur im Projektordner bzw. im Paket des Teams. Eine Ausna
   - Deckblatt (Untertitel, Schule, Lehrkraft, Titelfoto)
   - Stückliste mit Werkstoff, Quelle, Kosten und Summe; ab Fortgeschritten je Teil „Warum dieses Material?“ (BP 2.2 (7)), im PDF als Tabelle „Werkstoffwahl“
   - Kapitel **„Berechnungen“**: die Rechnungen aller Arbeitspakete, je Paket eine Überschrift
+  - Kapitel **„Versuche“**: je Versuch Frage, Hypothese oder Kriterium, Planung, Diagramm, Wertetabelle, Auswertung
   - Zeichnungen, Schaltpläne und Datenblätter als Foto
   - Programmcode (ab Fortgeschritten), Bedienungsanleitung
 - **Reflexion je Person**, getrennt nach Produkt und Prozess. Ändern kann sie nur die Person selbst (am eigenen Anmeldenamen).
@@ -118,7 +125,7 @@ Die Projektdaten stehen nur im Projektordner bzw. im Paket des Teams. Eine Ausna
   - wird im Tauschordner vorgeschlagen; danach steht in ⑥ „Abgegeben am …“
 - **Abgabe-Sperre** (Vorlage, Lehrkraft oder Prüfungsmodus): PDF und Abgabe erst ohne Fehler im Projektcheck.
 - **Präsentation** (BP 2.3 (11)), Werkzeug in ⑥, Datei-Menü oder `F5`:
-  - Folien entstehen aus dem Projekt: Titel mit Team und Titelfoto, Auftrag, Team, Anforderungen, Ideen, Bewertung der Varianten als Balken, gewählte Lösung, „Unsere Ideenskizze“, Umsetzung mit Kennzahlen, Fotos vom Bau und Pläne, Tests mit Ergebnis, Produktbewertung, Verbesserungen, Reflexion, „Danke“.
+  - Folien entstehen aus dem Projekt: Titel mit Team und Titelfoto, Auftrag, Team, Anforderungen, Ideen, Bewertung der Varianten als Balken, gewählte Lösung, „Unsere Ideenskizze“, Umsetzung mit Kennzahlen, Fotos vom Bau und Pläne, je Versuch eine Folie mit Diagramm, Tests mit Ergebnis, Produktbewertung, Verbesserungen, Reflexion, „Danke“.
   - **Vorbereiten:** Folien an und aus, Notiz je Folie, „Ab hier“ starten; grobe Redezeit (etwa eine Minute je Folie).
   - **Vortrag im Vollbild**, immer hell und groß für den Beamer (16:9, Schrift ab 17 px auf 1280 × 720). Blättern mit Pfeiltasten, Leertaste, Bild auf/ab oder Klick (linkes Drittel zurück); `N` Notizen, `B` Bild schwarz, `F` Vollbild, `Esc` beenden. Die Steuerleiste mit Uhr erscheint nur bei Mausbewegung.
   - **Handzettel drucken:** eine Folie je A4-Seite quer, Notiz darunter; im Druckdialog auch als PDF.
@@ -208,6 +215,7 @@ Alles Folgende liegt hinter einer **PIN** (4–8 Ziffern). Nach der Eingabe blei
   - Lösungsideen und Kriterien
   - Pflichtkapitel, Abgabe-Sperre, abgeschaltete Prüfungen
   - „Ideenskizze ist Pflicht“
+  - **Versuche:** Titel, Art, Forschungsfrage, im Heft; jedes Team bekommt sie als Arbeitspakete
   - **Arbeitsheft:** Titel des Hefts, Seiten je Schritt und je Meilenstein (Spalte „im Heft“)
 - **„Projekt aus Vorlage …“** findet Vorlagen im Tauschordner und im Unterordner `vorlagen`.
 - **Vorlagenfenster** im Projekt (links „Vorlage“):

@@ -7,7 +7,7 @@
  * Liest nur. Geschrieben wird allein, was die Lehrkraft ausdrücklich tut (Freigabe, Rückmeldung), und das über
  * `KlassenAktionen` in den Ordner des Teams. Das Bewertungsraster bleibt am PC der Lehrkraft.
  */
-import { belege, KOMPETENZEN, kompetenzNr, STUFEN, TEAM, type Bewertung, type Stufe } from '../core/bewertung';
+import { belege, BEREICHE, KOMPETENZEN, kompetenzNr, STUFEN, TEAM, type Bewertung, type Stufe } from '../core/bewertung';
 import { AKTIVITAET_TEXT, meilensteinSpalten, type Aktivitaet, type TeamStand } from '../core/klasse';
 import { PRUEFUNG_NAME, type MeilensteinPruefung, type MeilensteinStand } from '../core/meilensteine';
 import { datumLesbar, type Projekt } from '../core/modell';
@@ -196,7 +196,7 @@ export function klassenuebersicht(start: KlassenDaten, a: KlassenAktionen): Prom
       let gruppe = '';
       const zeilen = KOMPETENZEN.map(k => {
         const an = bw.zeilen.includes(k.id);
-        const kopf = `${k.bereich} ${k.gruppe}`; const g = kopf !== gruppe ? (gruppe = kopf, `<tr class="kl-gruppe"><td colspan="${4 + p.team.length}">${esc(k.bereich === '2.2' ? 'Produkte entwickeln' : 'Projekte organisieren')} · ${esc(k.gruppe)}</td></tr>`) : '';
+        const kopf = `${k.bereich} ${k.gruppe}`; const g = kopf !== gruppe ? (gruppe = kopf, `<tr class="kl-gruppe"><td colspan="${4 + p.team.length}">${esc(BEREICHE[k.bereich])} · ${esc(k.gruppe)}</td></tr>`) : '';
         const bl = belege(p, k.id).map(x => `<li class="${x.da ? 'da' : 'fehlt'}">${esc(x.text)}</li>`).join('');
         const personen = p.team.map(m => { const pb = belege(p, k.id, m.id); return `<td class="zahl">${sel(k.id, m.id)}${pb.length ? `<ul class="kl-belege klein">${pb.map(x => `<li class="${x.da ? 'da' : 'fehlt'}">${esc(x.text)}</li>`).join('')}</ul>` : ''}</td>`; }).join('');
         return `${g}<tr class="${an ? '' : 'aus'}" data-zeile="${esc(k.id)}">

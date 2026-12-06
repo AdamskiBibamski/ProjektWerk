@@ -195,7 +195,7 @@ describe('Etappe 2: Backlog, Sprints, Board, Tagebuch, Tests', () => {
     p.karten = [{ ...leereKarte('K-001', 'Rotorblätter lasern'), spalte: 'inArbeit', sprint: 'S-1', verantwortlich: ['P-01'], backlog: 'B-001', haken: [{ text: 'Zeichnung', ok: true }], fotos: ['abcdef0123456789.jpg'], seit: '2027-02-01' }];
     const tb = tagebuchVon(p, 'P-01', '2027-02-02');
     tb.eintraege.push({ ...leererEintrag('standup', '2027-02-02T08:00:00Z'), heute: 'Blätter lasern' });
-    const t = testZu(p, 'A-001'); t.ist = '180 mm'; t.ergebnis = 'erfuellt'; t.messreihe = { x: 'Abstand in m', y: 'Leistung in W', werte: [['1', '0,8'], ['2', '0,3']] };
+    const t = testZu(p, 'A-001'); t.ist = '180 mm'; t.ergebnis = 'erfuellt'; t.messreihe = { x: 'Abstand in m', reihen: ['Leistung in W'], werte: [['1', '0,8'], ['2', '0,3']] };
     p.produkt.punkte.funktion = 3; p.produkt.ideen = [{ id: 'I-1', text: 'Leichtere Nabe' }];
     return p;
   };

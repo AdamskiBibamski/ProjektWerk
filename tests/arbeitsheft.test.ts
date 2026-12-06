@@ -44,7 +44,7 @@ describe('Ideenskizze, Rechnungen, Werkstoffwahl', () => {
     p.loesung.teilloesungen[0].foto = F1;
     p.loesung.varianten = [{ id: 'V-1', name: 'Variante 1', wahl: Object.fromEntries(p.loesung.funktionen.map(f => [f.id, p.loesung.teilloesungen.find(t => t.funktion === f.id)!.id])) }];
     p.loesung.gewaehlt = 'V-1'; p.loesung.begruendung = 'Die meisten Punkte und leicht zu bauen.';
-    p.karten.push({ ...leereKarte('K-001', 'Getriebe auslegen'), rechnungen: [F2] });
+    p.karten = [{ ...leereKarte('K-001', 'Getriebe auslegen'), rechnungen: [F2] }];
     p.doku.stueckliste.push({ id: 'ST-01', benennung: 'Rahmen', anzahl: '1', material: 'Pappelsperrholz 3 mm', quelle: 'Schule', kosten: '2', warum: 'leicht und lässt sich lasern' });
     return p;
   };

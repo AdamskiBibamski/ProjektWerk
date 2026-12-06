@@ -5,15 +5,16 @@
  */
 import { begriff } from './begriffe';
 import {
-  PRODUKTKRITERIEN, datumLesbar, ergebnis, gewichtSumme, nummer, spalten, termineSortiert,
+  PRODUKTKRITERIEN, datumLesbar, ergebnis, gewichtSumme, nummer, spalten, termineSortiert, URTEILE,
   type PlanArt, type Projekt,
 } from './modell';
 import { FARBE, RAND, A4, Satz, type Mass, type Messen, type Seite, type Zelle } from './satz';
+import { datenreihen, diagrammMoeglich, type Messreihe } from './messreihe';
 import { VORGEHEN } from './schritte';
 import { anzeigeName, programmVon, PROGRAMME } from './werkdateien';
 
 export type KapitelId =
-  | 'auftrag' | 'anforderungen' | 'backlog' | 'loesung' | 'umsetzung' | 'tagebuch' | 'stueckliste' | 'plaene' | 'rechnungen' | 'code'
+  | 'auftrag' | 'anforderungen' | 'backlog' | 'loesung' | 'umsetzung' | 'versuche' | 'tagebuch' | 'stueckliste' | 'plaene' | 'rechnungen' | 'code'
   | 'tests' | 'produkt' | 'bedienung' | 'fotos' | 'reflexion';
 
 export interface KapitelInfo { id: KapitelId; titel: string; erklaerung: string; nurScrum?: boolean; nurVdi?: boolean }
@@ -25,6 +26,7 @@ export const KAPITEL: readonly KapitelInfo[] = [
   { id: 'backlog', titel: 'Backlog', erklaerung: 'Aufgabenliste in der Reihenfolge der Wichtigkeit', nurScrum: true },
   { id: 'loesung', titel: 'Lösungsfindung', erklaerung: 'Funktionen, morphologischer Kasten, Bewertung, gewählte Lösung', nurVdi: true },
   { id: 'umsetzung', titel: 'Umsetzung', erklaerung: 'Sprints mit Arbeitspaketen, Vorführen und Rückblick' },
+  { id: 'versuche', titel: 'Versuche', erklaerung: 'Forschungsfragen, Vermutung, Messreihen und Ergebnisse' },
   { id: 'tagebuch', titel: 'Projekttagebuch', erklaerung: 'Stand-ups und Stundenabschlüsse je Tag' },
   { id: 'stueckliste', titel: 'Stückliste', erklaerung: 'Teile mit Anzahl, Material, Bezugsquelle und Kosten' },
   { id: 'plaene', titel: 'Zeichnungen und Pläne', erklaerung: 'Zeichnungen, Schaltpläne, Datenblätter' },
@@ -66,6 +68,7 @@ export function kapitelLeer(p: Projekt, id: KapitelId): boolean {
     case 'stueckliste': return !d.stueckliste.some(t => t.benennung.trim());
     case 'plaene': return !d.plaene.some(x => x.foto) && !p.karten.some(k => k.dateien.length) && !p.tests.some(t => t.dateien.length);
     case 'rechnungen': return !p.karten.some(k => k.rechnungen?.length);
+    case 'versuche': return !p.karten.some(k => k.versuch);
     case 'code': return !d.code.trim();
     case 'tests': return !p.tests.some(t => t.ergebnis || t.ist);
     case 'produkt': return !Object.keys(p.produkt.punkte).length && !Object.keys(p.produkt.text).length && !p.produkt.ideen.length;
@@ -90,6 +93,15 @@ export function kapitelListe(p: Projekt): KapitelStand[] {
 export const PLANARTEN: readonly (readonly [PlanArt, string])[] = [['zeichnung', 'Zeichnung'], ['schaltplan', 'Schaltplan'], ['datenblatt', 'Datenblatt'], ['sonstiges', 'Sonstiges']];
 
 /** Zahl aus einer Eingabe wie „3,50 €“; null, wenn keine */
+/** Diagramm und Wertetabelle einer Messreihe (eine oder mehrere Datenreihen) */
+function messreiheSetzen(s: Satz, m: Messreihe): void {
+  if (diagrammMoeglich(m)) s.diagramm(m.x || 'x', m.reihen.length === 1 ? (m.reihen[0] || 'y') : '', datenreihen(m));
+  const n = m.reihen.length;
+  const sp = [{ titel: m.x || 'x', b: 1.2, a: 'r' as const }, ...m.reihen.map((r, i) => ({ titel: r || (n > 1 ? `Reihe ${i + 1}` : 'y'), b: 1.2, a: 'r' as const }))];
+  if (n < 4) sp.push({ titel: '', b: 4.8 - 1.2 * n, a: 'r' as const });
+  s.tabelle(sp, m.werte.map(w => n < 4 ? [...w, ''] : [...w]));
+}
+
 export function zahlAus(t: string): number | null {
   const m = /-?\d+(?:[.,]\d+)?/.exec(t.replace(/\s/g, ''));
   return m ? Number(m[0].replace(',', '.')) : null;
@@ -278,6 +290,21 @@ const KAPITEL_SATZ: Record<KapitelId, KapitelSatz> = {
         warum.map(({ t, i }) => [String(i + 1), t.benennung, t.material, t.warum!]));
     }
   },
+  versuche(s, p) {
+    for (const k of p.karten.filter(x => x.versuch)) {
+      const v = k.versuch!; const nawi = v.art === 'nawi';
+      s.ueberschrift(`Versuch ${nummer(k.id)}${k.titel ? `: ${k.titel}` : ''}`, 3);
+      s.text(`${nawi ? 'Naturwissenschaftlicher Versuch (verstehen)' : 'Technischer Versuch (gestalten)'}${k.spalte === 'erledigt' ? '' : ' · noch nicht abgeschlossen'}`, { s: 9, farbe: FARBE.grau, nach: 1 });
+      const paare: [string, string][] = [['Forschungsfrage', v.frage],
+        ...(nawi ? [['Hypothese', v.vermutung] as [string, string]] : [['Was heißt „am besten“?', v.kriterium] as [string, string], ['Erwartung', v.vermutung] as [string, string]]),
+        ['Wir verändern', v.aendern], ['Wir messen', v.messen], ['Gleich bleibt', v.gleich]];
+      s.felder(paare.filter(([, w]) => w.trim()));
+      if (v.messreihe && v.messreihe.werte.length) messreiheSetzen(s, v.messreihe);
+      const ende: [string, string][] = [['Auswertung', v.auswertung],
+        ...(nawi ? [['Hypothese', v.urteil ? (URTEILE.find(u => u[0] === v.urteil)?.[1] ?? '') : ''] as [string, string]] : [['Entscheidung', v.entscheidung] as [string, string]])];
+      if (ende.some(([, w]) => w.trim())) s.felder(ende.filter(([, w]) => w.trim()));
+    }
+  },
   rechnungen(s, p, mass) {
     for (const k of p.karten.filter(x => x.rechnungen?.length)) {
       s.ueberschrift(`Arbeitspaket ${nummer(k.id)}${k.titel ? `: ${k.titel}` : ''}`, 3);
@@ -312,9 +339,7 @@ const KAPITEL_SATZ: Record<KapitelId, KapitelSatz> = {
     for (const t of p.tests.filter(x => x.messreihe && x.messreihe.werte.length)) {
       const m = t.messreihe!;
       s.ueberschrift(`Messreihe zu Anforderung ${nummer(t.anforderung)}`, 3);
-      const werte = m.werte.map(w => [zahlAus(w[0]), zahlAus(w[1])] as const).filter((w): w is readonly [number, number] => w[0] !== null && w[1] !== null).map(w => [w[0], w[1]] as [number, number]);
-      if (werte.length >= 2) s.diagramm(m.x, m.y, werte);
-      s.tabelle([{ titel: m.x || 'x', b: 1, a: 'r' }, { titel: m.y || 'y', b: 1, a: 'r' }, { titel: '', b: 3 }], m.werte.map(w => [w[0], w[1], '']));
+      messreiheSetzen(s, m);
     }
   },
   produkt(s, p) {

@@ -68,6 +68,7 @@ Unten links zeigt eine **Ampel**, ob noch etwas fehlt. Ein Klick darauf öffnet 
   - Skizze zu einer Idee: im morphologischen Kasten auf das **Stift-Symbol** an der Idee.
   - Skizze eurer Lösung: beim **Lösung festlegen** auf **Foto der Skizze …**, später unter „Eure Lösung“ mit **Skizze hinzufügen …**.
   - Rechnung: Arbeitspaket anklicken → rechts **Rechnung hinzufügen**. Sie steht dann in der Doku im Kapitel „Berechnungen“.
+- **Versuche:** In ④ mit **Neuer Versuch** (Kolben) oder am Arbeitspaket mit **Als Versuch planen**. Ihr geht fünf Schritte durch: Frage, Hypothese (oder was „am besten“ heißt), Planung, Messen, Auswerten. **Schreibt die Hypothese auf, bevor ihr messt.** Verändert immer nur eine Größe. Mit **Datenreihe** bekommt die Messreihe eine weitere Spalte, zum Beispiel für eine zweite Messung oder eine Simulation.
 - **Warum dieses Material?** In der Stückliste (⑥ → Ergänzen) schreibt ihr unter jedes Teil einen kurzen Grund, zum Beispiel „leicht und lässt sich lasern“ (ab Stufe Fortgeschritten).
 - **Heftverweise:** Steht oben im Schritt ein Hinweis wie „Arbeitsheft: S. 18–23“, findet ihr dort im Heft die passenden Seiten.
 - **Dateien aus der Werk-Familie:** Arbeitspaket anklicken → rechts **Datei anhängen** (oder das Büroklammer-Werkzeug in ④). Erlaubt sind Maßwerk (`.mwz`, `.mwteil`, `.mwfw`), RoboWerk (`.rml`, `.rcode`, `.py`) und SimWerk (`.simwerk`), höchstens 8 MB. Auch Tests haben diesen Abschnitt.

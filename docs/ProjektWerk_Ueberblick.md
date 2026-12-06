@@ -1,6 +1,6 @@
 # ProjektWerk im Überblick: für die Planung von Unterrichtseinheiten NwT/NIT
 
-*Stand: Version 0.9 (Dezember 2026). Bildungsplanbezüge nach der Anhörungsfassung NIT vom 21.10.2026; sie können sich bis zur endgültigen Fassung noch ändern.*
+*Stand: Version 0.10 (Dezember 2026). Bildungsplanbezüge nach der Anhörungsfassung NIT vom 21.10.2026; sie können sich bis zur endgültigen Fassung noch ändern.*
 
 ## 1. Was ist ProjektWerk?
 
@@ -30,7 +30,7 @@ Leitfrage für die Lernenden in jedem Schritt: *Was soll es können? Wie lösen 
 | **① Auftrag** | Steckbrief (Thema, Problem, Ziel, für wen), „Ist das machbar?“, Team mit Rollen und Stärken, Teamvertrag, Termine | ca. 15 % (Planen) |
 | **② Anforderungen** | Anforderungsliste mit Fest- und Wunschforderungen, Wert und Prüfkriterium; bei Scrum daraus das Backlog | |
 | **③ Lösungsideen** | Funktionen, morphologischer Kasten, Bewertungsmatrix, „Lösung festlegen“ mit Begründung und Foto der Ideenskizze | ca. 25 % (Konzipieren) |
-| **④ Umsetzung** | Sprints mit Ziel, Board (Zu tun · In Bearbeitung · Erledigt), Arbeitspakete mit Verantwortlichen, Fotos und Rechnungen, Kurzbesprechung und Stundenabschluss im Tagebuch | ca. 45 % (Entwerfen, Bauen) |
+| **④ Umsetzung** | Sprints mit Ziel, Board (Zu tun · In Bearbeitung · Erledigt), Arbeitspakete mit Verantwortlichen, Fotos und Rechnungen, **Versuche** mit Forschungsfrage, Hypothese, Messreihe und Auswertung, Kurzbesprechung und Stundenabschluss im Tagebuch | ca. 45 % (Entwerfen, Bauen) |
 | **⑤ Prüfen** | Testplan gegen die Anforderungen, Vorführen und Rückblick je Sprint, Produktbewertung (Funktion, Material, Reparierbarkeit, ökologischer Fußabdruck), Verbesserungen werden zu neuen Arbeitspaketen | ca. 15 % (Ausarbeiten, Präsentieren) |
 | **⑥ Dokumentation** | Vorschau und PDF der Doku, Ergänzungen (Stückliste mit Begründung der Werkstoffwahl, Zeichnungen, Programmcode, Bedienungsanleitung), Reflexion je Person (Produkt und Prozess), Abgabe | |
 | **Präsentation** | Folien entstehen aus dem Projekt, mit Notizen und Handzetteln, Vollbild am Beamer | Abschluss |
@@ -52,7 +52,9 @@ Ob die Teams Kriterien und Gewichte der Bewertungsmatrix selbst festlegen, besti
 
 ## 5. Bezug zum Bildungsplan NIT
 
-ProjektWerk deckt vor allem die prozessbezogenen Kompetenzen **2.2 Produkte entwickeln** und **2.3 Projekte organisieren** ab:
+ProjektWerk deckt vor allem die prozessbezogenen Kompetenzen **2.2 Produkte entwickeln** und **2.3 Projekte organisieren** ab, dazu **2.1 Forschung gestalten** über Versuche:
+
+- **2.1 Forschung gestalten:** Versuche an Arbeitspaketen, naturwissenschaftlich (verstehen) oder technisch (gestalten), mit Forschungsfrage, Hypothese, Planung, Messreihe und Auswertung (④)
 
 - **2.2 (1)–(4) planen:** Machbarkeit, Anforderungen und Funktionen, Teillösungen kombinieren und bewerten, Lösung auswählen, Ideenskizze als Foto (① bis ③)
 - **2.2 (5)–(9) entwerfen und fertigen:** Arbeitspakete mit Rechnungen, Anhänge aus Maßwerk und RoboWerk, Stückliste mit „Warum dieses Material?“, Fotos vom Prototyp (④, ⑥)

@@ -4,7 +4,7 @@
  * eigene Vorlagen schreibt der Vorlagen-Editor als `.pwvorlage` (JSON). Werte, die von Material, Bausatz und Raum
  * abhängen, stehen als „…“ da: Erfunden ist nichts außer dem Aufbau. Rein, damit testbar.
  */
-import { leeresProjekt, tageDazu, type Anforderung, type Art, type HeftVerweise, type Kriterium, type Projekt, type Sprintlaenge, type Termin } from './modell';
+import { leereKarte, leererVersuch, leeresProjekt, tageDazu, type Anforderung, type Art, type Karte, type VersuchArt, type HeftVerweise, type Kriterium, type Projekt, type Sprintlaenge, type Termin } from './modell';
 import { heftLesen } from './ordner';
 import { MEILENSTEIN_PRUEFUNGEN, type MeilensteinPruefung } from './meilensteine';
 import { STUFEN, VORGEHEN, type Stufe, type Vorgehen } from './schritte';
@@ -58,7 +58,11 @@ export interface Vorlage {
   heft?: HeftVerweise;
   /** „Lösung festlegen“ braucht eine Ideenskizze (Foto) */
   skizzePflicht?: boolean;
+  /** vorgegebene Versuche (BP 2.1): jedes Team bekommt dazu ein Arbeitspaket mit Versuch; fehlt = keine */
+  versuche?: VorlageVersuch[];
 }
+
+export interface VorlageVersuch { titel: string; art: VersuchArt; frage: string; heft?: string }
 
 const nr3 = (i: number) => String(i + 1).padStart(3, '0');
 const nr2 = (i: number) => String(i + 1).padStart(2, '0');
@@ -97,6 +101,10 @@ export const SOLARFAHRZEUG: Vorlage = {
   pflichtkapitel: ['anforderungen', 'loesung', 'fotos', 'tests', 'bedienung', 'reflexion'],
   abgabeSperre: true, pruefungenAus: [],
   fertigWenn: ['Das Fahrzeug fährt die Teststrecke mit der Solarzelle.', 'Alle Festforderungen sind im Test erfüllt.', 'Die Dokumentation ist abgegeben.'],
+  versuche: [
+    { titel: 'Solarzelle untersuchen', art: 'nawi', frage: 'Wie hängt die Stromstärke der Solarzelle von der Beleuchtungsstärke und vom Einfallswinkel ab?' },
+    { titel: 'Übersetzung wählen', art: 'technik', frage: 'Welche Übersetzung bringt unser Fahrzeug am schnellsten über die Teststrecke?' },
+  ],
 };
 
 export const WINDKRAFTANLAGE: Vorlage = {
@@ -133,6 +141,10 @@ export const WINDKRAFTANLAGE: Vorlage = {
   pflichtkapitel: ['auftrag', 'anforderungen', 'loesung', 'umsetzung', 'tagebuch', 'stueckliste', 'tests', 'produkt', 'bedienung', 'fotos', 'reflexion'],
   abgabeSperre: true, pruefungenAus: [],
   fertigWenn: ['Die Leistungskennlinie ist gemessen und mit dem Betz-Wert verglichen.', 'Alle Festforderungen sind im Test erfüllt.', 'Die Dokumentation ist abgegeben und die Präsentation gehalten.'],
+  versuche: [
+    { titel: 'Leistung im Wind', art: 'nawi', frage: 'Mit welcher Potenz der Windgeschwindigkeit wächst die elektrische Leistung der Anlage?' },
+    { titel: 'Anstellwinkel und Flügelform', art: 'technik', frage: 'Welcher Anstellwinkel und welche Flügelform liefern im Windkanal die größte Leistung?' },
+  ],
 };
 
 /** eingebaute Vorlagen */
@@ -226,6 +238,10 @@ export function ausVorlage(vorlage: string | Vorlage, name: string, beginn: stri
   }));
   if (v.gewichteGesperrt) l.gewichteGesperrt = true;
   if (v.kriterienGesperrt) l.kriterienGesperrt = true;
+  p.karten = (v.versuche ?? []).map((x, i): Karte => ({
+    ...leereKarte(`K-${nr3(i)}`, x.titel), seit: beginn,
+    versuch: { ...leererVersuch(x.art, x.frage), ...(x.heft ? { heft: x.heft } : {}) },
+  }));
   return p;
 }
 
@@ -244,6 +260,9 @@ export function vorlageLesen(text: string): Vorlage {
   const name = s(v.name, 120);
   if (!name) throw new Error('Der Vorlage fehlt ein Name.');
   const art = (x: unknown): Art => x === 'W' ? 'W' : 'F';
+  const versuche = liste(v.versuche).map(obj).map((x): VorlageVersuch => ({
+    titel: s(x.titel, 200).trim(), art: eins<VersuchArt>(x.art, ['nawi', 'technik'], 'nawi'), frage: s(x.frage, 300).trim(), ...(s(x.heft, 120).trim() ? { heft: s(x.heft, 120).trim() } : {}),
+  })).filter(x => x.titel || x.frage).slice(0, 20);
   return {
     id: s(v.id, 40).replace(/[^\p{L}\p{N}_-]+/gu, '') || l.id, name, klasse: s(v.klasse, 60),
     stufe: eins<Stufe>(v.stufe, STUFEN.map(x => x.id), 'einstieg'),
@@ -268,6 +287,7 @@ export function vorlageLesen(text: string): Vorlage {
     fertigWenn: liste(v.fertigWenn).map(x => s(x, 300)).filter(Boolean).slice(0, 12),
     ...(heftLesen(v.heft) ? { heft: heftLesen(v.heft)! } : {}),
     ...(v.skizzePflicht === true ? { skizzePflicht: true } : {}),
+    ...(versuche.length ? { versuche } : {}),
   };
 }
 

@@ -7,7 +7,7 @@ Werkzeug zur Verwaltung und Dokumentation von Schülerprojekten nach **VDI 2222*
 - Alle Funktionen im Überblick: [`docs/Funktionen.md`](docs/Funktionen.md)
 - Anleitungen: [Kurzanleitung für Schüler](docs/Kurzanleitung_Schueler.md) · [Handreichung für Lehrkräfte](docs/Handreichung_Lehrkraefte.md) · [Hinweise für die Schul-IT](docs/Schul-IT.md)
 
-## Stand: Etappe 8 (0.9.0)
+## Stand: Etappe 9 (0.10.0)
 
 - **① Auftrag:** Steckbrief, „Ist das machbar?“, Team mit Rollen, Aufgaben und Stärken, Teamvertrag, Termine, Sprintlänge
 - **② Anforderungen:** Anforderungsliste mit Fest- und Wunschforderung, Wert, Einheit, Prüfkriterium, Quelle, Änderungsvermerk
@@ -38,6 +38,7 @@ Werkzeug zur Verwaltung und Dokumentation von Schülerprojekten nach **VDI 2222*
 - **Passwortschutz** (Etappe 7): Datei › „Mit Passwort schützen …“ verschlüsselt den ganzen Projektordner (AES-GCM je Datei); die Lehrkraft öffnet jedes geschützte Projekt mit ihrem Schlüssel (`projektwerk-lehrkraft.json` im Tauschordner, angelegt unter Einstellungen für die Lehrkraft › „Geschützte Projekte …“) und setzt vergessene Passwörter neu; mehrere Lehrkräfte und ein Notfall-Schlüssel als Liste `lehrkraftSchluessel` in der Einstellungsdatei; Teamabgleich und Klassenübersicht funktionieren weiter
 
 - **Arbeitsheft und App** (Etappe 8): Heftverweise in der Vorlage (Seiten je Schritt und Meilenstein), Ideenskizze als Foto an Ideen und an der festgelegten Lösung (auf Wunsch Pflicht), Rechnungen als Foto am Arbeitspaket mit Kapitel „Berechnungen“, „Warum dieses Material?“ in der Stückliste; Belege dazu im Bewertungsraster
+- **Versuche** (Etappe 9, BP 2.1): Arbeitspakete mit Forschungsteil, naturwissenschaftlich (verstehen) oder technisch (gestalten): Frage, Hypothese bzw. Kriterium, Planung, Messreihe, Auswertung mit Urteil bzw. Entscheidung; Kapitel „Versuche“, Folie je Versuch, Zeile 2.1 im Bewertungsraster. Messreihen haben jetzt eine bis sechs Datenreihen
 
 ### Einstellungsdatei der Schul-IT
 

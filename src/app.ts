@@ -228,6 +228,7 @@ const kontext: Kontext = {
   waehlen(id) { z.auswahl = id; if (!dialogOffen()) leisteZeichnen(); optionenZeichnen(); },
   stufe,
   lern: () => lehr().modus === 'lernen' && stufe() === 'einstieg',
+  pruefung: () => lehr().modus === 'pruefen',
   person: () => z.person,
   meldung,
   teil: () => z.teile[z.schritt],
@@ -445,6 +446,7 @@ const AKTIONEN: Partial<Record<WerkzeugId, () => void>> = {
   wunsch: () => kriterienAusWunsch(kontext),
   backlog: () => { z.teile.anforderungen = 'liste'; inDenBacklog(kontext); },
   karte: () => karteNeu(kontext),
+  versuch: () => karteNeu(kontext, '', 'nawi'),
   standup: () => void standupDialog(kontext),
   foto: () => {
     const id = z.auswahl && z.projekt?.karten.some(c => c.id === z.auswahl) ? z.auswahl : null;

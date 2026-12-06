@@ -1,6 +1,6 @@
 # ProjektWerk und Arbeitsheft: wie beide zusammenarbeiten
 
-*Für die Planung von Arbeitsheften NIT/NwT (Klasse 8–11). Stand: ProjektWerk 0.9, Dezember 2026. Alle Bezeichnungen in Anführungszeichen oder **fett** stehen genau so in der App, damit Arbeitsaufträge im Heft sie wörtlich übernehmen können. Bildungsplanbezüge: NIT(V3.0), Anhörungsfassung vom 21.10.2026.*
+*Für die Planung von Arbeitsheften NIT/NwT (Klasse 8–11). Stand: ProjektWerk 0.10, Dezember 2026. Alle Bezeichnungen in Anführungszeichen oder **fett** stehen genau so in der App, damit Arbeitsaufträge im Heft sie wörtlich übernehmen können. Bildungsplanbezüge: NIT(V3.0), Anhörungsfassung vom 21.10.2026.*
 
 ---
 
@@ -19,6 +19,8 @@
 **Wechsel im Unterricht:** Heftseite (verstehen, üben) → Auftrag „In ProjektWerk“ (anwenden) → **Projektcheck** als Selbstkontrolle → nächste Heftseite.
 
 **Vom Papier in die App:** Was im Heft gezeichnet oder gerechnet wird, fotografieren die Teams und hängen es an der passenden Stelle an: **Ideenskizzen** an die Ideen im Kasten und an die festgelegte Lösung (③), **Rechnungen** an das Arbeitspaket (④). Die Fotos landen von selbst in der Dokumentation (Kapitel „Lösungsfindung“ und „Berechnungen“), in der Präsentation und als Beleg im Bewertungsraster.
+
+**Zwei Spuren, ein Projekt:** NwT-Hefte führen zwei Arten des Arbeitens. Die **Entwicklungsspur** (VDI 2222 und Scrum) begleitet ProjektWerk über die sechs Schritte. Die **Forschungsspur** (Frage, Hypothese, Messung, Auswertung) begleitet ProjektWerk über **Versuche** an Arbeitspaketen (siehe „Versuche“ nach ④). Methodenlehre und Übung am fremden Forschungsfall bleiben im Heft.
 
 **Heftverweise in der App:** In der Vorlage kann die Lehrkraft eintragen, welche Heftseiten zu welchem Schritt und Meilenstein gehören (siehe Abschnitt 8). Die Teams sehen dann oben im Schritt einen Hinweis wie „Arbeitsheft Solarfahrzeug: S. 18–23“ und im Vorlagenfenster beim Meilenstein „S. 24“. Im **Prüfungsmodus** sind diese Hinweise ausgeblendet.
 
@@ -56,7 +58,7 @@ Weitere feste Begriffe: **Arbeitspaket** (nicht „Karte“), **Board** mit den 
 
 | Stufe | für | Unterschiede, die das Heft berücksichtigen muss |
 |---|---|---|
-| **Einstieg** | Klasse 8 | Board mit 3 Spalten, Scrum-Begriffe mit deutschem Wort, Beispiele in den Feldern; **keine** Schätzung, kein Programmcode-Kapitel, keine Messreihe |
+| **Einstieg** | Klasse 8 | Board mit 3 Spalten, Scrum-Begriffe mit deutschem Wort, Beispiele in den Feldern; **keine** Schätzung, kein Programmcode-Kapitel, keine Messreihe im Test (Versuche haben ihre Messreihe in jeder Stufe) |
 | **Fortgeschritten** | Klasse 9–10 | 4 Spalten (+ Prüfen), **Größe (Schätzung)** S/M/L, Fortschrittsbalken, Kapitel **Programmcode** |
 | **Profi** | Klasse 11 | dazu **User Stories**, **Definition of Done**, **Messreihe** mit Diagramm im Test |
 
@@ -106,7 +108,7 @@ Je Schritt: **Wo** (Ort und Knöpfe) · **Felder** (wörtlich) · **Im PDF** (Ka
 
 - **Teilreiter:** **Board** (bei „nur VDI 2222“: **Arbeitspakete**) · **Tagebuch**.
 - **Sprint:** Knopf **Sprint starten**, Felder **Ziel des Sprints** („Was soll am Ende fertig sein?“), **Beginn**, **Ende**, **Phase (VDI 2222)**; dann **Aus dem Backlog aufs Board holen**. Am Ende **Sprint abschließen**.
-- **Knöpfe:** **Neues Arbeitspaket** (`N`), **Stand-up**, **Foto**, **Datei aus Maßwerk, RoboWerk oder SimWerk anhängen**.
+- **Knöpfe:** **Neues Arbeitspaket** (`N`), **Neuer Versuch**, **Stand-up**, **Foto**, **Datei aus Maßwerk, RoboWerk oder SimWerk anhängen**.
 - **Arbeitspaket:** Titel, **Verantwortlich**, Spalte, **Größe (Schätzung)** ab Fortgeschritten, Sprint, **Anforderungen**, Notiz, **Teilschritte** (ab Profi „Teilschritte und Definition of Done“), Fotos, **Rechnungen und Skizzen** (Knopf **„Rechnung hinzufügen“**, BP 2.2 (5)), Anhänge. Eine Karte mit Rechnungen zeigt auf dem Board ein Taschenrechner-Zeichen mit der Anzahl. Verschieben mit Maus oder `Umschalt+Pfeile`.
 - **Tagebuch:** **Stand-up** mit drei Fragen: „Was habe ich seit dem letzten Mal gemacht?“, „Was mache ich jetzt?“, „Was hält mich auf?“. **Stundenabschluss**: „Was habe ich heute gemacht?“, dazu ein Foto.
 - **Im PDF:** „Umsetzung“, „Projekttagebuch“, „Berechnungen“ (die Rechnungen je Arbeitspaket), „Fotos vom Bau“.
@@ -115,10 +117,41 @@ Je Schritt: **Wo** (Ort und Knöpfe) · **Felder** (wörtlich) · **Im PDF** (Ka
 - **Auftrag (Rechnung):** „Rechnet auf S. … die Übersetzung eures Getriebes aus. Fotografiert die Rechnung und hängt sie in **④ Umsetzung** an das Arbeitspaket **„Getriebe auslegen“** (**Rechnung hinzufügen**).“
 - **Auftrag:** „Startet in **④ Umsetzung** euren ersten Sprint. Das **Ziel des Sprints** ist ein Satz, der am Ende mit ja oder nein überprüfbar ist. Holt höchstens so viele Arbeitspakete aufs Board, wie ihr in zwei Wochen schafft.“
 
+### Versuche: Forschen im Projekt (BP 2.1)
+
+Ein **Versuch** ist ein Arbeitspaket mit Forschungsteil. Er liegt auf dem Board wie jede andere Arbeit, hat Verantwortliche und gehört zu einem Sprint. Auf der Karte steht ein Kolben mit **NW** (naturwissenschaftlich) oder **T** (technisch).
+
+- **Anlegen:** Werkzeug **Neuer Versuch** in ④, oder an einem Arbeitspaket **Als Versuch planen**. Versuche aus der Vorlage sind schon da.
+- **Art:** **naturwissenschaftlich (verstehen)**: „Wie hängt … von … ab?“ · **technisch (gestalten)**: „Was ist für unser Produkt am besten?“. Umschalten jederzeit.
+- **Fünf Schritte in den Eigenschaften** (Forschungskreis):
+
+| Schritt | naturwissenschaftlich | technisch |
+|---|---|---|
+| **1 Frage** | **Forschungsfrage** | **Forschungsfrage** |
+| **2** | **Hypothese: Was vermutet ihr, und warum?** | **Was heißt „am besten“?** und **Was erwartet ihr, und warum?** |
+| **3 Planung** | **Das verändern wir** · **Das messen wir** · **Das bleibt gleich** | ebenso |
+| **4 Messen** | **Messreihe anlegen**: erste Spalte und eine oder mehrere **Datenreihen** (Knopf **Datenreihe**, bis 6), Diagramm mit Legende | ebenso, z. B. „Messung“ und „Simulation“ oder „Flügel A“ und „Flügel B“ |
+| **5 Auswerten** | **Was zeigen die Messwerte?** · **Hypothese**: bestätigt / widerlegt / unklar | **Was zeigen die Messwerte?** · **Entscheidung für unser Produkt**, daraus mit einem Klick **Arbeitspaket daraus** |
+
+- Die Messreihe übernimmt beim Anlegen „Das verändern wir“ und „Das messen wir“ als Spaltennamen. Im **Lernmodus** (Einstieg) stehen Beispiele in den Feldern, sonst nur Satzanfänge („Wie hängt … von … ab?“), im Prüfungsmodus auch kein Heftverweis.
+- **Im PDF:** Kapitel **„Versuche“** mit Frage, Hypothese oder Kriterium, Planung, Diagramm, Wertetabelle, Auswertung und Urteil bzw. Entscheidung. **In der Präsentation:** eine Folie je Versuch mit Diagramm. **Bewertungsraster:** Zeile **2.1 / 3.2.1 (4)** „eigene Forschungsvorhaben planen (zum Beispiel Forschungskreis) und durchführen“ mit Belegen (Anzahl, mit Frage und Hypothese, mit Messreihe, ausgewertet).
+- **Projektcheck:** „Versuch … hat noch keine Forschungsfrage.“ · „Bei Versuch … fehlt die Hypothese.“ bzw. „… fehlt, was ‚am besten‘ heißt.“ (sobald Messwerte da sind) · „Bei Versuch … ist nicht geplant, was ihr verändert und was ihr messt.“ (sobald er nicht mehr in „Zu tun“ liegt) · **Fehler:** „Versuch … ist erledigt, aber nicht ausgewertet.“
+- **Heft:** Unterschied verstehen und gestalten; Hypothese mit Begründung („Je …, desto …, weil …“); **Variablen kontrollieren** (nur eine Größe verändern); Messfehler und Wiederholungen; Diagramme auswerten (linear, quadratisch, Potenz); Übung am fremden Forschungsfall. Die App übernimmt das Durchführen am eigenen Projekt.
+- **Auftrag:** „Öffnet in **④ Umsetzung** den Versuch **Solarzelle untersuchen**. Schreibt eure **Hypothese** auf, bevor ihr messt. Plant mit **Das verändern wir / Das messen wir / Das bleibt gleich**, wie in M 7 geübt.“
+
+**Geplante Forschungsfragen der Einheiten** (Stand Pitch-Seite; die Vorlagen Solarfahrzeug und Windkraftanlage enthalten die jeweils erste Frage schon):
+
+| Kl. | naturwissenschaftlich (verstehen) | technisch (gestalten) | Hinweis für Heft und Vorlage |
+|---|---|---|---|
+| 8 | Stromstärke der Solarzelle bei verschiedener Beleuchtungsstärke und verschiedenem Einfallswinkel | Übersetzung am Solarfahrzeug; Kippen des Krans, Simulation gegen Messung | Kurzschlussstrom messen, nicht die Spannung; zwei Größen nacheinander verändern. Simulation und Messung als zwei Datenreihen |
+| 9 | Schallgeschwindigkeit und Temperatur am Ultraschallsensor | Streuung und Kalibrieren von zehn Sensoren | Effekt klein (etwa 0,6 m/s je K): ganze Messstrecke temperieren (Box, Kühlschrank), nach dem Kalibrieren messen |
+| 10 | Wachstum von Kresse bei verschiedenen Temperaturen (Querbezug Biologie) | Dämmung der Klimabox | 5–7 Tage, mehrere Ansätze je Temperatur; die Klimabox liefert die konstanten Temperaturen |
+| 11 | Leistung im Wind mit der dritten Potenz der Geschwindigkeit; Verbrauch gegen Außentemperatur | Anstellwinkel und Flügelform im Windkanal | Frage offen stellen („Mit welcher Potenz …?“), der Exponent liegt oft unter 3. Beim Verbrauch die Datenquelle nennen |
+
 ### ⑤ Prüfen (VDI: Ausarbeiten)
 
 - **Teilreiter:** **Testplan** · bei Scrum **Review** und **Retro** · **Produktbewertung**.
-- **Testplan:** je Anforderung: **Soll und Prüfkriterium** (aus ②) · **Ist** · **Ergebnis** (✓ erfüllt / ~ teilweise / ✕ nicht erfüllt) · **Beleg** · **Getestet am** · **Fotos als Beleg**; ab Profi **Messreihe anlegen** (Wertetabelle mit Diagramm). Knopf **Test eintragen** (`T`). Bei „teilweise“ oder „nicht erfüllt“: **Arbeitspaket zum Nachbessern** mit einem Klick.
+- **Testplan:** je Anforderung: **Soll und Prüfkriterium** (aus ②) · **Ist** · **Ergebnis** (✓ erfüllt / ~ teilweise / ✕ nicht erfüllt) · **Beleg** · **Getestet am** · **Fotos als Beleg**; ab Profi **Messreihe anlegen** (Wertetabelle mit Diagramm, auch mit mehreren **Datenreihen**). Knopf **Test eintragen** (`T`). Bei „teilweise“ oder „nicht erfüllt“: **Arbeitspaket zum Nachbessern** mit einem Klick.
 - **Review** je Sprint: **Fertig geworden**, **Was haben wir gezeigt?**, **Rückmeldung der Lehrkraft (Product Owner)**.
 - **Retro** je Sprint: **Das lief gut** · **Das lief nicht gut** · **Das ändern wir**, dazu **Haben wir uns an unseren Teamvertrag gehalten?** (ja / teilweise / nein). Aus „Das ändern wir“ wird mit einem Klick ein Arbeitspaket.
 - **Produktbewertung** (BP 2.2 (13)), je 0–4 Punkte mit Begründung: **Funktionalität** („Erfüllt das Produkt seinen Zweck?“), **Materialeffizienz** („Wurde Material sparsam eingesetzt?“), **Reparierbarkeit** („Lassen sich Teile tauschen oder reparieren?“), **Ökologischer Fußabdruck** („Wie umweltfreundlich sind Material, Herstellung und Betrieb?“); dazu **Optimierungsansätze** (2.2 (12)).
@@ -135,13 +168,13 @@ Je Schritt: **Wo** (Ort und Knöpfe) · **Felder** (wörtlich) · **Im PDF** (Ka
 - **Reflexion** je Person, zwei Felder; nur die Person selbst kann sie ändern:
   - **Produkt:** „Was ist an eurem Produkt gut gelungen? Was erfüllt es, was nicht? Was würdest du beim nächsten Mal anders bauen?“
   - **Prozess:** „Wie habt ihr zusammengearbeitet? Was war dein Beitrag? Was hat gut geklappt, was willst du beim nächsten Projekt anders machen?“
-- **Kapitel der Doku** (Reihenfolge im PDF): Projektauftrag und Team · Anforderungsliste · Backlog · Lösungsfindung · Umsetzung · Projekttagebuch · Stückliste (mit Tabelle „Werkstoffwahl“, wenn begründet) · Zeichnungen und Pläne · Berechnungen · Programmcode · Testplan und Ergebnisse · Produktbewertung · Bedienungsanleitung · Fotos vom Bau · Reflexion. Pflichtkapitel legt die Vorlage fest; fehlt eins, steht „fehlt noch“ im PDF.
+- **Kapitel der Doku** (Reihenfolge im PDF): Projektauftrag und Team · Anforderungsliste · Backlog · Lösungsfindung · Umsetzung · Versuche · Projekttagebuch · Stückliste (mit Tabelle „Werkstoffwahl“, wenn begründet) · Zeichnungen und Pläne · Berechnungen · Programmcode · Testplan und Ergebnisse · Produktbewertung · Bedienungsanleitung · Fotos vom Bau · Reflexion. Pflichtkapitel legt die Vorlage fest; fehlt eins, steht „fehlt noch“ im PDF.
 - **Projektcheck:** leere Pflichtkapitel, fehlende Reflexion. Mit **Abgabe-Sperre** gibt es PDF und Abgabe erst ohne Fehler.
 - **Heft:** Was eine technische Dokumentation leistet und für wen; Bedienungsanleitung schreiben (Zielgruppe, Schrittfolge, Warnhinweise); Stückliste und Normangaben; Reflexion: Produkt und Prozess unterscheiden, Belege nennen statt Gefühle.
 
 ### Präsentation (BP 2.3 (11))
 
-- **Datei → Präsentation …** oder `F5`. Die Folien entstehen aus dem Projekt: Titel, Auftrag, Team, Anforderungen, Ideen, Bewertung, Lösung, **Unsere Ideenskizze** (wenn ein Foto da ist), Umsetzung, Fotos, Tests, Produktbewertung, Verbesserungen, Reflexion, Danke.
+- **Datei → Präsentation …** oder `F5`. Die Folien entstehen aus dem Projekt: Titel, Auftrag, Team, Anforderungen, Ideen, Bewertung, Lösung, **Unsere Ideenskizze** (wenn ein Foto da ist), Umsetzung, Fotos, je Versuch eine Folie, Tests, Produktbewertung, Verbesserungen, Reflexion, Danke.
 - **Vorbereiten:** Folien an und aus, **Notiz** je Folie, grobe Redezeit (etwa eine Minute je Folie), **Handzettel drucken**.
 - **Vortrag:** Vollbild hell; Pfeiltasten blättern, `N` Notizen, `B` Bild schwarz, `Esc` beenden.
 - **Heft:** Kriterien guter Präsentation (Struktur, Verständlichkeit, Visualisierung), Redeanteile im Team verteilen, Feedbackbogen für Zuhörende. Die Folien muss niemand gestalten; das Heft kann sich auf Auswahl, Reihenfolge und Sprechen konzentrieren.
@@ -173,7 +206,7 @@ ProjektWerk deckt diese Bildungsplan-Inhalte **nicht oder nur als Ablage** ab. D
 | Werkstoffe begründet auswählen | 2.2 (7) | Stückliste: „Warum dieses Material?“ je Teil (ab Fortgeschritten); das Wissen über Werkstoffe kommt aus dem Heft |
 | Risiken und Sicherheitsvorkehrungen | 2.2 (10) | **kein Feld**, abgedeckt über die GBU |
 | Fachinhalte (Mechanik, Elektrik, Energie, Informationstechnik) | 3.2.x / 3.3.x | nicht in der App |
-| Forschungskreis, Hypothesen | 2.1 | ProjektWerk kennt nur Produktentwicklung, keine Forschungsvorhaben |
+| Forschungsmethodik: Hypothesen bilden, Variablen kontrollieren, Messfehler | 2.1 | Durchführen am eigenen Projekt über **Versuche**; das Lernen der Methode und reine Forschungseinheiten ohne Produkt bleiben im Heft |
 | Technologie bewerten (Lebenszyklus) | 2.4 | nur über die Produktbewertung „Ökologischer Fußabdruck“ angedeutet |
 
 ---
@@ -184,6 +217,7 @@ ProjektWerk deckt diese Bildungsplan-Inhalte **nicht oder nur als Ablage** ab. D
 
 | BP NIT | App | Heft |
 |---|---|---|
+| 2.1 Forschung gestalten (3.2.1 (4) Forschungskreis) | ④ **Versuche** mit Frage, Hypothese oder Kriterium, Planung, Messreihe, Auswertung | Methode, Variablenkontrolle, fremder Forschungsfall |
 | 2.2 (1) Realisierbarkeit abschätzen | ① Ist das machbar? | Kriterien, fremdes Beispiel |
 | 2.2 (2) Anforderungen, Funktionen | ② Anforderungsliste, ③ Funktionen | Hauptmerkmale, Funktionen formulieren |
 | 2.2 (3) Teillösungen kombinieren, bewerten | ③ Kasten, Bewertung | Methode üben, Nutzwertanalyse rechnen |
@@ -203,14 +237,14 @@ ProjektWerk deckt diese Bildungsplan-Inhalte **nicht oder nur als Ablage** ab. D
 | 2.3 (10) Reflexion Produkt und Prozess | ⑥ Reflexion | Reflexionsimpulse, Belege nennen |
 | 2.3 (11) Präsentation | Präsentationsansicht | Kriterien, Feedbackbogen |
 
-Die Lehrkraft bewertet mit dem **Bewertungsraster** der Klassenübersicht (Teilkompetenzen 2.2 (1)–(13) und 2.3 (1)–(11), Belege aus dem Projekt, keine Note).
+Die Lehrkraft bewertet mit dem **Bewertungsraster** der Klassenübersicht (eine Zeile zu 2.1, Teilkompetenzen 2.2 (1)–(13) und 2.3 (1)–(11), Belege aus dem Projekt, keine Note).
 
 ---
 
 ## 7. Regeln für Arbeitsaufträge im Heft
 
 1. **Ort immer vollständig:** Schritt mit Nummer, Teilreiter, Knopf oder Feld fett und wörtlich („**⑤ Prüfen → Testplan → Ist**“).
-2. **Stufe beachten:** Im Einstieg-Heft nicht nach **Größe (Schätzung)**, **Messreihe** oder **Programmcode** fragen; die Felder sind dort ausgeblendet.
+2. **Stufe beachten:** Im Einstieg-Heft nicht nach **Größe (Schätzung)**, der **Messreihe im Test** oder **Programmcode** fragen; die Felder sind dort ausgeblendet. Die Messreihe im **Versuch** gibt es in jeder Stufe.
 3. **Vorgehen beachten:** Bei „nur VDI 2222“ gibt es kein Backlog, keinen Sprint, kein Review und keine Retro; bei „nur Scrum“ kein ③.
 4. **Projektcheck als Selbstkontrolle** nutzen: „Öffnet den **Projektcheck** rechts. Behebt alle Fehler in ②, bevor ihr weitermacht.“
 5. **Meilensteine** der Vorlage im Heft als Etappenziele aufgreifen (z. B. „Lösung festgelegt“ mit Freigabe durch die Lehrkraft). Ein Heftkapitel endet sinnvoll dort, wo ein Meilenstein erreicht wird.
@@ -231,6 +265,7 @@ Die Lehrkraft legt mit dem **Vorlagen-Editor** fest, was die App vorgibt. Heft u
 | Abschnitt **Arbeitsheft**: „Titel des Hefts“ und je Schritt die Seiten | Inhaltsverzeichnis des Hefts; die App zeigt die Verweise oben im Schritt |
 | Spalte **im Heft** bei jedem Meilenstein | Seite, auf der das Etappenziel steht |
 | **Ideenskizze ist Pflicht** (bei den Lösungsideen) | Skizzierseite im Heft vor „Lösung festlegen“ |
+| Abschnitt **Versuche**: Titel, Art, Forschungsfrage, im Heft | Forschungsseiten im Heft; jedes Team bekommt die Versuche als Arbeitspakete |
 | Phasen mit Wochen, Sprintlänge | Gliederung der Einheit |
 | Meilensteine (mit Freigabe) | Etappenziele, Kapitelenden |
 | gesperrte Anforderungen | Kundentext oder Lastenheft im Heft |

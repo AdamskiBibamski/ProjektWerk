@@ -13,14 +13,15 @@
  * Beim Speichern wird nur geschrieben, was sich geändert hat (`schreibplan`). Rein und ohne Oberfläche, damit testbar;
  * das Schreiben selbst (temporäre Datei, dann umbenennen) macht `src/speicher.ts`.
  */
+import { messreiheDatei, messreiheLesen } from './messreihe';
 import { SCHRITTE, STUFEN, VORGEHEN, type Stufe, type Vorgehen } from './schritte';
 import { werkdateinameOk, type Werkdatei } from './werkdateien';
 import {
   DATEIFORMAT, leereDoku, leereLoesung, leererSteckbrief,
-  leereKarte, leererSprint, leereProduktbewertung, PRODUKTKRITERIEN,
+  leereKarte, leererSprint, leererVersuch, leereProduktbewertung, PRODUKTKRITERIEN,
   type Anforderung, type BacklogEintrag, type Einhaltung, type Ergebnis, type Haken, type Karte, type Kriterium, type Machbar,
   type Rueckmeldung, type Notiz, type Person, type Produktbewertung, type Projekt, type Sprint, type Steckbrief, type Tagebuch, type Termin,
-  type TerminArt, type Test, type Variante, type Doku, type PlanArt, type Reflexion, type HeftVerweise,
+  type TerminArt, type Test, type Variante, type Doku, type PlanArt, type Reflexion, type HeftVerweise, type Versuch,
 } from './modell';
 
 export const EINSTIEG = 'projekt.pw';
@@ -59,10 +60,10 @@ export function projektZuInhalten(p: Projekt): Record<string, Record<string, unk
   d['loesung/morph.json'] = { teilloesungen: l.teilloesungen, varianten: l.varianten };
   d['loesung/bewertung.json'] = { kriterien: l.kriterien, punkte: l.punkte, gewichteGesperrt: !!l.gewichteGesperrt, kriterienGesperrt: !!l.kriterienGesperrt, gewaehlt: l.gewaehlt, begruendung: l.begruendung, ...(l.skizzen?.length ? { skizzen: l.skizzen } : {}) };
   p.backlog.forEach((b, pos) => { d[`backlog/${sicherDateiname(b.id)}.json`] = { ...b, pos }; });
-  p.karten.forEach((k, pos) => { d[`karten/${sicherDateiname(k.id)}.json`] = { ...k, pos }; });
+  p.karten.forEach((k, pos) => { d[`karten/${sicherDateiname(k.id)}.json`] = { ...k, ...(k.versuch ? { versuch: { ...k.versuch, messreihe: k.versuch.messreihe ? messreiheDatei(k.versuch.messreihe) : null } } : {}), pos }; });
   for (const s of p.sprints) d[`sprints/${sicherDateiname(s.id)}.json`] = { ...s, pos: Number(/\d+/.exec(s.id)?.[0] ?? 0) };
   for (const t of p.tagebuch) d[`tagebuch/${sicherDateiname(t.id)}.json`] = { ...t };
-  for (const t of p.tests) d[`tests/${sicherDateiname(t.id)}.json`] = { ...t };
+  for (const t of p.tests) d[`tests/${sicherDateiname(t.id)}.json`] = { ...t, messreihe: t.messreihe ? messreiheDatei(t.messreihe) : null };
   const pr = p.produkt;
   if (Object.keys(pr.punkte).length || Object.keys(pr.text).length || pr.ideen.length) d['pruefen/produkt.json'] = { ...pr };
   if (stabil(p.doku) !== stabil(leereDoku())) d['doku/doku.json'] = { ...p.doku };
@@ -97,6 +98,17 @@ export function schreibplan(p: Projekt, alt: Dateien, wer: string, jetzt: string
 const s = (v: unknown, max = 2000): string => typeof v === 'string' ? v.slice(0, max) : typeof v === 'number' ? String(v) : '';
 const n = (v: unknown, std = 0): number => typeof v === 'number' && Number.isFinite(v) ? v : std;
 const eins = <T extends string>(v: unknown, erlaubt: readonly T[], std: T): T => (erlaubt as readonly unknown[]).includes(v) ? v as T : std;
+
+/** Versuch am Arbeitspaket aus der Datei */
+export function versuchLesen(v: unknown): Versuch {
+  const o = obj(v);
+  return {
+    ...leererVersuch(eins(o.art, ['nawi', 'technik'] as const, 'nawi'), s(o.frage, 300)),
+    vermutung: s(o.vermutung, 600), kriterium: s(o.kriterium, 300), aendern: s(o.aendern, 200), messen: s(o.messen, 200), gleich: s(o.gleich, 300),
+    messreihe: messreiheLesen(o.messreihe), auswertung: s(o.auswertung, 2000), urteil: eins(o.urteil, ['', 'bestaetigt', 'widerlegt', 'unklar'] as const, ''),
+    entscheidung: s(o.entscheidung, 600), ...(s(o.heft) ? { heft: s(o.heft, 120) } : {}),
+  };
+}
 const liste = (v: unknown): unknown[] => Array.isArray(v) ? v : [];
 const obj = (v: unknown): Record<string, unknown> => v && typeof v === 'object' && !Array.isArray(v) ? v as Record<string, unknown> : {};
 const MACHBAR: readonly Machbar[] = ['', 'ja', 'unsicher', 'nein'];
@@ -185,6 +197,7 @@ export function dateienZuProjekt(d: Dateien): Gelesen {
     groesse: groesse(o.groesse), notiz: s(o.notiz), haken: liste(o.haken).map(obj).map((h): Haken => ({ text: s(h.text, 200), ok: h.ok === true })).filter(h => h.text),
     fotos: liste(o.fotos).map(x => s(x, 80)).filter(f => /^[0-9a-f]{8,64}\.jpg$/.test(f)), dateien: werkdateien(o.dateien), seit: s(o.seit, 10),
     ...(fotos(o.rechnungen).length ? { rechnungen: fotos(o.rechnungen) } : {}),
+    ...(o.versuch && typeof o.versuch === 'object' ? { versuch: versuchLesen(o.versuch) } : {}),
   } : null);
   const EINH: readonly Einhaltung[] = ['', 'ja', 'teilweise', 'nein'];
   const sprints = sortiert<Sprint>('sprints', o => s(o.id) ? {
@@ -203,10 +216,7 @@ export function dateienZuProjekt(d: Dateien): Gelesen {
   const tests = sortiert<Test>('tests', o => s(o.id) && s(o.anforderung) ? {
     id: s(o.id, 60), anforderung: s(o.anforderung, 40), ist: s(o.ist, 200), ergebnis: eins(o.ergebnis, ERG, ''), beleg: s(o.beleg),
     datum: s(o.datum, 10), fotos: liste(o.fotos).map(x => s(x, 80)).filter(f => /^[0-9a-f]{8,64}\.jpg$/.test(f)), dateien: werkdateien(o.dateien),
-    messreihe: o.messreihe && typeof o.messreihe === 'object' ? (() => {
-      const m = obj(o.messreihe);
-      return { x: s(m.x, 60), y: s(m.y, 60), werte: liste(m.werte).filter(Array.isArray).map(w => [s((w as unknown[])[0], 30), s((w as unknown[])[1], 30)] as [string, string]) };
-    })() : null,
+    messreihe: messreiheLesen(o.messreihe),
   } : null);
   const pr = json('pruefen/produkt.json') || {};
   const produkt: Produktbewertung = leereProduktbewertung();

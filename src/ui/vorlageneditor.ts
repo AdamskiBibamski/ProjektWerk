@@ -6,19 +6,21 @@
 import { KAPITEL } from '../core/doku';
 import { PRUEFGRUPPEN } from '../core/lehrkraft';
 import { MEILENSTEIN_PRUEFUNGEN, PRUEFUNG_NAME } from '../core/meilensteine';
+import { VERSUCHARTEN } from '../core/modell';
 import { SCHRITTE, STUFEN, VORGEHEN } from '../core/schritte';
 import { esc } from '../core/text';
 import type { Vorlage } from '../core/vorlagen';
 import { dialog } from './dialog';
 import { symbolHtml } from './symbole';
 
-type Liste = 'phasen' | 'meilensteine' | 'anforderungen' | 'funktionen' | 'kriterien';
+type Liste = 'phasen' | 'meilensteine' | 'anforderungen' | 'funktionen' | 'kriterien' | 'versuche';
 const NEU: Record<Liste, () => unknown> = {
   phasen: () => ({ name: '', wochen: 1 }),
   meilensteine: () => ({ titel: '', tag: 7 }),
   anforderungen: () => ({ art: 'F', text: '', wert: '', einheit: '', pruefkriterium: '', gesperrt: true }),
   funktionen: () => ({ text: '', ideen: [] }),
   kriterien: () => ({ text: '', gewicht: 0, anforderung: 0 }),
+  versuche: () => ({ titel: '', art: 'nawi', frage: '' }),
 };
 
 const opt = (liste: readonly (readonly [string, string])[], wert: string) => liste.map(([v, n]) => `<option value="${esc(v)}"${v === wert ? ' selected' : ''}>${esc(n)}</option>`).join('');
@@ -34,6 +36,11 @@ const plus = (liste: Liste, text: string) => `<p class="zeilenknoepfe"><button t
 
 function html(v: Vorlage): string {
   const phasen = v.phasen.map((ph, i) => `<tr><td>${inp(`phasen.${i}.name`, ph.name, { max: 80, label: 'Name der Phase' })}</td><td class="schmal">${inp(`phasen.${i}.wochen`, ph.wochen, { typ: 'number', label: 'Wochen', klasse: 'mitte' })}</td>${knopfe('phasen', i, v.phasen.length)}</tr>`).join('');
+  const vs = (v.versuche ?? []).map((x, i) => `<tr>
+    <td>${inp(`versuche.${i}.titel`, x.titel, { max: 200, label: 'Titel des Versuchs', ph: 'z. B. Solarzelle untersuchen' })}</td>
+    <td class="schmal"><select data-p="versuche.${i}.art" aria-label="Art des Versuchs">${opt(VERSUCHARTEN.map(a => [a.id, a.name] as const), x.art)}</select></td>
+    <td>${inp(`versuche.${i}.frage`, x.frage, { max: 300, label: 'Forschungsfrage', ph: x.art === 'nawi' ? 'Wie hängt … von … ab?' : 'Welche/r … ist am besten?' })}</td>
+    <td class="schmal">${inp(`versuche.${i}.heft`, x.heft ?? '', { max: 120, label: 'Im Arbeitsheft', ph: 'z. B. S. 30' })}</td>${knopfe('versuche', i, (v.versuche ?? []).length)}</tr>`).join('');
   const bed = [['', 'nur Datum'], ...MEILENSTEIN_PRUEFUNGEN.map(x => [x, PRUEFUNG_NAME[x]] as const)] as const;
   const ms = v.meilensteine.map((m, i) => `<tr>
     <td>${inp(`meilensteine.${i}.titel`, m.titel, { max: 120, label: 'Meilenstein' })}</td>
@@ -93,6 +100,11 @@ function html(v: Vorlage): string {
     ${haken('kriterienGesperrt', v.kriterienGesperrt, 'Nur die Kriterien vorgegeben: Das Team legt die Gewichte selbst fest und begründet sie')}
     ${haken('skizzePflicht', !!v.skizzePflicht, 'Ideenskizze nötig: „Lösung festlegen“ verlangt ein Foto der Skizze, zum Beispiel aus dem Arbeitsheft')}
   </section>` : ''}
+  <section class="abschnitt"><h2>Versuche</h2>
+    <p class="erklaerung">Forschungsfragen, die jedes Team untersucht (BP 2.1). Jedes Team bekommt dazu ein Arbeitspaket mit Versuch: Frage, Vermutung, Planung, Messreihe, Auswertung. <b>Naturwissenschaftlich</b> heißt verstehen („Wie hängt … von … ab?“), <b>technisch</b> heißt gestalten („Was ist für unser Produkt am besten?“).</p>
+    ${vs.length ? `<table class="tabelle"><thead><tr><th>Titel</th><th class="schmal">Art</th><th>Forschungsfrage</th><th class="schmal">im Heft</th><th class="aktion"></th></tr></thead><tbody>${vs}</tbody></table>` : '<p class="leer-text">Keine vorgegebenen Versuche. Die Teams können selbst welche anlegen.</p>'}
+    ${plus('versuche', 'Versuch hinzufügen')}
+  </section>
   <section class="abschnitt"><h2>Arbeitsheft</h2>
     <p class="erklaerung">Arbeiten die Teams mit einem Arbeitsheft, steht hier, wo es im Heft weitergeht. ProjektWerk zeigt den Hinweis im jeweiligen Schritt und bei den Meilensteinen, im Prüfungsmodus nicht. Leer lassen, was nicht gebraucht wird.</p>
     ${feld('Titel des Hefts', inp('heft.titel', v.heft?.titel ?? '', { max: 120, ph: 'z. B. Arbeitsheft Solarfahrzeug' }))}
@@ -129,6 +141,7 @@ function setzen(v: Vorlage, el: HTMLInputElement | HTMLSelectElement | HTMLTextA
 export async function vorlageBearbeiten(start: Vorlage): Promise<Vorlage | null> {
   const v: Vorlage = structuredClone(start);
   v.heft ??= { titel: '', schritte: {} };
+  v.versuche ??= [];
   const p = dialog({
     titel: `Vorlagen-Editor: ${start.name}`, abbruch: 'nein', breite: 980, klasse: 'vorlageneditor',
     inhalt: '<div id="veInhalt"></div><p class="fehlertext" id="veFehler" role="alert" hidden></p>',
@@ -146,14 +159,14 @@ export async function vorlageBearbeiten(start: Vorlage): Promise<Vorlage | null>
   box.addEventListener('change', e => {
     const el = (e.target as HTMLElement).closest<HTMLInputElement>('[data-p]'); if (!el) return;
     setzen(v, el);
-    if (el.dataset.neu || el.dataset.p?.startsWith('kriterien.') || el.dataset.p?.startsWith('anforderungen.')) zeichnen();
+    if (el.dataset.neu || el.dataset.p?.startsWith('versuche.') || el.dataset.p?.startsWith('kriterien.') || el.dataset.p?.startsWith('anforderungen.')) zeichnen();
   });
   // Enter in einem Feld speichert hier nicht (der Editor hat viele Felder)
   box.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.target as HTMLElement).tagName === 'INPUT') e.stopPropagation(); });
   box.addEventListener('click', e => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-a]'); if (!b) return;
     const [was, liste, nr] = b.dataset.a!.split(':') as [string, Liste, string];
-    const l = v[liste] as unknown[]; const i = Number(nr);
+    const l = (v[liste] ?? []) as unknown[]; const i = Number(nr);
     if (was === 'plus') l.push(NEU[liste]());
     else if (was === 'weg') {
       l.splice(i, 1);
@@ -180,5 +193,8 @@ function aufraeumen(v: Vorlage): Vorlage {
   }
   for (const m of v.meilensteine) { const x = (m.heft ?? '').trim(); if (x) m.heft = x; else delete m.heft; }
   if (!v.skizzePflicht) delete v.skizzePflicht;
+  v.versuche = (v.versuche ?? []).map(x => ({ ...x, titel: x.titel.trim(), frage: x.frage.trim(), heft: (x.heft ?? '').trim() }))
+    .filter(x => x.titel || x.frage).map(({ heft, ...x }) => (heft ? { ...x, heft } : x));
+  if (!v.versuche.length) delete v.versuche;
   return v;
 }

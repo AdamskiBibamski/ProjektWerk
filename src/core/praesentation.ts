@@ -4,8 +4,9 @@
  * Rein und ohne Oberfläche, damit testbar; gezeichnet wird in `ui/praesentation.ts`.
  */
 import { bauFotos } from './doku';
+import { diagrammMoeglich, type Messreihe } from './messreihe';
 import {
-  PRODUKTKRITERIEN, PUNKTE_MAX, datumLesbar, ergebnis, nummer, termineSortiert,
+  PRODUKTKRITERIEN, PUNKTE_MAX, URTEILE, datumLesbar, ergebnis, nummer, termineSortiert,
   type PraesentationEinstellungen, type Projekt,
 } from './modell';
 
@@ -20,6 +21,7 @@ export type Block =
   | { art: 'tabelle'; kopf: string[]; zeilen: { zellen: string[]; ton?: Ton; hervor?: boolean }[]; mitte?: number[]; rest?: string }
   | { art: 'balken'; zeilen: { name: string; wert: number; max: number; text: string; hervor?: boolean }[] }
   | { art: 'fotos'; fotos: { name: string; unterschrift: string }[] }
+  | { art: 'versuch'; felder: [string, string][]; messreihe: Messreihe | null }
   | { art: 'kennzahlen'; werte: { zahl: string; text: string; ton?: Ton }[] }
   | { art: 'ende'; text: string; unter: string };
 
@@ -126,6 +128,17 @@ export function alleFolien(p: Projekt): Folie[] {
   for (let i = 0; i < seiten; i++) {
     const teil = fotos.slice(i * FOTOS_JE_FOLIE, (i + 1) * FOTOS_JE_FOLIE);
     dazu(`fotos-${i + 1}`, 'Umsetzung', seiten > 1 ? `So haben wir gebaut (${i + 1}/${seiten})` : 'So haben wir gebaut', teil.length ? [{ art: 'fotos', fotos: teil }] : []);
+  }
+
+  // Versuche: eine Folie je Versuch, mit Frage, Vermutung, Ergebnis und Diagramm
+  for (const k of p.karten.filter(x => x.versuch)) {
+    const v = k.versuch!; const nawi = v.art === 'nawi';
+    const urteil = nawi && v.urteil ? `Hypothese ${URTEILE.find(u => u[0] === v.urteil)?.[1] ?? ''}` : '';
+    const felder = ([['Frage', v.frage], nawi ? ['Hypothese', v.vermutung] : ['Am besten heißt', v.kriterium],
+      ['Ergebnis', [urteil, v.auswertung].filter(x => x.trim()).join(': ')], ...(nawi ? [] : [['Entscheidung', v.entscheidung]])] as [string, string][])
+      .filter(([, t]) => t.trim()).map(([a, t]) => [a, kurz(t, 220)] as [string, string]);
+    const m = v.messreihe && diagrammMoeglich(v.messreihe) ? v.messreihe : null;
+    dazu(`versuch-${k.id}`, 'Versuche', kurz(k.titel || `Versuch ${nummer(k.id)}`, 70), felder.length || m ? [{ art: 'versuch', felder, messreihe: m }] : []);
   }
 
   // Tests

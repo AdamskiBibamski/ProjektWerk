@@ -14,6 +14,7 @@ import { Formular } from './formular';
 import { teilreiter, type Kontext } from './kontext';
 import { werkdateienAbschnitt } from './werkdateien';
 import { symbolHtml } from './symbole';
+import { messreiheAbschnitt } from './messreihe';
 import { sprintName } from './umsetzung';
 
 export const ERGEBNISSE: readonly (readonly [Ergebnis, string])[] = [['', '–'], ['erfuellt', '✓ erfüllt'], ['teilweise', '~ teilweise'], ['nicht', '✕ nicht erfüllt']];
@@ -101,15 +102,11 @@ export function testEigenschaften(ziel: HTMLElement, k: Kontext, aid: string): b
   const profi = p.stufe === 'profi';
   const setze = (was: string, fn: (x: Test, v: string) => void) => (v: string) => k.aendern(was, q => fn(tz(q, aid), v));
   const m = t?.messreihe;
-  const messreihe = !profi ? '' : m ? `<div class="feld"><span>Messreihe</span>
-      <div class="raster2">${f.inp(`et-${aid}-mx`, m.x, setze('Messreihe: Spalte geändert', (x, v) => { x.messreihe!.x = v.trim(); }), { max: 40, label: 'Name der ersten Spalte', ph: 'z. B. Windstufe' })}${f.inp(`et-${aid}-my`, m.y, setze('Messreihe: Spalte geändert', (x, v) => { x.messreihe!.y = v.trim(); }), { max: 40, label: 'Name der zweiten Spalte', ph: 'z. B. Spannung in V' })}</div>
-      ${m.werte.length ? `<table class="tabelle messreihe"><thead><tr><th class="zahl">${esc(m.x || 'x')}</th><th class="zahl">${esc(m.y || 'y')}</th><th class="aktion"></th></tr></thead><tbody>${m.werte.map((w, i) => `<tr>
-        <td class="zahl">${f.inp(`et-${aid}-w${i}x`, w[0], setze('Messwert geändert', (x, v) => { x.messreihe!.werte[i][0] = v.trim(); }), { max: 20, label: `${m.x || 'x'}, Zeile ${i + 1}`, klasse: 'mess' })}</td>
-        <td class="zahl">${f.inp(`et-${aid}-w${i}y`, w[1], setze('Messwert geändert', (x, v) => { x.messreihe!.werte[i][1] = v.trim(); }), { max: 20, label: `${m.y || 'y'}, Zeile ${i + 1}`, klasse: 'mess' })}</td>
-        <td class="aktion">${f.sym(`et-${aid}-ww${i}`, 'loeschen', 'Zeile löschen', () => k.aendern('Messwert gelöscht', q => { tz(q, aid).messreihe!.werte.splice(i, 1); }))}</td></tr>`).join('')}</tbody></table>` : ''}
-      ${diagramm(m)}
-      <p class="zeilenknoepfe">${f.knopf(`et-${aid}-wneu`, `${symbolHtml('plus', 15)}Messwert`, () => { const i = m.werte.length; k.aendern('Messwert hinzugefügt', q => { tz(q, aid).messreihe!.werte.push(['', '']); }, `et-${aid}-w${i}x`); })}</p></div>`
-    : `<p class="zeilenknoepfe">${f.knopf(`et-${aid}-mneu`, `${symbolHtml('messen', 15)}Messreihe anlegen`, () => k.aendern('Messreihe angelegt', q => { tz(q, aid).messreihe = { x: '', y: '', werte: [['', '']] }; }, `et-${aid}-mx`))}</p>`;
+  const messreihe = !profi ? '' : messreiheAbschnitt(f, `et-${aid}`, m ?? null, {
+    aendern: (was, fn, fokus) => k.aendern(was, q => { const x = tz(q, aid); if (x.messreihe) fn(x.messreihe); }, fokus),
+    setzen: (was, neu, fokus) => k.aendern(was, q => { tz(q, aid).messreihe = neu; }, fokus),
+    beispiel: k.lern() ? { x: 'z. B. Windstufe', y: 'z. B. Spannung in V' } : undefined,
+  });
   ziel.innerHTML = `<div class="eigenschaften">
     <p class="eig-kopf"><b>Test zu Anforderung ${nr}</b><span class="chip">${a.art === 'F' ? 'Festforderung' : 'Wunschforderung'}</span></p>
     <p class="eig-text">${esc(a.text)}</p>
@@ -124,27 +121,6 @@ export function testEigenschaften(ziel: HTMLElement, k: Kontext, aid: string): b
   </div>`;
   f.anbinden(ziel);
   return true;
-}
-
-/** kleines Liniendiagramm der Messreihe, wenn mindestens zwei Wertepaare Zahlen sind */
-function diagramm(m: NonNullable<Test['messreihe']>): string {
-  const zahl = (s: string) => Number(s.replace(',', '.'));
-  const pkt = m.werte.filter(([x, y]) => x.trim() && y.trim()).map(([x, y]) => [zahl(x), zahl(y)] as const)
-    .filter(([x, y]) => Number.isFinite(x) && Number.isFinite(y)).sort((a, b) => a[0] - b[0]);
-  if (pkt.length < 2) return '';
-  const B = 260, H = 130, R = 28;
-  const [x0, x1] = [Math.min(...pkt.map(p => p[0])), Math.max(...pkt.map(p => p[0]))];
-  const [y0, y1] = [Math.min(0, ...pkt.map(p => p[1])), Math.max(...pkt.map(p => p[1]))];
-  const sx = (x: number) => R + ((x - x0) / ((x1 - x0) || 1)) * (B - R - 8);
-  const sy = (y: number) => H - 18 - ((y - y0) / ((y1 - y0) || 1)) * (H - 30);
-  const fmt = (n: number) => String(Math.round(n * 100) / 100).replace('.', ',');
-  return `<svg class="mdiagramm" viewBox="0 0 ${B} ${H}" role="img" aria-label="Diagramm der Messreihe: ${esc(m.y || 'y')} über ${esc(m.x || 'x')}">
-    <line x1="${R}" y1="${H - 18}" x2="${B - 4}" y2="${H - 18}" class="achse"/><line x1="${R}" y1="6" x2="${R}" y2="${H - 18}" class="achse"/>
-    <text x="${R - 4}" y="${sy(y1) + 4}" text-anchor="end">${fmt(y1)}</text><text x="${R - 4}" y="${sy(y0) + 4}" text-anchor="end">${fmt(y0)}</text>
-    <text x="${sx(x0)}" y="${H - 4}" text-anchor="middle">${fmt(x0)}</text><text x="${sx(x1)}" y="${H - 4}" text-anchor="middle">${fmt(x1)}</text>
-    <polyline points="${pkt.map(([x, y]) => `${sx(x).toFixed(1)},${sy(y).toFixed(1)}`).join(' ')}" class="linie"/>
-    ${pkt.map(([x, y]) => `<circle cx="${sx(x).toFixed(1)}" cy="${sy(y).toFixed(1)}" r="3"/>`).join('')}
-  </svg>`;
 }
 
 /* ───────── Sprint wählen (Review, Retro) ───────── */

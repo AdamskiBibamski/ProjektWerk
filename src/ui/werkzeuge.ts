@@ -10,7 +10,7 @@ export type WerkzeugId =
   | 'person' | 'termin'
   | 'anforderung' | 'backlog' | 'sortieren'
   | 'funktion' | 'variante' | 'kriterium' | 'wunsch'
-  | 'karte' | 'standup' | 'foto' | 'anhang'
+  | 'karte' | 'versuch' | 'standup' | 'foto' | 'anhang'
   | 'test' | 'review' | 'retro'
   | 'kapitel' | 'deckblatt' | 'plan' | 'reflexion' | 'pdf' | 'praesentation';
 
@@ -33,6 +33,7 @@ export function werkzeugeImSchritt(s: Schritt, stufe: Stufe, vorgehen: Vorgehen 
     ];
     case 'umsetzung': return [
       { id: 'karte', symbol: 'plus', name: 'Neues Arbeitspaket', taste: 'N'},
+      { id: 'versuch', symbol: 'versuch', name: 'Neuer Versuch (Forschungsfrage, Messreihe, Auswertung)' },
       ...(scrum ? [{ id: 'standup' as const, symbol: 'standup' as const, name: begriff('standup', stufe)}] : []),
       { id: 'foto', symbol: 'foto', name: 'Foto'},
       { id: 'anhang', symbol: 'anhang', name: 'Datei aus Maßwerk, RoboWerk oder SimWerk anhängen' },

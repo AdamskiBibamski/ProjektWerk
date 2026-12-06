@@ -615,12 +615,30 @@ button.haken[aria-pressed="true"] { background: var(--accent-flaeche); border-co
 .testplan .symbolknopf.hat { color: var(--accent-text); }
 .testplan .platz { display: inline-block; width: 28px; }
 .messreihe { margin: 2px 0; }
-.messreihe .zahl { width: 42%; }
-.eigenschaften input.mess { width: 100%; text-align: center; font-family: var(--mono); }
+.messreihe .zahl { min-width: 64px; }
+.eigenschaften input.mess { width: 100%; min-width: 56px; text-align: center; font-family: var(--mono); }
 .mdiagramm { width: 100%; height: auto; background: var(--surf2); border: 1px solid var(--border); border-radius: var(--radius-md); }
 .mdiagramm .achse { stroke: var(--border2); stroke-width: 1; }
-.mdiagramm .linie { fill: none; stroke: var(--accent); stroke-width: 2; }
-.mdiagramm circle { fill: var(--accent); }
+.mdiagramm .linie { fill: none; stroke: var(--rf, var(--accent)); stroke-width: 2; }
+.mdiagramm circle, .mdiagramm rect, .mdiagramm path { fill: var(--rf, var(--accent)); }
+/* Datenreihen: Farbe und Form der Marke unterscheiden sich */
+.r0 { --rf: var(--accent); } .r1 { --rf: var(--v2); } .r2 { --rf: var(--v3); } .r3 { --rf: var(--v1); } .r4 { --rf: var(--v4); } .r5 { --rf: var(--text2); }
+.rmarke { display: inline-block; width: 9px; height: 9px; margin-right: 5px; vertical-align: 0; background: var(--rf); border-radius: 50%; flex: none; }
+.rmarke.r1, .rmarke.r4 { border-radius: 1px; }
+.rmarke.r2, .rmarke.r5 { border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.mdiagramm-rahmen { margin: 0; display: flex; flex-direction: column; gap: 4px; }
+.mlegende { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: var(--fs-1); color: var(--text2); }
+.mreihen { display: flex; flex-direction: column; gap: 4px; }
+.mreihe { display: flex; align-items: center; gap: 4px; }
+.mreihe input { flex: 1; min-width: 0; }
+.mtab { overflow-x: auto; max-width: 100%; }
+.mtab .tabelle.messreihe { table-layout: fixed; width: 100%; }
+.mtab .tabelle.messreihe th { white-space: normal; overflow-wrap: anywhere; hyphens: auto; font-size: var(--fs-1); line-height: 1.25; vertical-align: bottom; }
+.mtab .tabelle.messreihe td, .mtab .tabelle.messreihe th { padding: 3px 3px; }
+.mtab .tabelle.messreihe th.aktion, .mtab .tabelle.messreihe td.aktion { width: 30px; }
+.mtab .tabelle.messreihe .zahl { min-width: 0; }
+.mtab .eigenschaften input.mess, .eigenschaften .mtab input.mess { min-width: 0; padding-left: 2px; padding-right: 2px; }
+.klein-feld > span { font-size: var(--fs-1); color: var(--text3); }
 .mdiagramm text { fill: var(--text3); font: 10px var(--mono); }
 
 /* ⑤ Review, Retro, Produktbewertung */
@@ -1104,3 +1122,20 @@ dialog.pv .dlg-inhalt { max-height: min(68vh, 640px); }
 .go-liste { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 6px; }
 .go-liste li { display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); }
 .go-liste .mono { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: var(--fs-1); }
+
+/* Präsentation: Versuch mit Diagramm (immer hell) */
+.pf-versuch { display: grid; gap: 28px; align-items: start; }
+.pf-versuch.mit-diagramm { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.pf-versuch.mit-diagramm .pf-felder > div { grid-template-columns: 1fr; gap: 4px; }
+.pf-versuch.mit-diagramm .pf-felder dd { font-size: 22px; }
+.pf-diagramm .mdiagramm { background: #fff; border-color: var(--pf-linie); }
+.pf-diagramm .mdiagramm .achse { stroke: var(--pf-grau); }
+.pf-diagramm .mdiagramm text { fill: var(--pf-grau); font-size: 8px; }
+.pf-diagramm .mlegende { font-size: 18px; color: var(--pf-text); gap: 6px 20px; }
+.pf-diagramm .rmarke { width: 14px; height: 14px; }
+.pf .r0 { --rf: #1f8288; } .pf .r1 { --rf: #c25700; } .pf .r2 { --rf: #a8478b; } .pf .r3 { --rf: #0072b2; } .pf .r4 { --rf: #00805c; } .pf .r5 { --rf: #4d5260; }
+
+/* ④ Versuch am Arbeitspaket */
+.versuch-abschnitt { border-left: 3px solid var(--accent); padding-left: 10px; display: flex; flex-direction: column; gap: 8px; }
+.versuch-abschnitt .segment { align-self: flex-start; }
+.versuch-abschnitt .vs-schritt { font-size: var(--fs-1); font-weight: 600; color: var(--accent-text); text-transform: uppercase; letter-spacing: .04em; margin-top: 4px; }

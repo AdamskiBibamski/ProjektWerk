@@ -69,7 +69,7 @@ Folge: Agiles Arbeiten mit Board ist **Teil des Plans ab Klasse 8**. Das stützt
 
 | Bereich | Bezug | Folge für ProjektWerk |
 |---|---|---|
-| 2.1 Forschung gestalten, 3.2.1 Forschungsmethodik (4): „eigene Forschungsvorhaben planen (zum Beispiel Forschungskreis) und durchführen“ (S. 19) | Forschungsvorhaben sind auch Projekte | **Vorschlag:** zweite Projektart **„Forschungsvorhaben“** mit Forschungskreis (Frage → Hypothese → Planung → Durchführung → Auswertung → Bewertung) statt VDI-Phasen; Board, Sprints, Tagebuch und Doku bleiben gleich. Später (P2/P3) |
+| 2.1 Forschung gestalten, 3.2.1 Forschungsmethodik (4): „eigene Forschungsvorhaben planen (zum Beispiel Forschungskreis) und durchführen“ (S. 19) | Forschungsvorhaben sind auch Projekte | **Umgesetzt (0.10):** Forschungskreis als **Versuch am Arbeitspaket** (Frage → Hypothese → Planung → Messen → Auswerten), naturwissenschaftlich oder technisch; Board, Sprints, Tagebuch und Doku bleiben gleich. Eine eigene Projektart „Forschungsvorhaben“ ist zurückgestellt |
 | 2.4 Technologie bewerten (1): „Umweltwirkungen eines Produkts über den gesamten Lebenszyklus hinweg analysieren und bei der Entwicklung berücksichtigen“ | Nachhaltigkeit | Hauptmerkmal „Nachhaltigkeit“ in der Anforderungsliste und Kriterium in der Bewertung vorgeschlagen |
 | Leitperspektive BTV (S. 6): Produkte für verschiedene Nutzergruppen | Nutzergruppe | Feld „Für wen?“ im Steckbrief |
 | Didaktische Hinweise (S. 11): „Die Lehrkräfte achten dabei auf gleichberechtigtes Arbeiten in Teams“ | Rollen | Rollenwechsel je Sprint als Option, Klassenübersicht zeigt Rollen |

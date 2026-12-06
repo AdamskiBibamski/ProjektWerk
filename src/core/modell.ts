@@ -5,6 +5,7 @@
  * Etappe 1: Auftrag, Anforderungen, Lösungsideen. Etappe 2: Backlog, Sprints mit Review und Retro, Arbeitspakete
  * (`Karte`), Tagebuch (Stand-up, Stundenabschluss), Testplan, Produktbewertung, Fotos.
  */
+import type { Messreihe } from './messreihe';
 import type { Schritt, Stufe, Vorgehen } from './schritte';
 import type { Werkdatei } from './werkdateien';
 
@@ -151,7 +152,47 @@ export interface Karte {
   dateien: Werkdatei[];
   /** Datum, seit dem die Karte in ihrer Spalte liegt */
   seit: string;
+  /** Arbeitspaket ist ein Versuch (BP 2.1); fehlt = normales Arbeitspaket */
+  versuch?: Versuch;
 }
+
+/** Art des Versuchs: naturwissenschaftlich (verstehen: Wie hängt … ab?) oder technisch (gestalten: Was ist für unser Produkt am besten?) */
+export type VersuchArt = 'nawi' | 'technik';
+export const VERSUCHARTEN: readonly { id: VersuchArt; name: string; kurz: string }[] = [
+  { id: 'nawi', name: 'naturwissenschaftlich', kurz: 'verstehen' },
+  { id: 'technik', name: 'technisch', kurz: 'gestalten' },
+];
+export type Urteil = '' | 'bestaetigt' | 'widerlegt' | 'unklar';
+export const URTEILE: readonly (readonly [Exclude<Urteil, ''>, string])[] = [['bestaetigt', 'bestätigt'], ['widerlegt', 'widerlegt'], ['unklar', 'unklar']];
+
+/** Versuch am Arbeitspaket, geführt durch den Forschungskreis: Frage → Vermutung → Planung → Messen → Auswerten */
+export interface Versuch {
+  art: VersuchArt;
+  /** Forschungsfrage */
+  frage: string;
+  /** nawi: Hypothese („Wir vermuten …, weil …“); technik: Erwartung */
+  vermutung: string;
+  /** technik: Zielgröße und Kriterium („am besten heißt: …“) */
+  kriterium: string;
+  /** was verändert wird (unabhängige Größe) */
+  aendern: string;
+  /** was gemessen wird (abhängige Größe) */
+  messen: string;
+  /** was gleich bleibt */
+  gleich: string;
+  messreihe: Messreihe | null;
+  /** Was zeigen die Messwerte? */
+  auswertung: string;
+  /** nawi: Hypothese bestätigt, widerlegt oder unklar */
+  urteil: Urteil;
+  /** technik: Entscheidung für das Produkt */
+  entscheidung: string;
+  /** Seiten im Arbeitsheft (aus der Vorlage) */
+  heft?: string;
+}
+
+export const leererVersuch = (art: VersuchArt, frage = ''): Versuch =>
+  ({ art, frage, vermutung: '', kriterium: '', aendern: '', messen: '', gleich: '', messreihe: null, auswertung: '', urteil: '', entscheidung: '' });
 
 export interface Notiz { id: string; text: string; /** daraus entstandenes Arbeitspaket */ karte?: string }
 export type Einhaltung = '' | 'ja' | 'teilweise' | 'nein';
@@ -200,8 +241,8 @@ export interface Test {
   datum: string;
   fotos: string[];
   dateien: Werkdatei[];
-  /** Messreihe als Beleg (Stufe Profi): Spaltennamen und Wertepaare */
-  messreihe: { x: string; y: string; werte: [string, string][] } | null;
+  /** Messreihe als Beleg (Stufe Profi): x-Spalte und eine oder mehrere Datenreihen */
+  messreihe: Messreihe | null;
 }
 
 /** Produktbewertung nach BP 2.2 (13) */

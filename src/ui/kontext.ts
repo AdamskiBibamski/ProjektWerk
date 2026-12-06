@@ -19,6 +19,8 @@ export interface Kontext {
   stufe(): Stufe;
   /** Lernmodus mit sichtbaren Beispielen (Stufe Einstieg) */
   lern(): boolean;
+  /** Prüfungsmodus der Lehrkraft: keine Beispiele, keine Heftverweise */
+  pruefung(): boolean;
   person(): string;
   meldung(text: string): void;
   /** Teil der Fläche im aktuellen Schritt (② liste/backlog, ③ funktionen/kasten/bewertung, ④ board/tagebuch, ⑤ testplan/review/retro/produkt) */

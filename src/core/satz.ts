@@ -5,6 +5,7 @@
  * Die Breite von Text misst eine Funktion von außen (im Programm jsPDF mit IBM Plex). Rein, damit testbar.
  */
 
+import { bereich, type Datenreihe } from './messreihe';
 export type Schrift = 'sans' | 'fett' | 'kursiv' | 'mono';
 export type Ausrichtung = 'l' | 'm' | 'r';
 
@@ -22,6 +23,8 @@ export interface Mass { b: number; h: number }
 
 export const A4 = { b: 210, h: 297 };
 export const RAND = { l: 22, r: 20, o: 20, u: 24 };
+/** Farben der Datenreihen im Diagramm (Okabe-Ito, auf Weiß gut lesbar) */
+export const REIHENFARBEN = ['#1f8288', '#c25700', '#a8478b', '#0072b2', '#00805c', '#5d6175'];
 export const FARBE = { text: '#1a1d21', grau: '#5d6175', hell: '#8a8f9c', linie: '#c9ced6', kopf: '#eef0f5', akzent: '#1f8288', fehlt: '#b7791f' };
 const PT = 0.3528;
 
@@ -222,14 +225,15 @@ export class Satz {
     }
   }
 
-  /** einfaches Liniendiagramm einer Messreihe */
-  diagramm(x: string, y: string, werte: readonly [number, number][]): void {
+  /** Liniendiagramm einer Messreihe mit einer oder mehreren Datenreihen; ab zwei Reihen mit Legende */
+  diagramm(x: string, y: string, reihen: readonly Datenreihe[]): void {
     const b = 120, h = 64, x0 = this.links + 14, s = 7.5;
-    this.platz(h + 16);
+    const mit = reihen.filter(r => r.punkte.length);
+    const ber = bereich(mit); if (!ber) return;
+    const legende = mit.length > 1 ? Math.ceil(mit.length / 3) * 4.5 : 0;
+    this.platz(h + 16 + legende);
     const top = this.y + 2, y0 = top + h;
-    const xs = werte.map(w => w[0]), ys = werte.map(w => w[1]);
-    const [xmin, xmax] = [Math.min(...xs), Math.max(...xs)], [ymin0, ymax] = [Math.min(0, ...ys), Math.max(...ys)];
-    const ymin = ymin0;
+    const { x0: xmin, x1: xmax, y0: ymin, y1: ymax } = ber;
     const px = (v: number) => x0 + (xmax === xmin ? b / 2 : (v - xmin) / (xmax - xmin) * b);
     const py = (v: number) => y0 - (ymax === ymin ? h / 2 : (v - ymin) / (ymax - ymin) * h);
     this.op({ t: 'linie', x1: x0, y1: y0, x2: x0 + b, y2: y0, b: 0.3, farbe: FARBE.grau });
@@ -241,10 +245,28 @@ export class Satz {
     this.op({ t: 'text', x: x0 + b, y: y0 + 4, s, f: 'sans', text: zahl(xmax), farbe: FARBE.grau, a: 'r' });
     this.op({ t: 'text', x: x0 + b / 2, y: y0 + 8, s, f: 'fett', text: x, farbe: FARBE.grau, a: 'm' });
     this.op({ t: 'text', x: x0, y: top - 1.5, s, f: 'fett', text: y, farbe: FARBE.grau, a: 'l' });
-    const sortiert = [...werte].sort((a, c) => a[0] - c[0]);
-    for (let i = 1; i < sortiert.length; i++) this.op({ t: 'linie', x1: px(sortiert[i - 1][0]), y1: py(sortiert[i - 1][1]), x2: px(sortiert[i][0]), y2: py(sortiert[i][1]), b: 0.45, farbe: FARBE.akzent });
-    for (const [a, c] of sortiert) this.op({ t: 'flaeche', x: px(a) - 0.9, y: py(c) - 0.9, w: 1.8, h: 1.8, farbe: FARBE.akzent });
+    /* Marke: gefülltes oder offenes Quadrat, damit die Reihen auch schwarz-weiß gedruckt unterscheidbar sind */
+    const marke = (cx: number, cy: number, i: number, farbe: string) => {
+      const r = 0.9;
+      if (i % 2 === 0) { this.op({ t: 'flaeche', x: cx - r, y: cy - r, w: 2 * r, h: 2 * r, farbe }); return; }
+      for (const [a1, b1, a2, b2] of [[-r, -r, r, -r], [r, -r, r, r], [r, r, -r, r], [-r, r, -r, -r]]) this.op({ t: 'linie', x1: cx + a1, y1: cy + b1, x2: cx + a2, y2: cy + b2, b: 0.3, farbe });
+    };
+    mit.forEach((r, i) => {
+      const farbe = REIHENFARBEN[i % REIHENFARBEN.length];
+      for (let j = 1; j < r.punkte.length; j++) this.op({ t: 'linie', x1: px(r.punkte[j - 1][0]), y1: py(r.punkte[j - 1][1]), x2: px(r.punkte[j][0]), y2: py(r.punkte[j][1]), b: 0.45, farbe });
+      for (const [a, c] of r.punkte) marke(px(a), py(c), i, farbe);
+    });
     this.y = y0 + 13;
+    if (mit.length > 1) {
+      const sp = (this.breite - 14) / 3;
+      mit.forEach((r, i) => {
+        const lx = x0 + (i % 3) * sp, ly = this.y + Math.floor(i / 3) * 4.5;
+        const farbe = REIHENFARBEN[i % REIHENFARBEN.length];
+        this.op({ t: 'linie', x1: lx, y1: ly - 1, x2: lx + 6, y2: ly - 1, b: 0.45, farbe }); marke(lx + 3, ly - 1, i, farbe);
+        this.op({ t: 'text', x: lx + 8, y: ly, s, f: 'sans', text: r.name, farbe: FARBE.text, a: 'l' });
+      });
+      this.y += legende + 2;
+    }
   }
 
   /** Fußzeile auf allen Seiten ab `ab` (1-basiert): Projektname links, Seitenzahl rechts */

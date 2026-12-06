@@ -3,6 +3,7 @@
  * Sprungziel. Fehler (✕) halten die Abgabe auf, Hinweise (!) helfen. Rein, damit testbar.
  */
 import { ergebnis, gewichtSumme, nummer, tageDazu, varianteVollstaendig, type Machbar, type Projekt } from './modell';
+import { hatWerte } from './messreihe';
 import type { Schritt } from './schritte';
 import { kapitelListe } from './doku';
 import { meilensteine, type MeilensteinPruefung } from './meilensteine';
@@ -112,6 +113,15 @@ export function pruefen(p: Projekt, heute = ''): Befund[] {
     const nr = nummer(k.id);
     if (!k.titel.trim()) add({ id: 'ka-titel-' + k.id, art: 'hinweis', titel: `Arbeitspaket ${nr} hat keinen Titel.`, warum: 'Ein kurzer Titel sagt allen im Team, worum es geht.', schritt: 'umsetzung', ziel: k.id });
     if ((k.spalte === 'inArbeit' || k.spalte === 'pruefen') && !k.verantwortlich.length) add({ id: 'ka-wer-' + k.id, art: 'hinweis', titel: `Bei Arbeitspaket ${nr} steht niemand als verantwortlich.`, warum: 'Wenn jemand dafür verantwortlich ist, wird es auch fertig.', schritt: 'umsetzung', ziel: k.id });
+    const v = k.versuch;
+    if (v) {
+      const nawi = v.art === 'nawi'; const gemessen = hatWerte(v.messreihe);
+      if (!v.frage.trim()) add({ id: 'vs-frage-' + k.id, art: 'hinweis', titel: `Versuch ${nr} hat noch keine Forschungsfrage.`, warum: nawi ? 'Ein Versuch beginnt mit einer Frage, zum Beispiel „Wie hängt … von … ab?“.' : 'Ein Versuch beginnt mit einer Frage, zum Beispiel „Welcher … ist für unser Produkt am besten?“.', schritt: 'umsetzung', ziel: k.id });
+      if (gemessen && nawi && !v.vermutung.trim()) add({ id: 'vs-vermutung-' + k.id, art: 'hinweis', titel: `Bei Versuch ${nr} fehlt die Hypothese.`, warum: 'Schreibt vor dem Messen auf, was ihr erwartet und warum. Nur so könnt ihr am Ende sagen, ob die Messung eure Vermutung bestätigt.', schritt: 'umsetzung', ziel: k.id });
+      if (gemessen && !nawi && !v.kriterium.trim()) add({ id: 'vs-vermutung-' + k.id, art: 'hinweis', titel: `Bei Versuch ${nr} fehlt, was „am besten“ heißt.`, warum: 'Legt vor dem Messen fest, welche Größe zählt (zum Beispiel „höchste Leistung bei 4 m/s“). Sonst lässt sich nicht entscheiden.', schritt: 'umsetzung', ziel: k.id });
+      if (k.spalte !== 'zuTun' && (!v.aendern.trim() || !v.messen.trim())) add({ id: 'vs-plan-' + k.id, art: 'hinweis', titel: `Bei Versuch ${nr} ist nicht geplant, was ihr verändert und was ihr messt.`, warum: 'Verändert immer nur eine Größe und haltet alles andere gleich. Sonst wisst ihr nicht, wovon das Ergebnis abhängt.', schritt: 'umsetzung', ziel: k.id });
+      if (k.spalte === 'erledigt' && (!v.auswertung.trim() || (nawi ? !v.urteil : !v.entscheidung.trim()))) add({ id: 'vs-ausw-' + k.id, art: 'fehler', titel: `Versuch ${nr} ist erledigt, aber nicht ausgewertet.`, warum: nawi ? 'Schreibt auf, was die Messwerte zeigen, und ob eure Hypothese bestätigt oder widerlegt ist.' : 'Schreibt auf, was die Messwerte zeigen, und was ihr deshalb an eurem Produkt macht.', schritt: 'umsetzung', ziel: k.id });
+    }
     if (heute && k.spalte === 'inArbeit' && k.seit && tageDazu(k.seit, 14) <= heute) add({ id: 'ka-alt-' + k.id, art: 'hinweis', titel: `Arbeitspaket ${nr} liegt seit zwei Wochen in „In Bearbeitung“.`, warum: 'Vielleicht ist es zu groß. Teilt es in kleinere Arbeitspakete.', schritt: 'umsetzung', ziel: k.id });
   }
   for (const m of p.team) {

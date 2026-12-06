@@ -7,9 +7,9 @@
  */
 import { begriff } from '../core/begriffe';
 import {
-  anzeigeSpalte, datumLesbar, laufenderSprint, leereKarte, leererEintrag, leererSprint, naechsteId, nummer, phasen,
+  anzeigeSpalte, datumLesbar, laufenderSprint, leereKarte, leererEintrag, leererSprint, leererVersuch, naechsteId, nummer, phasen, URTEILE, VERSUCHARTEN,
   spalten, sprintFortschritt, sprintTage, tageDazu, tagebuchVon, termineSortiert,
-  type Groesse, type Karte, type Person, type Projekt, type Spalte, type Sprint,
+  type Groesse, type Karte, type Person, type Projekt, type Spalte, type Sprint, type Versuch, type VersuchArt,
 } from '../core/modell';
 import { esc } from '../core/text';
 import { bildUrl, fotoDrehen, fotosWaehlen } from './bilder';
@@ -19,6 +19,7 @@ import { teilreiter, verlaufAbschnitt, type Kontext } from './kontext';
 import { werkdateienAbschnitt } from './werkdateien';
 import { GROESSEN } from './backlog';
 import { symbolHtml } from './symbole';
+import { messreiheAbschnitt } from './messreihe';
 
 const ka = (q: Projekt, id: string) => q.karten.find(x => x.id === id)!;
 const sp = (q: Projekt, id: string) => q.sprints.find(x => x.id === id)!;
@@ -46,11 +47,11 @@ function kartenImBoard(p: Projekt, s: Sprint | undefined): Karte[] {
 
 /* ───────── Aktionen ───────── */
 
-export function karteNeu(k: Kontext, titel = ''): void {
+export function karteNeu(k: Kontext, titel = '', versuch?: VersuchArt): void {
   const p = k.projekt(); const id = naechsteId('K', p.karten);
   const s = scrum(p) ? (laufenderSprint(p)?.id ?? '') : '';
   k.teilWaehlen('board');
-  k.aendern(`Neues Arbeitspaket ${nummer(id)}`, q => { q.karten.push({ ...leereKarte(id, titel), sprint: s, seit: k.heute() }); }, `ek-${id}-titel`);
+  k.aendern(versuch ? `Neuer Versuch ${nummer(id)}` : `Neues Arbeitspaket ${nummer(id)}`, q => { q.karten.push({ ...leereKarte(id, titel), sprint: s, seit: k.heute(), ...(versuch ? { versuch: leererVersuch(versuch) } : {}) }); }, `ek-${id}-titel`);
   k.waehlen(id); k.eigenschaftenZeigen();
 }
 
@@ -132,10 +133,11 @@ function karteHtml(k: Kontext, c: Karte, gewaehlt: boolean): string {
   const anf = c.anforderungen.length ? `<span class="kmarke" title="Anforderungen">${symbolHtml('anforderungen', 12)}${c.anforderungen.map(nummer).join(', ')}</span>` : '';
   const dat = c.dateien.length ? `<span class="kmarke" title="Dateien aus Maßwerk, RoboWerk, SimWerk">${symbolHtml('anhang', 12)}${c.dateien.length}</span>` : '';
   const gr = c.groesse && p.stufe !== 'einstieg' ? `<span class="kmarke groesse" title="Schätzung">${c.groesse}</span>` : '';
+  const vs = c.versuch ? `<span class="kmarke versuch" title="${c.versuch.art === 'nawi' ? 'Naturwissenschaftlicher' : 'Technischer'} Versuch">${symbolHtml('versuch', 12)}${c.versuch.art === 'nawi' ? 'NW' : 'T'}</span>` : '';
   return `<article class="karte${gewaehlt ? ' gewaehlt' : ''}" draggable="true" tabindex="0" data-k="karte-${c.id}" data-ziel="${c.id}" data-karte="${c.id}"
       aria-label="Arbeitspaket ${nummer(c.id)}: ${esc(c.titel || 'ohne Titel')}. Umschalt und Pfeiltasten verschieben.">
     <p class="ktitel"><span class="mono knr">${nummer(c.id)}</span>${esc(c.titel) || '<i class="leer-text">ohne Titel</i>'}</p>
-    <p class="kfuss">${anf}${haken}${fotos}${rechnungen}${dat}${gr}<span class="luecke"></span>${wer.map(m => `<span class="kopfchen" title="${esc(m.name)}">${esc(kuerzel(m))}</span>`).join('')}</p>
+    <p class="kfuss">${vs}${anf}${haken}${fotos}${rechnungen}${dat}${gr}<span class="luecke"></span>${wer.map(m => `<span class="kopfchen" title="${esc(m.name)}">${esc(kuerzel(m))}</span>`).join('')}</p>
   </article>`;
 }
 
@@ -401,6 +403,7 @@ export function karteEigenschaften(ziel: HTMLElement, k: Kontext, id: string): b
     ${scrum(p) ? `<label class="feld"><span>${esc(begriff('sprint', p.stufe))}</span>${f.sel(`ek-${id}-sprint`, c.sprint, sprintOpt, setze(`Sprint von Arbeitspaket ${nr}`, (x, v) => { x.sprint = v; }))}</label>` : ''}
     <div class="feld"><span>Anforderungen</span><span class="verweise">${c.anforderungen.map(a => `<span class="chip verweis">Anf. ${nummer(a)}${f.knopf(`ek-${id}-a-${a}`, '×', () => k.aendern('Verknüpfung gelöst', q => { ka(q, id).anforderungen = ka(q, id).anforderungen.filter(x => x !== a); }), { klasse: 'chip-weg', label: `Verknüpfung mit Anforderung ${nummer(a)} lösen` })}</span>`).join('')}
       ${anfOpt.length > 1 ? f.sel(`ek-${id}-anf`, '', anfOpt, v => { if (v) k.aendern('Mit Anforderung verknüpft', q => { ka(q, id).anforderungen.push(v); }); }, { klasse: 'klein-sel', label: 'Mit Anforderung verknüpfen' }) : ''}</span></div>
+    ${c.versuch ? versuchAbschnitt(k, f, c, c.versuch) : ''}
     <label class="feld"><span>Notiz</span>${f.ta(`ek-${id}-notiz`, c.notiz, setze(`Notiz bei Arbeitspaket ${nr}`, (x, v) => { x.notiz = v.trim(); }), { zeilen: 2, max: 1000, ph: 'Material, Maße, Absprachen …' })}</label>
     <div class="feld"><span>${p.stufe === 'profi' ? 'Teilschritte und Definition of Done' : 'Teilschritte'}</span>
       ${c.haken.length ? `<ul class="hakenliste">${haken}</ul>` : ''}
@@ -417,11 +420,75 @@ export function karteEigenschaften(ziel: HTMLElement, k: Kontext, id: string): b
       <p class="zeilenknoepfe">${f.knopf(`ek-${id}-rechnung`, `${symbolHtml('rechnung', 15)}Rechnung hinzufügen`, () => void rechnungAnKarte(k, id))}</p></div>
     ${werkdateienAbschnitt(f, k, `ek-${id}`, c, `Arbeitspaket ${nr}`, q => ka(q, id))}
     ${verlaufAbschnitt(k.verlaufZu(id))}
-    <p class="zeilenknoepfe">${f.knopf(`ek-${id}-weg`, `${symbolHtml('loeschen', 15)}Arbeitspaket löschen`, () => {
+    <p class="zeilenknoepfe">${c.versuch ? '' : f.knopf(`ek-${id}-vneu`, `${symbolHtml('versuch', 15)}Als Versuch planen`, () => k.aendern(`Arbeitspaket ${nr} ist ein Versuch`, q => { ka(q, id).versuch = leererVersuch('nawi'); }, `ek-${id}-vfrage`), { titel: 'Mit Forschungsfrage, Vermutung, Messreihe und Auswertung' })}
+      ${f.knopf(`ek-${id}-weg`, `${symbolHtml('loeschen', 15)}Arbeitspaket löschen`, () => {
       k.aendern(`Arbeitspaket ${nr} gelöscht`, q => { q.karten = q.karten.filter(x => x.id !== id); });
       k.waehlen(null); k.meldung(`Arbeitspaket ${nr} gelöscht. Strg+Z holt es zurück.`);
     }, { klasse: 'knopf gefahr' })}</p>
   </div>`;
   f.anbinden(ziel);
   return true;
+}
+
+/* ───────── Versuch am Arbeitspaket (BP 2.1) ───────── */
+
+const BEISPIEL: Record<VersuchArt, Record<'frage' | 'vermutung' | 'kriterium' | 'aendern' | 'messen' | 'gleich', string>> = {
+  nawi: {
+    frage: 'z. B. Wie hängt die Stromstärke der Solarzelle von der Beleuchtungsstärke ab?', vermutung: 'z. B. Je heller, desto größer die Stromstärke, weil mehr Licht mehr Ladungen löst.',
+    kriterium: '', aendern: 'z. B. Beleuchtungsstärke in lx', messen: 'z. B. Stromstärke in mA', gleich: 'z. B. Einfallswinkel, Lampe, Temperatur',
+  },
+  technik: {
+    frage: 'z. B. Welche Übersetzung bringt unser Fahrzeug am schnellsten über 5 m?', vermutung: 'z. B. 1 : 5, weil der Motor sonst zu langsam anläuft.',
+    kriterium: 'z. B. kürzeste Zeit für 5 m', aendern: 'z. B. Übersetzung', messen: 'z. B. Zeit für 5 m in s', gleich: 'z. B. Strecke, Beleuchtung, Fahrzeug',
+  },
+};
+const RAHMEN: Record<VersuchArt, Record<'frage' | 'vermutung' | 'kriterium', string>> = {
+  nawi: { frage: 'Wie hängt … von … ab?', vermutung: 'Wir vermuten: Je …, desto …, weil …', kriterium: '' },
+  technik: { frage: 'Welche/r … ist für unser Produkt am besten?', vermutung: 'Wir erwarten …, weil …', kriterium: 'Am besten heißt: …' },
+};
+
+function versuchAbschnitt(k: Kontext, f: Formular, c: Karte, v: Versuch): string {
+  const id = c.id; const nr = nummer(id); const lern = k.lern(); const nawi = v.art === 'nawi';
+  const ph = (feld: keyof typeof BEISPIEL.nawi) => lern ? BEISPIEL[v.art][feld] : (RAHMEN[v.art] as Record<string, string>)[feld] ?? '';
+  const setze = (was: string, fn: (x: Versuch, w: string) => void) => (w: string) => k.aendern(was, q => { const x = ka(q, id).versuch; if (x) fn(x, w); });
+  const feld = (schl: 'frage' | 'vermutung' | 'kriterium' | 'aendern' | 'messen' | 'gleich', titel: string, zeilen = 1, max = 300) =>
+    `<label class="feld"><span>${titel}</span>${zeilen > 1 ? f.ta(`ek-${id}-v${schl}`, v[schl], setze(`${titel} (Versuch ${nr})`, (x, w) => { x[schl] = w.trim(); }), { zeilen, max, ph: ph(schl) })
+      : f.inp(`ek-${id}-v${schl}`, v[schl], setze(`${titel} (Versuch ${nr})`, (x, w) => { x[schl] = w.trim(); }), { max, ph: ph(schl) })}</label>`;
+  const art = VERSUCHARTEN.find(x => x.id === v.art)!;
+  const erklaerung = lern ? `<p class="erklaerung box klein">${nawi
+    ? '<b>Naturwissenschaftlich</b> heißt: Ihr wollt <b>verstehen</b>, wie etwas zusammenhängt. Erst vermuten, dann messen, dann prüfen, ob die Vermutung stimmt.'
+    : '<b>Technisch</b> heißt: Ihr wollt herausfinden, was für euer Produkt <b>am besten</b> ist. Legt vorher fest, woran ihr „am besten“ messt.'} Verändert immer nur eine Größe.</p>` : '';
+  const heft = v.heft && !k.pruefung() ? `<span class="heftchip" title="Im Arbeitsheft">${symbolHtml('heft', 13)}<span>${esc(v.heft)}</span></span>` : '';
+  const m = v.messreihe;
+  const auswertung = nawi
+    ? `<div class="feld"><span>Hypothese</span>${f.wahl(`ek-${id}-vurteil`, v.urteil, URTEILE, w => k.aendern(`Urteil (Versuch ${nr})`, q => { const x = ka(q, id).versuch; if (x) x.urteil = w as Versuch['urteil']; }), 'Hypothese bestätigt, widerlegt oder unklar')}</div>`
+    : `<label class="feld"><span>Entscheidung für unser Produkt</span>${f.ta(`ek-${id}-ventscheidung`, v.entscheidung, setze(`Entscheidung (Versuch ${nr})`, (x, w) => { x.entscheidung = w.trim(); }), { zeilen: 2, max: 600, ph: lern ? 'z. B. Wir bauen das Getriebe mit 1 : 5.' : 'Was macht ihr deshalb?' })}</label>
+      ${v.entscheidung.trim() ? `<p class="zeilenknoepfe">${f.knopf(`ek-${id}-vap`, `${symbolHtml('plus', 15)}Arbeitspaket daraus`, () => {
+        const p = k.projekt(); const neu = naechsteId('K', p.karten); const s = scrum(p) ? (laufenderSprint(p)?.id ?? '') : '';
+        k.aendern(`Arbeitspaket aus Versuch ${nr}`, q => { q.karten.push({ ...leereKarte(neu, v.entscheidung.trim().slice(0, 200)), anforderungen: [...c.anforderungen], sprint: s, seit: k.heute() }); }, `ek-${neu}-titel`);
+        k.waehlen(neu);
+      }, { titel: 'Die Entscheidung umsetzen: neues Arbeitspaket mit denselben Anforderungen' })}</p>` : ''}`;
+  return `<section class="versuch-abschnitt" aria-label="Versuch">
+    <div class="feld"><span>Versuch ${heft}</span>${f.wahl(`ek-${id}-vart`, v.art, VERSUCHARTEN.map(x => [x.id, `${x.name} (${x.kurz})`] as const), w => { if (w) k.aendern(`Art des Versuchs ${nr}`, q => { const x = ka(q, id).versuch; if (x) x.art = w as VersuchArt; }); }, 'Art des Versuchs')}</div>
+    ${erklaerung}
+    <p class="vs-schritt">1 Frage</p>${feld('frage', 'Forschungsfrage', 2)}
+    <p class="vs-schritt">2 ${nawi ? 'Hypothese' : 'Ziel und Erwartung'}</p>
+    ${nawi ? '' : feld('kriterium', 'Was heißt „am besten“?')}
+    ${feld('vermutung', nawi ? 'Hypothese: Was vermutet ihr, und warum?' : 'Was erwartet ihr, und warum?', 2, 600)}
+    <p class="vs-schritt">3 Planung</p>
+    ${feld('aendern', 'Das verändern wir')}${feld('messen', 'Das messen wir')}${feld('gleich', 'Das bleibt gleich')}
+    <p class="vs-schritt">4 Messen</p>
+    ${messreiheAbschnitt(f, `ek-${id}-vm`, m, {
+      aendern: (was, fn, fokus) => k.aendern(was, q => { const x = ka(q, id).versuch; if (x?.messreihe) fn(x.messreihe); }, fokus),
+      setzen: (was, neu, fokus) => k.aendern(was, q => {
+        const x = ka(q, id).versuch; if (!x) return;
+        x.messreihe = neu ? { ...neu, x: neu.x || x.aendern, reihen: neu.reihen.map((r, i) => r || (i === 0 ? x.messen : '')) } : null;
+      }, fokus),
+      beispiel: lern ? { x: BEISPIEL[v.art].aendern, y: BEISPIEL[v.art].messen } : undefined,
+    })}
+    <p class="vs-schritt">5 Auswerten</p>
+    <label class="feld"><span>Was zeigen die Messwerte?</span>${f.ta(`ek-${id}-vauswertung`, v.auswertung, setze(`Auswertung (Versuch ${nr})`, (x, w) => { x.auswertung = w.trim(); }), { zeilen: 3, max: 2000, ph: lern ? (nawi ? 'z. B. Die Stromstärke wächst fast gleichmäßig mit der Beleuchtungsstärke. Bei 1000 lx …' : 'z. B. Mit 1 : 5 war das Fahrzeug am schnellsten, mit 1 : 8 …') : 'Zusammenhang, Ausreißer, Messfehler' })}</label>
+    ${auswertung}
+    <p class="zeilenknoepfe">${f.knopf(`ek-${id}-vweg`, `${symbolHtml('schliessen', 15)}Kein Versuch mehr`, () => { k.aendern(`Versuch ${nr} entfernt`, q => { delete ka(q, id).versuch; }); k.meldung('Der Versuch ist entfernt. Strg+Z holt ihn zurück.'); }, { titel: `${art.name}er Versuch: zurück zum normalen Arbeitspaket` })}</p>
+  </section>`;
 }

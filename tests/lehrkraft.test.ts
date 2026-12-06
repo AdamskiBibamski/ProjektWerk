@@ -106,8 +106,8 @@ describe('Klassenübersicht', () => {
 });
 
 describe('Bewertungsraster', () => {
-  it('24 Teilkompetenzen, Belege für jede Zeile', () => {
-    expect(KOMPETENZEN.length).toBe(24);
+  it('25 Teilkompetenzen (2.1 bis 2.3), Belege für jede Zeile', () => {
+    expect(KOMPETENZEN.length).toBe(25);
     const p = ausVorlage(SOLARFAHRZEUG, 'Team Blau', '2027-01-11');
     for (const k of KOMPETENZEN) expect(belege(p, k.id).length).toBeGreaterThan(0);
   });

@@ -46,7 +46,7 @@ describe('Dateien aus Maßwerk, RoboWerk, SimWerk', () => {
   });
   it('Verweise überstehen den Projektordner; die Datei zählt zu den Anhängen', () => {
     const p = ausVorlage(SOLARFAHRZEUG, 'Team Blau', '2027-01-11');
-    p.karten.push({ ...leereKarte('K-001', 'Rad bauen'), dateien: [{ datei: '1a2b3c4d-Rad.mwz', am: '2027-01-12T10:00:00Z', von: 'lena' }, { datei: 'kaputt.exe', am: '', von: '' }] });
+    p.karten = [{ ...leereKarte('K-001', 'Rad bauen'), dateien: [{ datei: '1a2b3c4d-Rad.mwz', am: '2027-01-12T10:00:00Z', von: 'lena' }, { datei: 'kaputt.exe', am: '', von: '' }] }];
     const d = schreibplan(p, {}, 'lena', '2027-01-12T10:00:00Z').dateien;
     const q = dateienZuProjekt(d).projekt;
     expect(q.karten[0].dateien).toEqual([{ datei: '1a2b3c4d-Rad.mwz', am: '2027-01-12T10:00:00Z', von: 'lena' }]);

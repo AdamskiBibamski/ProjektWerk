@@ -45,6 +45,7 @@ Mit einer Vorlage geben Sie Thema und Rahmen vor; die Teams starten daraus ihr P
 - vorgegebene Anforderungen, auf Wunsch gesperrt
 - Funktionen mit Beispiel-Ideen, Bewertungskriterien mit oder ohne Gewichte
 - Pflichtkapitel der Doku, Abgabe-Sperre, abgeschaltete Prüfungen
+- Abschnitt **Versuche**: Forschungsfragen (BP 2.1) mit Art (naturwissenschaftlich oder technisch) und Heftseite. Jedes Team bekommt sie als Arbeitspakete mit Versuch. Solarfahrzeug und Windkraftanlage bringen je einen naturwissenschaftlichen und einen technischen Versuch mit.
 - **Ideenskizze ist Pflicht** (Abschnitt Lösungsideen): Die Teams legen ihre Lösung erst fest, wenn ein Foto ihrer Skizze dabei ist.
 - Abschnitt **Arbeitsheft**: Titel Ihres Hefts und je Schritt die passenden Seiten, dazu in der Meilenstein-Tabelle die Spalte **im Heft**. Die Teams sehen die Verweise oben im Schritt und im Vorlagenfenster; im Prüfungsmodus sind sie ausgeblendet.
 
@@ -96,13 +97,17 @@ Der Modus steht als Chip oben rechts in der Kopfzeile.
 
 Die Teams hängen Dateien aus der Werk-Familie an Arbeitspakete und Tests. ProjektWerk kopiert sie in den Projektordner (`anhaenge/`), sodass sie im Team und in der Abgabe enthalten sind. Aus Maßwerk-Projekten übernimmt ProjektWerk auf Wunsch die Teile in die Stückliste der Doku. Die Doku listet alle angehängten Dateien im Kapitel „Zeichnungen und Pläne“ auf.
 
+### Versuche (BP 2.1)
+
+Ein Versuch ist ein Arbeitspaket mit Forschungsteil: Forschungsfrage, Hypothese (naturwissenschaftlich) oder „Was heißt am besten?“ (technisch), Planung der Größen, Messreihe mit beliebig vielen Datenreihen und Auswertung. Naturwissenschaftliche Versuche enden mit „Hypothese bestätigt, widerlegt oder unklar“, technische mit einer Entscheidung für das Produkt. Die Doku hat dafür das Kapitel **„Versuche“**, die Präsentation eine Folie je Versuch. Im Bewertungsraster steht die Zeile **2.1 / 3.2.1 (4)** mit Belegen. Der Projektcheck meldet einen erledigten Versuch ohne Auswertung als Fehler; über die Prüfung „Versuche“ lässt er sich abschalten.
+
 ### Skizzen, Rechnungen, Werkstoffwahl aus dem Heft
 
 Was im Arbeitsheft auf Papier entsteht, kommt als Foto ins Projekt: **Ideenskizzen** an die Ideen im morphologischen Kasten und an die festgelegte Lösung, **Rechnungen** an das Arbeitspaket (Abschnitt „Rechnungen und Skizzen“). In der Stückliste steht ab Stufe Fortgeschritten unter jedem Teil **„Warum dieses Material?“**. Die PDF-Doku zeigt die Skizzen im Kapitel „Lösungsfindung“, die Rechnungen im Kapitel **„Berechnungen“** und die Begründungen in der Tabelle „Werkstoffwahl“; das Bewertungsraster führt sie als Belege zu 2.2 (4), (5) und (7). Sicherheit (2.2 (10)) bildet ProjektWerk bewusst nicht ab, sie läuft über Ihre Gefährdungsbeurteilungen.
 
 ## 6. Bewertung
 
-Das **Bewertungsraster** im Detail eines Teams enthält die Teilkompetenzen nach BP NIT **2.2 (1)–(13)** (Produkte entwickeln) und **2.3 (1)–(11)** (Projekte organisieren). Zu jeder Zeile zeigt ProjektWerk **Belege aus dem Projekt**, fürs Team und, wo es passt, je Person, zum Beispiel „5 Anforderungen mit Prüfkriterium“ oder „Tagebuch an 7 Tagen“.
+Das **Bewertungsraster** im Detail eines Teams enthält eine Zeile zu **2.1** (Forschung gestalten, Wortlaut aus 3.2.1 (4)) und die Teilkompetenzen nach BP NIT **2.2 (1)–(13)** (Produkte entwickeln) und **2.3 (1)–(11)** (Projekte organisieren). Zu jeder Zeile zeigt ProjektWerk **Belege aus dem Projekt**, fürs Team und, wo es passt, je Person, zum Beispiel „5 Anforderungen mit Prüfkriterium“ oder „Tagebuch an 7 Tagen“.
 
 - Sie vergeben **Stufen** für Team und Person: in Ansätzen, teilweise, überwiegend, vollständig. Dazu kommen Bemerkungen je Zeile und insgesamt.
 - **ProjektWerk rechnet keine Note.** Die Gewichtung bleibt Ihre pädagogische Entscheidung.

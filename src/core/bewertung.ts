@@ -5,22 +5,30 @@
  *
  * Das Raster liegt nur am PC der Lehrkraft, nie im Projektordner des Teams. Rein, damit testbar.
  */
+import { hatWerte } from './messreihe';
 import { datumLesbar, PRODUKTKRITERIEN, type Projekt } from './modell';
 import { FARBE, Satz, type Messen, type Seite, type Spalte, type Zelle } from './satz';
 
 export interface Kompetenz {
   /** z. B. „2.2-3“ */
   id: string;
-  bereich: '2.2' | '2.3';
+  bereich: '2.1' | '2.2' | '2.3';
   nr: number;
   /** Abschnitt im Plan: planen, entwerfen, fertigen … */
   gruppe: string;
   text: string;
+  /** abweichende Nummer zum Anzeigen */
+  nrText?: string;
 }
 
 const k = (bereich: '2.2' | '2.3', nr: number, gruppe: string, text: string): Kompetenz => ({ id: `${bereich}-${nr}`, bereich, nr, gruppe, text });
 
+/** Bereichsnamen im Bildungsplan */
+export const BEREICHE: Record<Kompetenz['bereich'], string> = { '2.1': 'Forschung gestalten', '2.2': 'Produkte entwickeln', '2.3': 'Projekte organisieren' };
+
 export const KOMPETENZEN: readonly Kompetenz[] = [
+  /* 2.1: eine Zeile mit dem Wortlaut aus 3.2.1 (4); Belege aus den Versuchen an Arbeitspaketen */
+  { id: '2.1-1', bereich: '2.1', nr: 1, nrText: '2.1 / 3.2.1 (4)', gruppe: 'forschen', text: 'eigene Forschungsvorhaben planen (zum Beispiel Forschungskreis) und durchführen' },
   k('2.2', 1, 'planen', 'die Realisierbarkeit eines Vorhabens abschätzen'),
   k('2.2', 2, 'planen', 'eine technische Aufgabe hinsichtlich Anforderung und Funktionen analysieren und lösbare Teilprobleme daraus ableiten'),
   k('2.2', 3, 'planen', 'Teillösungen aus verschiedenen Technikbereichen darstellen und durch deren Kombination Lösungskonzepte ableiten und bewerten'),
@@ -47,7 +55,7 @@ export const KOMPETENZEN: readonly Kompetenz[] = [
   k('2.3', 11, 'dokumentieren und reflektieren', 'Ergebnisse durch Präsentation darstellen'),
 ];
 
-export const kompetenzNr = (x: Kompetenz): string => `${x.bereich} (${x.nr})`;
+export const kompetenzNr = (x: Kompetenz): string => x.nrText ?? `${x.bereich} (${x.nr})`;
 
 /** Stufen, die die Lehrkraft vergibt; 0 = noch nicht bewertet. Bewusst Worte, keine Punkte */
 export const STUFEN = ['', 'in Ansätzen', 'teilweise', 'überwiegend', 'vollständig'] as const;
@@ -126,6 +134,7 @@ export function belege(p: Projekt, id: string, person?: string): Beleg[] {
     switch (id) {
       case '2.2-9': return [b(erledigt.length > 0, `${zahl(erledigt.length, 'Arbeitspaket', 'Arbeitspakete')} erledigt (verantwortlich)`), b(fotos > 0, `${zahl(fotos, 'Foto', 'Fotos')} an eigenen Arbeitspaketen und im Tagebuch`)];
       case '2.3-5': return [b(karten.length > 0, `verantwortlich für ${zahl(karten.length, 'Arbeitspaket', 'Arbeitspakete')}, davon ${erledigt.length} erledigt`), b(!!mensch?.aufgabe.trim() || mensch?.rolle === 'scrumMaster', mensch?.rolle === 'scrumMaster' ? 'Rolle: Teamleitung (Scrum Master)' : mensch?.aufgabe.trim() ? `Aufgabe im Team: ${mensch.aufgabe.trim()}` : 'keine Aufgabe im Team eingetragen')];
+      case '2.1-1': { const v = karten.filter(x => x.versuch); return [b(v.length > 0, `${zahl(v.length, 'Versuch', 'Versuche')} verantwortet, ${v.filter(x => x.spalte === 'erledigt').length} erledigt`)]; }
       case '2.3-6': return [b(voll(mensch?.staerken), voll(mensch?.staerken) ? `Stärken: ${mensch!.staerken.trim()}` : 'keine Stärken eingetragen')];
       case '2.3-3': { const h = eintraege.filter(e => voll(e.hindernis)).length; return [b(h > 0, `${zahl(h, 'Hindernis', 'Hindernisse')} im Stand-up benannt`)]; }
       case '2.3-9': return [b(tb.length > 0, `Tagebuch an ${zahl(tb.length, 'Tag', 'Tagen')}, ${zahl(eintraege.length, 'Eintrag', 'Einträge')}`), b(fotos > 0, zahl(fotos, 'Foto', 'Fotos'))];
@@ -135,6 +144,14 @@ export function belege(p: Projekt, id: string, person?: string): Beleg[] {
   }
   const s = p.steckbrief; const l = p.loesung; const d = p.doku;
   switch (id) {
+    case '2.1-1': {
+      const v = p.karten.filter(x => x.versuch); const nw = v.filter(x => x.versuch!.art === 'nawi').length;
+      const plan = v.filter(x => voll(x.versuch!.frage) && (voll(x.versuch!.vermutung) || voll(x.versuch!.kriterium))).length;
+      const gem = v.filter(x => hatWerte(x.versuch!.messreihe)).length;
+      const aus = v.filter(x => voll(x.versuch!.auswertung) && (x.versuch!.art === 'nawi' ? !!x.versuch!.urteil : voll(x.versuch!.entscheidung))).length;
+      return [b(v.length > 0, v.length ? `${zahl(v.length, 'Versuch', 'Versuche')} (${nw} naturwissenschaftlich, ${v.length - nw} technisch)` : 'kein Versuch'),
+        b(plan > 0, `${plan} mit Frage und ${nw ? 'Hypothese' : 'Kriterium'}`), b(gem > 0, `${gem} mit Messreihe`), b(aus > 0, `${aus} ausgewertet`)];
+    }
     case '2.2-1': { const n = [s.machbarZeit, s.machbarMaterial, s.machbarKoennen].filter(Boolean).length; return [b(n === 3, `„Ist das machbar?“: ${n} von 3 eingeschätzt`), b(voll(s.machbarNotiz), voll(s.machbarNotiz) ? 'mit Notiz' : 'ohne Notiz')]; }
     case '2.2-2': return [b(p.anforderungen.length > 0, `${zahl(p.anforderungen.length, 'Anforderung', 'Anforderungen')} (${fest.length} Fest-, ${p.anforderungen.length - fest.length} Wunschforderungen)`), b(l.funktionen.length > 0, zahl(l.funktionen.length, 'Funktion', 'Funktionen'))];
     case '2.2-3': return [b(l.teilloesungen.length > 0, `morphologischer Kasten: ${zahl(l.teilloesungen.length, 'Teillösung', 'Teillösungen')}, ${zahl(l.varianten.length, 'Variante', 'Varianten')}`), b(Object.keys(l.punkte).length > 0, `Bewertungsmatrix: ${zahl(l.kriterien.length, 'Kriterium', 'Kriterien')}`)];
@@ -197,7 +214,7 @@ export function bewertungSetzen(p: Projekt, bw: Bewertung, messen: Messen, stand
     ['Vorlage', p.vorlage?.name ?? ''],
     ['Stand', datumLesbar(stand)],
   ]);
-  s.text('Teilkompetenzen nach Bildungsplan NIT 2.2 (Produkte entwickeln) und 2.3 (Projekte organisieren). Die Belege stammen aus dem Projekt; die Stufen vergibt die Lehrkraft.', { s: 9, farbe: FARBE.grau, nach: 4 });
+  s.text('Teilkompetenzen nach Bildungsplan NIT 2.1 (Forschung gestalten), 2.2 (Produkte entwickeln) und 2.3 (Projekte organisieren). Die Belege stammen aus dem Projekt; die Stufen vergibt die Lehrkraft.', { s: 9, farbe: FARBE.grau, nach: 4 });
   const personen = p.team;
   const spalten: Spalte[] = [
     { titel: 'Nr.', b: 14 }, { titel: 'Teilkompetenz und Belege', b: 66 }, { titel: 'Team', b: 23, a: 'm' },
