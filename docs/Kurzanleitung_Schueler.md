@@ -28,7 +28,7 @@ Das **Vorlagenfenster** mit Auftrag und Meilensteinen verdeckt etwas? Zieht es a
 | ② **Anforderungen** | Was muss euer Produkt können? **Festforderungen (F)** müssen erfüllt sein, **Wunschforderungen (W)** sollen möglichst gut erfüllt sein. Zu jeder gehört ein **Prüfkriterium**: Wie testet ihr das? Bei Scrum gibt es hier auch den **Backlog**. |
 | ③ **Lösungsideen** | Funktionen sammeln, im **morphologischen Kasten** zu jeder Funktion mehrere Ideen eintragen, Varianten zusammenstellen, bewerten und eine **Lösung festlegen**. |
 | ④ **Umsetzung** | Am **Board** stehen eure Arbeitspakete: Zu tun → In Bearbeitung → Erledigt. Karten zieht ihr mit der Maus oder mit `Umschalt`+Pfeiltasten. Bei Scrum arbeitet ihr in **Sprints**. Im **Tagebuch** stehen Stand-ups und Stundenabschlüsse. |
-| ⑤ **Prüfen** | Im **Testplan** prüft ihr jede Anforderung: Was kam heraus (Ist), ist sie erfüllt? Fotos und Messwerte sind die Belege. Bei Scrum: Vorführen (Review) und Rückblick (Retro) je Sprint. |
+| ⑤ **Prüfen** | Im **Testplan** prüft ihr jede Anforderung: Was kam heraus (Ist), ist sie erfüllt? Jeder **Beleg** ist ein eigener Eintrag: ein Messwert, eine Beobachtung oder ein Foto mit einem Satz dazu (**+ Beleg**, **Foto als Beleg**). Bei Scrum: Vorführen (Review) und Rückblick (Retro) je Sprint. |
 | ⑥ **Dokumentation** | Die Vorschau zeigt euer PDF Seite für Seite. Ihr ergänzt Deckblatt, Stückliste, Pläne und Bedienungsanleitung. Jede und jeder schreibt eine eigene **Reflexion**. |
 
 ## 3. Wichtige Knöpfe und Tasten

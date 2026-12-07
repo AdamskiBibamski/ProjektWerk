@@ -248,13 +248,20 @@ export interface Test {
   anforderung: string;
   ist: string;
   ergebnis: Ergebnis;
-  beleg: string;
+  /** Belege: jeder ein eigener Eintrag mit Text und/oder Foto (ab 0.12; vorher ein Textfeld `beleg` und `fotos`) */
+  belege: TestBeleg[];
   datum: string;
-  fotos: string[];
   dateien: Werkdatei[];
   /** Messreihe als Beleg (Stufe Profi): x-Spalte und eine oder mehrere Datenreihen */
   messreihe: Messreihe | null;
 }
+
+/** Ein Beleg zu einem Test: was gemessen oder beobachtet wurde, optional mit Foto (Name in anhaenge/, leer = keins) */
+export interface TestBeleg { id: string; text: string; foto: string }
+/** Fotos aller Belege eines Tests */
+export const testFotos = (t: Test): string[] => t.belege.map(b => b.foto).filter(Boolean);
+/** nächste Kennung für einen Beleg: B1, B2, … */
+export const belegId = (t: Test): string => `B${Math.max(0, ...t.belege.map(b => Number(b.id.slice(1)) || 0)) + 1}`;
 
 /** Produktbewertung nach BP 2.2 (13) */
 export const PRODUKTKRITERIEN = [
@@ -503,7 +510,7 @@ export function tagebuchVon(p: Projekt, person: string, datum: string): Tagebuch
 /** Test zu einer Anforderung holen oder anlegen */
 export function testZu(p: Projekt, anforderung: string): Test {
   let t = p.tests.find(x => x.anforderung === anforderung);
-  if (!t) { t = { id: `T-${anforderung}`, anforderung, ist: '', ergebnis: '', beleg: '', datum: '', fotos: [], dateien: [], messreihe: null }; p.tests.push(t); }
+  if (!t) { t = { id: `T-${anforderung}`, anforderung, ist: '', ergebnis: '', belege: [], datum: '', dateien: [], messreihe: null }; p.tests.push(t); }
   return t;
 }
 
@@ -513,7 +520,7 @@ export function bilderImProjekt(p: Projekt): Set<string> {
   for (const k of p.karten) [...k.fotos, ...(k.rechnungen ?? [])].forEach(f => b.add(f));
   for (const t of p.loesung.teilloesungen) if (t.foto) b.add(t.foto);
   for (const f of p.loesung.skizzen ?? []) b.add(f);
-  for (const t of p.tests) t.fotos.forEach(f => b.add(f));
+  for (const t of p.tests) testFotos(t).forEach(f => b.add(f));
   for (const x of [...p.karten, ...p.tests]) x.dateien.forEach(d => b.add(d.datei));
   for (const t of p.tagebuch) for (const e of t.eintraege) if (e.foto) b.add(e.foto);
   for (const x of p.doku.plaene) if (x.foto) b.add(x.foto);

@@ -3,7 +3,7 @@
  * Nur die hier eingetragenen Symbole landen in der App.
  */
 import {
-  ArrowUpDown, BookOpen, CalendarPlus, Camera, Check, ChevronDown, CircleCheck, CircleQuestionMark, ClipboardCheck,
+  ArrowUpDown, BadgeCheck, BookOpen, CalendarPlus, Camera, Check, ChevronDown, CircleCheck, CircleQuestionMark, ClipboardCheck,
   FileBadge, FileClock, FileText, FolderOpen, Grid3x3, HardDrive, Lightbulb, ListChecks, ListPlus, Lock, Menu,
   MessagesSquare, PanelRightClose, PanelRightOpen, Paperclip, PenLine, Plus, Presentation, RotateCcw, Save, Scale,
   SlidersHorizontal, SquareKanban, Target, User, UserPlus, Workflow, X, Undo2, Redo2, ArrowUp, ArrowDown, Trash, Package, Route, Wand, RotateCw, Ruler, Award, NotebookPen, Hammer, Users, Send, FileDown,
@@ -12,7 +12,7 @@ import {
 } from 'lucide';
 
 const REGISTER = {
-  auftrag: Target, anforderungen: ListChecks, loesung: Lightbulb, umsetzung: SquareKanban, pruefen: ClipboardCheck, doku: FileText,
+  beleg: BadgeCheck, auftrag: Target, anforderungen: ListChecks, loesung: Lightbulb, umsetzung: SquareKanban, pruefen: ClipboardCheck, doku: FileText,
   vorlage: FileBadge, hilfe: CircleQuestionMark, pfeilRunter: ChevronDown, menue: Menu, einklappen: PanelRightClose, ausklappen: PanelRightOpen,
   auswahl: SlidersHorizontal, verlauf: FileClock, check: CircleCheck, schliessen: X, ordner: HardDrive, person: User, team: Users,
   personNeu: UserPlus, termin: CalendarPlus, plus: Plus, sortieren: ArrowUpDown, backlog: ListPlus, funktion: Workflow,

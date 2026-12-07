@@ -102,7 +102,8 @@ Die Projektdaten stehen nur im Projektordner bzw. im Paket des Teams. Eine Ausna
 ### ⑤ Prüfen (VDI: Ausarbeiten)
 
 - **Testplan gegen die Anforderungen:**
-  - Ist-Wert, Ergebnis (erfüllt/teilweise/nicht), Beleg, Datum, Fotos
+  - Ist-Wert, Ergebnis (erfüllt/teilweise/nicht), Datum
+  - **Belege:** jeder ein eigener Eintrag mit Text und/oder Foto (rechts unter Eigenschaften; in der Tabelle „2 Belege“ bzw. „+ Beleg“, das Kamera-Symbol macht aus jedem Foto einen Beleg). In der Doku stehen sie unter der Testtabelle je Anforderung: Texte als Liste, Fotos zu zweit mit ihrem Text als Unterschrift
   - ab Profi eine Messreihe mit Diagramm
 - **Messreihen** (Test und Versuch): erste Spalte und eine bis sechs Datenreihen, Diagramm mit Legende; Reihen unterscheiden sich in Farbe und Form der Marke
 - **Review** (Vorführen) und **Retro** (Rückblick: gut · schlecht · ändern wir) je Sprint, dazu die Frage, ob der Teamvertrag eingehalten wurde.

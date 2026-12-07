@@ -17,11 +17,11 @@ import { messreiheDatei, messreiheLesen } from './messreihe';
 import { SCHRITTE, STUFEN, VORGEHEN, type Stufe, type Vorgehen } from './schritte';
 import { werkdateinameOk, type Werkdatei } from './werkdateien';
 import {
-  DATEIFORMAT, leereDoku, leereLoesung, leererSteckbrief, PUNKTE, PUNKTE_AUS_GROESSE,
+  DATEIFORMAT, testFotos, leereDoku, leereLoesung, leererSteckbrief, PUNKTE, PUNKTE_AUS_GROESSE,
   leereKarte, leererSprint, leererVersuch, leereProduktbewertung, PRODUKTKRITERIEN,
   type Anforderung, type BacklogEintrag, type Einhaltung, type Ergebnis, type Haken, type Karte, type Kriterium, type Machbar, type Spaltenwechsel, type Spalte,
   type Rueckmeldung, type Notiz, type Person, type Produktbewertung, type Projekt, type Sprint, type Steckbrief, type Tagebuch, type Termin,
-  type TerminArt, type Test, type Variante, type Doku, type PlanArt, type Reflexion, type HeftVerweise, type Versuch,
+  type TerminArt, type Test, type TestBeleg, type Variante, type Doku, type PlanArt, type Reflexion, type HeftVerweise, type Versuch,
 } from './modell';
 
 export const EINSTIEG = 'projekt.pw';
@@ -63,7 +63,8 @@ export function projektZuInhalten(p: Projekt): Record<string, Record<string, unk
   p.karten.forEach((k, pos) => { d[`karten/${sicherDateiname(k.id)}.json`] = { ...k, ...(k.versuch ? { versuch: { ...k.versuch, messreihe: k.versuch.messreihe ? messreiheDatei(k.versuch.messreihe) : null } } : {}), pos }; });
   for (const s of p.sprints) d[`sprints/${sicherDateiname(s.id)}.json`] = { ...s, pos: Number(/\d+/.exec(s.id)?.[0] ?? 0) };
   for (const t of p.tagebuch) d[`tagebuch/${sicherDateiname(t.id)}.json`] = { ...t };
-  for (const t of p.tests) d[`tests/${sicherDateiname(t.id)}.json`] = { ...t, messreihe: t.messreihe ? messreiheDatei(t.messreihe) : null };
+  // `beleg` und `fotos` zusätzlich im alten Format, damit ältere Versionen an anderen PCs nichts verlieren
+  for (const t of p.tests) d[`tests/${sicherDateiname(t.id)}.json`] = { ...t, beleg: t.belege.map(b => b.text).filter(Boolean).join('\n'), fotos: testFotos(t), messreihe: t.messreihe ? messreiheDatei(t.messreihe) : null };
   const pr = p.produkt;
   if (Object.keys(pr.punkte).length || Object.keys(pr.text).length || pr.ideen.length) d['pruefen/produkt.json'] = { ...pr };
   if (stabil(p.doku) !== stabil(leereDoku())) d['doku/doku.json'] = { ...p.doku };
@@ -219,9 +220,17 @@ export function dateienZuProjekt(d: Dateien): Gelesen {
     })),
   } : null);
   const ERG: readonly Ergebnis[] = ['', 'erfuellt', 'teilweise', 'nicht'];
+  const fotoOk = (f: string) => /^[0-9a-f]{8,64}\.jpg$/.test(f);
+  /** Belege; ältere Dateien haben ein Textfeld `beleg` und eine Liste `fotos`: daraus je ein Beleg */
+  const testBelege = (o: Record<string, unknown>): TestBeleg[] => {
+    if (Array.isArray(o.belege)) return liste(o.belege).map(obj).map((x, i) => ({ id: s(x.id, 20) || `B${i + 1}`, text: s(x.text, 1000), foto: fotoOk(s(x.foto, 80)) ? s(x.foto, 80) : '' }))
+      .filter(x => x.text || x.foto).slice(0, 50);
+    const alt = [...(s(o.beleg) ? [{ text: s(o.beleg, 1000), foto: '' }] : []), ...liste(o.fotos).map(x => s(x, 80)).filter(fotoOk).map(foto => ({ text: '', foto }))];
+    return alt.map((x, i) => ({ id: `B${i + 1}`, ...x }));
+  };
   const tests = sortiert<Test>('tests', o => s(o.id) && s(o.anforderung) ? {
-    id: s(o.id, 60), anforderung: s(o.anforderung, 40), ist: s(o.ist, 200), ergebnis: eins(o.ergebnis, ERG, ''), beleg: s(o.beleg),
-    datum: s(o.datum, 10), fotos: liste(o.fotos).map(x => s(x, 80)).filter(f => /^[0-9a-f]{8,64}\.jpg$/.test(f)), dateien: werkdateien(o.dateien),
+    id: s(o.id, 60), anforderung: s(o.anforderung, 40), ist: s(o.ist, 200), ergebnis: eins(o.ergebnis, ERG, ''), belege: testBelege(o),
+    datum: s(o.datum, 10), dateien: werkdateien(o.dateien),
     messreihe: messreiheLesen(o.messreihe),
   } : null);
   const pr = json('pruefen/produkt.json') || {};

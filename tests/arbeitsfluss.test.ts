@@ -113,3 +113,22 @@ describe('Arbeitsfluss', () => {
       'Zeitleiste: was wann', 'Burndown je Sprint', 'Sprint 1: Rumpf schwimmt', '2 von 4 Arbeitspaketen erledigt']) expect(text).toContain(t);
   });
 });
+
+describe('Belege im Testplan', () => {
+  it('alte Datei: Textfeld und Fotos werden je ein Beleg; beim Schreiben bleibt das alte Format zusätzlich da', async () => {
+    const { leeresProjekt, testZu } = await import('../src/core/modell');
+    const p = leeresProjekt({ name: 'X', stufe: 'profi', vorgehen: 'kombiniert' }, 'x');
+    p.anforderungen = [{ id: 'A-001', text: 'fährt 5 m', art: 'F', wert: '5', einheit: 'm', pruefkriterium: '', quelle: '', aenderung: '' }];
+    const t = testZu(p, 'A-001'); t.ergebnis = 'erfuellt';
+    t.belege = [{ id: 'B1', text: '5,2 m', foto: '' }, { id: 'B2', text: 'Ziel erreicht', foto: 'abcdef12.jpg' }];
+    const d = schreibplan(p, {}, 'lena', 'x').dateien;
+    const roh = JSON.parse(d['tests/T-A-001.json']);
+    expect(roh.beleg).toBe('5,2 m\nZiel erreicht'); expect(roh.fotos).toEqual(['abcdef12.jpg']);
+    expect(dateienZuProjekt(d).projekt.tests[0].belege).toEqual(t.belege);
+    const alt = JSON.stringify({ ...roh, belege: undefined, beleg: 'dreimal gefahren', fotos: ['00000001.jpg', '00000002.jpg'] });
+    expect(dateienZuProjekt({ ...d, 'tests/T-A-001.json': alt }).projekt.tests[0].belege).toEqual([
+      { id: 'B1', text: 'dreimal gefahren', foto: '' }, { id: 'B2', text: '', foto: '00000001.jpg' }, { id: 'B3', text: '', foto: '00000002.jpg' }]);
+    const text = dokuSetzen(p, messen, () => ({ b: 4, h: 3 }), { stand: '1.1.2027' }).seiten.flatMap(s => s.ops).map(o => 'text' in o ? o.text : '').join(' | ');
+    expect(text).toContain('2 Belege'); expect(text).toContain('5,2 m'); expect(text).toContain('Ziel erreicht');
+  });
+});

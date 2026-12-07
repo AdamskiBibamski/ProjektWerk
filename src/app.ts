@@ -556,7 +556,7 @@ function optionenZeichnen() {
     case 'umsetzung': text = z.teile.umsetzung === 'tagebuch' ? 'Das Tagebuch füllt sich mit Stand-up und Stundenabschluss. Es wird Teil eurer Dokumentation.'
       : z.auswahl ? 'Arbeitspaket ausgewählt: Details rechts unter Eigenschaften. Umschalt+Pfeile verschieben es, Esc hebt die Auswahl auf.'
       : 'Neues Arbeitspaket mit N. Karten mit der Maus ziehen oder anwählen und mit Umschalt+Pfeilen verschieben.'; break;
-    case 'pruefen': text = z.teile.pruefen === 'testplan' ? 'Neuer Test mit T. Eine Zeile anklicken zeigt rechts Datum, Fotos und Messreihe.'
+    case 'pruefen': text = z.teile.pruefen === 'testplan' ? 'Neuer Test mit T. Eine Zeile anklicken zeigt rechts Datum, Belege und Messreihe.'
       : z.teile.pruefen === 'produkt' ? 'Bewertet das fertige Produkt. Optimierungsansätze können Arbeitspakete werden.'
       : 'Oben wählt ihr den Sprint. Was ihr ändern wollt, wird mit dem Board-Symbol ein Arbeitspaket.'; break;
     case 'doku': {

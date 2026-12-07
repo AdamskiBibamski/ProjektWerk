@@ -152,14 +152,14 @@ Ein **Versuch** ist ein Arbeitspaket mit Forschungsteil. Er liegt auf dem Board 
 ### ⑤ Prüfen (VDI: Ausarbeiten)
 
 - **Teilreiter:** **Testplan** · bei Scrum **Review** und **Retro** · **Produktbewertung**.
-- **Testplan:** je Anforderung: **Soll und Prüfkriterium** (aus ②) · **Ist** · **Ergebnis** (✓ erfüllt / ~ teilweise / ✕ nicht erfüllt) · **Beleg** · **Getestet am** · **Fotos als Beleg**; ab Profi **Messreihe anlegen** (Wertetabelle mit Diagramm, auch mit mehreren **Datenreihen**). Knopf **Test eintragen** (`T`). Bei „teilweise“ oder „nicht erfüllt“: **Arbeitspaket zum Nachbessern** mit einem Klick.
+- **Testplan:** je Anforderung: **Soll und Prüfkriterium** (aus ②) · **Ist** · **Ergebnis** (✓ erfüllt / ~ teilweise / ✕ nicht erfüllt) · **Belege** (jeder ein eigener Eintrag mit Text und/oder Foto: **+ Beleg**, **Foto als Beleg**) · **Getestet am**; ab Profi **Messreihe anlegen** (Wertetabelle mit Diagramm, auch mit mehreren **Datenreihen**). Knopf **Test eintragen** (`T`). Bei „teilweise“ oder „nicht erfüllt“: **Arbeitspaket zum Nachbessern** mit einem Klick.
 - **Review** je Sprint: **Fertig geworden**, **Was haben wir gezeigt?**, **Rückmeldung der Lehrkraft (Product Owner)**.
 - **Retro** je Sprint: **Das lief gut** · **Das lief nicht gut** · **Das ändern wir**, dazu **Haben wir uns an unseren Teamvertrag gehalten?** (ja / teilweise / nein). Aus „Das ändern wir“ wird mit einem Klick ein Arbeitspaket.
 - **Produktbewertung** (BP 2.2 (13)), je 0–4 Punkte mit Begründung: **Funktionalität** („Erfüllt das Produkt seinen Zweck?“), **Materialeffizienz** („Wurde Material sparsam eingesetzt?“), **Reparierbarkeit** („Lassen sich Teile tauschen oder reparieren?“), **Ökologischer Fußabdruck** („Wie umweltfreundlich sind Material, Herstellung und Betrieb?“); dazu **Optimierungsansätze** (2.2 (12)).
 - **Im PDF:** „Testplan und Ergebnisse“, „Produktbewertung“; Review und Retro im Kapitel „Umsetzung“.
 - **Projektcheck:** Festforderung im Test nicht oder nur teilweise erfüllt, Test ohne Ist-Wert und Beleg, Sprint ohne Review oder Retro.
 - **Heft:** Testen gegen das Prüfkriterium (nicht „es geht“), Messen und Messunsicherheit, Diagramme lesen und zeichnen, Kennlinien (z. B. Solarzelle, Motor), Wirkungsgrad. Feedback geben und nehmen; Unterschied Produkt- und Prozesskritik.
-- **Auftrag:** „Messt die Strecke dreimal, wie in M 5 geübt. Tragt in **⑤ Prüfen → Testplan** den Mittelwert als **Ist** ein und unter **Beleg**, wie ihr gemessen habt.“
+- **Auftrag:** „Messt die Strecke dreimal, wie in M 5 geübt. Tragt in **⑤ Prüfen → Testplan** den Mittelwert als **Ist** ein. Legt für jede Messung einen eigenen **Beleg** an und fotografiert den Aufbau als weiteren Beleg.“
 
 ### ⑥ Dokumentation
 

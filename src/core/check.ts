@@ -135,7 +135,7 @@ export function pruefen(p: Projekt, heute = ''): Befund[] {
     const nr = nummer(a.id);
     if (a.art === 'F' && t.ergebnis === 'nicht') add({ id: 'test-f-' + a.id, art: 'fehler', titel: `Festforderung ${nr} ist im Test nicht erfüllt.`, warum: 'Eine Festforderung muss erfüllt sein, sonst ist das Produkt nicht fertig. Plant ein Arbeitspaket, um das zu ändern.', schritt: 'pruefen', teil: 'testplan', ziel: a.id });
     if (a.art === 'F' && t.ergebnis === 'teilweise') add({ id: 'test-ft-' + a.id, art: 'hinweis', titel: `Festforderung ${nr} ist nur teilweise erfüllt.`, warum: 'Festforderungen müssen ganz erfüllt sein. Klärt mit eurer Lehrkraft, ob das reicht.', schritt: 'pruefen', teil: 'testplan', ziel: a.id });
-    if (t.ergebnis && !t.ist.trim() && !t.beleg.trim() && !t.fotos.length && !t.messreihe?.werte.length) add({ id: 'test-beleg-' + a.id, art: 'hinweis', titel: `Beim Test von Anforderung ${nr} fehlen Ist-Wert und Beleg.`, warum: 'Ein Ergebnis ohne Beleg kann niemand nachprüfen. Tragt den gemessenen Wert ein oder hängt ein Foto an.', schritt: 'pruefen', teil: 'testplan', ziel: a.id });
+    if (t.ergebnis && !t.ist.trim() && !t.belege.length && !t.messreihe?.werte.length) add({ id: 'test-beleg-' + a.id, art: 'hinweis', titel: `Beim Test von Anforderung ${nr} fehlen Ist-Wert und Beleg.`, warum: 'Ein Ergebnis ohne Beleg kann niemand nachprüfen. Tragt den gemessenen Wert ein oder hängt ein Foto an.', schritt: 'pruefen', teil: 'testplan', ziel: a.id });
   }
 
   /* ⑥ Dokumentation */

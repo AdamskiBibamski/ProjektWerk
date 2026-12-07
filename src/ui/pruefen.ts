@@ -7,7 +7,7 @@ import { begriff } from '../core/begriffe';
 import { angelegt } from '../core/arbeitsfluss';
 import {
   datumLesbar, laufenderSprint, leereKarte, naechsteId, nummer, PRODUKTKRITERIEN, PUNKTE_MAX, testZu,
-  type Einhaltung, type Ergebnis, type Notiz, type Projekt, type ProduktKriterium, type Sprint, type Test,
+  belegId, testFotos, type Einhaltung, type Ergebnis, type Notiz, type Projekt, type ProduktKriterium, type Sprint, type Test, type TestBeleg,
 } from '../core/modell';
 import { esc } from '../core/text';
 import { bildUrl, fotoDrehen, fotosWaehlen } from './bilder';
@@ -64,7 +64,7 @@ function testplan(k: Kontext, f: Formular): string {
   const p = k.projekt(); const lern = k.lern(); const aus = k.auswahl();
   const liste = p.anforderungen.filter(a => a.text.trim());
   if (!liste.length) return `<div class="leer"><p class="leer-titel">Noch nichts zu testen</p><p class="leer-text">Der Testplan entsteht aus eurer Anforderungsliste in Schritt 2: Jede Anforderung wird mit ihrem Prüfkriterium getestet.</p></div>`;
-  const leer: Test = { id: '', anforderung: '', ist: '', ergebnis: '', beleg: '', datum: '', fotos: [], dateien: [], messreihe: null };
+  const leer: Test = { id: '', anforderung: '', ist: '', ergebnis: '', belege: [], datum: '', dateien: [], messreihe: null };
   const zeilen = liste.map(a => {
     const t = p.tests.find(x => x.anforderung === a.id) ?? leer; const nr = nummer(a.id);
     const setze = (was: string, fn: (x: Test, v: string) => void) => (v: string) => k.aendern(was, q => { const x = tz(q, a.id); fn(x, v); if (!x.datum) x.datum = k.heute(); });
@@ -76,8 +76,8 @@ function testplan(k: Kontext, f: Formular): string {
       <td class="text soll">${soll ? `<b class="mono">${esc(soll)}</b>` : ''}${a.pruefkriterium ? `<small>${esc(a.pruefkriterium)}</small>` : soll ? '' : '<small class="leer-text">kein Prüfkriterium</small>'}</td>
       <td class="ist">${f.inp(`t-${a.id}-ist`, t.ist, setze(`Ist-Wert bei Anforderung ${nr}`, (x, v) => { x.ist = v.trim(); }), { max: 80, label: 'Ist-Wert', ph: lern ? 'gemessen' : '' })}</td>
       <td class="ergebnis">${f.sel(`t-${a.id}-erg`, t.ergebnis, ERGEBNISSE, setze(`Ergebnis bei Anforderung ${nr}`, (x, v) => { x.ergebnis = v as Ergebnis; }), { label: 'Ergebnis' })}</td>
-      <td>${f.ta(`t-${a.id}-beleg`, t.beleg, setze(`Beleg bei Anforderung ${nr}`, (x, v) => { x.beleg = v.trim(); }), { zeilen: 1, max: 500, label: 'Beleg', ph: lern ? 'z. B. dreimal gefahren: 5,2 m, 5,4 m, 5,1 m' : 'Wie geprüft, was beobachtet?' })}</td>
-      <td class="aktion">${f.sym(`t-${a.id}-foto`, 'foto', t.fotos.length ? `${t.fotos.length} ${t.fotos.length === 1 ? 'Foto' : 'Fotos'}; weiteres Foto als Beleg` : 'Foto als Beleg', () => void fotoAnTest(k, a.id), { klasse: t.fotos.length ? 'hat' : '' })}${nachbessern
+      <td class="belege-zelle">${belegKnopf(f, k, a.id, t)}</td>
+      <td class="aktion">${f.sym(`t-${a.id}-foto`, 'foto', testFotos(t).length ? `${testFotos(t).length} ${testFotos(t).length === 1 ? 'Foto' : 'Fotos'}; weiteres Foto als Beleg` : 'Foto als Beleg', () => void fotoAnTest(k, a.id), { klasse: testFotos(t).length ? 'hat' : '' })}${nachbessern
         ? f.sym(`t-${a.id}-ap`, 'nachbessern', 'Arbeitspaket zum Nachbessern', () => arbeitspaket(k, `Nachbessern: ${a.text.slice(0, 120)}`, [a.id], () => { /* Verknüpfung steht in der Karte */ }))
         : '<span class="platz"></span>'}</td>
     </tr>`;
@@ -91,9 +91,48 @@ function testplan(k: Kontext, f: Formular): string {
     <p class="tabellenfuss">${n('erfuellt')} erfüllt · ${n('teilweise')} teilweise · ${n('nicht')} nicht erfüllt · ${offen} noch nicht getestet</p>`;
 }
 
-async function fotoAnTest(k: Kontext, a: string): Promise<void> {
-  const namen = await fotosWaehlen(true); if (!namen.length) return;
-  k.aendern(`Foto als Beleg bei Anforderung ${nummer(a)}`, q => { const t = tz(q, a); for (const n of namen) if (!t.fotos.includes(n)) t.fotos.push(n); if (!t.datum) t.datum = k.heute(); });
+/** Fotos als Belege: jedes Foto ein eigener Beleg; mit `beleg` kommt das erste Foto an diesen Beleg */
+async function fotoAnTest(k: Kontext, a: string, beleg?: string): Promise<void> {
+  const namen = await fotosWaehlen(!beleg); if (!namen.length) return;
+  k.aendern(`Foto als Beleg bei Anforderung ${nummer(a)}`, q => {
+    const t = tz(q, a); const b = beleg ? t.belege.find(x => x.id === beleg) : undefined;
+    if (b) b.foto = namen[0];
+    else for (const n of namen) if (!t.belege.some(x => x.foto === n)) t.belege.push({ id: belegId(t), text: '', foto: n });
+    if (!t.datum) t.datum = k.heute();
+  });
+  k.waehlen(a); k.eigenschaftenZeigen();
+}
+
+/** In der Tabelle: Zahl der Belege (öffnet sie rechts) oder „Beleg“ zum Anlegen */
+function belegKnopf(f: Formular, k: Kontext, aid: string, t: Test): string {
+  const n = t.belege.length; const vorschau = t.belege.find(b => b.text)?.text ?? '';
+  return f.knopf(`t-${aid}-belege`, n ? `${symbolHtml('beleg', 14)}${n} ${n === 1 ? 'Beleg' : 'Belege'}` : `${symbolHtml('plus', 14)}Beleg`, () => {
+    if (!n) belegNeu(k, aid); else { k.waehlen(aid); k.eigenschaftenZeigen(); }
+  }, { klasse: 'still klein belegknopf' + (n ? ' hat' : ''), titel: n ? `${vorschau ? vorschau.slice(0, 80) + (vorschau.length > 80 ? '… · ' : ' · ') : ''}Belege rechts unter Eigenschaften` : 'Beleg anlegen: was ihr gemessen oder beobachtet habt' });
+}
+
+function belegNeu(k: Kontext, aid: string): void {
+  let id = '';
+  k.aendern(`Neuer Beleg bei Anforderung ${nummer(aid)}`, q => { const t = tz(q, aid); id = belegId(t); t.belege.push({ id, text: '', foto: '' }); if (!t.datum) t.datum = k.heute(); });
+  k.waehlen(aid); k.eigenschaftenZeigen();
+  requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-k="et-${aid}-b-${id}"]`)?.focus());
+}
+
+/** Eigenschaften: jeder Beleg ein eigener Eintrag mit Text und/oder Foto */
+function belegeAbschnitt(f: Formular, k: Kontext, aid: string, t: Test | undefined): string {
+  const lern = k.lern(); const liste = t?.belege ?? [];
+  const bz = (q: Projekt, id: string) => tz(q, aid).belege.find(x => x.id === id);
+  const eintrag = (b: TestBeleg, i: number) => `<li class="beleg${b.foto ? ' mit-foto' : ''}">
+      <span class="beleg-nr mono">${i + 1}</span>
+      ${b.foto ? `<figure class="beleg-foto">${bildUrl(b.foto) ? `<img src="${bildUrl(b.foto)}" alt="Foto zu Beleg ${i + 1}">` : '<span class="fehlt leer-text klein">fehlt</span>'}
+        <figcaption>${f.sym(`et-${aid}-b-${b.id}-dreh`, 'drehen', 'Um 90° drehen', () => void fotoDrehen(b.foto).then(neu => { if (neu !== b.foto) k.aendern('Foto gedreht', q => { const x = bz(q, b.id); if (x) x.foto = neu; }); }))}${f.sym(`et-${aid}-b-${b.id}-fweg`, 'loeschen', 'Foto entfernen (Text bleibt)', () => k.aendern('Foto vom Beleg entfernt', q => { const x = bz(q, b.id); if (x) x.foto = ''; }))}</figcaption></figure>` : ''}
+      ${f.ta(`et-${aid}-b-${b.id}`, b.text, v => k.aendern(`Beleg ${i + 1} geändert`, q => { const x = bz(q, b.id); if (x) x.text = v.trim(); }), { zeilen: 2, max: 1000, label: `Beleg ${i + 1}`,
+        ph: b.foto ? 'Was zeigt das Foto?' : lern ? 'z. B. dreimal gefahren: 5,2 m, 5,4 m, 5,1 m' : 'Was habt ihr gemessen oder beobachtet?' })}
+      <span class="beleg-knoepfe">${b.foto ? '' : f.sym(`et-${aid}-b-${b.id}-foto`, 'foto', 'Foto zu diesem Beleg', () => void fotoAnTest(k, aid, b.id))}${f.sym(`et-${aid}-b-${b.id}-weg`, 'loeschen', 'Beleg löschen', () => k.aendern(`Beleg ${i + 1} gelöscht`, q => { const x = tz(q, aid); x.belege = x.belege.filter(y => y.id !== b.id); }))}</span>
+    </li>`;
+  return `<div class="feld"><span>Belege</span>
+    ${liste.length ? `<ol class="belege">${liste.map(eintrag).join('')}</ol>` : `<p class="leer-text klein">${lern ? 'Ein Beleg zeigt, dass ihr wirklich getestet habt: ein Messwert, eine Beobachtung, ein Foto. Jeder Beleg steht für sich.' : 'Noch kein Beleg.'}</p>`}
+    <p class="zeilenknoepfe">${f.knopf(`et-${aid}-bneu`, `${symbolHtml('plus', 15)}Beleg`, () => belegNeu(k, aid), { titel: 'Beleg mit Text' })}${f.knopf(`et-${aid}-foto`, `${symbolHtml('foto', 15)}Foto als Beleg`, () => void fotoAnTest(k, aid), { titel: 'Jedes Foto wird ein eigener Beleg' })}</p></div>`;
 }
 
 /** Reiter „Eigenschaften“ für den Test der gewählten Anforderung */
@@ -112,10 +151,7 @@ export function testEigenschaften(ziel: HTMLElement, k: Kontext, aid: string): b
     <p class="eig-kopf"><b>Test zu Anforderung ${nr}</b><span class="chip">${a.art === 'F' ? 'Festforderung' : 'Wunschforderung'}</span></p>
     <p class="eig-text">${esc(a.text)}</p>
     <label class="feld"><span>Getestet am</span>${f.inp(`et-${aid}-datum`, t?.datum ?? '', setze('Testdatum geändert', (x, v) => { x.datum = v; }), { typ: 'date' })}</label>
-    <div class="feld"><span>Fotos als Beleg</span>
-      ${t?.fotos.length ? `<div class="fotos">${t.fotos.map((n, i) => `<figure>${bildUrl(n) ? `<img src="${bildUrl(n)}" alt="Foto ${i + 1}">` : '<span class="fehlt leer-text klein">fehlt</span>'}
-        <figcaption>${f.sym(`et-${aid}-fd${i}`, 'drehen', 'Um 90° drehen', () => void fotoDrehen(n).then(neu => { if (neu !== n) k.aendern('Foto gedreht', q => { tz(q, aid).fotos[i] = neu; }); }))}${f.sym(`et-${aid}-fw${i}`, 'loeschen', 'Foto entfernen', () => k.aendern('Foto entfernt', q => { tz(q, aid).fotos.splice(i, 1); }))}</figcaption></figure>`).join('')}</div>` : ''}
-      <p class="zeilenknoepfe">${f.knopf(`et-${aid}-foto`, `${symbolHtml('foto', 15)}Foto hinzufügen`, () => void fotoAnTest(k, aid))}</p></div>
+    ${belegeAbschnitt(f, k, aid, t)}
     ${messreihe}
     ${werkdateienAbschnitt(f, k, `et-${aid}`, t ?? { dateien: [] }, `Test zu Anforderung ${nr}`, q => tz(q, aid))}
     ${t && (t.ergebnis === 'nicht' || t.ergebnis === 'teilweise') ? `<p class="zeilenknoepfe">${f.knopf(`et-${aid}-ap`, `${symbolHtml('nachbessern', 15)}Arbeitspaket zum Nachbessern`, () => arbeitspaket(k, `Nachbessern: ${a.text.slice(0, 120)}`, [aid], () => { /* steht in der Karte */ }))}</p>` : ''}

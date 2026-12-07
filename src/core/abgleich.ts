@@ -224,7 +224,7 @@ const FELD: Record<string, string> = {
   fotos: 'Fotos', sprint: 'Sprint', groesse: 'Größe', verlauf: 'Verlauf', abschluss: 'Sprint-Abschluss', text: 'Text', art: 'Fest/Wunsch', wert: 'Wert', einheit: 'Einheit',
   pruefkriterium: 'Prüfkriterium', quelle: 'Quelle', aenderung: 'Änderungsvermerk', ziel: 'Ziel', beginn: 'Beginn', ende: 'Ende',
   phase: 'Phase', status: 'Status', gezeigt: 'Review', rueckmeldung: 'Rückmeldung', gut: 'Rückblick: gut', schlecht: 'Rückblick: nicht gut',
-  aendern: 'Rückblick: ändern wir', vertrag: 'Teamvertrag im Rückblick', ist: 'Ist-Wert', ergebnis: 'Ergebnis', beleg: 'Beleg', datum: 'Datum',
+  aendern: 'Rückblick: ändern wir', vertrag: 'Teamvertrag im Rückblick', ist: 'Ist-Wert', ergebnis: 'Ergebnis', beleg: 'Beleg', belege: 'Belege', datum: 'Datum',
   messreihe: 'Messreihe', name: 'Name', steckbrief: 'Steckbrief', thema: 'Thema', problem: 'Problemstellung', fuerWen: 'Für wen',
   team: 'Team', teamvertrag: 'Teamvertrag', termine: 'Termine', dod: 'Definition of Done', stufe: 'Stufe', vorgehen: 'Vorgehen',
   sprintlaenge: 'Sprintlänge', funktionen: 'Funktionen', gesamtfunktion: 'Gesamtfunktion', teilloesungen: 'Ideen im Kasten',

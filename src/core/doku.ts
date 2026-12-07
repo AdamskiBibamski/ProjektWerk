@@ -44,13 +44,12 @@ export const KAPITEL: readonly KapitelInfo[] = [
 export const kapitelInfo = (id: string): KapitelInfo | undefined => KAPITEL.find(k => k.id === id);
 const umsetzungTitel = (p: Projekt) => p.vorgehen === 'vdi' ? 'Umsetzung: Arbeitspakete' : 'Umsetzung in Sprints';
 
-/** Fotos aus Arbeitspaketen, Tagebuch und Tests, mit Unterschrift (Kapitel „Fotos vom Bau“) */
+/** Fotos aus Arbeitspaketen und Tagebuch, mit Unterschrift (Kapitel „Fotos vom Bau“; Fotos der Belege stehen im Testplan) */
 export function bauFotos(p: Projekt): { name: string; unterschrift: string }[] {
   const out: { name: string; unterschrift: string }[] = []; const da = new Set<string>();
   const dazu = (name: string, u: string) => { if (name && !da.has(name)) { da.add(name); out.push({ name, unterschrift: u }); } };
   for (const k of p.karten) k.fotos.forEach(f => dazu(f, `Arbeitspaket ${nummer(k.id)}${k.titel ? ` „${k.titel}“` : ''}`));
   for (const t of [...p.tagebuch].sort((a, b) => a.datum < b.datum ? -1 : 1)) for (const e of t.eintraege) if (e.foto) dazu(e.foto, `${personName(p, t.person)}, ${datumLesbar(t.datum)}${e.text ? `: ${kurz(e.text, 60)}` : ''}`);
-  for (const t of p.tests) t.fotos.forEach(f => dazu(f, `Test zu Anforderung ${nummer(t.anforderung)}`));
   return out;
 }
 
@@ -314,12 +313,22 @@ const KAPITEL_SATZ: Record<KapitelId, KapitelSatz> = {
   code(s, p) {
     s.text(p.doku.code, { s: 8, f: 'mono', nach: 2 });
   },
-  tests(s, p) {
+  tests(s, p, mass) {
     const zeilen = p.anforderungen.map(a => {
       const t = p.tests.find(x => x.anforderung === a.id);
-      return [String(nummer(a.id)), `${a.art}: ${a.text}`, [a.wert, a.einheit].filter(Boolean).join(' '), t?.ist ?? '', ERGEBNIS[t?.ergebnis ?? ''], t?.beleg ?? ''];
+      const n = t?.belege.length ?? 0;
+      return [String(nummer(a.id)), `${a.art}: ${a.text}`, [a.wert, a.einheit].filter(Boolean).join(' '), t?.ist ?? '', ERGEBNIS[t?.ergebnis ?? ''], n ? `${n} ${n === 1 ? 'Beleg' : 'Belege'}` : ''];
     });
-    s.tabelle([{ titel: 'Nr.', b: 0.7, a: 'm' }, { titel: 'Anforderung', b: 3.6 }, { titel: 'Soll', b: 1.5 }, { titel: 'Ist', b: 1.5 }, { titel: 'Ergebnis', b: 1.7 }, { titel: 'Beleg', b: 3 }], zeilen);
+    s.tabelle([{ titel: 'Nr.', b: 0.7, a: 'm' }, { titel: 'Anforderung', b: 4.2 }, { titel: 'Soll', b: 1.6 }, { titel: 'Ist', b: 1.6 }, { titel: 'Ergebnis', b: 1.7 }, { titel: 'Belege', b: 1.4, a: 'm' }], zeilen);
+    // je Test die Belege: Texte als Liste, Fotos zu zweit nebeneinander mit ihrem Text als Unterschrift
+    const mitBeleg = p.anforderungen.map(a => ({ a, t: p.tests.find(x => x.anforderung === a.id) })).filter(x => x.t?.belege.length);
+    if (mitBeleg.length) s.ueberschrift('Belege', 2);
+    for (const { a, t } of mitBeleg) {
+      s.ueberschrift(`Anforderung ${nummer(a.id)}: ${kurz(a.text, 90)}`, 3);
+      const texte = t!.belege.filter(b => !b.foto && b.text); const fotos = t!.belege.filter(b => b.foto);
+      if (texte.length) s.punkte(texte.map(b => b.text));
+      if (fotos.length) s.bilderRaster(fotos.map(b => ({ name: b.foto, mass: mass(b.foto), unterschrift: b.text })), 2, 58);
+    }
     for (const t of p.tests.filter(x => x.messreihe && x.messreihe.werte.length)) {
       const m = t.messreihe!;
       s.ueberschrift(`Messreihe zu Anforderung ${nummer(t.anforderung)}`, 3);
