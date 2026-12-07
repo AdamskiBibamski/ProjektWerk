@@ -5,6 +5,7 @@
  *
  * Das Raster liegt nur am PC der Lehrkraft, nie im Projektordner des Teams. Rein, damit testbar.
  */
+import { beitraege, einheit, zahlText } from './arbeitsfluss';
 import { hatWerte } from './messreihe';
 import { datumLesbar, PRODUKTKRITERIEN, type Projekt } from './modell';
 import { FARBE, Satz, type Messen, type Seite, type Spalte, type Zelle } from './satz';
@@ -133,7 +134,7 @@ export function belege(p: Projekt, id: string, person?: string): Beleg[] {
   if (person) {
     switch (id) {
       case '2.2-9': return [b(erledigt.length > 0, `${zahl(erledigt.length, 'Arbeitspaket', 'Arbeitspakete')} erledigt (verantwortlich)`), b(fotos > 0, `${zahl(fotos, 'Foto', 'Fotos')} an eigenen Arbeitspaketen und im Tagebuch`)];
-      case '2.3-5': return [b(karten.length > 0, `verantwortlich für ${zahl(karten.length, 'Arbeitspaket', 'Arbeitspakete')}, davon ${erledigt.length} erledigt`), b(!!mensch?.aufgabe.trim() || mensch?.rolle === 'scrumMaster', mensch?.rolle === 'scrumMaster' ? 'Rolle: Teamleitung (Scrum Master)' : mensch?.aufgabe.trim() ? `Aufgabe im Team: ${mensch.aufgabe.trim()}` : 'keine Aufgabe im Team eingetragen')];
+      case '2.3-5': return [b(karten.length > 0, `verantwortlich für ${zahl(karten.length, 'Arbeitspaket', 'Arbeitspakete')}, davon ${erledigt.length} erledigt${einheit(p).punkte ? ` (${zahlText(beitraege(p).find(x => x.person?.id === person)?.punkte ?? 0)} ${einheit(p).name}, gemeinsame anteilig)` : ''}`), b(!!mensch?.aufgabe.trim() || mensch?.rolle === 'scrumMaster', mensch?.rolle === 'scrumMaster' ? 'Rolle: Teamleitung (Scrum Master)' : mensch?.aufgabe.trim() ? `Aufgabe im Team: ${mensch.aufgabe.trim()}` : 'keine Aufgabe im Team eingetragen')];
       case '2.1-1': { const v = karten.filter(x => x.versuch); return [b(v.length > 0, `${zahl(v.length, 'Versuch', 'Versuche')} verantwortet, ${v.filter(x => x.spalte === 'erledigt').length} erledigt`)]; }
       case '2.3-6': return [b(voll(mensch?.staerken), voll(mensch?.staerken) ? `Stärken: ${mensch!.staerken.trim()}` : 'keine Stärken eingetragen')];
       case '2.3-3': { const h = eintraege.filter(e => voll(e.hindernis)).length; return [b(h > 0, `${zahl(h, 'Hindernis', 'Hindernisse')} im Stand-up benannt`)]; }

@@ -24,8 +24,8 @@ Die Projektdaten stehen nur im Projektordner bzw. im Paket des Teams. Eine Ausna
 
   | Stufe | Für | Was sie zeigt |
   |---|---|---|
-  | Einstieg | Klasse 8 | Board mit 3 Spalten, Scrum-Begriffe zweisprachig („Sprint (Arbeitsabschnitt)“), Beispiele in den Feldern |
-  | Fortgeschritten | | 4 Spalten, Schätzung S/M/L, Fortschrittsbalken |
+  | Einstieg | Klasse 8 | Board mit 3 Spalten, Schätzung klein/mittel/groß (zählt 1/3/5 Punkte), Burndown, Scrum-Begriffe zweisprachig („Sprint (Arbeitsabschnitt)“), Beispiele in den Feldern |
+  | Fortgeschritten | | 4 Spalten, Story Points (1, 2, 3, 5, 8, 13), Fortschrittsbalken |
   | Profi | Klasse 11 | dazu User Stories, Definition of Done, Messreihen |
 
 - Ein Wechsel von Stufe oder Vorgehen löscht keine Daten. Was nicht passt, wird nur ausgeblendet.
@@ -78,10 +78,12 @@ Die Projektdaten stehen nur im Projektordner bzw. im Paket des Teams. Eine Ausna
 
 - **Sprints** mit Ziel, Zeitraum und Phase: starten, abschließen, frühere Sprints ansehen.
 - **Board:**
+  - **Burndown** des Sprints neben Ziel und Datum: offen je Tag gegen die Ideallinie (gestrichelt), in Story Points oder, ohne Schätzung, in Arbeitspaketen
   - Arbeitspakete in Zu tun · In Bearbeitung · (Prüfen) · Erledigt
   - mit Maus ziehen oder per Tastatur (`Umschalt+Pfeile`)
 - **Arbeitspaket:**
-  - Verantwortliche, verknüpfte Anforderungen, Größe, Notiz
+  - Verantwortliche, verknüpfte Anforderungen, Schätzung (Einstieg: klein/mittel/groß, sonst Story Points), Notiz
+  - **Verlauf:** jeder Spaltenwechsel mit Datum (und wer gezogen hat); daraus Burndown, Zeitleiste und „Wer hat was gemacht?“
   - Teilschritte zum Abhaken, Fotos
   - **Rechnungen und Skizzen** (BP 2.2 (5)): Fotos von Rechnungen aus dem Heft, mit Zähler auf der Karte
 - **Versuche** (BP 2.1, Forschungskreis): Werkzeug „Neuer Versuch“ oder „Als Versuch planen“ am Arbeitspaket
@@ -90,6 +92,8 @@ Die Projektdaten stehen nur im Projektordner bzw. im Paket des Teams. Eine Ausna
   - Messreihe in jeder Stufe; Beispiele im Lernmodus, Satzanfänge sonst
   - Projektcheck: Frage fehlt, Hypothese oder Kriterium fehlt nach dem Messen, Planung fehlt, erledigt ohne Auswertung (Fehler)
   - „seit“-Datum: Zu lange in Bearbeitung wird gemeldet.
+- **Sprint abschließen** hält fest, welche Arbeitspakete im Sprint lagen und welche unfertig weiterwandern; der Burndown des alten Sprints bleibt dadurch richtig.
+- **Kapitel „Umsetzung“ in der Doku** (kompakt, meist zwei Seiten): Kennzahlen in einer Zeile · **Wer hat was gemacht?** (je Person erledigte Pakete, Punkte, Anteil als Balken, Nummern) · **Zeitleiste** aller Arbeitspakete (wartet, in Bearbeitung, erledigt, Sprints als Bänder, heute) · **Burndown je Sprint** (ohne Sprints: „Erledigt über die Zeit“) · je Sprint Ziel, Ergebnis, Review und Retro in kurz.
 - **Tagebuch je Person und Tag:**
   - Stand-up (Was habe ich gemacht? Was mache ich jetzt? Was hält mich auf?)
   - Stundenabschluss mit Text und Foto

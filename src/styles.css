@@ -1151,3 +1151,15 @@ dialog.pv .dlg-inhalt { max-height: min(68vh, 640px); }
 .aufgabenwahl { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 .aufgabenwahl .chip.waehlbar { height: 24px; padding: 0 8px; font-size: var(--fs-1); }
 .aufgabenwahl input.aufgabe-neu { width: 96px; height: 24px; padding: 0 6px; font-size: var(--fs-1); }
+
+/* Burndown im Board (offen je Tag gegen die Ideallinie) */
+.burndown { display: flex; flex-direction: column; gap: 2px; margin: 0; }
+.burndown figcaption { display: flex; gap: 8px; align-items: baseline; font-size: var(--fs-1); font-weight: 700; color: var(--text3); }
+.burndown figcaption .mono { font-weight: 500; color: var(--text2); }
+.burndown svg { display: block; overflow: visible; }
+.bd-achse { stroke: var(--border2); stroke-width: 1; }
+.bd-ideal { stroke: var(--text3); stroke-width: 1; stroke-dasharray: 3 3; }
+.bd-ist { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+.bd-punkt { fill: var(--accent); }
+.bd-heute { stroke: var(--hinweis); stroke-width: 1; }
+.bd-zahl { fill: var(--text3); font: 500 9px var(--mono); }

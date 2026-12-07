@@ -1,6 +1,6 @@
 # ProjektWerk im Überblick: für die Planung von Unterrichtseinheiten NwT/NIT
 
-*Stand: Version 0.11 (Dezember 2026). Bildungsplanbezüge nach der Anhörungsfassung NIT vom 21.10.2026; sie können sich bis zur endgültigen Fassung noch ändern.*
+*Stand: Version 0.12 (Dezember 2026). Bildungsplanbezüge nach der Anhörungsfassung NIT vom 21.10.2026; sie können sich bis zur endgültigen Fassung noch ändern.*
 
 ## 1. Was ist ProjektWerk?
 
@@ -44,7 +44,7 @@ Die Zeitanteile sind Vorschläge von ProjektWerk; Ihre Vorlage legt die tatsäch
 | | **Einstieg** (Kl. 8) | **Fortgeschritten** (Kl. 9–10) | **Profi** (Kl. 11) |
 |---|---|---|---|
 | Vorgehen | VDI 2222 mit Scrum-Grundzügen | kombiniert | kombiniert oder Scrum |
-| Board | 3 Spalten | 4 Spalten (+ Prüfen), Schätzung | + Fortschrittsbalken |
+| Board | 3 Spalten, Schätzung klein/mittel/groß, Burndown | 4 Spalten (+ Prüfen), Story Points | + Fortschrittsbalken |
 | Prüfen | Testplan, Vorführen, Rückblick | + neue Backlog-Einträge aus dem Review | + Messreihen als Beleg |
 | Sprache | einfache Sprache, Scrum-Begriffe mit deutschem Wort („Sprint (Arbeitsabschnitt)“) | Beispiele aufklappbar | Fachbegriffe |
 

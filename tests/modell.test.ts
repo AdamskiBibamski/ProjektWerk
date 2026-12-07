@@ -190,7 +190,7 @@ describe('Etappe 2: Backlog, Sprints, Board, Tagebuch, Tests', () => {
   const voll = (): Projekt => {
     const p = ausVorlage('windkraftanlage', 'Wind Team Rot', '2027-01-11');
     p.team = [{ id: 'P-01', name: 'Ali', klasse: '11', konto: '', rolle: 'scrumMaster', aufgabe: '', staerken: '' }];
-    p.backlog = [{ id: 'B-001', text: 'Rotor mit drei Blättern bauen', anforderungen: ['A-001'], groesse: 'M' }];
+    p.backlog = [{ id: 'B-001', text: 'Rotor mit drei Blättern bauen', anforderungen: ['A-001'], punkte: 3 }];
     p.sprints = [{ ...leererSprint('S-1'), ziel: 'Rotor dreht sich', beginn: '2027-02-01', ende: '2027-02-14', status: 'laeuft', gut: [{ id: 'N-1', text: 'Gute Absprachen' }], vertrag: ['ja'] }];
     p.karten = [{ ...leereKarte('K-001', 'Rotorblätter lasern'), spalte: 'inArbeit', sprint: 'S-1', verantwortlich: ['P-01'], backlog: 'B-001', haken: [{ text: 'Zeichnung', ok: true }], fotos: ['abcdef0123456789.jpg'], seit: '2027-02-01' }];
     const tb = tagebuchVon(p, 'P-01', '2027-02-02');

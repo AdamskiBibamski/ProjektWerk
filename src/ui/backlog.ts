@@ -4,19 +4,23 @@
  * Stufe Profi: dazu die Definition of Done des Teams.
  */
 import { begriff } from '../core/begriffe';
-import { leereKarte, naechsteId, nummer, type BacklogEintrag, type Groesse, type Projekt } from '../core/modell';
+import { angelegt, schaetzName, schaetzWert, schaetzAuswahl } from '../core/arbeitsfluss';
+import { leereKarte, naechsteId, nummer, type BacklogEintrag, type Projekt } from '../core/modell';
+import type { Stufe } from '../core/schritte';
 import { esc } from '../core/text';
 import { Formular } from './formular';
 import type { Kontext } from './kontext';
 import { symbolHtml } from './symbole';
 
-export const GROESSEN: readonly (readonly [Groesse, string])[] = [['', '–'], ['S', 'klein'], ['M', 'mittel'], ['L', 'groß']];
+/** Auswahl für `f.sel` (Werte als Text) */
+export const schaetzOptionen = (stufe: Stufe) => schaetzAuswahl(stufe).map(([n, t]) => [String(n), t] as const);
+
 const be = (q: Projekt, id: string) => q.backlog.find(x => x.id === id)!;
 
 export function backlogNeu(k: Kontext, text = ''): void {
   const id = naechsteId('B', k.projekt().backlog);
   k.teilWaehlen('backlog');
-  k.aendern('Neuer Backlog-Eintrag', p => { p.backlog.push({ id, text, anforderungen: [], groesse: '' }); }, `b-${id}-text`);
+  k.aendern('Neuer Backlog-Eintrag', p => { p.backlog.push({ id, text, anforderungen: [], punkte: 0 }); }, `b-${id}-text`);
 }
 
 /** Anforderungen in den Backlog übernehmen: die gewählte, sonst alle, die noch keinen Eintrag haben */
@@ -25,7 +29,7 @@ export function inDenBacklog(k: Kontext): void {
   const liste = p.anforderungen.filter(a => a.text.trim() && (aus ? a.id === aus : !p.backlog.some(b => b.anforderungen.includes(a.id))));
   if (!liste.length) { k.meldung(aus ? 'Diese Anforderung hat keinen Text.' : 'Alle Anforderungen stehen schon im Backlog.'); return; }
   k.aendern(`${liste.length === 1 ? `Anforderung ${nummer(liste[0].id)}` : `${liste.length} Anforderungen`} in den Backlog übernommen`, q => {
-    for (const a of liste) q.backlog.push({ id: naechsteId('B', q.backlog), text: a.text, anforderungen: [a.id], groesse: '' });
+    for (const a of liste) q.backlog.push({ id: naechsteId('B', q.backlog), text: a.text, anforderungen: [a.id], punkte: 0 });
   });
   k.meldung(`${liste.length} ${liste.length === 1 ? 'Eintrag' : 'Einträge'} im ${begriff('backlog', p.stufe)}. Schreibt sie ruhig in kleinere Aufgaben um.`);
 }
@@ -35,13 +39,13 @@ export function aufsBoard(k: Kontext, eintrag: string, sprint: string): string {
   const p = k.projekt(); const b = p.backlog.find(x => x.id === eintrag); if (!b) return '';
   const id = naechsteId('K', p.karten);
   k.aendern(`Arbeitspaket ${nummer(id)} aus dem Backlog`, q => {
-    q.karten.push({ ...leereKarte(id, b.text), sprint, anforderungen: [...b.anforderungen], backlog: b.id, groesse: b.groesse, seit: k.heute() });
+    q.karten.push({ ...leereKarte(id, b.text), sprint, anforderungen: [...b.anforderungen], backlog: b.id, punkte: b.punkte, ...angelegt(k.heute()) });
   });
   return id;
 }
 
 export function backlogZeichnen(f: Formular, k: Kontext): string {
-  const p = k.projekt(); const lern = k.lern(); const profi = p.stufe === 'profi'; const schaetzen = p.stufe !== 'einstieg';
+  const p = k.projekt(); const lern = k.lern(); const profi = p.stufe === 'profi'; const schaetzen = true;
   const imBoard = (b: BacklogEintrag) => p.karten.filter(x => x.backlog === b.id);
   const ANF = [['', '+ Anforderung'] as const, ...p.anforderungen.map(a => [a.id, `${nummer(a.id)} ${a.text.slice(0, 40)}`] as const)];
   const zeile = (b: BacklogEintrag, i: number) => {
@@ -56,7 +60,7 @@ export function backlogZeichnen(f: Formular, k: Kontext): string {
           ${karten.length ? `<span class="chip ok" title="Arbeitspakete auf dem Board">${symbolHtml('umsetzung', 12)}${karten.map(x => nummer(x.id)).join(', ')}</span>` : ''}
         </div>
       </div>
-      ${schaetzen ? `<span class="bl-groesse">${f.sel(`b-${b.id}-gr`, b.groesse, GROESSEN, v => k.aendern('Schätzung geändert', q => { be(q, b.id).groesse = v as Groesse; }), { label: 'Größe (Schätzung)' })}</span>` : ''}
+      ${schaetzen ? `<span class="bl-groesse">${f.sel(`b-${b.id}-gr`, String(schaetzWert(b.punkte, p.stufe)), schaetzOptionen(p.stufe), v => k.aendern('Schätzung geändert', q => { be(q, b.id).punkte = Number(v) || 0; }), { label: schaetzName(p.stufe) })}</span>` : ''}
       <span class="bl-aktion">
         ${f.sym(`b-${b.id}-board`, 'umsetzung', 'Als Arbeitspaket aufs Board', () => { const id = aufsBoard(k, b.id, k.sprintAnsicht() ?? ''); if (id) k.meldung(`Arbeitspaket ${nummer(id)} liegt jetzt unter „Zu tun“ in Schritt 4.`); })}
         ${f.sym(`b-${b.id}-hoch`, 'hoch', 'Wichtiger (nach oben)', () => k.aendern('Backlog umsortiert', q => tausch(q.backlog, i, i - 1)), { aus: i === 0 })}

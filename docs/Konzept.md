@@ -183,7 +183,8 @@ Klasse 8 und Klasse 11 brauchen nicht dieselbe Oberfläche. Wie RoboWerk (Einsti
 **Scrum ab Klasse 8 (Entscheidung der Nutzerin 04.12.2026):** Hart spricht nichts dagegen. eduScrum ist in der Sekundarstufe I entstanden und wird dort eingesetzt. Was in Klasse 8 schwierig ist, ist nicht Scrum selbst, sondern Schätzen, Priorisieren eines großen Backlogs und Selbstorganisation ohne Rahmen. Deshalb gilt in der Stufe Einstieg:
 
 - **Drin:** Sprint mit Ziel, Board, Stand-up (drei Fragen, eine Minute), Vorführen am Sprintende, Rückblick (Retro), feste Rollen im Team.
-- **Nicht drin:** Schätzen, Fortschrittskurve, User Stories, Definition of Done als eigene Liste (die Prüfkriterien der Anforderungen übernehmen das).
+- **Nicht drin:** Story Points, User Stories, Definition of Done als eigene Liste (die Prüfkriterien der Anforderungen übernehmen das).
+- **Schätzen grob** (Nachtrag 07.12.2026): klein / mittel / groß; die App rechnet mit 1, 3, 5 Punkten für den Burndown. Story Points (1, 2, 3, 5, 8, 13) ab Fortgeschritten.
 - **Lehrkraft als Product Owner** sortiert das Backlog mit oder gibt es in der Vorlage fertig vor.
 - **Begriffe zweisprachig:** Sprint (Arbeitsabschnitt), Backlog (Aufgabenliste), Stand-up (Kurzbesprechung), Review (Vorführen), Retro (Rückblick), Scrum Master (Teamleitung). Das englische Wort steht, weil es in Oberstufe und Beruf so heißt; das deutsche daneben, damit es verständlich ist. Ab Stufe Fortgeschritten nur noch im Tooltip.
 
@@ -539,6 +540,7 @@ Jede Etappe endet wie in Maßwerk mit einer lauffähigen Windows-EXE (GitHub-Lau
 - [x] Projektcheck `vs-` (abschaltbar als „Versuche“), Doku-Kapitel „Versuche“, Folie je Versuch, Bewertungsraster-Zeile 2.1 mit Belegen
 - [x] Vorlagen: Abschnitt „Versuche“ im Editor; Solarfahrzeug und Windkraftanlage mit je einem naturwissenschaftlichen und einem technischen Versuch
 - **Grenze:** Eine reine Forschungseinheit ohne Produkt geht als Projekt, das fast nur aus Versuchen besteht; Schritte ② und ③ bleiben dann leer. Eine eigene Projektart „Forschungsvorhaben“ ist zurückgestellt, bis der Pilot zeigt, ob sie gebraucht wird
+- [x] Arbeitsfluss (0.12.0): Schätzung im Einstieg klein/mittel/groß (1/3/5 Punkte), ab Fortgeschritten Story Points; Verlauf je Arbeitspaket (`verlauf`: Tag, Spalte, wer), Momentaufnahme beim Sprint-Abschluss (`abschluss`); Burndown im Board; Doku-Kapitel „Umsetzung“ kompakt mit Kennzahlen, „Wer hat was gemacht?“, Zeitleiste, Burndown je Sprint und Sprints in kurz (`core/arbeitsfluss.ts`, `core/dokuFluss.ts`); Bewertungsraster 2.3: Punkte je Person. Alte Dateien: `groesse` S/M/L wird zu 1/3/5; ohne Verlauf gilt das Datum `seit`
 - [x] Aufgaben im Team als Mehrfachauswahl (Zeitwächter, Materialwart, Protokoll, Fotos, Präsentation, eigene); in der Datei weiter ein Text mit Komma, alte Projekte lesen sich unverändert (0.11.1)
 - [x] Vorlagenfenster am Kopf verschiebbar (Maus, Stift, Finger; `Alt`+Pfeile), Lage je Rechner gemerkt und beim Verkleinern eingepasst, Knopf „Zurück an den Rand“ (0.11.0)
 - **Offen:** Die Zeile 2.1 im Bewertungsraster nutzt den Wortlaut aus 3.2.1 (4); die Teilkompetenzen von 2.1 sind noch nicht eingetragen

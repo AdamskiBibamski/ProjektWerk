@@ -57,9 +57,11 @@ Im Projekt zeigt das **Vorlagenfenster** (links „Vorlage“) den Auftrag, „F
 
 | Stufe | gedacht für | Unterschiede |
 |---|---|---|
-| Einstieg | Klasse 8 | Board mit 3 Spalten, Scrum-Begriffe zweisprachig („Sprint (Arbeitsabschnitt)“), Beispiele im Lernmodus |
-| Fortgeschritten | Klasse 9–10 | Board mit 4 Spalten, Schätzung, Fortschrittsbalken |
+| Einstieg | Klasse 8 | Board mit 3 Spalten, Schätzung klein/mittel/groß, Burndown, Scrum-Begriffe zweisprachig („Sprint (Arbeitsabschnitt)“), Beispiele im Lernmodus |
+| Fortgeschritten | Klasse 9–10 | Board mit 4 Spalten, Story Points, Fortschrittsbalken |
 | Profi | Klasse 11 | User Stories, Definition of Done, Messreihen mit Diagramm |
+
+**Arbeitsfluss sichtbar (ab 0.12):** Die App merkt sich jeden Spaltenwechsel eines Arbeitspakets mit Datum. Das Board zeigt dazu den Burndown des Sprints. In der Doku fasst das Kapitel „Umsetzung“ auf etwa zwei Seiten zusammen, wer was wann und wie viel erledigt hat: eine Tabelle je Person mit Anteil, eine Zeitleiste aller Arbeitspakete und den Burndown je Sprint. Gemeinsame Arbeitspakete zählen für jede Person anteilig. Im Bewertungsraster steht bei 2.3 (Verantwortung) die Zahl der erledigten Punkte je Person. Bei Projekten aus älteren Versionen ist nur der letzte Spaltenwechsel bekannt.
 
 Das Vorgehen (**VDI 2222 mit Scrum**, **nur VDI 2222**, **nur Scrum**) blendet Schritte und Kapitel ein und aus. Ein Wechsel verliert keine Daten.
 

@@ -4,6 +4,7 @@
  * werden muss, wird mit einem Klick ein Arbeitspaket in ④.
  */
 import { begriff } from '../core/begriffe';
+import { angelegt } from '../core/arbeitsfluss';
 import {
   datumLesbar, laufenderSprint, leereKarte, naechsteId, nummer, PRODUKTKRITERIEN, PUNKTE_MAX, testZu,
   type Einhaltung, type Ergebnis, type Notiz, type Projekt, type ProduktKriterium, type Sprint, type Test,
@@ -42,7 +43,7 @@ function arbeitspaket(k: Kontext, titel: string, anforderungen: string[], merken
   const p = k.projekt(); const id = naechsteId('K', p.karten);
   const sprint = scrum(p) ? (laufenderSprint(p)?.id ?? '') : '';
   k.aendern(`Arbeitspaket ${nummer(id)} angelegt`, q => {
-    q.karten.push({ ...leereKarte(id, titel), sprint, anforderungen, seit: k.heute(), haken: q.stufe === 'profi' ? q.dod.map(t => ({ text: t, ok: false })) : [] });
+    q.karten.push({ ...leereKarte(id, titel), sprint, anforderungen, ...angelegt(k.heute()), haken: q.stufe === 'profi' ? q.dod.map(t => ({ text: t, ok: false })) : [] });
     merken(q, id);
   });
   k.meldung(`Arbeitspaket ${nummer(id)} liegt in Schritt 4 unter „Zu tun“${sprint ? '' : scrum(p) ? ' und kommt in den nächsten Sprint' : ''}.`);
@@ -150,7 +151,7 @@ function review(k: Kontext, f: Formular): string {
       <label class="feld"><span>Rückmeldung der Lehrkraft (Product Owner)</span>${f.ta(`r-${s.id}-rm`, s.rueckmeldung, v => k.aendern(`Rückmeldung zu ${sprintName(s)}`, q => { spr(q, s.id).rueckmeldung = v.trim(); }), { zeilen: 3, max: 1500, ph: 'Was war gut, was soll anders werden?' })}</label>
       <p class="zeilenknoepfe">${f.knopf(`r-${s.id}-bl`, `${symbolHtml('backlog', 15)}Neuer Eintrag im ${esc(begriff('backlog', p.stufe))}`, () => {
         const id = naechsteId('B', p.backlog);
-        k.aendern('Neuer Backlog-Eintrag aus dem Review', q => { q.backlog.push({ id, text: '', anforderungen: [], groesse: '' }); }, `b-${id}-text`);
+        k.aendern('Neuer Backlog-Eintrag aus dem Review', q => { q.backlog.push({ id, text: '', anforderungen: [], punkte: 0 }); }, `b-${id}-text`);
         k.springen('anforderungen', 'backlog', null);
       })}</p>
     </section>`;

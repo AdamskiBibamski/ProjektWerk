@@ -7,7 +7,7 @@ function projekt() {
   const p = leeresProjekt({ name: 'Turm', stufe: 'einstieg', vorgehen: 'kombiniert' });
   p.steckbrief.problem = 'Türme fallen um.'; p.steckbrief.ziel = 'Ein Turm, der hält.';
   p.anforderungen = Array.from({ length: 11 }, (_, i) => ({ id: `A-${String(i + 1).padStart(3, '0')}`, art: i % 2 ? 'W' as const : 'F' as const, text: `Anforderung ${i + 1}`, wert: '', einheit: '', pruefkriterium: '', quelle: '', aenderung: '' }));
-  p.karten = Array.from({ length: 6 }, (_, i) => ({ id: `K-00${i + 1}`, titel: `Paket ${i + 1}`, spalte: 'erledigt' as const, sprint: '', verantwortlich: [], anforderungen: [], backlog: '', groesse: '' as const, notiz: '', haken: [], fotos: [`0000000${i}.jpg`], dateien: [], seit: '' }));
+  p.karten = Array.from({ length: 6 }, (_, i) => ({ id: `K-00${i + 1}`, titel: `Paket ${i + 1}`, spalte: 'erledigt' as const, sprint: '', verantwortlich: [], anforderungen: [], backlog: '', punkte: 0, notiz: '', haken: [], fotos: [`0000000${i}.jpg`], dateien: [], seit: '' }));
   return p;
 }
 

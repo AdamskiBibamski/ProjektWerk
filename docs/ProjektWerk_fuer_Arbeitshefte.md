@@ -1,6 +1,6 @@
 # ProjektWerk und Arbeitsheft: wie beide zusammenarbeiten
 
-*Für die Planung von Arbeitsheften NIT/NwT (Klasse 8–11). Stand: ProjektWerk 0.11, Dezember 2026. Alle Bezeichnungen in Anführungszeichen oder **fett** stehen genau so in der App, damit Arbeitsaufträge im Heft sie wörtlich übernehmen können. Bildungsplanbezüge: NIT(V3.0), Anhörungsfassung vom 21.10.2026.*
+*Für die Planung von Arbeitsheften NIT/NwT (Klasse 8–11). Stand: ProjektWerk 0.12, Dezember 2026. Alle Bezeichnungen in Anführungszeichen oder **fett** stehen genau so in der App, damit Arbeitsaufträge im Heft sie wörtlich übernehmen können. Bildungsplanbezüge: NIT(V3.0), Anhörungsfassung vom 21.10.2026.*
 
 ---
 
@@ -58,8 +58,8 @@ Weitere feste Begriffe: **Arbeitspaket** (nicht „Karte“), **Board** mit den 
 
 | Stufe | für | Unterschiede, die das Heft berücksichtigen muss |
 |---|---|---|
-| **Einstieg** | Klasse 8 | Board mit 3 Spalten, Scrum-Begriffe mit deutschem Wort, Beispiele in den Feldern; **keine** Schätzung, kein Programmcode-Kapitel, keine Messreihe im Test (Versuche haben ihre Messreihe in jeder Stufe) |
-| **Fortgeschritten** | Klasse 9–10 | 4 Spalten (+ Prüfen), **Größe (Schätzung)** S/M/L, Fortschrittsbalken, Kapitel **Programmcode** |
+| **Einstieg** | Klasse 8 | Board mit 3 Spalten, Scrum-Begriffe mit deutschem Wort, Beispiele in den Feldern; **Größe (Schätzung)** klein / mittel / groß, kein Programmcode-Kapitel, keine Messreihe im Test (Versuche haben ihre Messreihe in jeder Stufe) |
+| **Fortgeschritten** | Klasse 9–10 | 4 Spalten (+ Prüfen), **Story Points** (1, 2, 3, 5, 8, 13), Fortschrittsbalken, Kapitel **Programmcode** |
 | **Profi** | Klasse 11 | dazu **User Stories**, **Definition of Done**, **Messreihe** mit Diagramm im Test |
 
 **Lernmodus / Prüfungsmodus:** Im Lernmodus stehen Erklärungen und Beispiele in den Feldern („z. B. …“). Im Prüfungsmodus fehlen sie. Ein Heft für Prüfungsphasen darf sich nicht auf diese Beispiele verlassen.
@@ -85,7 +85,7 @@ Je Schritt: **Wo** (Ort und Knöpfe) · **Felder** (wörtlich) · **Im PDF** (Ka
 
 - **Knöpfe:** **Neue Anforderung** (Taste `A`), **Sortieren: Festforderungen zuerst**, bei Scrum **In den Backlog übernehmen**.
 - **Spalten:** Nr. · F/W · Anforderung · Wert · Einheit · Prüfkriterium; in den Eigenschaften zusätzlich **Quelle** und **Änderungsvermerk**. Anforderungen aus der Vorlage können gesperrt sein (nur die Lehrkraft ändert sie).
-- **Backlog** (nur bei Scrum): Einträge in der Reihenfolge der Wichtigkeit, verknüpft mit Anforderungen; ab Fortgeschritten **Größe**, ab Profi **User Stories** und **Definition of Done**.
+- **Backlog** (nur bei Scrum): Einträge in der Reihenfolge der Wichtigkeit, verknüpft mit Anforderungen; **Größe** (Einstieg) bzw. **Story Points** (ab Fortgeschritten), ab Profi **User Stories** und **Definition of Done**.
 - **Im PDF:** „Anforderungsliste“, bei Scrum „Backlog“.
 - **Projektcheck:** keine Anforderungen, keine Festforderung, Anforderung ohne Prüfkriterium oder mit offenem Wert (…).
 - **Heft:** Fest- vs. Wunschforderung, Hauptmerkmale zum Finden von Anforderungen (Geometrie, Energie, Kosten, Sicherheit, Nachhaltigkeit …), **Prüfkriterium so formulieren, dass es in ⑤ messbar ist**. Übung: Anforderungsliste für ein fremdes Produkt aus einem Kundentext ableiten; schlechte Anforderungen verbessern.
@@ -109,9 +109,10 @@ Je Schritt: **Wo** (Ort und Knöpfe) · **Felder** (wörtlich) · **Im PDF** (Ka
 - **Teilreiter:** **Board** (bei „nur VDI 2222“: **Arbeitspakete**) · **Tagebuch**.
 - **Sprint:** Knopf **Sprint starten**, Felder **Ziel des Sprints** („Was soll am Ende fertig sein?“), **Beginn**, **Ende**, **Phase (VDI 2222)**; dann **Aus dem Backlog aufs Board holen**. Am Ende **Sprint abschließen**.
 - **Knöpfe:** **Neues Arbeitspaket** (`N`), **Neuer Versuch**, **Stand-up**, **Foto**, **Datei aus Maßwerk, RoboWerk oder SimWerk anhängen**.
-- **Arbeitspaket:** Titel, **Verantwortlich**, Spalte, **Größe (Schätzung)** ab Fortgeschritten, Sprint, **Anforderungen**, Notiz, **Teilschritte** (ab Profi „Teilschritte und Definition of Done“), Fotos, **Rechnungen und Skizzen** (Knopf **„Rechnung hinzufügen“**, BP 2.2 (5)), Anhänge. Eine Karte mit Rechnungen zeigt auf dem Board ein Taschenrechner-Zeichen mit der Anzahl. Verschieben mit Maus oder `Umschalt+Pfeile`.
+- **Arbeitspaket:** Titel, **Verantwortlich**, Spalte, **Größe (Schätzung)** im Einstieg bzw. **Story Points**, Sprint, **Anforderungen**, Notiz, **Teilschritte** (ab Profi „Teilschritte und Definition of Done“), Fotos, **Rechnungen und Skizzen** (Knopf **„Rechnung hinzufügen“**, BP 2.2 (5)), Anhänge. Eine Karte mit Rechnungen zeigt auf dem Board ein Taschenrechner-Zeichen mit der Anzahl. Verschieben mit Maus oder `Umschalt+Pfeile`.
 - **Tagebuch:** **Stand-up** mit drei Fragen: „Was habe ich seit dem letzten Mal gemacht?“, „Was mache ich jetzt?“, „Was hält mich auf?“. **Stundenabschluss**: „Was habe ich heute gemacht?“, dazu ein Foto.
-- **Im PDF:** „Umsetzung“, „Projekttagebuch“, „Berechnungen“ (die Rechnungen je Arbeitspaket), „Fotos vom Bau“.
+- **Burndown:** Neben dem Ziel des Sprints zeigt das Board, wie viel noch offen ist, gegen eine gestrichelte Ideallinie. Liegt die Linie über der gestrichelten, ist das Team hinter dem Plan.
+- **Im PDF:** „Umsetzung“ (kompakt: **Wer hat was gemacht?**, **Zeitleiste**, **Burndown je Sprint**, Sprints in kurz), „Projekttagebuch“, „Berechnungen“ (die Rechnungen je Arbeitspaket), „Fotos vom Bau“.
 - **Projektcheck:** Arbeitspaket ohne Titel oder Verantwortliche, zu viele Pakete gleichzeitig **In Bearbeitung**, ein Paket zu lange dort, Sprint ohne Ziel.
 - **Heft:** Arbeitspakete schneiden (klein genug für eine Doppelstunde, mit Ergebnis), Sprintziel als ein Satz, Kanban-Regeln. **Fachwissen** für Entwurf und Bau: Dimensionieren und Rechnungen (BP 2.2 (5)), Werkstoffwahl begründen (2.2 (7)), Fertigungsverfahren. **Sicherheit** beim praktischen Arbeiten (2.2 (10)) läuft über die **Gefährdungsbeurteilungen (GBU)** und das Heft; die App hat dafür bewusst kein eigenes Feld.
 - **Auftrag (Rechnung):** „Rechnet auf S. … die Übersetzung eures Getriebes aus. Fotografiert die Rechnung und hängt sie in **④ Umsetzung** an das Arbeitspaket **„Getriebe auslegen“** (**Rechnung hinzufügen**).“
@@ -244,7 +245,7 @@ Die Lehrkraft bewertet mit dem **Bewertungsraster** der Klassenübersicht (eine 
 ## 7. Regeln für Arbeitsaufträge im Heft
 
 1. **Ort immer vollständig:** Schritt mit Nummer, Teilreiter, Knopf oder Feld fett und wörtlich („**⑤ Prüfen → Testplan → Ist**“).
-2. **Stufe beachten:** Im Einstieg-Heft nicht nach **Größe (Schätzung)**, der **Messreihe im Test** oder **Programmcode** fragen; die Felder sind dort ausgeblendet. Die Messreihe im **Versuch** gibt es in jeder Stufe.
+2. **Stufe beachten:** Im Einstieg-Heft heißt die Schätzung **Größe (Schätzung)** mit klein / mittel / groß, ab Fortgeschritten **Story Points**. Nicht nach der **Messreihe im Test** oder **Programmcode** fragen; die Felder sind dort ausgeblendet. Die Messreihe im **Versuch** gibt es in jeder Stufe.
 3. **Vorgehen beachten:** Bei „nur VDI 2222“ gibt es kein Backlog, keinen Sprint, kein Review und keine Retro; bei „nur Scrum“ kein ③.
 4. **Projektcheck als Selbstkontrolle** nutzen: „Öffnet den **Projektcheck** rechts. Behebt alle Fehler in ②, bevor ihr weitermacht.“
 5. **Meilensteine** der Vorlage im Heft als Etappenziele aufgreifen (z. B. „Lösung festgelegt“ mit Freigabe durch die Lehrkraft). Ein Heftkapitel endet sinnvoll dort, wo ein Meilenstein erreicht wird.

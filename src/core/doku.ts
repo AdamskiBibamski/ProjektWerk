@@ -3,9 +3,11 @@
  * Reihenfolge nach dem Vorgehen, was „leer“ heißt, und der Satz aller Kapitel auf A4-Seiten (`dokuSetzen`).
  * Rein und ohne Oberfläche, damit testbar.
  */
+import { schaetzWert } from './arbeitsfluss';
 import { begriff } from './begriffe';
+import { arbeitsflussSetzen } from './dokuFluss';
 import {
-  PRODUKTKRITERIEN, datumLesbar, ergebnis, gewichtSumme, nummer, spalten, termineSortiert, URTEILE,
+  PRODUKTKRITERIEN, datumLesbar, ergebnis, gewichtSumme, nummer, termineSortiert, URTEILE,
   type PlanArt, type Projekt,
 } from './modell';
 import { FARBE, RAND, A4, Satz, type Mass, type Messen, type Seite, type Zelle } from './satz';
@@ -118,7 +120,7 @@ export interface DokuSatz {
  * Die ganze Dokumentation setzen: Deckblatt, Inhaltsverzeichnis (immer genau eine Seite), dann die Kapitel, die drin
  * sind, fortlaufend nummeriert. `mass` liefert Breite und Höhe eines Fotos (für das Seitenverhältnis).
  */
-export function dokuSetzen(p: Projekt, messen: Messen, mass: (name: string) => Mass | null, o: { stand: string }): DokuSatz {
+export function dokuSetzen(p: Projekt, messen: Messen, mass: (name: string) => Mass | null, o: { stand: string; heute?: string }): DokuSatz {
   const s = new Satz(messen);
   const liste = kapitelListe(p).filter(k => k.drin);
   deckblatt(s, p, mass, o.stand);
@@ -128,7 +130,7 @@ export function dokuSetzen(p: Projekt, messen: Messen, mass: (name: string) => M
     s.neueSeite(); kapitelSeiten[k.id] = s.seitenNr;
     s.ueberschrift(`${i + 1} ${k.titel}`, 1);
     if (k.leer) { s.text('Dieses Kapitel fehlt noch.', { f: 'kursiv', farbe: FARBE.fehlt }); return; }
-    KAPITEL_SATZ[k.id](s, p, mass);
+    KAPITEL_SATZ[k.id](s, p, mass, o.heute ?? new Date().toISOString().slice(0, 10));
   });
   // Inhaltsverzeichnis
   const inh = s.seiten[inhaltSeite - 1];
@@ -173,7 +175,7 @@ function deckblatt(s: Satz, p: Projekt, mass: (n: string) => Mass | null, stand:
   s.op({ t: 'text', x: s.links, y: A4.h - 14, s: 8, f: 'sans', text: `Stand ${stand} · erstellt mit ProjektWerk`, farbe: FARBE.hell, a: 'l' });
 }
 
-type KapitelSatz = (s: Satz, p: Projekt, mass: (n: string) => Mass | null) => void;
+type KapitelSatz = (s: Satz, p: Projekt, mass: (n: string) => Mass | null, heute: string) => void;
 const MACHBAR: Record<string, string> = { '': 'nicht eingeschätzt', ja: 'ja', unsicher: 'unsicher', nein: 'nein' };
 const ERGEBNIS: Record<string, Zelle> = { '': '–', erfuellt: { text: '✓ erfüllt', farbe: '#157f43' }, teilweise: { text: '~ teilweise', farbe: '#8a5a12' }, nicht: { text: '✕ nicht erfüllt', farbe: '#b22f2c' } };
 const ROLLE = (p: Projekt, r: string) => r === 'scrumMaster' ? (p.vorgehen === 'vdi' ? 'Projektleitung' : begriff('scrumMaster', p.stufe)) : 'Teammitglied';
@@ -203,10 +205,12 @@ const KAPITEL_SATZ: Record<KapitelId, KapitelSatz> = {
       p.anforderungen.map(a => [String(nummer(a.id)), a.art, a.text + (a.aenderung ? ` (geändert: ${a.aenderung})` : ''), [a.wert, a.einheit].filter(Boolean).join(' '), a.pruefkriterium, a.quelle]));
   },
   backlog(s, p) {
-    const g: Record<string, string> = { '': '', S: 'klein', M: 'mittel', L: 'groß' };
+    const g: Record<number, string> = { 1: 'klein', 3: 'mittel', 5: 'groß' };
+    const geschaetzt = p.backlog.some(b => b.punkte > 0);
+    const wert = (n: number) => !n ? '' : p.stufe === 'einstieg' ? g[schaetzWert(n, p.stufe)] : String(n);
     s.text('Oben steht das Wichtigste.', { s: 9, farbe: FARBE.grau });
-    s.tabelle([{ titel: 'Nr.', b: 0.7, a: 'm' }, { titel: 'Eintrag', b: 6 }, { titel: 'Anforderungen', b: 2 }, ...(p.stufe !== 'einstieg' ? [{ titel: 'Größe', b: 1.2 }] : [])],
-      p.backlog.map((b, i) => [String(i + 1), b.text, b.anforderungen.map(a => String(nummer(a))).join(', '), ...(p.stufe !== 'einstieg' ? [g[b.groesse]] : [])]));
+    s.tabelle([{ titel: 'Nr.', b: 0.7, a: 'm' }, { titel: 'Eintrag', b: 6 }, { titel: 'Anforderungen', b: 2 }, ...(geschaetzt ? [{ titel: p.stufe === 'einstieg' ? 'Größe' : 'Story Points', b: 1.3, a: 'm' as const }] : [])],
+      p.backlog.map((b, i) => [String(i + 1), b.text, b.anforderungen.map(a => String(nummer(a))).join(', '), ...(geschaetzt ? [wert(b.punkte)] : [])]));
     if (p.dod.length) { s.ueberschrift('Definition of Done', 3); s.punkte(p.dod); }
   },
   loesung(s, p, mass) {
@@ -243,27 +247,7 @@ const KAPITEL_SATZ: Record<KapitelId, KapitelSatz> = {
       (l.skizzen ?? []).forEach((n, i, a) => s.bild(n, mass(n), a.length > 1 ? `Ideenskizze ${i + 1}` : 'Ideenskizze', { maxH: 150 }));
     }
   },
-  umsetzung(s, p) {
-    const sp = spalten(p.stufe); const spName = (id: string) => sp.find(x => x.id === id)?.name ?? (id === 'pruefen' ? 'In Bearbeitung' : id);
-    const wer = (ids: string[]) => ids.map(i => personName(p, i)).join(', ');
-    const karten = (liste: typeof p.karten) => s.tabelle([{ titel: 'Nr.', b: 0.7, a: 'm' }, { titel: 'Arbeitspaket', b: 5 }, { titel: 'Verantwortlich', b: 2.6 }, { titel: 'Stand', b: 1.8 }],
-      liste.map(k => [String(nummer(k.id)), k.titel + (k.haken.length ? ` (${k.haken.filter(h => h.ok).length}/${k.haken.length} Teilschritte)` : ''), wer(k.verantwortlich), spName(k.spalte)]));
-    if (p.vorgehen === 'vdi' || !p.sprints.length) { if (p.karten.length) karten(p.karten); return; }
-    for (const sp2 of [...p.sprints].sort((a, b) => nummer(a.id) - nummer(b.id))) {
-      s.ueberschrift(`Sprint ${nummer(sp2.id)}${sp2.ziel ? `: ${sp2.ziel}` : ''}`, 2);
-      const zeit = [sp2.beginn && datumLesbar(sp2.beginn), sp2.ende && datumLesbar(sp2.ende)].filter(Boolean).join(' bis ');
-      if (zeit || sp2.phase) s.text([zeit, sp2.phase && `Phase ${sp2.phase}`].filter(Boolean).join(' · '), { s: 9, farbe: FARBE.grau });
-      const k = p.karten.filter(x => x.sprint === sp2.id);
-      if (k.length) karten(k); else s.text('Keine Arbeitspakete.', { f: 'kursiv', farbe: FARBE.grau });
-      if (sp2.gezeigt || sp2.rueckmeldung) { s.ueberschrift(begriff('review', p.stufe), 3); s.felder([['Gezeigt', sp2.gezeigt], ['Rückmeldung', sp2.rueckmeldung]]); }
-      if (sp2.gut.length || sp2.schlecht.length || sp2.aendern.length) {
-        s.ueberschrift(begriff('retro', p.stufe), 3);
-        s.felder([['Lief gut', sp2.gut.map(n => n.text).join('\n')], ['Lief schlecht', sp2.schlecht.map(n => n.text).join('\n')], ['Ändern wir', sp2.aendern.map(n => n.text).join('\n')]]);
-      }
-    }
-    const ohne = p.karten.filter(x => !x.sprint || !p.sprints.some(sp2 => sp2.id === x.sprint));
-    if (ohne.length) { s.ueberschrift('Arbeitspakete ohne Sprint', 2); karten(ohne); }
-  },
+  umsetzung(s, p, _mass, heute) { arbeitsflussSetzen(s, p, heute); },
   tagebuch(s, p) {
     const tage = [...new Set(p.tagebuch.filter(t => t.eintraege.length).map(t => t.datum))].sort();
     for (const d of tage) {

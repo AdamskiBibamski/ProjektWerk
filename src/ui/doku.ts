@@ -22,12 +22,13 @@ export function bildMass(name: string): Mass | null {
   if (!masse.has(name)) { const d = alleBilder()[name]; if (!d) return null; masse.set(name, jpegMass(d)); }
   return masse.get(name) ?? null;
 }
+const heuteIso = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const standHeute = () => new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
 
 /** Doku setzen (lädt beim ersten Mal jsPDF und die Schriften) */
 export async function dokuSatz(p: Projekt): Promise<{ satz: DokuSatz; w: PdfWerkzeug }> {
   const w = await pdfWerkzeug();
-  return { satz: dokuSetzen(p, w.messen, bildMass, { stand: standHeute() }), w };
+  return { satz: dokuSetzen(p, w.messen, bildMass, { stand: standHeute(), heute: heuteIso() }), w };
 }
 
 /** PDF als Bytes */
