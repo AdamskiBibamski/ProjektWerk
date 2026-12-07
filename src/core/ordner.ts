@@ -17,9 +17,9 @@ import { messreiheDatei, messreiheLesen } from './messreihe';
 import { SCHRITTE, STUFEN, VORGEHEN, type Stufe, type Vorgehen } from './schritte';
 import { werkdateinameOk, type Werkdatei } from './werkdateien';
 import {
-  DATEIFORMAT, leereDoku, leereLoesung, leererSteckbrief,
+  DATEIFORMAT, leereDoku, leereLoesung, leererSteckbrief, PUNKTE, PUNKTE_AUS_GROESSE,
   leereKarte, leererSprint, leererVersuch, leereProduktbewertung, PRODUKTKRITERIEN,
-  type Anforderung, type BacklogEintrag, type Einhaltung, type Ergebnis, type Haken, type Karte, type Kriterium, type Machbar,
+  type Anforderung, type BacklogEintrag, type Einhaltung, type Ergebnis, type Haken, type Karte, type Kriterium, type Machbar, type Spaltenwechsel, type Spalte,
   type Rueckmeldung, type Notiz, type Person, type Produktbewertung, type Projekt, type Sprint, type Steckbrief, type Tagebuch, type Termin,
   type TerminArt, type Test, type Variante, type Doku, type PlanArt, type Reflexion, type HeftVerweise, type Versuch,
 } from './modell';
@@ -188,15 +188,20 @@ export function dateienZuProjekt(d: Dateien): Gelesen {
 
   const werkdateien = (v: unknown): Werkdatei[] => liste(v).map(obj).filter(x => werkdateinameOk(s(x.datei, 120))).map(x => ({ datei: s(x.datei, 120), am: s(x.am, 40), von: s(x.von, 80) }));
   const ids = (v: unknown) => liste(v).map(x => s(x, 40)).filter(Boolean);
-  const groesse = (v: unknown) => eins(v, ['', 'S', 'M', 'L'] as const, '');
+  /** Story Points; ältere Dateien haben `groesse` S/M/L */
+  const schaetzung = (x: Record<string, unknown>) => { const n = Number(x.punkte); return (PUNKTE as readonly number[]).includes(n) ? n : PUNKTE_AUS_GROESSE[s(x.groesse)] ?? 0; };
+  const SPALTEN = ['zuTun', 'inArbeit', 'pruefen', 'erledigt'] as const;
+  const verlauf = (v: unknown): Spaltenwechsel[] => liste(v).map(obj).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(s(x.am, 10)) && (SPALTEN as readonly unknown[]).includes(x.nach))
+    .slice(-200).map(x => ({ am: s(x.am, 10), nach: x.nach as Spalte, ...(s(x.wer) ? { wer: s(x.wer, 40) } : {}) }));
   const notizen = (v: unknown): Notiz[] => liste(v).map(obj).filter(x => s(x.id)).map(x => ({ id: s(x.id, 40), text: s(x.text, 500), ...(s(x.karte) ? { karte: s(x.karte, 40) } : {}) }));
-  const backlog = sortiert<BacklogEintrag>('backlog', o => s(o.id) ? { id: s(o.id, 40), text: s(o.text, 500), anforderungen: ids(o.anforderungen), groesse: groesse(o.groesse) } : null);
+  const backlog = sortiert<BacklogEintrag>('backlog', o => s(o.id) ? { id: s(o.id, 40), text: s(o.text, 500), anforderungen: ids(o.anforderungen), punkte: schaetzung(o) } : null);
   const karten = sortiert<Karte>('karten', o => s(o.id) ? {
-    ...leereKarte(s(o.id, 40), s(o.titel, 200)), spalte: eins(o.spalte, ['zuTun', 'inArbeit', 'pruefen', 'erledigt'] as const, 'zuTun'),
+    ...leereKarte(s(o.id, 40), s(o.titel, 200)), spalte: eins(o.spalte, SPALTEN, 'zuTun'),
     sprint: s(o.sprint, 40), verantwortlich: ids(o.verantwortlich), anforderungen: ids(o.anforderungen), backlog: s(o.backlog, 40),
-    groesse: groesse(o.groesse), notiz: s(o.notiz), haken: liste(o.haken).map(obj).map((h): Haken => ({ text: s(h.text, 200), ok: h.ok === true })).filter(h => h.text),
+    punkte: schaetzung(o), notiz: s(o.notiz), haken: liste(o.haken).map(obj).map((h): Haken => ({ text: s(h.text, 200), ok: h.ok === true })).filter(h => h.text),
     fotos: liste(o.fotos).map(x => s(x, 80)).filter(f => /^[0-9a-f]{8,64}\.jpg$/.test(f)), dateien: werkdateien(o.dateien), seit: s(o.seit, 10),
     ...(fotos(o.rechnungen).length ? { rechnungen: fotos(o.rechnungen) } : {}),
+    ...(verlauf(o.verlauf).length ? { verlauf: verlauf(o.verlauf) } : {}),
     ...(o.versuch && typeof o.versuch === 'object' ? { versuch: versuchLesen(o.versuch) } : {}),
   } : null);
   const EINH: readonly Einhaltung[] = ['', 'ja', 'teilweise', 'nein'];
@@ -204,6 +209,7 @@ export function dateienZuProjekt(d: Dateien): Gelesen {
     ...leererSprint(s(o.id, 40)), ziel: s(o.ziel, 300), beginn: s(o.beginn, 10), ende: s(o.ende, 10), phase: s(o.phase, 80),
     status: eins(o.status, ['geplant', 'laeuft', 'fertig'] as const, 'geplant'), gezeigt: s(o.gezeigt), rueckmeldung: s(o.rueckmeldung),
     gut: notizen(o.gut), schlecht: notizen(o.schlecht), aendern: notizen(o.aendern), vertrag: liste(o.vertrag).map(v => eins(v, EINH, '')),
+    ...(o.abschluss && typeof o.abschluss === 'object' ? { abschluss: { am: s(obj(o.abschluss).am, 10), karten: ids(obj(o.abschluss).karten), offen: ids(obj(o.abschluss).offen) } } : {}),
   } : null);
   const tagebuch = sortiert<Tagebuch>('tagebuch', o => s(o.id) && s(o.person) ? {
     id: s(o.id, 60), person: s(o.person, 40), datum: s(o.datum, 10),

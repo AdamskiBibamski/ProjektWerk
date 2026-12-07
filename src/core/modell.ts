@@ -120,10 +120,16 @@ export interface BacklogEintrag {
   text: string;
   /** zugehörige Anforderungen */
   anforderungen: string[];
-  /** Schätzung (ab Stufe Fortgeschritten): klein, mittel, groß */
-  groesse: Groesse;
+  /** Schätzung in Story Points (ab Stufe Fortgeschritten), 0 = nicht geschätzt */
+  punkte: number;
 }
-export type Groesse = '' | 'S' | 'M' | 'L';
+/** Story Points zur Auswahl (Fibonacci wie im Planning Poker); 0 = nicht geschätzt */
+export const PUNKTE = [0, 1, 2, 3, 5, 8, 13] as const;
+/** alte Schätzung klein/mittel/groß aus Dateien vor 0.12 */
+export const PUNKTE_AUS_GROESSE: Record<string, number> = { S: 1, M: 3, L: 5 };
+
+/** Ein Spaltenwechsel einer Karte: an welchem Tag wohin, und wer sie gezogen hat (Kennung im Team, wenn bekannt) */
+export interface Spaltenwechsel { am: string; nach: Spalte; wer?: string }
 
 export type Spalte = 'zuTun' | 'inArbeit' | 'pruefen' | 'erledigt';
 export interface Haken { text: string; ok: boolean }
@@ -140,7 +146,8 @@ export interface Karte {
   anforderungen: string[];
   /** aus diesem Backlog-Eintrag entstanden */
   backlog: string;
-  groesse: Groesse;
+  /** Story Points, 0 = nicht geschätzt */
+  punkte: number;
   notiz: string;
   /** Häkchenliste (Teilschritte bzw. Definition of Done) */
   haken: Haken[];
@@ -152,6 +159,8 @@ export interface Karte {
   dateien: Werkdatei[];
   /** Datum, seit dem die Karte in ihrer Spalte liegt */
   seit: string;
+  /** jeder Spaltenwechsel mit Datum (ab 0.12); fehlt bei älteren Karten, dann gilt `seit` */
+  verlauf?: Spaltenwechsel[];
   /** Arbeitspaket ist ein Versuch (BP 2.1); fehlt = normales Arbeitspaket */
   versuch?: Versuch;
 }
@@ -213,6 +222,8 @@ export interface Sprint {
   schlecht: Notiz[];
   aendern: Notiz[];
   vertrag: Einhaltung[];
+  /** Momentaufnahme beim Abschließen: welche Karten im Sprint waren und welche unfertig weiterwanderten (ab 0.12) */
+  abschluss?: { am: string; karten: string[]; offen: string[] };
 }
 
 export type EintragArt = 'standup' | 'abschluss';
@@ -478,7 +489,7 @@ export function phasen(p: Projekt): string[] {
 export const sprintTage = (p: Projekt): number | null => p.sprintlaenge === 'fest' ? 14 : null;
 
 export const leererSprint = (id: string): Sprint => ({ id, ziel: '', beginn: '', ende: '', phase: '', status: 'geplant', gezeigt: '', rueckmeldung: '', gut: [], schlecht: [], aendern: [], vertrag: [] });
-export const leereKarte = (id: string, titel = ''): Karte => ({ id, titel, spalte: 'zuTun', sprint: '', verantwortlich: [], anforderungen: [], backlog: '', groesse: '', notiz: '', haken: [], fotos: [], dateien: [], seit: '' });
+export const leereKarte = (id: string, titel = ''): Karte => ({ id, titel, spalte: 'zuTun', sprint: '', verantwortlich: [], anforderungen: [], backlog: '', punkte: 0, notiz: '', haken: [], fotos: [], dateien: [], seit: '' });
 export const leererEintrag = (art: EintragArt, zeit: string): TagebuchEintrag => ({ zeit, art, gestern: '', heute: '', hindernis: '', text: '', foto: '' });
 
 /** Tagebuch einer Person an einem Tag holen oder anlegen */
