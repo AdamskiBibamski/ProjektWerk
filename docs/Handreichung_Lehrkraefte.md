@@ -51,7 +51,7 @@ Mit einer Vorlage geben Sie Thema und Rahmen vor; die Teams starten daraus ihr P
 
 Speichern Sie Vorlagen als `.pwvorlage` in den Tauschordner der Klasse oder in dessen Unterordner `vorlagen`. ProjektWerk bietet sie dann beim Start eines Projekts an. Ein Doppelklick auf eine `.pwvorlage` startet ebenfalls ein Projekt daraus.
 
-Im Projekt zeigt das **Vorlagenfenster** (links „Vorlage“) den Auftrag, „Fertig, wenn …“ und die Meilensteine mit Häkchen aus dem Projektstand. Auf schmalen Bildschirmen (1024 px) startet es zugeklappt.
+Im Projekt zeigt das **Vorlagenfenster** (links „Vorlage“) den Auftrag, „Fertig, wenn …“ und die Meilensteine mit Häkchen aus dem Projektstand. Auf schmalen Bildschirmen (1024 px) startet es zugeklappt. Die Teams können es am Kopf an eine freie Stelle ziehen; die Lage merkt sich der Rechner.
 
 ## 4. Stufen und Vorgehen
 

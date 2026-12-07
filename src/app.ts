@@ -61,7 +61,7 @@ import { pruefenTeile, pruefenZeichnen, testEigenschaften, testEintragen } from 
 import { symbol, symbolHtml, type SymbolName } from './ui/symbole';
 import { fotoAnKarte, karteEigenschaften, karteNeu, sprintAbschliessenDialog, sprintStartenDialog, standupDialog, stundenabschlussDialog, umsetzungZeichnen } from './ui/umsetzung';
 import { vorlageBearbeiten } from './ui/vorlageneditor';
-import { vorlagenfensterZeichnen } from './ui/vorlagenfenster';
+import { lageAnwenden, vorlagenfensterZeichnen, type Lage } from './ui/vorlagenfenster';
 import { werkzeugeImSchritt, type WerkzeugId } from './ui/werkzeuge';
 
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector(sel) as T;
@@ -91,7 +91,7 @@ interface Zustand {
   lehrPc: LehrEinstellungen;
   lehr: Wirksam;
   /** Vorlagenfenster: offen, eingeklappt */
-  vf: { offen: boolean; zu: boolean };
+  vf: { offen: boolean; zu: boolean; lage?: Lage | null };
   person: string;
   auswahl: string | null;
   /** gewählter Teil der Fläche je Schritt */
@@ -133,7 +133,7 @@ const z: Zustand = {
   schritt: 'auftrag', leisteOffen: true, reiter: null, hilfe: false,
   merk: merkLesen(lsLesen(SPEICHER.leiste)), einstellungen: einstellungenLesen(lsLesen(SPEICHER.einstellungen)), person: '',
   lehrPc: lehrLesen(lsLesen(SPEICHER.lehrkraft)), lehr: wirksam(lehrLesen(lsLesen(SPEICHER.lehrkraft)), null),
-  vf: (() => { try { const v = JSON.parse(lsLesen(SPEICHER.vorlagenfenster) || '{}'); return { offen: v.offen !== false, zu: v.zu === true }; } catch { return { offen: true, zu: false }; } })(),
+  vf: (() => { try { const v = JSON.parse(lsLesen(SPEICHER.vorlagenfenster) || '{}'); return { offen: v.offen !== false, zu: v.zu === true, lage: v.lage && Number.isFinite(v.lage.x) && Number.isFinite(v.lage.y) ? { x: +v.lage.x, y: +v.lage.y } : null }; } catch { return { offen: true, zu: false }; } })(),
   auswahl: null, teile: teileAnfang(), sprintAnsicht: null, variante: null, befunde: [],
   platte: {}, stand: {}, verbunden: true, konflikte: [], neu: new Set(), offen: [], team: [], speichert: false, zaehler: 0, gespeichertBei: 0,
   schutz: null, schutzLehrkraft: false, schutzWartet: false, schulText: null,
@@ -358,7 +358,7 @@ function schrittleisteAufbauen() {
   const vorlage = document.createElement('button');
   vorlage.className = 'schritt'; vorlage.id = 'lVorlage';
   vorlage.innerHTML = `${symbolHtml('vorlage', 20)}<span class="schrittname">Vorlage</span>`;
-  vorlage.onclick = () => { z.vf = { offen: !z.vf.offen, zu: false }; vfMerken(); vfZeichnen(); };
+  vorlage.onclick = () => { z.vf = { ...z.vf, offen: !z.vf.offen, zu: false }; vfMerken(); vfZeichnen(); };
   nav.appendChild(vorlage);
   const hilfe = document.createElement('button');
   hilfe.className = 'schritt'; hilfe.id = 'lHilfe'; hilfe.title = 'Hilfe zum Nachschlagen (F1)';
@@ -394,8 +394,8 @@ const vfMerken = () => lsSchreiben(SPEICHER.vorlagenfenster, JSON.stringify(z.vf
 function vfZeichnen() {
   const el = $('#vorlagenfenster'); const p = z.projekt;
   // offen und aufgeklappt: rechts Platz auf der Fläche, damit das Fenster nichts verdeckt
-  el.parentElement?.classList.toggle('vf-platz', !!p?.vorlage && z.vf.offen && !z.vf.zu);
-  if (!p?.vorlage || !z.vf.offen) { el.hidden = true; el.innerHTML = ''; schrittleisteZeichnen(); return; }
+  el.parentElement?.classList.toggle('vf-platz', !!p?.vorlage && z.vf.offen && !z.vf.zu && !z.vf.lage);
+  if (!p?.vorlage || !z.vf.offen) { el.hidden = true; el.innerHTML = ''; lageAnwenden(el, null); schrittleisteZeichnen(); return; }
   vorlagenfensterZeichnen(el, p, heute(), z.vf.zu, lehr().modus !== 'pruefen', {
     einklappen: () => { z.vf.zu = !z.vf.zu; vfMerken(); vfZeichnen(); },
     schliessen: () => { z.vf.offen = false; vfMerken(); vfZeichnen(); },
@@ -406,7 +406,9 @@ function vfZeichnen() {
       const ziel: Record<string, Schritt> = { anforderungen: 'anforderungen', backlog: 'anforderungen', loesung: 'loesung', tests: 'pruefen', produkt: 'pruefen', reflexion: 'doku', abgabe: 'doku' };
       schrittWaehlen(t.art === 'abgabe' ? 'doku' : t.pruefung ? ziel[t.pruefung] ?? 'umsetzung' : 'auftrag');
     },
-  });
+    verschieben: lage => { z.vf.lage = lage; vfMerken(); vfZeichnen(); },
+  }, !!z.vf.lage);
+  lageAnwenden(el, z.vf.lage ?? null);
   schrittleisteZeichnen();
 }
 
@@ -2042,7 +2044,7 @@ function tastenAnmelden() {
 /* ───────── Fenster schließen ───────── */
 async function schliessenAnmelden() {
   window.addEventListener('beforeunload', e => { if (z.geaendert && !isTauri()) { e.preventDefault(); } });
-  window.addEventListener('resize', () => { if (z.projekt && z.schritt === 'loesung' && z.teile.loesung === 'kasten') linienZeichnen($('#arbeitsflaeche'), z.projekt.loesung); });
+  window.addEventListener('resize', () => { lageAnwenden($('#vorlagenfenster'), z.vf.lage ?? null); if (z.projekt && z.schritt === 'loesung' && z.teile.loesung === 'kasten') linienZeichnen($('#arbeitsflaeche'), z.projekt.loesung); });
   if (!isTauri()) return;
   try {
     const { getCurrentWindow } = await import('@tauri-apps/api/window');

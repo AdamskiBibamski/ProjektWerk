@@ -812,8 +812,11 @@ body.wenig-bewegung *, body.wenig-bewegung *::before, body.wenig-bewegung *::aft
 .vorlagenfenster.zu { max-height: none; top: calc(var(--leiste-h) * 3 + 12px); width: 240px; }
 .vf-kopf { display: flex; align-items: center; gap: 2px; padding: 3px 3px 3px 4px; border-bottom: 1px solid var(--border); flex: none; }
 .vorlagenfenster.zu .vf-kopf { border-bottom: 0; }
+.vf-kopf { cursor: grab; touch-action: none; user-select: none; }
+.vorlagenfenster.zieht { box-shadow: var(--shadow-lg), 0 0 0 2px var(--accent-border); }
+.vorlagenfenster.zieht .vf-kopf, .vorlagenfenster.zieht .vf-titel { cursor: grabbing; }
 .vf-titel { flex: 1; min-width: 0; height: 30px; display: flex; align-items: center; gap: 7px; padding: 0 8px; border: 0; background: none;
-  color: var(--text); font: 600 var(--fs-2) var(--sans); cursor: pointer; border-radius: var(--radius-sm); text-align: left; }
+  color: var(--text); font: 600 var(--fs-2) var(--sans); cursor: grab; border-radius: var(--radius-sm); text-align: left; }
 .vf-titel:hover { background: var(--surf2); }
 .vf-titel svg { color: var(--accent-text); flex: none; }
 .vf-titel span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

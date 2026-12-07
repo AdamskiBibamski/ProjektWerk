@@ -20,6 +20,8 @@ Beim ersten Speichern (`Strg`+`S`) legt ihr den Projektordner **im Tauschordner 
 
 Links steht die **Schrittleiste**. Mit `Alt`+`1` bis `Alt`+`6` springt ihr direkt in einen Schritt.
 
+Das **Vorlagenfenster** mit Auftrag und Meilensteinen verdeckt etwas? Zieht es am Kopf an eine freie Stelle oder klappt es mit einem Klick auf den Titel ein. Der Pfeil-Knopf im Kopf bringt es zurück an den rechten Rand.
+
 | Schritt | Was ihr dort macht |
 |---|---|
 | ① **Auftrag** | Thema, Problem, Ziel und „für wen“ eintragen. Team mit Rollen und Stärken, Teamvertrag, Termine. Hier stehen auch Rückmeldungen eurer Lehrkraft (ein Punkt an ① zeigt neue an). |

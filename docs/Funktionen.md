@@ -219,7 +219,7 @@ Alles Folgende liegt hinter einer **PIN** (4–8 Ziffern). Nach der Eingabe blei
   - **Arbeitsheft:** Titel des Hefts, Seiten je Schritt und je Meilenstein (Spalte „im Heft“)
 - **„Projekt aus Vorlage …“** findet Vorlagen im Tauschordner und im Unterordner `vorlagen`.
 - **Vorlagenfenster** im Projekt (links „Vorlage“):
-  - schwebt über der Fläche, ist einklappbar
+  - schwebt über der Fläche, ist einklappbar und lässt sich am Kopf an eine freie Stelle ziehen (Tastatur: `Alt`+Pfeile auf dem Titel); die Lage bleibt gemerkt, „Zurück an den Rand“ stellt sie zurück
   - zeigt den Auftrag, „Fertig, wenn …“ (mit automatischen Punkten wie „Festforderungen erfüllt 2 von 3“) und die Meilensteine mit Häkchen, dazu die Heftverweise (nicht im Prüfungsmodus)
   - Meilensteine mit Freigabe gibt die Lehrkraft mit der PIN frei.
 - **Meilenstein-Bedingungen:**

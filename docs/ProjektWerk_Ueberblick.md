@@ -1,6 +1,6 @@
 # ProjektWerk im Überblick: für die Planung von Unterrichtseinheiten NwT/NIT
 
-*Stand: Version 0.10 (Dezember 2026). Bildungsplanbezüge nach der Anhörungsfassung NIT vom 21.10.2026; sie können sich bis zur endgültigen Fassung noch ändern.*
+*Stand: Version 0.11 (Dezember 2026). Bildungsplanbezüge nach der Anhörungsfassung NIT vom 21.10.2026; sie können sich bis zur endgültigen Fassung noch ändern.*
 
 ## 1. Was ist ProjektWerk?
 
