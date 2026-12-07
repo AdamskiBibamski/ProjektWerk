@@ -7,7 +7,7 @@ Werkzeug zur Verwaltung und Dokumentation von Schülerprojekten nach **VDI 2222*
 - Alle Funktionen im Überblick: [`docs/Funktionen.md`](docs/Funktionen.md)
 - Anleitungen: [Kurzanleitung für Schüler](docs/Kurzanleitung_Schueler.md) · [Handreichung für Lehrkräfte](docs/Handreichung_Lehrkraefte.md) · [Hinweise für die Schul-IT](docs/Schul-IT.md)
 
-## Stand: Etappe 9 (0.11.0)
+## Stand: Etappe 9 (0.11.1)
 
 - **① Auftrag:** Steckbrief, „Ist das machbar?“, Team mit Rollen, Aufgaben und Stärken, Teamvertrag, Termine, Sprintlänge
 - **② Anforderungen:** Anforderungsliste mit Fest- und Wunschforderung, Wert, Einheit, Prüfkriterium, Quelle, Änderungsvermerk
