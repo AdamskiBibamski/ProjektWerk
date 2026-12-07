@@ -40,7 +40,7 @@ Die Projektdaten stehen nur im Projektordner bzw. im Paket des Teams. Eine Ausna
 - **„Ist das machbar?“** (BP 2.2 (1)): Zeit, Material und Können jeweils mit ja/unsicher/nein, dazu eine Notiz.
 - **Team:**
   - Namen, Klasse und Anmeldename
-  - Rolle (Teamleitung/Scrum Master), Zusatzaufgabe (Zeitwächter, Materialwart …)
+  - Rolle (Teamleitung/Scrum Master), **mehrere Aufgaben im Team** zum Antippen (Zeitwächter, Materialwart, Protokoll, Fotos, Präsentation) und eigene dazu, damit auch im Zweierteam alles verteilt ist
   - Stärken (BP 2.3 (6))
   - „Mich eintragen“ übernimmt den Anmeldenamen.
 - **Teamvertrag** mit 3–5 Regeln.

@@ -2,7 +2,7 @@
  * ① Auftrag (Konzept 5.1): Steckbrief, „Ist das machbar?“, Team mit Rollen und Stärken, Teamvertrag, Termine.
  */
 import { begriff } from '../core/begriffe';
-import { datumLesbar, naechsteId, termineSortiert, type Machbar, type Person, type Projekt, type Rolle, type Sprintlaenge, type Termin, type TerminArt } from '../core/modell';
+import { aufgabenListe, aufgabeUmschalten, datumLesbar, naechsteId, termineSortiert, type Machbar, type Person, type Projekt, type Rolle, type Sprintlaenge, type Termin, type TerminArt } from '../core/modell';
 import { esc } from '../core/text';
 import { Formular } from './formular';
 import { GESPERRT, type Kontext } from './kontext';
@@ -88,17 +88,25 @@ export function auftragZeichnen(ziel: HTMLElement, k: Kontext): void {
       <td>${f.inp(`p-${m.id}-name`, m.name, setze('Name geändert', (q, v) => { pers(q, m.id).name = v; }), { max: 80, label: 'Name', ph: 'Vor- und Nachname' })}</td>
       <td class="schmal">${f.inp(`p-${m.id}-klasse`, m.klasse, setze('Klasse geändert', (q, v) => { pers(q, m.id).klasse = v; }), { max: 20, label: 'Klasse', ph: lern ? '8b' : '' })}</td>
       <td>${f.sel(`p-${m.id}-rolle`, m.rolle, rollen, v => k.aendern('Rolle geändert', q => { pers(q, m.id).rolle = v as Rolle; }), { label: 'Rolle' })}</td>
-      <td>${f.inp(`p-${m.id}-aufgabe`, m.aufgabe, setze('Aufgabe geändert', (q, v) => { pers(q, m.id).aufgabe = v; }), { max: 80, label: 'Aufgabe im Team', liste: 'dlAufgaben', ph: lern ? 'z. B. Zeitwächter' : '' })}</td>
+      <td class="aufgaben-zelle">${aufgabenWahl(m)}</td>
       <td>${f.inp(`p-${m.id}-staerken`, m.staerken, setze('Stärken geändert', (q, v) => { pers(q, m.id).staerken = v; }), { max: 200, label: 'Stärken', liste: 'dlStaerken', ph: lern ? 'z. B. Elektrik, Fertigen' : '' })}</td>
       <td class="aktion">${m.konto ? `<span class="konto mono" title="Windows-Anmeldename">${esc(m.konto)}</span>` : ''}${f.sym(`p-${m.id}-weg`, 'loeschen', 'Aus dem Team nehmen', () => k.aendern('Person aus dem Team genommen', q => { q.team = q.team.filter(x => x.id !== m.id); }))}</td>
     </tr>`;
+  /** Mehrere Aufgaben je Person: die üblichen zum Antippen, eigene dazuschreiben (im Zweierteam hat jede Person mehrere) */
+  const aufgabenWahl = (m: Person) => {
+    const hat = aufgabenListe(m.aufgabe);
+    const alle = [...AUFGABEN, ...hat.filter(a => !AUFGABEN.some(x => x.toLowerCase() === a.toLowerCase()))];
+    const umschalten = (t: string) => k.aendern(`Aufgabe ${t}`, q => { pers(q, m.id).aufgabe = aufgabeUmschalten(pers(q, m.id).aufgabe, t); });
+    return `<span class="aufgabenwahl" role="group" aria-label="Aufgaben im Team von ${esc(m.name || 'dieser Person')}">${alle.map((a, i) => f.knopf(`p-${m.id}-auf-${i}`, esc(a),
+      () => umschalten(a), { klasse: 'chip waehlbar', gedrueckt: hat.some(x => x.toLowerCase() === a.toLowerCase()) })).join('')}`
+      + `${f.inp(`p-${m.id}-aufneu`, '', v => { const neu = aufgabenListe(v).filter(n => !hat.some(x => x.toLowerCase() === n.toLowerCase())); if (neu.length) umschalten(neu.join(', ')); }, { max: 40, label: 'Eigene Aufgabe dazu', ph: '+ eigene', klasse: 'aufgabe-neu' })}</span>`;
+  };
   const ichDrin = !!k.person() && p.team.some(m => m.konto === k.person());
   const team = `<section class="abschnitt" id="ab-team" data-ziel="team">
     <h2>Team</h2>
     ${p.team.length ? `<table class="tabelle"><thead><tr><th>Name</th><th>Klasse</th><th>Rolle</th><th>Aufgabe im Team</th><th>Stärken</th><th class="aktion"></th></tr></thead><tbody>${p.team.map(personZeile).join('')}</tbody></table>` : `<p class="leer-text">Noch niemand eingetragen. Zwei bis fünf Personen sind ein gutes Team.</p>`}
     <p class="zeilenknoepfe">${f.knopf('team-neu', `${symbolHtml('personNeu', 15)}Person hinzufügen`, () => personHinzufuegen(k))}${k.person() && !ichDrin ? f.knopf('team-ich', `${symbolHtml('person', 15)}Mich eintragen`, () => personHinzufuegen(k, true), { titel: `Mit deinem Anmeldenamen ${k.person()}` }) : ''}</p>
     ${p.vorgehen !== 'vdi' ? `<p class="erklaerung">${esc(begriff('productOwner', p.stufe))} ist eure Lehrkraft. ${lern ? 'Der Scrum Master (Teamleitung) leitet die Kurzbesprechung und achtet darauf, dass alle mitarbeiten können.' : ''}</p>` : ''}
-    <datalist id="dlAufgaben">${AUFGABEN.map(a => `<option value="${a}">`).join('')}</datalist>
     <datalist id="dlStaerken">${STAERKEN.map(a => `<option value="${a}">`).join('')}</datalist>
   </section>`;
 

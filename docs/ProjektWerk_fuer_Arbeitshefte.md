@@ -74,7 +74,7 @@ Je Schritt: **Wo** (Ort und Knöpfe) · **Felder** (wörtlich) · **Im PDF** (Ka
 
 - **Felder Steckbrief:** „Thema“, „Für wen?“, „Problemstellung: Welches Problem löst ihr?“, „Ziel in einem Satz“.
 - **Ist das machbar?** (BP 2.2 (1)): drei Fragen, je ja / unsicher / nein: „Reicht die Zeit bis zur Abgabe?“, „Gibt es das Material und Werkzeug?“, „Können wir das, oder lernen wir es rechtzeitig?“, dazu „Notiz dazu“.
-- **Team** (Knopf **Person ins Team**): Name, Klasse, Anmeldename, Rolle (Scrum Master / Teammitglied), Aufgabe im Team (Vorschläge: Zeitwächter, Materialwart, Protokoll, Fotos, Präsentation), **Stärken** (BP 2.3 (6)).
+- **Team** (Knopf **Person ins Team**): Name, Klasse, Anmeldename, Rolle (Scrum Master / Teammitglied), **Aufgabe im Team** (mehrere je Person antippen: Zeitwächter, Materialwart, Protokoll, Fotos, Präsentation; eigene unter „+ eigene“), **Stärken** (BP 2.3 (6)).
 - **Teamvertrag:** 3–5 Regeln. **Termine** (Knopf **Termin hinzufügen**) und **Sprint: Länge**.
 - Bei Projekten aus einer Vorlage steht oben der Kasten **„Auftrag von eurer Lehrkraft“**; Rückmeldungen der Lehrkraft erscheinen hier mit Punkt, bis jemand **Gelesen** klickt.
 - **Im PDF:** Kapitel „Projektauftrag und Team“.

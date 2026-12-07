@@ -124,7 +124,7 @@ function steckbriefLesen(v: unknown): Steckbrief {
 }
 const personLesen = (v: unknown): Person | null => {
   const o = obj(v); const id = s(o.id, 40); if (!id) return null;
-  return { id, name: s(o.name, 80), klasse: s(o.klasse, 20), konto: s(o.konto, 80), rolle: eins(o.rolle, ['scrumMaster', 'mitglied'] as const, 'mitglied'), aufgabe: s(o.aufgabe, 80), staerken: s(o.staerken, 200) };
+  return { id, name: s(o.name, 80), klasse: s(o.klasse, 20), konto: s(o.konto, 80), rolle: eins(o.rolle, ['scrumMaster', 'mitglied'] as const, 'mitglied'), aufgabe: s(o.aufgabe, 200), staerken: s(o.staerken, 200) };
 };
 const terminLesen = (v: unknown): Termin | null => {
   const o = obj(v); const id = s(o.id, 40); if (!id) return null;

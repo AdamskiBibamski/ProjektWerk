@@ -539,6 +539,7 @@ Jede Etappe endet wie in Maßwerk mit einer lauffähigen Windows-EXE (GitHub-Lau
 - [x] Projektcheck `vs-` (abschaltbar als „Versuche“), Doku-Kapitel „Versuche“, Folie je Versuch, Bewertungsraster-Zeile 2.1 mit Belegen
 - [x] Vorlagen: Abschnitt „Versuche“ im Editor; Solarfahrzeug und Windkraftanlage mit je einem naturwissenschaftlichen und einem technischen Versuch
 - **Grenze:** Eine reine Forschungseinheit ohne Produkt geht als Projekt, das fast nur aus Versuchen besteht; Schritte ② und ③ bleiben dann leer. Eine eigene Projektart „Forschungsvorhaben“ ist zurückgestellt, bis der Pilot zeigt, ob sie gebraucht wird
+- [x] Aufgaben im Team als Mehrfachauswahl (Zeitwächter, Materialwart, Protokoll, Fotos, Präsentation, eigene); in der Datei weiter ein Text mit Komma, alte Projekte lesen sich unverändert
 - [x] Vorlagenfenster am Kopf verschiebbar (Maus, Stift, Finger; `Alt`+Pfeile), Lage je Rechner gemerkt und beim Verkleinern eingepasst, Knopf „Zurück an den Rand“ (0.11.0)
 - **Offen:** Die Zeile 2.1 im Bewertungsraster nutzt den Wortlaut aus 3.2.1 (4); die Teilkompetenzen von 2.1 sind noch nicht eingetragen
 

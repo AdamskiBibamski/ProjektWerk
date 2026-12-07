@@ -39,7 +39,7 @@ export interface Person {
   /** Windows-Anmeldename, beim Eintragen am eigenen PC automatisch */
   konto: string;
   rolle: Rolle;
-  /** freie Zusatzrolle: Zeitwächter, Materialwart, Protokoll … */
+  /** Aufgaben im Team, durch Komma getrennt („Zeitwächter, Protokoll“); im kleinen Team hat jede Person mehrere. Lesen mit `aufgabenListe` */
   aufgabe: string;
   /** Stärken als kurze Wörter (Konzept 5.1, BP 2.3 (6)) */
   staerken: string;
@@ -521,4 +521,20 @@ export function reflexionVon(p: Projekt, person: string): Reflexion {
 export function reflexionAenderbar(person: { konto: string } | undefined, konto: string): boolean {
   if (!person) return false;
   return !person.konto || person.konto.toLowerCase() === konto.toLowerCase();
+}
+
+/** Aufgaben einer Person als Liste (Komma oder Semikolon getrennt), ohne Doppelte */
+export function aufgabenListe(aufgabe: string): string[] {
+  const aus: string[] = [];
+  for (const t of aufgabe.split(/[,;]/).map(x => x.trim()).filter(Boolean)) if (!aus.some(a => a.toLowerCase() === t.toLowerCase())) aus.push(t);
+  return aus;
+}
+
+/** Eine Aufgabe dazu oder (schon da) weg; Ergebnis wieder als Text. Mehrere durch Komma getippt: alle fehlenden dazu. */
+export function aufgabeUmschalten(aufgabe: string, t: string): string {
+  const l = aufgabenListe(aufgabe); const neu = aufgabenListe(t.replace(/\s+/g, ' '));
+  if (neu.length !== 1) return [...l, ...neu.filter(n => !l.some(a => a.toLowerCase() === n.toLowerCase()))].join(', ');
+  const w = neu[0];
+  const i = l.findIndex(a => a.toLowerCase() === w.toLowerCase());
+  return (i >= 0 ? l.filter((_, j) => j !== i) : [...l, w]).join(', ');
 }
