@@ -563,6 +563,9 @@ button.befund:hover { border-color: var(--border2); }
 .karte:focus-visible { outline: var(--fokus-b) solid var(--accent); outline-offset: 1px; }
 .karte.gewaehlt { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent), var(--shadow-sm); }
 .karte.zieht { opacity: .4; }
+.karte { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.karte.geist { position: fixed; left: 0; top: 0; z-index: 1000; pointer-events: none; cursor: grabbing; opacity: .95; box-shadow: var(--shadow-lg); border-color: var(--accent); }
+body.karte-zieht, body.karte-zieht * { cursor: grabbing !important; user-select: none; }
 .ktitel { font-size: var(--fs-2); line-height: 1.4; overflow-wrap: anywhere; }
 .knr { color: var(--text3); font-size: var(--fs-1); margin-right: 6px; }
 .kfuss { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 20px; }

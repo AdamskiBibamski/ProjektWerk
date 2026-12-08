@@ -194,7 +194,7 @@ function karteHtml(k: Kontext, c: Karte, gewaehlt: boolean): string {
   const dat = c.dateien.length ? `<span class="kmarke" title="Dateien aus Maßwerk, RoboWerk, SimWerk">${symbolHtml('anhang', 12)}${c.dateien.length}</span>` : '';
   const gr = c.punkte ? `<span class="kmarke groesse" title="${esc(schaetzName(p.stufe))}">${schaetzKurz(c.punkte, p.stufe)}</span>` : '';
   const vs = c.versuch ? `<span class="kmarke versuch" title="${c.versuch.art === 'nawi' ? 'Naturwissenschaftlicher' : 'Technischer'} Versuch">${symbolHtml('versuch', 12)}${c.versuch.art === 'nawi' ? 'NW' : 'T'}</span>` : '';
-  return `<article class="karte${gewaehlt ? ' gewaehlt' : ''}" draggable="true" tabindex="0" data-k="karte-${c.id}" data-ziel="${c.id}" data-karte="${c.id}"
+  return `<article class="karte${gewaehlt ? ' gewaehlt' : ''}" tabindex="0" data-k="karte-${c.id}" data-ziel="${c.id}" data-karte="${c.id}"
       aria-label="Arbeitspaket ${nummer(c.id)}: ${esc(c.titel || 'ohne Titel')}. Umschalt und Pfeiltasten verschieben.">
     <p class="ktitel"><span class="mono knr">${nummer(c.id)}</span>${esc(c.titel) || '<i class="leer-text">ohne Titel</i>'}</p>
     <p class="kfuss">${vs}${anf}${haken}${fotos}${rechnungen}${dat}${gr}<span class="luecke"></span>${wer.map(m => `<span class="kopfchen" title="${esc(m.name)}">${esc(kuerzel(m))}</span>`).join('')}</p>
@@ -215,7 +215,7 @@ function board(k: Kontext, f: Formular): string {
         ${x.id === 'zuTun' && !(s && s.status === 'fertig') ? f.knopf('k-neu', `${symbolHtml('plus', 15)}Arbeitspaket`, () => karteNeu(k), { klasse: 'knopf still kneu' }) : ''}</div>
     </section>`;
   }).join('');
-  return `${lern ? `<p class="erklaerung box">Jede Karte ist ein Arbeitspaket. Zieht sie mit der Maus in die nächste Spalte, wenn ihr damit anfangt oder fertig seid. Mit der Tastatur: Karte anwählen, dann <kbd>Umschalt</kbd> + <kbd>→</kbd>.</p>` : ''}
+  return `${lern ? `<p class="erklaerung box">Jede Karte ist ein Arbeitspaket. Zieht sie mit der Maus (oder am Touchscreen: Finger kurz halten, dann ziehen) in die nächste Spalte, wenn ihr damit anfangt oder fertig seid. Mit der Tastatur: Karte anwählen, dann <kbd>Umschalt</kbd> + <kbd>→</kbd>.</p>` : ''}
     ${kopf}${planTitel}
     <div class="board spalten-${sp.length}">${spaltenHtml}</div>`;
 }
@@ -225,6 +225,7 @@ function boardAnbinden(ziel: HTMLElement, k: Kontext): void {
   const klick = ziel.onclick;
   ziel.onclick = e => {
     const c = (e.target as HTMLElement).closest<HTMLElement>('[data-karte]');
+    if (ziel.dataset.gezogen) { delete ziel.dataset.gezogen; return; } // Klick nach dem Ziehen nicht als Auswahl werten
     if (c && !(e.target as HTMLElement).closest('button')) { if (k.auswahl() !== c.dataset.karte) k.waehlen(c.dataset.karte!); markieren(ziel, c.dataset.karte!); return; }
     klick?.call(ziel, e);
   };
@@ -246,33 +247,69 @@ function boardAnbinden(ziel: HTMLElement, k: Kontext): void {
       if (e.key === 'ArrowDown' && n < imBoard.length - 1) karteVerschieben(k, id, jetzt, imBoard[n + 2] ?? null, `karte-${id}`);
     }
   };
-  let gezogen = '';
-  ziel.ondragstart = e => {
-    const c = (e.target as HTMLElement).closest<HTMLElement>('[data-karte]'); if (!c) return;
-    gezogen = c.dataset.karte!; e.dataTransfer?.setData('text/plain', gezogen); if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
-    requestAnimationFrame(() => c.classList.add('zieht'));
+  ziehenAnbinden(ziel, k);
+}
+
+/** Karten ziehen mit Zeigerereignissen: Maus und Stift ab 5 px Bewegung, Finger nach kurzem Halten (sonst scrollt die Seite).
+ * Kein HTML5-Drag-and-drop: das fängt die Desktop-App für Datei-Drops ab, und auf Touchscreens geht es nicht. */
+function ziehenAnbinden(ziel: HTMLElement, k: Kontext): void {
+  ziel.oncontextmenu = e => { if ((e.target as HTMLElement).closest('[data-karte]')) e.preventDefault(); }; // langes Halten am Touchscreen
+  ziel.onpointerdown = e => {
+    const c = (e.target as HTMLElement).closest<HTMLElement>('[data-karte]');
+    if (!c || e.button !== 0 || (e.target as HTMLElement).closest('button, input, select, textarea, a')) return;
+    const id = c.dataset.karte!; const x0 = e.clientX, y0 = e.clientY; const finger = e.pointerType === 'touch';
+    let aktiv = false; let geist: HTMLElement | null = null; let dx = 0, dy = 0; let ziel2: { spalte: HTMLElement; vor: HTMLElement | undefined } | null = null;
+    const marke = document.createElement('div'); marke.className = 'einfuegemarke';
+    const beginnen = () => {
+      aktiv = true; const r = c.getBoundingClientRect(); dx = x0 - r.left; dy = y0 - r.top;
+      geist = c.cloneNode(true) as HTMLElement; geist.classList.add('geist'); geist.removeAttribute('data-karte'); geist.removeAttribute('tabindex');
+      geist.style.width = `${r.width}px`; document.body.appendChild(geist); c.classList.add('zieht'); document.body.classList.add('karte-zieht');
+      if (finger) navigator.vibrate?.(15);
+    };
+    const halten = finger ? window.setTimeout(beginnen, 280) : 0;
+    const ort = (x: number, y: number) => {
+      const spalte = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-spalte]'); if (!spalte || !ziel.contains(spalte)) return null;
+      const karten = [...spalte.querySelectorAll<HTMLElement>('[data-karte]')].filter(n => n.dataset.karte !== id);
+      return { spalte, vor: karten.find(n => { const r = n.getBoundingClientRect(); return y < r.top + r.height / 2; }) };
+    };
+    const bewegen = (ev: PointerEvent) => {
+      if (ev.pointerId !== e.pointerId) return;
+      if (!aktiv) {
+        if (Math.hypot(ev.clientX - x0, ev.clientY - y0) < (finger ? 8 : 5)) return;
+        if (finger) { ende(); return; } // vor dem Halten bewegt: das ist Scrollen
+        beginnen();
+      }
+      ev.preventDefault();
+      geist!.style.transform = `translate(${ev.clientX - dx}px, ${ev.clientY - dy}px) rotate(1.5deg)`;
+      ziel2 = ort(ev.clientX, ev.clientY);
+      ziel.querySelectorAll('.spalte.ueber').forEach(n => n !== ziel2?.spalte && n.classList.remove('ueber'));
+      if (!ziel2) { marke.remove(); return; }
+      ziel2.spalte.classList.add('ueber');
+      const inhalt = ziel2.spalte.querySelector('.spalteninhalt')!;
+      inhalt.insertBefore(marke, ziel2.vor ?? inhalt.querySelector('.kneu'));
+      const r = ziel2.spalte.getBoundingClientRect(); // am Rand der Spalte mitscrollen
+      const s = ziel2.spalte.querySelector<HTMLElement>('.spalteninhalt'); if (s) { if (ev.clientY > r.bottom - 30) s.scrollTop += 12; else if (ev.clientY < r.top + 50) s.scrollTop -= 12; }
+    };
+    const beruehren = (ev: TouchEvent) => { if (aktiv) ev.preventDefault(); };
+    const taste = (ev: KeyboardEvent) => { if (ev.key === 'Escape') { ziel2 = null; ende(); } };
+    const ende = () => {
+      clearTimeout(halten);
+      window.removeEventListener('pointermove', bewegen); window.removeEventListener('pointerup', los); window.removeEventListener('pointercancel', abbruch);
+      document.removeEventListener('touchmove', beruehren); window.removeEventListener('keydown', taste, true);
+      geist?.remove(); marke.remove(); c.classList.remove('zieht'); document.body.classList.remove('karte-zieht');
+      ziel.querySelectorAll('.spalte.ueber').forEach(n => n.classList.remove('ueber'));
+    };
+    const los = (ev: PointerEvent) => {
+      if (ev.pointerId !== e.pointerId) return;
+      const warAktiv = aktiv; const o = ziel2; ende();
+      if (!warAktiv) return;
+      ziel.dataset.gezogen = '1'; setTimeout(() => delete ziel.dataset.gezogen, 0);
+      if (o) karteVerschieben(k, id, o.spalte.dataset.spalte as Spalte, o.vor?.dataset.karte ?? null);
+    };
+    const abbruch = (ev: PointerEvent) => { if (ev.pointerId === e.pointerId) { ziel2 = null; ende(); } };
+    window.addEventListener('pointermove', bewegen); window.addEventListener('pointerup', los); window.addEventListener('pointercancel', abbruch);
+    document.addEventListener('touchmove', beruehren, { passive: false }); window.addEventListener('keydown', taste, true);
   };
-  const ort = (e: DragEvent) => {
-    const spalte = (e.target as HTMLElement).closest<HTMLElement>('[data-spalte]'); if (!spalte) return null;
-    const karten = [...spalte.querySelectorAll<HTMLElement>('[data-karte]')].filter(x => x.dataset.karte !== gezogen);
-    const vor = karten.find(x => { const r = x.getBoundingClientRect(); return e.clientY < r.top + r.height / 2; });
-    return { spalte, vor };
-  };
-  const marke = document.createElement('div'); marke.className = 'einfuegemarke';
-  ziel.ondragover = e => {
-    if (!gezogen) return; const o = ort(e); if (!o) return;
-    e.preventDefault(); if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
-    const inhalt = o.spalte.querySelector('.spalteninhalt')!;
-    if (o.vor) inhalt.insertBefore(marke, o.vor); else inhalt.insertBefore(marke, inhalt.querySelector('.kneu'));
-    ziel.querySelectorAll('.spalte.ueber').forEach(x => x !== o.spalte && x.classList.remove('ueber')); o.spalte.classList.add('ueber');
-  };
-  ziel.ondragleave = e => { if (!ziel.contains(e.relatedTarget as Node)) { marke.remove(); ziel.querySelectorAll('.spalte.ueber').forEach(x => x.classList.remove('ueber')); } };
-  ziel.ondrop = e => {
-    const o = ort(e); const id = gezogen; gezogen = ''; marke.remove();
-    if (!o || !id) return; e.preventDefault();
-    karteVerschieben(k, id, o.spalte.dataset.spalte as Spalte, o.vor?.dataset.karte ?? null);
-  };
-  ziel.ondragend = () => { gezogen = ''; marke.remove(); ziel.querySelectorAll('.zieht, .spalte.ueber').forEach(x => x.classList.remove('zieht', 'ueber')); };
 }
 
 function markieren(ziel: HTMLElement, id: string) {

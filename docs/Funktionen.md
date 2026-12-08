@@ -80,7 +80,7 @@ Die Projektdaten stehen nur im Projektordner bzw. im Paket des Teams. Eine Ausna
 - **Board:**
   - **Burndown** des Sprints neben Ziel und Datum: offen je Tag gegen die Ideallinie (gestrichelt), in Story Points oder, ohne Schätzung, in Arbeitspaketen
   - Arbeitspakete in Zu tun · In Bearbeitung · (Prüfen) · Erledigt
-  - mit Maus ziehen oder per Tastatur (`Umschalt+Pfeile`)
+  - mit Maus oder Stift ziehen, am Touchscreen Finger kurz halten und ziehen (Esc bricht ab), oder per Tastatur (`Umschalt+Pfeile`)
 - **Arbeitspaket:**
   - Verantwortliche, verknüpfte Anforderungen, Schätzung (Einstieg: klein/mittel/groß, sonst Story Points), Notiz
   - **Verlauf:** jeder Spaltenwechsel mit Datum (und wer gezogen hat); daraus Burndown, Zeitleiste und „Wer hat was gemacht?“
