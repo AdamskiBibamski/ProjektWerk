@@ -57,7 +57,7 @@ export function befundeFiltern(b: readonly Befund[], aus: readonly string[]): Be
   return b.filter(x => !vor.some(v => x.id.startsWith(v)));
 }
 
-const VORGEHEN_IDS: readonly Vorgehen[] = ['vdi', 'scrum', 'kombiniert'];
+const VORGEHEN_IDS: readonly Vorgehen[] = ['vdi', 'scrum', 'kombiniert', 'forschen'];
 const PIN_HASH = /^[0-9a-f]{64}$/i;
 
 /** Einstellungen aus einem JSON-Objekt übernehmen (am PC gemerkt oder aus der Datei); Unbekanntes bleibt wie in `basis` */

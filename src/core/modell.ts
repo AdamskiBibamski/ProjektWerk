@@ -5,6 +5,7 @@
  * Etappe 1: Auftrag, Anforderungen, Lösungsideen. Etappe 2: Backlog, Sprints mit Review und Retro, Arbeitspakete
  * (`Karte`), Tagebuch (Stand-up, Stundenabschluss), Testplan, Produktbewertung, Fotos.
  */
+import { leereForschung, type Forschung } from './forschung';
 import type { Messreihe } from './messreihe';
 import type { Schritt, Stufe, Vorgehen } from './schritte';
 import type { Werkdatei } from './werkdateien';
@@ -369,6 +370,8 @@ export interface Projekt {
   doku: Doku;
   reflexionen: Reflexion[];
   rueckmeldungen: Rueckmeldung[];
+  /** Forschungsvorhaben (Vorgehen „forschen“): Frage, Versuchsplan, Messreihe, Auswertung; sonst leer */
+  forschung: Forschung;
 }
 
 export const leererSteckbrief = (): Steckbrief => ({ thema: '', problem: '', ziel: '', fuerWen: '', machbarZeit: '', machbarMaterial: '', machbarKoennen: '', machbarNotiz: '' });
@@ -388,7 +391,7 @@ export function leeresProjekt(kopf: { name: string; stufe: Stufe; vorgehen: Vorg
     id, name: kopf.name, stufe: kopf.stufe, vorgehen: kopf.vorgehen, sprintlaenge: kopf.stufe === 'einstieg' ? 'phase' : 'fest',
     steckbrief: leererSteckbrief(), team: [], teamvertrag: [], termine: [], anforderungen: [], loesung: leereLoesung(),
     backlog: [], dod: [], karten: [], sprints: [], tagebuch: [], tests: [], produkt: leereProduktbewertung(), vorlage: null,
-    doku: leereDoku(), reflexionen: [], rueckmeldungen: [],
+    doku: leereDoku(), reflexionen: [], rueckmeldungen: [], forschung: leereForschung(),
   };
 }
 

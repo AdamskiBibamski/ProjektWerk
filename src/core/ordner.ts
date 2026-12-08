@@ -8,11 +8,13 @@
  *   backlog/B-001.json, karten/K-001.json, sprints/S-1.json, tagebuch/2026-12-07_P-01.json
  *   tests/T-A-001.json, pruefen/produkt.json, anhaenge/<Prüfsumme>.jpg (Fotos, Binärdateien)
  *   doku/doku.json (Kapitel, Deckblatt, Stückliste, Pläne, Code, Bedienungsanleitung), reflexion/P-01.json (je Person)
+ *   forschung/frage.json, plan.json, messreihe.json, auswertung.json (nur im Forschungsvorhaben)
  *
  * Jede Datei trägt `fassung` (zählt bei jeder Änderung hoch), `geaendertVon` (Windows-Anmeldename) und `geaendertAm`.
  * Beim Speichern wird nur geschrieben, was sich geändert hat (`schreibplan`). Rein und ohne Oberfläche, damit testbar;
  * das Schreiben selbst (temporäre Datei, dann umbenennen) macht `src/speicher.ts`.
  */
+import { forschungDateien, forschungLesen } from './forschung';
 import { messreiheDatei, messreiheLesen } from './messreihe';
 import { SCHRITTE, STUFEN, VORGEHEN, type Stufe, type Vorgehen } from './schritte';
 import { werkdateinameOk, type Werkdatei } from './werkdateien';
@@ -26,7 +28,7 @@ import {
 
 export const EINSTIEG = 'projekt.pw';
 /** Unterordner, die ProjektWerk verwaltet (nur hier wird beim Speichern auch gelöscht) */
-export const UNTERORDNER = ['anforderungen', 'loesung', 'backlog', 'karten', 'sprints', 'tagebuch', 'tests', 'pruefen', 'doku', 'reflexion', 'rueckmeldung'] as const;
+export const UNTERORDNER = ['anforderungen', 'loesung', 'backlog', 'karten', 'sprints', 'tagebuch', 'tests', 'pruefen', 'doku', 'reflexion', 'rueckmeldung', 'forschung'] as const;
 /** Ordner der Fotos; Fotos werden nie gelöscht, nur dazugeschrieben */
 export const ANHAENGE = 'anhaenge';
 const META = ['fassung', 'geaendertVon', 'geaendertAm'] as const;
@@ -70,6 +72,7 @@ export function projektZuInhalten(p: Projekt): Record<string, Record<string, unk
   if (stabil(p.doku) !== stabil(leereDoku())) d['doku/doku.json'] = { ...p.doku };
   for (const r of p.reflexionen) if (r.produkt || r.prozess) d[`reflexion/${sicherDateiname(r.person)}.json`] = { ...r };
   for (const r of p.rueckmeldungen) d[`rueckmeldung/${sicherDateiname(r.id)}.json`] = { ...r };
+  Object.assign(d, forschungDateien(p.forschung));
   return d;
 }
 
@@ -289,7 +292,7 @@ export function dateienZuProjekt(d: Dateien): Gelesen {
       ...(heftLesen(vorlage.heft) ? { heft: heftLesen(vorlage.heft)! } : {}),
       ...(vorlage.skizzePflicht === true ? { skizzePflicht: true } : {}),
     } : null,
-    doku, reflexionen, rueckmeldungen,
+    doku, reflexionen, rueckmeldungen, forschung: forschungLesen(json),
   };
   return { projekt, warnungen };
 }

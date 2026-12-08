@@ -18,7 +18,7 @@ import { bilderImProjekt, nummer, ergebnis, besteVarianten, laufenderSprint, lee
 import { abgleichen, dateienEinsetzen, dateiName, istProjektdatei, kennungUmbenennen, konfliktLoesen, ohneMeta, parse, schrittDerDatei, type Konflikt } from './core/abgleich';
 import { ANHAENGE, dateienZuProjekt, ordnerName, schreibplan, type Dateien } from './core/ordner';
 import { neuesProjekt, unterzeile, NAME_MAX } from './core/projekt';
-import { SCHRITTE, STUFEN, VORGEHEN, schrittInfo, schrittNachWechsel, schrittSichtbar, schrittZurZiffer, type Schritt, type Stufe, type Vorgehen } from './core/schritte';
+import { SCHRITTE, STUFEN, VORGEHEN, mitProdukt, schrittIm, schrittInfo, schrittNachWechsel, schrittSichtbar, schrittZurZiffer, type Schritt, type Stufe, type Vorgehen } from './core/schritte';
 import { BREIT_AB, REITER_NAME, REITER_TITEL, merkLesen, reiterImSchritt, zustandBeimBetreten, zustandMerken, type LeistenMerk, type ReiterId } from './core/seitenleiste';
 import { fingerabdruck as schluesselFp, LEHR_DATEI } from './core/schutz';
 import { betroffen, fingerabdruck, nameZuKonto, verlaufAnhaengen, verlaufDatei, verlaufLesen, werArbeitet, zielDerDatei, type VerlaufEintrag } from './core/teamverlauf';
@@ -373,7 +373,7 @@ const ungelesen = (): number => { const g = gelesen(); return z.projekt?.rueckme
 
 /** Schrittnamen mit festen Trennstellen (weiches Trennzeichen): Die Windows-Webansicht trennt Deutsch nicht selbst
  * und bricht sonst mitten im Wort um („Anforderun|gen“). */
-const TRENNUNG: Record<string, string> = { Anforderungen: 'Anfor\u00adde\u00adrungen', Lösungsideen: 'Lösungs\u00adideen', Dokumentation: 'Doku\u00admen\u00adtation', Umsetzung: 'Um\u00adsetzung' };
+const TRENNUNG: Record<string, string> = { Anforderungen: 'Anfor\u00adde\u00adrungen', Lösungsideen: 'Lösungs\u00adideen', Dokumentation: 'Doku\u00admen\u00adtation', Umsetzung: 'Um\u00adsetzung', Versuchsplan: 'Versuchs\u00adplan', Durchführung: 'Durch\u00adführung', Auswerten: 'Aus\u00adwerten' };
 const trennbar = (name: string) => esc(TRENNUNG[name] ?? name);
 
 function schrittleisteZeichnen() {
@@ -386,7 +386,9 @@ function schrittleisteZeichnen() {
     const neu = z.neu.has(id) && id !== z.schritt;
     const rueck = id === 'auftrag' && rm > 0;
     b.classList.toggle('neu', neu || rueck);
-    b.title = `${schrittInfo(id).titel} (Alt+${schrittInfo(id).nr})${rueck ? ` · ${rm === 1 ? 'Neue Rückmeldung' : `${rm} neue Rückmeldungen`} eurer Lehrkraft` : neu ? ' · Neues von anderen im Team' : ''}`;
+    const si = schrittIm(id, vorgehen());
+    const nameEl = b.querySelector('.schrittname'); if (nameEl && nameEl.textContent !== si.name) { nameEl.innerHTML = trennbar(si.name); b.setAttribute('aria-label', `${si.nr} ${si.name}`); }
+    b.title = `${si.titel} (Alt+${si.nr})${rueck ? ` · ${rm === 1 ? 'Neue Rückmeldung' : `${rm} neue Rückmeldungen`} eurer Lehrkraft` : neu ? ' · Neues von anderen im Team' : ''}`;
   });
   $('#lHilfe').setAttribute('aria-pressed', String(z.hilfe));
   const lv = $('#lVorlage') as HTMLButtonElement; const mitVorlage = !!z.projekt?.vorlage;
@@ -476,7 +478,7 @@ const AKTIONEN: Partial<Record<WerkzeugId, () => void>> = {
 };
 
 function flaecheZeichnen() {
-  const info = schrittInfo(z.schritt); const p = z.projekt;
+  const info = schrittIm(z.schritt, vorgehen()); const p = z.projekt;
   $('#schrittTitel').textContent = `${info.nr} ${info.name}`;
 
   // genau eine Petrol-Hauptaktion je Ansicht: ohne Projekt „Neues Projekt“ in der Fläche, sonst die des Schritts
@@ -710,7 +712,7 @@ function checkZeichnen(ziel: HTMLElement) {
   const sortiert = [...b].sort((x, y) => (x.art === 'fehler' ? 0 : 1) - (y.art === 'fehler' ? 0 : 1));
   ziel.innerHTML = `<div class="befunde">${sortiert.map((x, i) => `<button class="befund ${x.art}" data-i="${i}">
       <span class="befund-zeichen" aria-hidden="true">${x.art === 'fehler' ? '✕' : '!'}</span>
-      <span><span class="befund-titel">${esc(x.titel)}</span><span class="befund-text">${esc(x.warum)}</span><span class="befund-ort">${schrittInfo(x.schritt).nr} ${esc(schrittInfo(x.schritt).name)}${x.teil ? ' · ' + esc(teilName(x.teil)) : ''}</span></span>
+      <span><span class="befund-titel">${esc(x.titel)}</span><span class="befund-text">${esc(x.warum)}</span><span class="befund-ort">${schrittInfo(x.schritt).nr} ${esc(schrittIm(x.schritt, vorgehen()).name)}${x.teil ? ' · ' + esc(teilName(x.teil)) : ''}</span></span>
     </button>`).join('')}</div>`;
   ziel.onclick = e => {
     const el = (e.target as HTMLElement).closest<HTMLElement>('[data-i]'); if (!el) return;
@@ -745,7 +747,7 @@ function springen(b: Befund) {
 }
 
 function hilfeInhalt(): string {
-  const schritte = SCHRITTE.filter(s => schrittSichtbar(s.id, vorgehen()))
+  const schritte = SCHRITTE.filter(s => schrittSichtbar(s.id, vorgehen())).map(s => schrittIm(s.id, vorgehen()))
     .map(s => `<li><b>${s.nr} ${esc(s.name)}</b>: ${esc(s.titel.split(': ').slice(1).join(': '))}</li>`).join('');
   return `<div class="hilfe">
     <p class="hkopf">So ist ProjektWerk aufgebaut</p>
