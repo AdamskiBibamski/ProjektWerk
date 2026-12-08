@@ -77,11 +77,18 @@ export function stufenListe(t: string): string[] {
 
 /* ───────── Statistik je Stufe (3.2.1 (6)) ───────── */
 
-export interface Kennwerte { stufe: number; n: number; mittel: number; median: number; min: number; max: number; werte: number[] }
+export interface Kennwerte { stufe: number; n: number; mittel: number; median: number; min: number; max: number; q1: number; q3: number; werte: number[] }
 
 export function median(w: readonly number[]): number {
   const s = [...w].sort((a, b) => a - b); const m = s.length >> 1;
   return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+}
+
+/** Quartile wie im Schulbuch: Median der unteren und der oberen Hälfte (bei ungerader Anzahl ohne den Median) */
+export function quartile(w: readonly number[]): [number, number] {
+  const s = [...w].sort((a, b) => a - b); const h = s.length >> 1;
+  if (s.length < 2) return [s[0], s[0]];
+  return [median(s.slice(0, h)), median(s.slice(s.length - h))];
 }
 
 /** Kennwerte je Stufe: alle Zahlen einer Zeile (und weiterer Zeilen mit derselben Stufe) zusammen; nach Stufe sortiert */
@@ -95,7 +102,7 @@ export function kennwerte(m: Messreihe | null): Kennwerte[] {
     je.set(x, [...(je.get(x) ?? []), ...ys]);
   }
   return [...je.entries()].sort((a, b) => a[0] - b[0]).map(([stufe, w]) => ({
-    stufe, n: w.length, mittel: w.reduce((a, b) => a + b, 0) / w.length, median: median(w), min: Math.min(...w), max: Math.max(...w), werte: w,
+    stufe, n: w.length, mittel: w.reduce((a, b) => a + b, 0) / w.length, median: median(w), min: Math.min(...w), max: Math.max(...w), q1: quartile(w)[0], q3: quartile(w)[1], werte: w,
   }));
 }
 

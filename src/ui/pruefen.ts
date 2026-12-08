@@ -17,6 +17,7 @@ import { werkdateienAbschnitt } from './werkdateien';
 import { symbolHtml } from './symbole';
 import { messreiheAbschnitt } from './messreihe';
 import { sprintName } from './umsetzung';
+import { auswertenZeichnen } from './forschung';
 
 export const ERGEBNISSE: readonly (readonly [Ergebnis, string])[] = [['', '–'], ['erfuellt', '✓ erfüllt'], ['teilweise', '~ teilweise'], ['nicht', '✕ nicht erfüllt']];
 const PUNKTE: readonly (readonly [string, string])[] = [['', '–'], ...Array.from({ length: PUNKTE_MAX + 1 }, (_, i) => [String(i), String(i)] as const)];
@@ -26,6 +27,7 @@ const tz = (q: Projekt, a: string) => testZu(q, a);
 const spr = (q: Projekt, id: string) => q.sprints.find(x => x.id === id)!;
 
 export function pruefenTeile(p: Projekt): [string, string][] {
+  if (p.vorgehen === 'forschen') return [['auswerten', 'Auswerten'], ['review', begriff('review', p.stufe)], ['retro', begriff('retro', p.stufe)]];
   return [['testplan', 'Testplan'], ...(scrum(p) ? [['review', begriff('review', p.stufe)], ['retro', begriff('retro', p.stufe)]] as [string, string][] : []), ['produkt', 'Produktbewertung']];
 }
 
@@ -52,8 +54,8 @@ function arbeitspaket(k: Kontext, titel: string, anforderungen: string[], merken
 export function pruefenZeichnen(ziel: HTMLElement, k: Kontext): void {
   const p = k.projekt(); const f = new Formular();
   const teile = pruefenTeile(p); let teil = k.teil();
-  if (!teile.some(t => t[0] === teil)) teil = 'testplan';
-  const inhalt = teil === 'review' ? review(k, f) : teil === 'retro' ? retro(k, f) : teil === 'produkt' ? produkt(k, f) : testplan(k, f);
+  if (!teile.some(t => t[0] === teil)) teil = teile[0][0];
+  const inhalt = teil === 'auswerten' ? auswertenZeichnen(k, f) : teil === 'review' ? review(k, f) : teil === 'retro' ? retro(k, f) : teil === 'produkt' ? produkt(k, f) : testplan(k, f);
   ziel.innerHTML = `<div class="blatt breit">${teilreiter(f, k, teile, 'Teile von Prüfen')}${inhalt}</div>`;
   f.anbinden(ziel);
 }

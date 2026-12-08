@@ -58,6 +58,7 @@ import { funktionNeu, kriterienAusWunsch, kriteriumNeu, linienZeichnen, loesungZ
 import { alleMenusSchliessen, menuAnmelden } from './ui/menue';
 import { pdfWerkzeug } from './ui/pdf';
 import { pruefenTeile, pruefenZeichnen, testEigenschaften, testEintragen } from './ui/pruefen';
+import { aufbauFoto, frageZeichnen, planZeichnen, quelleNeu, zurMessreihe } from './ui/forschung';
 import { symbol, symbolHtml, type SymbolName } from './ui/symbole';
 import { fotoAnKarte, karteEigenschaften, karteNeu, sprintAbschliessenDialog, sprintStartenDialog, standupDialog, stundenabschlussDialog, umsetzungZeichnen } from './ui/umsetzung';
 import { vorlageBearbeiten } from './ui/vorlageneditor';
@@ -467,6 +468,9 @@ const AKTIONEN: Partial<Record<WerkzeugId, () => void>> = {
     void werkdateiAn(kontext, `Arbeitspaket ${nummer(id)}`, q => q.karten.find(c => c.id === id)!);
   },
   test: () => testEintragen(kontext),
+  quelle: () => quelleNeu(kontext),
+  aufbau: () => void aufbauFoto(kontext),
+  messreihe: () => zurMessreihe(kontext),
   review: () => kontext.teilWaehlen('review'),
   retro: () => kontext.teilWaehlen('retro'),
   kapitel: () => { kontext.teilWaehlen('vorschau'); kontext.eigenschaftenZeigen(); },
@@ -483,9 +487,10 @@ function flaecheZeichnen() {
 
   // genau eine Petrol-Hauptaktion je Ansicht: ohne Projekt „Neues Projekt“ in der Fläche, sonst die des Schritts
   const haupt = $('#hauptaktion'); haupt.innerHTML = '';
-  if (p && info.hauptaktion) {
+  const hauptaktion = info.hauptaktion ?? (p?.vorgehen === 'forschen' && z.schritt === 'anforderungen' && z.teile.anforderungen === 'backlog' ? 'Neuer Eintrag' : null);
+  if (p && hauptaktion) {
     const b = document.createElement('button');
-    b.className = 'knopf primaer'; b.textContent = info.hauptaktion;
+    b.className = 'knopf primaer'; b.textContent = hauptaktion;
     if (z.schritt === 'anforderungen' && z.teile.anforderungen === 'backlog' && p.vorgehen !== 'vdi') { b.textContent = 'Neuer Eintrag'; b.title = `Neuer Eintrag im ${begriff('backlog', p.stufe)}`; b.onclick = () => backlogNeu(kontext); }
     else if (z.schritt === 'anforderungen') { b.title = 'Neue Anforderung (A)'; b.onclick = () => anforderungNeu(kontext); }
     else if (z.schritt === 'umsetzung') {
@@ -537,8 +542,8 @@ function flaecheZeichnen() {
   }
   switch (z.schritt) {
     case 'auftrag': auftragZeichnen(fl, kontext); break;
-    case 'anforderungen': anforderungenZeichnen(fl, kontext); break;
-    case 'loesung': loesungZeichnen(fl, kontext); break;
+    case 'anforderungen': if (p.vorgehen === 'forschen') frageZeichnen(fl, kontext); else anforderungenZeichnen(fl, kontext); break;
+    case 'loesung': if (p.vorgehen === 'forschen') planZeichnen(fl, kontext); else loesungZeichnen(fl, kontext); break;
     case 'umsetzung': umsetzungZeichnen(fl, kontext); break;
     case 'pruefen': pruefenZeichnen(fl, kontext); break;
     case 'doku': dokuZeichnen(fl, kontext); break;
@@ -550,7 +555,11 @@ function optionenZeichnen() {
   const opt = $('#optionen'); const p = z.projekt;
   opt.hidden = !p; if (!p) return;
   let text = '';
-  switch (z.schritt) {
+  const forschen = p.vorgehen === 'forschen';
+  if (forschen && z.schritt === 'anforderungen' && z.teile.anforderungen !== 'backlog') text = 'Erst die Frage, dann die Hypothese mit Begründung. Was ihr dafür lest, kommt unten zu den Quellen.';
+  else if (forschen && z.schritt === 'loesung') text = 'Plant so genau, dass eine andere Gruppe euren Versuch nachmachen kann. Aus den Stufen entsteht die Messreihe.';
+  else if (forschen && z.schritt === 'pruefen' && !['review', 'retro'].includes(z.teile.pruefen)) text = 'Tragt jeden Messwert in die Tabelle ein. Kennwerte und Diagramm rechnet ProjektWerk mit.';
+  else switch (z.schritt) {
     case 'auftrag': text = 'Tippt in ein Feld, um es zu ändern. Was ihr eintragt, zählt beim Verlassen des Feldes. Speichern mit Strg+S.'; break;
     case 'anforderungen': text = z.teile.anforderungen === 'backlog' && p.vorgehen !== 'vdi' ? 'Oben steht das Wichtigste: Mit den Pfeilen sortiert ihr. Das Board-Symbol legt einen Eintrag als Arbeitspaket in Schritt 4.' : z.auswahl ? 'Anforderung ausgewählt: Quelle, Verschieben und Löschen stehen rechts unter Eigenschaften.' : 'Neue Anforderung mit A. Eine Zeile anklicken zeigt rechts ihre Eigenschaften.'; break;
     case 'loesung': {

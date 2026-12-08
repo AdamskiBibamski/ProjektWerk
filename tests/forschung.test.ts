@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ausgewertet, forschungDateien, frageFertig, gemessen, kennwerte, leereForschung, median, messreiheAusPlan, messstand, planFertig, stufenListe, zahlText } from '../src/core/forschung';
+import { quartile, ausgewertet, forschungDateien, frageFertig, gemessen, kennwerte, leereForschung, median, messreiheAusPlan, messstand, planFertig, stufenListe, zahlText } from '../src/core/forschung';
 import { leeresProjekt } from '../src/core/modell';
 import { dateienZuProjekt, schreibplan } from '../src/core/ordner';
 
@@ -22,6 +22,7 @@ describe('Forschungsvorhaben', () => {
     expect(m.werte[0]).toHaveLength(4);
   });
   it('rechnet Kennwerte je Stufe und fasst gleiche Stufen zusammen', () => {
+    expect(quartile([1, 2, 3, 4, 5, 6, 7])).toEqual([2, 6]); expect(quartile([1, 2, 3, 4])).toEqual([1.5, 3.5]);
     expect(median([3, 1, 2])).toBe(2); expect(median([4, 1, 3, 2])).toBe(2.5);
     const m = messreiheAusPlan({ ...plan(), stufen: '20, 10' });
     m.werte = [['20', '30', '34', ''], ['10', '12', '14', '13'], ['20', '35', 'x', '']];

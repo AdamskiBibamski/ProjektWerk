@@ -15,6 +15,12 @@ export interface MessreiheOpt {
   /** Beispiele in den Feldern (Lernmodus) */
   beispiel?: { x: string; y: string };
   titel?: string;
+  /** eigenes Diagramm statt Linien je Datenreihe (Forschung: Kennwerte je Stufe) */
+  diagramm?: string;
+  /** Name einer Zeile im Knopf, z. B. „Stufe“ */
+  zeile?: string;
+  /** Name einer weiteren Datenreihe im Knopf, z. B. „Wiederholung“; dann ohne Felder für Spalten- und Reihennamen */
+  reihe?: string;
 }
 
 export function messreiheAbschnitt(f: Formular, k: string, m: Messreihe | null, o: MessreiheOpt): string {
@@ -25,13 +31,14 @@ export function messreiheAbschnitt(f: Formular, k: string, m: Messreihe | null, 
   const zeilen = m.werte.map((w, z) => `<tr>${w.map((v, j) => `<td class="zahl">${f.inp(`${k}-w${z}c${j}`, v, x => o.aendern('Messwert geändert', q => { q.werte[z][j] = x.trim(); }), { max: 20, label: `${j === 0 ? (m.x || 'x') : name(j - 1)}, Zeile ${z + 1}`, klasse: 'mess' })}</td>`).join('')}
     <td class="aktion">${f.sym(`${k}-ww${z}`, 'loeschen', 'Zeile löschen', () => o.aendern('Messwert gelöscht', q => { q.werte.splice(z, 1); }))}</td></tr>`).join('');
   const reihen = m.reihen.map((r, i) => `<span class="mreihe"><span class="rmarke r${i}" aria-hidden="true"></span>${f.inp(`${k}-r${i}`, r, x => o.aendern('Datenreihe umbenannt', q => { q.reihen[i] = x.trim(); }), { max: 40, label: `Name der Datenreihe ${i + 1}`, ph: i === 0 ? (o.beispiel?.y ?? 'Was misst ihr? mit Einheit') : 'z. B. Simulation' })}${n > 1 ? f.sym(`${k}-rw${i}`, 'loeschen', `Datenreihe „${name(i)}“ löschen`, () => o.aendern('Datenreihe gelöscht', q => reiheWeg(q, i))) : ''}</span>`).join('');
-  return `<div class="feld messfeld"><span>${esc(titel)}</span>
-    <label class="feld klein-feld"><span>Was verändert ihr? (erste Spalte)</span>${f.inp(`${k}-mx`, m.x, x => o.aendern('Messreihe: Spalte geändert', q => { q.x = x.trim(); }), { max: 40, label: 'Name der ersten Spalte', ph: o.beispiel?.x ?? 'mit Einheit' })}</label>
-    <div class="feld klein-feld"><span>${n > 1 ? 'Datenreihen' : 'Was messt ihr?'}</span><div class="mreihen">${reihen}</div></div>
+  const kopfFelder = o.reihe ? '' : `<label class="feld klein-feld"><span>Was verändert ihr? (erste Spalte)</span>${f.inp(`${k}-mx`, m.x, x => o.aendern('Messreihe: Spalte geändert', q => { q.x = x.trim(); }), { max: 40, label: 'Name der ersten Spalte', ph: o.beispiel?.x ?? 'mit Einheit' })}</label>
+    <div class="feld klein-feld"><span>${n > 1 ? 'Datenreihen' : 'Was messt ihr?'}</span><div class="mreihen">${reihen}</div></div>`;
+  return `<div class="feld messfeld">${o.reihe ? '' : `<span>${esc(titel)}</span>`}
+    ${kopfFelder}
     ${m.werte.length ? `<div class="mtab"><table class="tabelle messreihe"${n > 2 ? ` style="min-width:${(n + 1) * 62 + 30}px"` : ''}><thead>${kopf}</thead><tbody>${zeilen}</tbody></table></div>` : ''}
-    ${diagrammSvg(m)}
-    <p class="zeilenknoepfe">${f.knopf(`${k}-wneu`, `${symbolHtml('plus', 15)}Messwert`, () => { const z = m.werte.length; o.aendern('Messwert hinzugefügt', q => zeileDazu(q), `${k}-w${z}c0`); }, { aus: m.werte.length >= ZEILEN_MAX ? `Höchstens ${ZEILEN_MAX} Zeilen` : false })}
-      ${f.knopf(`${k}-rneu`, `${symbolHtml('plus', 15)}Datenreihe`, () => o.aendern('Datenreihe hinzugefügt', q => reiheDazu(q), `${k}-r${n}`), { aus: n >= REIHEN_MAX ? `Höchstens ${REIHEN_MAX} Datenreihen` : false, titel: 'Weitere Spalte, zum Beispiel eine zweite Messung, eine Simulation oder eine andere Bauform' })}
+    ${o.diagramm ?? diagrammSvg(m)}
+    <p class="zeilenknoepfe">${f.knopf(`${k}-wneu`, `${symbolHtml('plus', 15)}${esc(o.zeile ?? 'Messwert')}`, () => { const z = m.werte.length; o.aendern('Messwert hinzugefügt', q => zeileDazu(q), `${k}-w${z}c0`); }, { aus: m.werte.length >= ZEILEN_MAX ? `Höchstens ${ZEILEN_MAX} Zeilen` : false })}
+      ${f.knopf(`${k}-rneu`, `${symbolHtml('plus', 15)}${esc(o.reihe ?? 'Datenreihe')}`, () => o.aendern(`${o.reihe ?? 'Datenreihe'} hinzugefügt`, q => { reiheDazu(q); if (o.reihe) q.reihen[q.reihen.length - 1] = `${o.reihe} ${q.reihen.length}`; }, o.reihe ? `${k}-w0c${n + 1}` : `${k}-r${n}`), { aus: n >= REIHEN_MAX ? `Höchstens ${REIHEN_MAX} Datenreihen` : false, titel: 'Weitere Spalte, zum Beispiel eine zweite Messung, eine Simulation oder eine andere Bauform' })}
       ${f.sym(`${k}-mweg`, 'loeschen', `${titel} löschen`, () => o.setzen(`${titel} gelöscht`, null))}</p></div>`;
 }
 

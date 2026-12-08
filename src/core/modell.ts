@@ -528,6 +528,7 @@ export function bilderImProjekt(p: Projekt): Set<string> {
   for (const t of p.tagebuch) for (const e of t.eintraege) if (e.foto) b.add(e.foto);
   for (const x of p.doku.plaene) if (x.foto) b.add(x.foto);
   if (p.doku.titelbild) b.add(p.doku.titelbild);
+  for (const f of p.forschung.aufbau) b.add(f);
   return b;
 }
 

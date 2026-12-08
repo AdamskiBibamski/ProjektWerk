@@ -12,12 +12,21 @@ export type WerkzeugId =
   | 'funktion' | 'variante' | 'kriterium' | 'wunsch'
   | 'karte' | 'versuch' | 'standup' | 'foto' | 'anhang'
   | 'test' | 'review' | 'retro'
+  | 'quelle' | 'aufbau' | 'messreihe'
   | 'kapitel' | 'deckblatt' | 'plan' | 'reflexion' | 'pdf' | 'praesentation';
 
 export interface Werkzeug { id: WerkzeugId; symbol: SymbolName; name: string; taste?: string; spaeter?: string }
 
 export function werkzeugeImSchritt(s: Schritt, stufe: Stufe, vorgehen: Vorgehen = 'kombiniert'): Werkzeug[] {
   const scrum = vorgehen !== 'vdi';
+  if (vorgehen === 'forschen') {
+    if (s === 'anforderungen') return [{ id: 'quelle', symbol: 'kapitel', name: 'Quelle hinzufügen' }];
+    if (s === 'loesung') return [{ id: 'aufbau', symbol: 'foto', name: 'Skizze oder Foto vom Aufbau' }, { id: 'messreihe', symbol: 'messen', name: 'Zur Messreihe' }];
+    if (s === 'pruefen') return [
+      { id: 'messreihe', symbol: 'messen', name: 'Messwerte eintragen' },
+      { id: 'review', symbol: 'vorfuehren', name: begriff('review', stufe) }, { id: 'retro', symbol: 'rueckblick', name: begriff('retro', stufe) },
+    ];
+  }
   switch (s) {
     case 'auftrag': return [{ id: 'person', symbol: 'personNeu', name: 'Person ins Team' }, { id: 'termin', symbol: 'termin', name: 'Termin hinzufügen' }];
     case 'anforderungen': return [

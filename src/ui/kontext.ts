@@ -64,12 +64,13 @@ export const GESPERRT = 'Aus der Vorlage eurer Lehrkraft: nur sie ändert das.';
 const TEIL_SYMBOL: Record<string, SymbolName> = {
   liste: 'anforderungen', backlog: 'backlog', funktionen: 'funktion', kasten: 'kasten', bewertung: 'bewertung',
   board: 'umsetzung', tagebuch: 'tagebuch', testplan: 'pruefen', review: 'vorfuehren', retro: 'rueckblick', produkt: 'produkt',
+  frage: 'versuch', auswerten: 'tabelle',
   vorschau: 'doku', ergaenzen: 'kapitel', reflexion: 'reflexion',
 };
 
 /** Teilreiter oben auf der Fläche: Symbol und Name, der aktive mit Petrol-Strich */
 export function teilreiter(f: { knopf(k: string, inhalt: string, fn: () => void, o?: { klasse?: string; gedrueckt?: boolean }): string }, k: Kontext, teile: readonly (readonly [string, string])[], label: string): string {
-  const t = k.teil();
+  const t = teile.some(x => x[0] === k.teil()) ? k.teil() : teile[0]?.[0];
   return `<div class="teilreiter" role="tablist" aria-label="${label}">${teile.map(([id, name]) =>
     f.knopf(`teil-${id}`, `${TEIL_SYMBOL[id] ? symbolHtml(TEIL_SYMBOL[id], 15) : ''}<span>${name}</span>`, () => k.teilWaehlen(id), { klasse: 'teil' + (id === t ? ' aktiv' : ''), gedrueckt: id === t })).join('')}</div>`;
 }
