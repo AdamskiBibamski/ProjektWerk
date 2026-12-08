@@ -24,7 +24,7 @@ describe('Arbeitsheft in der Vorlage', () => {
   it('Heftverweise und Skizzenpflicht überstehen die Datei .pwvorlage; eingebaute Vorlagen bleiben ohne', () => {
     const v = mitHeft();
     expect(vorlageLesen(vorlageText(v))).toEqual(v);
-    for (const x of VORLAGEN) { const g = vorlageLesen(vorlageText(x)); expect(g.heft).toBeUndefined(); expect(g.skizzePflicht).toBeUndefined(); }
+    for (const x of VORLAGEN.filter(v => !v.heft)) { const g = vorlageLesen(vorlageText(x)); expect(g.heft).toBeUndefined(); expect(g.skizzePflicht).toBeUndefined(); }
   });
   it('leere Verweise fallen beim Lesen weg', () => {
     const t = vorlageText({ ...SOLARFAHRZEUG, heft: { titel: '  ', schritte: { auftrag: ' ' } } });

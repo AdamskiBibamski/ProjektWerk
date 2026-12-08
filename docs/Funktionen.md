@@ -212,7 +212,7 @@ Alles Folgende liegt hinter einer **PIN** (4–8 Ziffern). Nach der Eingabe blei
 
 ### Projektvorlagen
 
-- **Eingebaut:** Solarfahrzeug (Klasse 8, Einstieg), Windkraftanlage (Klasse 11, Profi) und das Übungsprojekt Papierturm (2 Doppelstunden).
+- **Eingebaut:** Solarfahrzeug (Klasse 8, Einstieg), Windkraftanlage (Klasse 11, Profi), mBot im Labyrinth (Klasse 9, Fortgeschritten, 8 Doppelstunden, siehe `Vorlage_mBot_Labyrinth.md`) und das Übungsprojekt Papierturm (2 Doppelstunden).
 - **Vorlagen-Editor:** eigene Vorlagen als `.pwvorlage`. Eine Vorlage enthält:
   - Thema, Auftrag, Klasse, Stufe, Vorgehen, Sprintlänge
   - „Fertig, wenn …“

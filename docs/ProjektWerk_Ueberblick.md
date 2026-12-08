@@ -71,6 +71,7 @@ VDI 2222, Scrum und der morphologische Kasten stehen nicht wörtlich im Plan. De
   - **Papierturm**: Übungsprojekt für 2 Doppelstunden mit Mitmach-Rundgang, ideal zum Kennenlernen der Methode
   - **Solarfahrzeug**: Klasse 8, Stufe Einstieg, 6–8 Wochen
   - **Windkraftanlage**: Klasse 11, Stufe Profi, 8–12 Wochen
+  - **mBot im Labyrinth**: Klasse 9, Stufe Fortgeschritten, 8 Doppelstunden; Abschlussprojekt des RoboWerk-Kurses „Gesteuert und geregelt am mBot“ (Labyrinth 1–4)
 - **Meilensteine mit Freigabe:** zum Beispiel „Lösung festgelegt“. So baut kein Team los, bevor die Lösungswahl begründet ist.
 - **Klassenübersicht:** Tabelle Team × Meilenstein, Tagebuch je Person, schriftliche Rückmeldung an das Team.
 - **Bewertungsraster** mit den Teilkompetenzen 2.2 (1)–(13) und 2.3 (1)–(11) und Belegen aus dem Projekt; Export als CSV und PDF. ProjektWerk rechnet **keine Note** aus.

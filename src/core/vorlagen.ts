@@ -1,6 +1,6 @@
 /**
  * Projektvorlagen der Lehrkraft (Konzept 5.8, 5.11, 6.2): Thema, Auftrag, Phasen, Meilensteine (auch mit Freigabe),
- * vorgegebene Anforderungen, Funktionen und Kriterien, Pflichtkapitel, Abgabe-Sperre. Zwei Vorlagen sind eingebaut;
+ * vorgegebene Anforderungen, Funktionen und Kriterien, Pflichtkapitel, Abgabe-Sperre. Vier Vorlagen sind eingebaut;
  * eigene Vorlagen schreibt der Vorlagen-Editor als `.pwvorlage` (JSON). Werte, die von Material, Bausatz und Raum
  * abhängen, stehen als „…“ da: Erfunden ist nichts außer dem Aufbau. Rein, damit testbar.
  */
@@ -178,7 +178,74 @@ export const METHODE: Vorlage = {
   fertigWenn: ['Der Turm trägt den Tennisball.', 'Ihr habt seine Höhe gemessen und im Test eingetragen.', 'Jede und jeder hat einen Satz zur Reflexion geschrieben.'],
 };
 
-export const VORLAGEN: readonly Vorlage[] = [SOLARFAHRZEUG, WINDKRAFTANLAGE, METHODE];
+/**
+ * Klasse 9, NwT „Gesteuert und geregelt am mBot“ (RoboWerk, lernverlauf/7_labyrinth.md): Abschlussprojekt Labyrinth,
+ * 8 Doppelstunden, Ersatz einer Klassenarbeit. Werte und Regeln aus den Regeln der Prüfungsfahrt und dem Bewertungsraster;
+ * Tage ab Beginn bei zwei Doppelstunden pro Woche (DS 1 Tag 0, DS 2 Tag 3, DS 3 Tag 7 …).
+ */
+export const LABYRINTH: Vorlage = {
+  id: 'mbot-labyrinth', name: 'mBot im Labyrinth', klasse: 'Klasse 9', stufe: 'fortgeschritten', vorgehen: 'kombiniert', sprintlaenge: 'frei', dauer: '8 Doppelstunden (4 Wochen)',
+  auftrag: 'Programmiert euren mBot so, dass er allein durch ein unbekanntes Labyrinth fährt und am Ziel anhält. Er hält Kurs mit dem Gyroskop, schaut sich mit dem Ultraschall um und entscheidet nach einer Strategie. Das Prüfungslabyrinth hat dieselben Maße und Regeln wie das Übungslabyrinth, ist aber anders angeordnet.',
+  thema: 'Autonomer Roboter im Labyrinth',
+  phasen: [{ name: 'Planen und Konzipieren', wochen: 1 }, { name: 'Entwerfen und Ausarbeiten', wochen: 2 }, { name: 'Dokumentieren und Prüfungsfahrt', wochen: 1 }],
+  meilensteine: [
+    { titel: 'Strategie festgelegt, Backlog angelegt', tag: 3, pruefung: 'loesung', heft: 'Labyrinth DS 1: Ablaufplan' },
+    { titel: 'Sprint 1: Drehen und Umschauen', tag: 9, pruefung: 'sprint-1', heft: 'RoboWerk: Labyrinth 1 und 2' },
+    { titel: 'Sprint 2: Entscheiden und Ziel erkennen', tag: 16, pruefung: 'sprint-2', heft: 'RoboWerk: Labyrinth 3 und 4' },
+    { titel: 'Sprint 3: Erprobt und nachjustiert', tag: 20, pruefung: 'sprint-3', heft: 'Labyrinth DS 6: Fehlerprotokoll' },
+    { titel: 'Dokumentation abgabefertig', tag: 21, pruefung: 'reflexion', heft: 'Labyrinth DS 7' },
+    { titel: 'Prüfungsfahrt', tag: 24, pruefung: 'tests', heft: 'Labyrinth DS 8: Regeln und Bewertungsraster' },
+  ],
+  abgabe: { titel: 'Dokumentation abgeben', tag: 24 },
+  anforderungen: [
+    { art: 'F', text: 'Findet ohne feste Zugfolge durch ein unbekanntes Labyrinth (Raster 30 × 30 cm, alle Wände hängen zusammen)', wert: '', einheit: '', pruefkriterium: 'Fahrt im Prüfungslabyrinth, das anders angeordnet ist als das Übungslabyrinth', gesperrt: true },
+    { art: 'F', text: 'Erkennt das Ziel (schwarzes Band), hält an, schaltet die LEDs auf Grün und spielt einen Ton', wert: '', einheit: '', pruefkriterium: 'Fahrt bis ins Ziel: Er bleibt auf dem Band stehen und meldet es', gesperrt: true },
+    { art: 'F', text: 'Erkennt eine Sackgasse und dreht um', wert: '', einheit: '', pruefkriterium: 'Fahrt in eine Sackgasse im Übungslabyrinth', gesperrt: true },
+    { art: 'F', text: 'Hält Kurs geregelt mit dem Gyroskop, nicht nur über die Zeit gesteuert', wert: '', einheit: '', pruefkriterium: 'Programm zeigen und Kursabweichung über eine Zelle messen', gesperrt: true },
+    { art: 'F', text: 'Dreht reproduzierbar, Abweichung höchstens', wert: '5', einheit: '°', pruefkriterium: 'Zehnmal um 90° drehen lassen und den Winkel messen', gesperrt: true },
+    { art: 'F', text: 'Erreicht das Ziel, ohne eine Wand zu verschieben, in höchstens', wert: '3', einheit: 'min', pruefkriterium: 'Zwei Versuche bei der Prüfungsfahrt, der bessere zählt; Stoppuhr', gesperrt: true },
+    { art: 'W', text: 'Möglichst schnell im Ziel', wert: '', einheit: 's', pruefkriterium: 'Zeit vom Start bis zum Ziel mit der Stoppuhr', gesperrt: true },
+    { art: 'W', text: 'Programm übersichtlich in Funktionen gegliedert, einstellbare Werte stehen benannt oben', wert: '', einheit: '', pruefkriterium: 'Programm ansehen: dreheUm, schaueNach, fahreEineZelle; zellZeit, freiAbstand, kp oben', gesperrt: true },
+  ],
+  gesamtfunktion: 'Selbstständig vom Start durch ein unbekanntes Labyrinth zum Ziel fahren',
+  // je Zeile eine Idee aus dem Kurs; weitere findet das Team (zum Beispiel Linke-Hand-Regel, Zelle über Zeit oder geregelt)
+  funktionen: [
+    { text: 'Ziel erkennen', ideen: ['Linienfolger erkennt das schwarze Band'] },
+    { text: 'Zur Seite schauen', ideen: ['schaueNach(grad): drehen, warten, messen, zurückdrehen'] },
+    { text: 'Richtung wählen', ideen: ['Rechte-Hand-Regel: rechts, geradeaus, links, umdrehen'] },
+    { text: 'Genau drehen', ideen: ['dreheUm(grad) mit dem Gyroskop'] },
+    { text: 'Eine Zelle weiterfahren', ideen: ['Über die zellZeit gesteuert'] },
+  ],
+  kriterien: [{ text: 'Zuverlässig im unbekannten Labyrinth', gewicht: 0, anforderung: 1 }, { text: 'Schnell im Ziel', gewicht: 0, anforderung: 7 }, { text: 'Übersichtliches Programm', gewicht: 0, anforderung: 8 }],
+  gewichteGesperrt: false, kriterienGesperrt: true,
+  // Teile der Dokumentation aus DS 7: Strategie, Regelkreis, Messreihen, Begründung der Werte, was noch nicht funktioniert
+  pflichtkapitel: ['anforderungen', 'loesung', 'umsetzung', 'versuche', 'plaene', 'code', 'tests', 'reflexion'],
+  abgabeSperre: true, pruefungenAus: [],
+  fertigWenn: [
+    'Die Strategie ist beschrieben: Was tut der Roboter in jeder Zelle, in welcher Reihenfolge, und warum?',
+    'Der Regelkreis eurer Kursregelung ist gezeichnet, alle Glieder beschriftet (Zeichnungen und Pläne).',
+    'Mindestens zwei Messreihen mit Diagramm sind drin, dazu die Begründung für kp, freiAbstand und zellZeit.',
+    'Das Programm ist angehängt, und ihr schreibt ehrlich, was noch nicht funktioniert und woran es liegt.',
+    'Die Prüfungsfahrt ist im Testplan eingetragen.',
+  ],
+  heft: {
+    titel: 'Begleitheft „Gesteuert und geregelt am mBot“, Abschnitt Labyrinth',
+    schritte: {
+      auftrag: 'DS 1: Aufgabe, Regeln der Prüfungsfahrt, Bewertungsraster',
+      loesung: 'DS 1: Ablaufplan „Was der Roboter in jeder Zelle tut“, Trockentest',
+      umsetzung: 'DS 2–5: RoboWerk-Aufgaben Labyrinth 1 bis 4',
+      pruefen: 'DS 6: Fehlerprotokoll · DS 8: Prüfungsfahrt',
+      doku: 'DS 7: Was in die Dokumentation gehört',
+    },
+  },
+  versuche: [
+    { titel: 'zellZeit bestimmen', art: 'technik', frage: 'Bei welcher zellZeit fährt unser Roboter genau eine Zelle (30 cm) weit?', heft: 'Labyrinth DS 2: Messprotokoll' },
+    { titel: 'Umschauen prüfen', art: 'technik', frage: 'Wie zuverlässig meldet unser Roboter die Abstände nach rechts, vorne und links im Gang, vor einer Wand, in einer Ecke, an einer Kreuzung und in einer Sackgasse?', heft: 'Labyrinth DS 3: Messprotokoll' },
+    { titel: 'freiAbstand wählen', art: 'technik', frage: 'Ab welchem Abstand gilt eine Richtung bei unserem Roboter sicher als frei?', heft: 'Labyrinth DS 4' },
+  ],
+};
+
+export const VORLAGEN: readonly Vorlage[] = [SOLARFAHRZEUG, WINDKRAFTANLAGE, LABYRINTH, METHODE];
 
 /** leere Vorlage als Anfang im Editor */
 export function leereVorlage(): Vorlage {
