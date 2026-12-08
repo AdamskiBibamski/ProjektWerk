@@ -7,7 +7,7 @@ import {
   begonnenAm, beitraege, burndown, burnup, erledigtAm, kennzahlen, nummern, schaetzKurz, sprintKarten, tageZwischen, zahlText, zeitraum,
   type Burndown,
 } from './arbeitsfluss';
-import { begriff } from './begriffe';
+import { BEGRIFFE } from './begriffe';
 import { nummer, type Karte, type Person, type Projekt } from './modell';
 import { FARBE, type Satz, type Schrift } from './satz';
 
@@ -235,21 +235,23 @@ function kurve(s: Satz, x: number, y: number, w: number, h: number, titel: strin
 
 function sprintsKurz(s: Satz, p: Projekt) {
   const e = kennzahlen(p).einheit;
-  s.ueberschrift(`${begriff('sprint', p.stufe)}s: Ziel, Ergebnis, Rückblick`, 2);
+  // Mehrzahl einmal mit deutschem Wort (Einstieg), die einzelnen Sprints dann kurz: „Sprint 1 · …“
+  s.ueberschrift(p.stufe === 'einstieg' ? 'Sprints (Arbeitsabschnitte): Ziel, Ergebnis, Rückblick' : 'Sprints: Ziel, Ergebnis, Rückblick', 2);
+  const name = (b: 'review' | 'retro') => p.stufe === 'einstieg' ? BEGRIFFE[b].deutsch : BEGRIFFE[b].wort;
   for (const sp of [...p.sprints].sort((a, b) => nummer(a.id) - nummer(b.id))) {
     const k = sprintKarten(p, sp);
     const fertig = k.filter(x => x.spalte === 'erledigt' && (x.sprint === sp.id || !sp.abschluss || !sp.abschluss.offen.includes(x.id)));
     const offen = sp.abschluss ? k.filter(x => sp.abschluss!.offen.includes(x.id)) : k.filter(x => x.spalte !== 'erledigt');
     const zeit = [sp.beginn && kurzDatum(sp.beginn), sp.ende && datum(sp.ende)].filter(Boolean).join('–');
-    s.ueberschrift([`${begriff('sprint', p.stufe)} ${nummer(sp.id)}`, zeit, sp.phase && `Phase ${sp.phase}`, sp.status === 'laeuft' ? 'läuft' : sp.status === 'geplant' ? 'geplant' : ''].filter(Boolean).join(' · '), 3);
+    s.ueberschrift([`Sprint ${nummer(sp.id)}`, zeit, sp.phase && `Phase ${sp.phase}`, sp.status === 'laeuft' ? 'läuft' : sp.status === 'geplant' ? 'geplant' : ''].filter(Boolean).join(' · '), 3);
     const summe = (l: Karte[]) => l.reduce((n, x) => n + e.wert(x), 0);
     const ergebnis = k.length ? `${fertig.length} von ${k.length} Arbeitspaketen erledigt${e.punkte ? ` (${zahlText(summe(fertig))} von ${zahlText(summe(k))} ${e.name})` : ''}${offen.length ? `; ${sp.status === 'fertig' ? 'unfertig weiter' : 'offen'}: ${nummern(offen)}` : ''}` : 'Keine Arbeitspakete.';
     const retro = [sp.gut.length && `Gut: ${sp.gut.map(n => n.text).join('; ')}`, sp.schlecht.length && `Nicht gut: ${sp.schlecht.map(n => n.text).join('; ')}`, sp.aendern.length && `Ändern wir: ${sp.aendern.map(n => n.text).join('; ')}`].filter(Boolean).join('\n');
     s.felder([
       ['Ziel', sp.ziel || '–'],
       ['Ergebnis', ergebnis],
-      ...(sp.gezeigt || sp.rueckmeldung ? [[begriff('review', p.stufe), [sp.gezeigt, sp.rueckmeldung && `Rückmeldung: ${sp.rueckmeldung}`].filter(Boolean).join('\n')] as [string, string]] : []),
-      ...(retro ? [[begriff('retro', p.stufe), retro] as [string, string]] : []),
+      ...(sp.gezeigt || sp.rueckmeldung ? [[name('review'), [sp.gezeigt, sp.rueckmeldung && `Rückmeldung: ${sp.rueckmeldung}`].filter(Boolean).join('\n')] as [string, string]] : []),
+      ...(retro ? [[name('retro'), retro] as [string, string]] : []),
     ], { breiteLinks: 30 });
   }
 }

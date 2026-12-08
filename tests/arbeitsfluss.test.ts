@@ -132,3 +132,14 @@ describe('Belege im Testplan', () => {
     expect(text).toContain('2 Belege'); expect(text).toContain('5,2 m'); expect(text).toContain('Ziel erreicht');
   });
 });
+
+describe('Sprints in kurz', () => {
+  it('Überschriften ohne „Sprint (Arbeitsabschnitt)s“, im Einstieg deutsche Wörter', () => {
+    const p = projekt(); p.stufe = 'einstieg'; p.sprints[0].gezeigt = 'Rumpf im Becken';
+    const text = dokuSetzen(p, messen, () => null, { stand: '15.01.2027', heute: '2027-01-14' }).seiten.flatMap(s => s.ops).map(o => 'text' in o ? o.text : '').join(' | ');
+    expect(text).toContain('Sprints (Arbeitsabschnitte): Ziel, Ergebnis, Rückblick');
+    expect(text).toContain('Sprint 1 · 11.01.–15.01.2027');
+    expect(text).toContain('Vorführen');
+    expect(text).not.toContain('Arbeitsabschnitt)s');
+  });
+});
