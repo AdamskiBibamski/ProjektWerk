@@ -492,6 +492,7 @@ export function sprintFortschritt(p: Projekt, sprint: string): { erledigt: numbe
 export function phasen(p: Projekt): string[] {
   if (p.vorgehen === 'scrum') return [];
   if (p.vorlage?.phasen.length) return p.vorlage.phasen.map(x => x.name);
+  if (p.vorgehen === 'forschen') return ['Fragen', 'Planen', 'Messen', 'Auswerten'];
   return ['Planen', 'Konzipieren', 'Entwerfen', 'Ausarbeiten'];
 }
 

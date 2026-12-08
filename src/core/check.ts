@@ -6,6 +6,7 @@ import { ergebnis, gewichtSumme, nummer, tageDazu, varianteVollstaendig, type Ma
 import { hatWerte } from './messreihe';
 import type { Schritt } from './schritte';
 import { kapitelListe } from './doku';
+import { kennwerte, messstand, stufenListe } from './forschung';
 import { meilensteine, type MeilensteinPruefung } from './meilensteine';
 
 export type BefundArt = 'fehler' | 'hinweis';
@@ -35,12 +36,13 @@ export function pruefen(p: Projekt, heute = ''): Befund[] {
   const add = (x: Befund) => b.push(x);
   const sb = p.steckbrief;
   const scrum = p.vorgehen !== 'vdi';
+  const forschen = p.vorgehen === 'forschen';
 
   /* ① Auftrag */
   if (!sb.thema.trim()) add({ id: 'sb-thema', art: 'hinweis', titel: 'Das Thema fehlt im Steckbrief.', warum: 'Das Thema sagt in wenigen Wörtern, worum es in eurem Projekt geht.', schritt: 'auftrag', ziel: 'thema' });
   if (!sb.problem.trim()) add({ id: 'sb-problem', art: 'hinweis', titel: 'Die Problemstellung fehlt.', warum: 'Wer das Problem kennt, findet bessere Lösungen und kann am Ende sagen, ob es gelöst ist.', schritt: 'auftrag', ziel: 'problem' });
   if (!sb.ziel.trim()) add({ id: 'sb-ziel', art: 'hinweis', titel: 'Das Ziel in einem Satz fehlt.', warum: 'Ein klares Ziel hilft euch, Entscheidungen zu treffen und am Ende zu zeigen, was ihr erreicht habt.', schritt: 'auftrag', ziel: 'ziel' });
-  if (!sb.fuerWen.trim()) add({ id: 'sb-fuerwen', art: 'hinweis', titel: 'Es fehlt, für wen euer Produkt ist.', warum: 'Wer das Produkt benutzt, bestimmt viele Anforderungen.', schritt: 'auftrag', ziel: 'fuerWen' });
+  if (!forschen && !sb.fuerWen.trim()) add({ id: 'sb-fuerwen', art: 'hinweis', titel: 'Es fehlt, für wen euer Produkt ist.', warum: 'Wer das Produkt benutzt, bestimmt viele Anforderungen.', schritt: 'auftrag', ziel: 'fuerWen' });
   const machbar: [string, Machbar][] = [['Zeit', sb.machbarZeit], ['Material', sb.machbarMaterial], ['Können', sb.machbarKoennen]];
   if (machbar.some(([, w]) => !w)) add({ id: 'sb-machbar', art: 'hinweis', titel: 'Ihr habt noch nicht abgeschätzt, ob das Projekt machbar ist.', warum: 'Vor dem Start lohnt ein ehrlicher Blick auf Zeit, Material und Können. Dann gibt es später weniger böse Überraschungen.', schritt: 'auftrag', ziel: 'machbarZeit' });
   for (const [was, w] of machbar) if (w === 'nein') add({ id: 'sb-machbar-' + was, art: 'hinweis', titel: `Beim ${was} habt ihr „nein“ angekreuzt.`, warum: 'Sprecht mit eurer Lehrkraft, bevor ihr loslegt: Vielleicht müsst ihr das Ziel kleiner machen.', schritt: 'auftrag', ziel: 'machbarNotiz' });
@@ -57,10 +59,13 @@ export function pruefen(p: Projekt, heute = ''): Befund[] {
   if (!p.termine.some(t => t.art === 'abgabe' && t.datum)) add({ id: 'termin-abgabe', art: 'hinweis', titel: 'Der Abgabetermin fehlt.', warum: 'Wer den Abgabetermin kennt, kann rückwärts planen.', schritt: 'auftrag', ziel: 'termine' });
   for (const t of p.termine) if (!t.datum && t.art !== 'abgabe') add({ id: 'termin-datum-' + t.id, art: 'hinweis', titel: `Der Termin „${t.titel || 'ohne Titel'}“ hat kein Datum.`, warum: 'Ein Termin ohne Datum hilft beim Planen nicht.', schritt: 'auftrag', ziel: t.id });
 
+  if (forschen) forschungPruefen(p, add);
+
   /* ② Anforderungen */
-  if (!p.anforderungen.length) add({ id: 'anf-leer', art: 'hinweis', titel: 'Noch keine Anforderungen.', warum: 'Die Anforderungsliste sagt, was euer Produkt können muss. An ihr prüft ihr am Ende, ob es fertig ist.', schritt: 'anforderungen' });
+  if (forschen) { /* keine Anforderungsliste: Frage und Plan prüft forschungPruefen */ }
+  else if (!p.anforderungen.length) add({ id: 'anf-leer', art: 'hinweis', titel: 'Noch keine Anforderungen.', warum: 'Die Anforderungsliste sagt, was euer Produkt können muss. An ihr prüft ihr am Ende, ob es fertig ist.', schritt: 'anforderungen' });
   else if (!p.anforderungen.some(a => a.art === 'F')) add({ id: 'anf-keinef', art: 'hinweis', titel: 'Keine Anforderung ist eine Festforderung.', warum: 'Festforderungen muss das Produkt unbedingt erfüllen. Ohne sie ist unklar, wann es fertig ist.', schritt: 'anforderungen' });
-  for (const a of p.anforderungen) {
+  for (const a of forschen ? [] : p.anforderungen) {
     const nr = nummer(a.id);
     if (!a.text.trim()) { add({ id: 'anf-text-' + a.id, art: 'hinweis', titel: `Anforderung ${nr} hat keinen Text.`, warum: 'Schreibt in einem kurzen Satz, was das Produkt können muss.', schritt: 'anforderungen', ziel: a.id }); continue; }
     if (!a.pruefkriterium.trim()) add({ id: 'anf-pruef-' + a.id, art: 'hinweis', titel: `Anforderung ${nr} hat kein Prüfkriterium.`, warum: 'Ohne Prüfkriterium könnt ihr am Ende nicht zeigen, dass euer Produkt sie erfüllt.', schritt: 'anforderungen', ziel: a.id });
@@ -68,7 +73,7 @@ export function pruefen(p: Projekt, heute = ''): Befund[] {
   }
 
   /* ③ Lösungsideen (nicht im reinen Scrum) */
-  if (p.vorgehen !== 'scrum') {
+  if (p.vorgehen !== 'scrum' && !forschen) {
     const l = p.loesung;
     if (!l.funktionen.length) add({ id: 'fu-leer', art: 'hinweis', titel: 'Noch keine Funktionen.', warum: 'Funktionen sagen, was euer Produkt tun muss, zum Beispiel „Energie wandeln“. Für jede sucht ihr dann Lösungen.', schritt: 'loesung', teil: 'funktionen' });
     for (const f of l.funktionen) {
@@ -95,7 +100,7 @@ export function pruefen(p: Projekt, heute = ''): Befund[] {
 
   /* ② Backlog und ④ Umsetzung */
   if (scrum) {
-    if (p.anforderungen.length && !p.backlog.length && !p.karten.length) add({ id: 'bl-leer', art: 'hinweis', titel: 'Euer Backlog (Aufgabenliste) ist leer.', warum: 'Aus dem Backlog nehmt ihr die Arbeitspakete für jeden Sprint. Übernehmt Anforderungen oder schreibt Aufgaben hinein.', schritt: 'anforderungen', teil: 'backlog' });
+    if ((forschen ? !!p.forschung.frage.trim() : p.anforderungen.length > 0) && !p.backlog.length && !p.karten.length) add({ id: 'bl-leer', art: 'hinweis', titel: 'Euer Backlog (Aufgabenliste) ist leer.', warum: 'Aus dem Backlog nehmt ihr die Arbeitspakete für jeden Sprint. Übernehmt Anforderungen oder schreibt Aufgaben hinein.', schritt: 'anforderungen', teil: 'backlog' });
     for (const sp of p.sprints) {
       const name = `Sprint ${sp.id.replace(/^S-/, '')}`;
       if (sp.status === 'laeuft') {
@@ -141,13 +146,13 @@ export function pruefen(p: Projekt, heute = ''): Befund[] {
   /* ⑥ Dokumentation */
   for (const k of kapitelListe(p)) if (k.pflicht && k.leer) add({ id: 'doku-pflicht-' + k.id, art: 'hinweis', titel: `Das Pflichtkapitel „${k.titel}“ ist noch leer.`, warum: 'Eure Lehrkraft erwartet dieses Kapitel in der Dokumentation. Ohne Inhalt könnt ihr nicht abgeben.', schritt: 'doku', teil: 'vorschau' });
   const abgabe = p.termine.find(t => t.art === 'abgabe' && t.datum)?.datum;
-  const spaet = p.tests.some(t => t.ergebnis) || (!!heute && !!abgabe && tageDazu(heute, 14) >= abgabe);
+  const spaet = (forschen ? messstand(p.forschung).da > 0 && !!p.forschung.auswertung.trim() : p.tests.some(t => t.ergebnis)) || (!!heute && !!abgabe && tageDazu(heute, 14) >= abgabe);
   if (spaet) for (const m of p.team) {
     const r = p.reflexionen.find(x => x.person === m.id);
     if (!r?.produkt.trim() || !r.prozess.trim()) add({ id: 'refl-' + m.id, art: 'hinweis', titel: `${m.name || 'Eine Person'} hat die Reflexion noch nicht geschrieben.`, warum: 'In der Reflexion schaut jede und jeder für sich zurück: Was ist am Produkt gelungen, was habe ich im Projekt gelernt?', schritt: 'doku', teil: 'reflexion', ziel: m.id });
   }
   /* Meilensteine mit Freigabe und Termin */
-  const ZIEL: Record<string, Schritt> = { anforderungen: 'anforderungen', backlog: 'anforderungen', loesung: 'loesung', tests: 'pruefen', produkt: 'pruefen', reflexion: 'doku', abgabe: 'doku' };
+  const ZIEL: Record<string, Schritt> = { anforderungen: 'anforderungen', backlog: 'anforderungen', loesung: 'loesung', frage: 'anforderungen', plan: 'loesung', gemessen: 'pruefen', ausgewertet: 'pruefen', tests: 'pruefen', produkt: 'pruefen', reflexion: 'doku', abgabe: 'doku' };
   const schrittZu = (pr?: string): Schritt => pr ? ZIEL[pr] ?? 'umsetzung' : 'auftrag';
   const gebaut = p.karten.some(k => k.spalte !== 'zuTun') || p.sprints.some(sp => sp.status !== 'geplant');
   for (const m of meilensteine(p, heute)) {
@@ -158,6 +163,35 @@ export function pruefen(p: Projekt, heute = ''): Befund[] {
     if (m.ueberfaellig && m.erreicht === false) add({ id: 'ms-spaet-' + t.id, art: 'hinweis', titel: `Der Meilenstein „${name}“ war am ${datumKurz(t.datum)} fällig.`, warum: 'Plant mit eurer Lehrkraft, wie ihr den Rückstand aufholt, zum Beispiel mit kleineren Arbeitspaketen.', schritt: schrittZu(t.pruefung as MeilensteinPruefung | undefined), ziel: t.id });
   }
   return b;
+}
+
+/** Forschungsvorhaben: Frage, Plan, Messung, Auswertung (BP 3.2.1) */
+function forschungPruefen(p: Projekt, add: (b: Befund) => void): void {
+  const f = p.forschung; const nawi = f.art === 'nawi';
+  const frage = (id: string, titel: string, warum: string, art: BefundArt = 'hinweis') => add({ id, art, titel, warum, schritt: 'anforderungen', teil: 'frage' });
+  const plan = (id: string, titel: string, warum: string) => add({ id, art: 'hinweis', titel, warum, schritt: 'loesung' });
+  const ausw = (id: string, titel: string, warum: string, art: BefundArt = 'hinweis') => add({ id, art, titel, warum, schritt: 'pruefen', teil: 'auswerten' });
+  if (!f.frage.trim()) { frage('fo-frage', 'Die Forschungsfrage fehlt.', nawi ? 'Alles beginnt mit einer Frage, die sich mit einer Messung beantworten lässt, zum Beispiel „Wie hängt … von … ab?“.' : 'Alles beginnt mit einer Frage, zum Beispiel „Welche … ist am besten für …?“.'); return; }
+  if (!f.hypothese.trim()) frage('fo-hyp', 'Die Hypothese fehlt.', 'Schreibt vor dem Messen auf, was ihr erwartet. Nur so könnt ihr am Ende sagen, ob die Messung eure Vermutung bestätigt.');
+  else if (nawi && !f.begruendung.trim()) frage('fo-begr', 'Die Hypothese hat keine Begründung.', 'Eine Hypothese ist mehr als geraten: Begründet sie mit dem, was ihr schon wisst.');
+  if (f.vorwissen.trim() && !f.quellen.some(q => q.titel.trim())) frage('fo-quelle', 'Euer Vorwissen hat keine Quelle.', 'Schreibt auf, woher ihr es wisst. Dann kann man es nachprüfen.');
+  for (const q of f.quellen) if (q.titel.trim() && !q.verlaesslich) frage('fo-qv-' + q.id, `Bei „${q.titel.slice(0, 40)}“ fehlt, wie verlässlich die Quelle ist.`, 'Fragt euch: Wer hat das geschrieben, und woher weiß er oder sie es?');
+  if (!f.aendern.trim() || !f.messen.trim()) plan('fo-var', 'Im Versuchsplan fehlt, was ihr verändert und was ihr messt.', 'Verändert genau eine Größe und messt, wie sich eine andere dadurch ändert.');
+  if (!f.gleich.some(x => x.trim())) plan('fo-gleich', 'Es fehlt, was ihr gleich haltet.', 'Nur wenn alles andere gleich bleibt, wisst ihr, dass der Unterschied von der veränderten Größe kommt.');
+  const st = stufenListe(f.stufen);
+  if (st.length < 2) plan('fo-stufen', st.length ? 'Der Messplan hat nur eine Stufe.' : 'Der Messplan hat noch keine Stufen.', 'Mit mindestens drei Stufen seht ihr, wie die Messgröße von der veränderten Größe abhängt.');
+  if (f.wiederholungen < 2) plan('fo-wdh', 'Ihr wiederholt jede Stufe nur einmal.', 'Mit Wiederholungen seht ihr, wie stark die Werte schwanken, und ein Ausreißer fällt auf.');
+  if (!f.ablauf.trim()) plan('fo-ablauf', 'Der Ablauf des Versuchs fehlt.', 'Schreibt die Schritte so auf, dass eine andere Gruppe den Versuch genauso machen kann.');
+  const m = messstand(f);
+  if (m.da > 0 && st.length && kennwerte(f.messreihe).length < st.length) ausw('fo-mstufen', 'Die Messreihe hat weniger Stufen als der Messplan.', 'Messt jede geplante Stufe, oder ändert den Plan und schreibt auf, warum.');
+  const fertig = m.geplant ? m.da >= m.geplant : m.da >= 4;
+  if (fertig) {
+    if (!f.auswertung.trim()) ausw('fo-ausw', 'Die Messung ist fertig, aber noch nicht ausgewertet.', 'Schreibt auf, was die Kennwerte und das Diagramm zeigen, mit Zahlen aus der Tabelle.');
+    if (nawi && !f.urteil) ausw('fo-urteil', 'Ihr habt die Hypothese noch nicht bewertet.', 'Sagt, ob die Messwerte eure Hypothese bestätigen, widerlegen, oder ob es unklar bleibt.');
+    if (!nawi && !f.entscheidung.trim()) ausw('fo-entsch', 'Die Entscheidung fehlt.', 'Sagt, welche Lösung ihr nehmt, und begründet es mit den Messwerten.');
+    if (!f.fehlerZufall.trim() && !f.fehlerSystem.trim()) ausw('fo-fehler', 'Die Fehlerbetrachtung fehlt.', 'Jede Messung hat Fehler. Wer sie benennt, zeigt, wie weit man den Ergebnissen trauen kann.');
+    if (!f.fazit.trim()) ausw('fo-fazit', 'Die Antwort auf eure Forschungsfrage fehlt.', 'Beantwortet am Ende eure Frage in ein, zwei Sätzen.');
+  }
 }
 
 /** Abgabe-Sperre der Vorlage (Konzept 5.7): PDF und Abgabe erst, wenn der Projektcheck keine Fehler mehr zeigt. Grund oder null */

@@ -1222,3 +1222,11 @@ dialog.pv .dlg-inhalt { max-height: min(68vh, 640px); }
 .mlegende .lg.mittel { border-radius: 50%; background: var(--accent); }
 .mlegende .lg.spanne { width: 2px; background: var(--text2); }
 .mlegende .lg.box { background: var(--accent-bg); border: 1px solid var(--accent); border-radius: 2px; }
+.pf-streu { max-width: 720px; }
+.pf-streu .streu .einzel { fill: var(--pf-grau); }
+.pf-streu .streu .spanne { stroke: var(--pf-text); }
+.pf-streu .streu .mittel { stroke: #fff; }
+.pf-streu .streu .gitter { stroke: var(--pf-linie); }
+.pf-streu .streu .achsname { fill: var(--pf-grau); }
+.pf-streu .lg.einzel { background: var(--pf-grau); }
+.pf-streu .lg.spanne { background: var(--pf-text); }

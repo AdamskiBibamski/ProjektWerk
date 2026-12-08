@@ -3,7 +3,7 @@
  * Zeichnungen und Pläne, Programmcode, Bedienungsanleitung) und Reflexion je Person (nur die Person selbst ändert sie).
  * Kapitel an und aus stehen rechts unter Eigenschaften.
  */
-import { bauFotos, dokuSetzen, euro, kapitelListe, PLANARTEN, zahlAus, type DokuSatz, type KapitelId } from '../core/doku';
+import { bauFotos, dokuName, dokuSetzen, euro, kapitelListe, PLANARTEN, zahlAus, type DokuSatz, type KapitelId } from '../core/doku';
 import { naechsteId, reflexionAenderbar, reflexionVon, type PlanArt, type Projekt } from '../core/modell';
 import { jpegMass, type Mass } from '../core/satz';
 import { esc } from '../core/text';
@@ -36,7 +36,7 @@ export async function dokuPdf(p: Projekt): Promise<Uint8Array> {
   const { satz, w } = await dokuSatz(p);
   const bilder: Record<string, Uint8Array> = {}; const alle = alleBilder();
   for (const s of satz.seiten) for (const o of s.ops) if (o.t === 'bild' && alle[o.name]) bilder[o.name] = alle[o.name];
-  return w.pdf(satz.seiten, bilder, { titel: `${p.name}: Projektdokumentation`, autor: p.team.map(m => m.name).filter(Boolean).join(', ') });
+  return w.pdf(satz.seiten, bilder, { titel: `${p.name}: ${dokuName(p)}`, autor: p.team.map(m => m.name).filter(Boolean).join(', ') });
 }
 
 /* ───────── Fläche ───────── */
@@ -176,7 +176,8 @@ function ergaenzenHtml(f: Formular, k: Kontext, p: Projekt): string {
     <h2>Programmcode</h2>
     ${f.ta('db-code', d.code, v => k.aendern('Programmcode geändert', q => { q.doku.code = v.replace(/\s+$/, ''); }), { zeilen: 6, label: 'Programmcode', klasse: 'mono code', ph: 'Programm hier einfügen (zum Beispiel aus der Arduino-Umgebung)' })}
   </section>` : '';
-  return `${deckblatt}${stueckliste}${plaene}${bedienung}${code}`;
+  // Forschungsvorhaben: kein Produkt, also weder Stückliste (Material steht im Versuchsplan) noch Bedienungsanleitung
+  return p.vorgehen === 'forschen' ? `${deckblatt}${plaene}${code}` : `${deckblatt}${stueckliste}${plaene}${bedienung}${code}`;
 }
 
 const teil = (q: Projekt, id: string) => q.doku.stueckliste.find(x => x.id === id)!;

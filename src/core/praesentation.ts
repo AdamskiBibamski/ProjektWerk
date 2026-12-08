@@ -4,6 +4,7 @@
  * Rein und ohne Oberfläche, damit testbar; gezeichnet wird in `ui/praesentation.ts`.
  */
 import { bauFotos } from './doku';
+import { kennwerte, stufenListe, zahlText, type Kennwerte } from './forschung';
 import { diagrammMoeglich, type Messreihe } from './messreihe';
 import {
   PRODUKTKRITERIEN, PUNKTE_MAX, URTEILE, datumLesbar, ergebnis, nummer, termineSortiert,
@@ -22,6 +23,7 @@ export type Block =
   | { art: 'balken'; zeilen: { name: string; wert: number; max: number; text: string; hervor?: boolean }[] }
   | { art: 'fotos'; fotos: { name: string; unterschrift: string }[] }
   | { art: 'versuch'; felder: [string, string][]; messreihe: Messreihe | null }
+  | { art: 'streu'; x: string; y: string; kw: Kennwerte[]; verbinden: boolean; box: boolean }
   | { art: 'kennzahlen'; werte: { zahl: string; text: string; ton?: Ton }[] }
   | { art: 'ende'; text: string; unter: string };
 
@@ -48,7 +50,7 @@ export const ZEILEN_MAX = 8;
 export function alleFolien(p: Projekt): Folie[] {
   const f: Folie[] = [];
   const dazu = (id: string, kapitel: string, titel: string, bloecke: Block[], leer = bloecke.length === 0) => f.push({ id, kapitel, titel, bloecke, leer });
-  const sb = p.steckbrief; const l = p.loesung;
+  const sb = p.steckbrief; const l = p.loesung; const forschen = p.vorgehen === 'forschen';
   const namen = p.team.map(m => m.name).filter(Boolean);
 
   // Titel
@@ -68,7 +70,7 @@ export function alleFolien(p: Projekt): Folie[] {
 
   // Anforderungen
   const anf = [...p.anforderungen].filter(a => a.text.trim()).sort((a, b) => (a.art === b.art ? nummer(a.id) - nummer(b.id) : a.art === 'F' ? -1 : 1));
-  dazu('anforderungen', 'Anforderungen', 'Was muss unser Produkt können?', anf.length ? [{
+  if (!forschen) dazu('anforderungen', 'Anforderungen', 'Was muss unser Produkt können?', anf.length ? [{
     art: 'tabelle', kopf: ['Nr.', 'Anforderung', 'Art', 'Soll'], mitte: [0, 2],
     zeilen: anf.slice(0, ZEILEN_MAX).map(a => ({ zellen: [String(nummer(a.id)), kurz(a.text, 90), a.art === 'F' ? 'Fest' : 'Wunsch', kurz([a.wert, a.einheit].filter(Boolean).join(' '), 30)] })),
     rest: anf.length > ZEILEN_MAX ? `und ${anf.length - ZEILEN_MAX} weitere` : undefined,
@@ -76,7 +78,7 @@ export function alleFolien(p: Projekt): Folie[] {
 
   // Lösungsideen (morphologischer Kasten): nur Funktionen mit Ideen
   const fk = l.funktionen.map(fu => ({ fu, tl: l.teilloesungen.filter(t => t.funktion === fu.id && t.text.trim()) })).filter(x => x.tl.length);
-  if (p.vorgehen !== 'scrum') {
+  if (p.vorgehen !== 'scrum' && !forschen) {
     dazu('ideen', 'Lösung', 'Unsere Ideen', fk.length ? [
       ...(l.gesamtfunktion ? [{ art: 'text' as const, text: `Gesamtfunktion: ${l.gesamtfunktion}` }] : []),
       { art: 'felder', felder: fk.slice(0, 6).map(x => [x.fu.text, x.tl.map(t => t.text).join(' · ')] as [string, string]) },
@@ -97,10 +99,34 @@ export function alleFolien(p: Projekt): Folie[] {
     if (fw.length) loes.push({ art: 'felder', felder: fw.slice(0, 6) });
   }
   if (l.begruendung.trim()) loes.push({ art: 'text', text: `Warum: ${kurz(l.begruendung, 280)}` });
-  dazu('loesung', 'Lösung', 'Unsere Lösung', loes);
+  if (!forschen) dazu('loesung', 'Lösung', 'Unsere Lösung', loes);
   // Ideenskizze der gewählten Lösung (zum Beispiel aus dem Arbeitsheft)
   const sk = (l.skizzen ?? []).slice(0, FOTOS_JE_FOLIE);
-  dazu('skizze', 'Lösung', 'Unsere Ideenskizze', sk.length ? [{ art: 'fotos', fotos: sk.map((name, i) => ({ name, unterschrift: sk.length > 1 ? `Skizze ${i + 1}` : gew?.name ?? 'Skizze' })) }] : []);
+  if (!forschen) dazu('skizze', 'Lösung', 'Unsere Ideenskizze', sk.length ? [{ art: 'fotos', fotos: sk.map((name, i) => ({ name, unterschrift: sk.length > 1 ? `Skizze ${i + 1}` : gew?.name ?? 'Skizze' })) }] : []);
+
+  // Forschungsvorhaben: Frage, Methode, Ergebnisse, Diskussion, Antwort
+  if (forschen) {
+    const fo = p.forschung; const nawi = fo.art === 'nawi';
+    dazu('frage', 'Frage', 'Unsere Forschungsfrage', fo.frage.trim() ? [
+      { art: 'text', text: kurz(fo.frage, 200), gross: true },
+      ...(fo.hypothese.trim() ? [{ art: 'felder' as const, felder: ([['Hypothese', fo.hypothese], ['Begründung', fo.begruendung]] as [string, string][]).filter(([, t]) => t.trim()).map(([a1, t]) => [a1, kurz(t, 260)] as [string, string]) }] : []),
+    ] : []);
+    const st = stufenListe(fo.stufen);
+    const methode = ([['Wir verändern', fo.aendern], ['Wir messen', [fo.messen, fo.messgeraet && `mit ${fo.messgeraet}`].filter(Boolean).join(' ')], ['Gleich bleibt', fo.gleich.filter(x => x.trim()).join(', ')],
+      ['Messplan', st.length ? `${st.length} Stufen (${st.join(', ')}), je ${fo.wiederholungen}-mal` : '']] as [string, string][]).filter(([, t]) => t.trim()).map(([a1, t]) => [a1, kurz(t, 200)] as [string, string]);
+    dazu('methode', 'Methode', 'So haben wir gemessen', methode.length ? [{ art: 'felder', felder: methode }] : []);
+    const auf = fo.aufbau.slice(0, FOTOS_JE_FOLIE);
+    dazu('aufbau', 'Methode', 'Unser Versuchsaufbau', auf.length ? [{ art: 'fotos', fotos: auf.map((name, i) => ({ name, unterschrift: auf.length > 1 ? `Aufbau ${i + 1}` : 'Aufbau' })) }] : []);
+    const kw = kennwerte(fo.messreihe);
+    dazu('ergebnisse', 'Ergebnisse', 'Das haben wir gemessen', kw.length ? [{ art: 'streu', x: fo.messreihe?.x || fo.aendern, y: fo.messen, kw, verbinden: nawi, box: p.stufe === 'profi' },
+      { art: 'tabelle', kopf: [fo.messreihe?.x || 'Stufe', 'Mittelwert', 'Spannweite', 'n'], mitte: [3],
+        zeilen: kw.slice(0, ZEILEN_MAX).map(w => ({ zellen: [zahlText(w.stufe), zahlText(w.mittel), `${zahlText(w.min)} bis ${zahlText(w.max)}`, String(w.n)] })) }] : []);
+    const urteil = nawi && fo.urteil ? `Hypothese ${URTEILE.find(u => u[0] === fo.urteil)?.[1] ?? ''}` : '';
+    const disk = ([['Ergebnis', [urteil, fo.auswertung].filter(x => x.trim()).join(': ')], ...(nawi ? [] : [['Entscheidung', fo.entscheidung]]), ['Fehlerquellen', [fo.fehlerZufall, fo.fehlerSystem].filter(x => x.trim()).join(' ')]] as [string, string][])
+      .filter(([, t]) => t.trim()).map(([a1, t]) => [a1, kurz(t, 240)] as [string, string]);
+    dazu('diskussion', 'Ergebnisse', 'Was bedeutet das?', disk.length ? [{ art: 'felder', felder: disk }] : []);
+    dazu('antwort', 'Ergebnisse', 'Unsere Antwort', fo.fazit.trim() ? [{ art: 'text', text: kurz(fo.fazit, 260), gross: true }, ...(fo.ausblick.trim() ? [{ art: 'text' as const, text: `Als Nächstes: ${kurz(fo.ausblick, 200)}` }] : [])] : []);
+  }
 
   // Umsetzung
   const fertig = p.karten.filter(k => k.spalte === 'erledigt').length;
@@ -141,12 +167,12 @@ export function alleFolien(p: Projekt): Folie[] {
     dazu(`versuch-${k.id}`, 'Versuche', kurz(k.titel || `Versuch ${nummer(k.id)}`, 70), felder.length || m ? [{ art: 'versuch', felder, messreihe: m }] : []);
   }
 
-  // Tests
+  // Tests (nicht im Forschungsvorhaben: dort gibt es kein Produkt)
   const tests = anf.map(a => ({ a, t: p.tests.find(x => x.anforderung === a.id) })).filter(x => x.t && x.t.ergebnis);
   const n = (e: string) => tests.filter(x => x.t!.ergebnis === e).length;
   const TON: Record<string, Ton> = { erfuellt: 'ok', teilweise: 'hinweis', nicht: 'fehler' };
   const ERG: Record<string, string> = { erfuellt: '✓ erfüllt', teilweise: '~ teilweise', nicht: '✕ nicht erfüllt' };
-  dazu('tests', 'Prüfen', 'Hält es, was es verspricht?', tests.length ? [
+  if (!forschen) dazu('tests', 'Prüfen', 'Hält es, was es verspricht?', tests.length ? [
     { art: 'kennzahlen', werte: [{ zahl: String(n('erfuellt')), text: 'erfüllt', ton: 'ok' }, { zahl: String(n('teilweise')), text: 'teilweise', ton: 'hinweis' }, { zahl: String(n('nicht')), text: 'nicht erfüllt', ton: 'fehler' }] },
     { art: 'tabelle', kopf: ['Nr.', 'Anforderung', 'Soll', 'Ist', 'Ergebnis'], mitte: [0],
       zeilen: tests.slice(0, ZEILEN_MAX - 2).map(({ a, t }) => ({ zellen: [String(nummer(a.id)), kurz(a.text, 60), kurz([a.wert, a.einheit].filter(Boolean).join(' '), 24), kurz(t!.ist, 24), ERG[t!.ergebnis]], ton: TON[t!.ergebnis] })),
@@ -155,12 +181,12 @@ export function alleFolien(p: Projekt): Folie[] {
 
   // Produktbewertung und Verbesserungen
   const pb = PRODUKTKRITERIEN.filter(k => typeof p.produkt.punkte[k.id] === 'number');
-  dazu('produkt', 'Prüfen', 'Wie gut ist unser Produkt?', pb.length ? [
+  if (!forschen) dazu('produkt', 'Prüfen', 'Wie gut ist unser Produkt?', pb.length ? [
     { art: 'balken', zeilen: pb.map(k => ({ name: k.name, wert: p.produkt.punkte[k.id]!, max: PUNKTE_MAX, text: `${p.produkt.punkte[k.id]} von ${PUNKTE_MAX}` })) },
     ...(pb.some(k => p.produkt.text[k.id]) ? [{ art: 'punkte' as const, punkte: pb.filter(k => p.produkt.text[k.id]).map(k => `${k.name}: ${kurz(p.produkt.text[k.id]!, 120)}`) }] : []),
   ] : []);
   const ideen = p.produkt.ideen.map(x => x.text.trim()).filter(Boolean);
-  dazu('verbessern', 'Prüfen', 'Das würden wir verbessern', ideen.length ? [{ art: 'punkte', punkte: ideen.slice(0, 6).map(t => kurz(t, 120)) }] : []);
+  if (!forschen) dazu('verbessern', 'Prüfen', 'Das würden wir verbessern', ideen.length ? [{ art: 'punkte', punkte: ideen.slice(0, 6).map(t => kurz(t, 120)) }] : []);
 
   // Fazit: Reflexionen und Retros
   const refl = p.reflexionen.filter(r => r.produkt.trim() || r.prozess.trim())

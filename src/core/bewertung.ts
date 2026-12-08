@@ -5,6 +5,7 @@
  *
  * Das Raster liegt nur am PC der Lehrkraft, nie im Projektordner des Teams. Rein, damit testbar.
  */
+import { ausgewertet, frageFertig, gemessen, messstand, planFertig } from './forschung';
 import { beitraege, einheit, zahlText } from './arbeitsfluss';
 import { hatWerte } from './messreihe';
 import { datumLesbar, PRODUKTKRITERIEN, type Projekt } from './modell';
@@ -145,7 +146,13 @@ export function belege(p: Projekt, id: string, person?: string): Beleg[] {
   }
   const s = p.steckbrief; const l = p.loesung; const d = p.doku;
   switch (id) {
-    case '2.1-1': {
+    case '2.1-1': if (p.vorgehen === 'forschen') {
+      const fo = p.forschung; const m = messstand(fo);
+      return [b(frageFertig(fo), frageFertig(fo) ? 'Frage und begründete Hypothese' : 'Frage oder Hypothese fehlt'), b(fo.quellen.some(q => voll(q.titel)), zahl(fo.quellen.filter(q => voll(q.titel)).length, 'Quelle', 'Quellen')),
+        b(planFertig(fo), planFertig(fo) ? `Versuchsplan vollständig (${fo.gleich.filter(voll).length} Kontrollvariablen, ${fo.wiederholungen} Wiederholungen)` : 'Versuchsplan unvollständig'),
+        b(gemessen(fo), `${m.da} von ${m.geplant || '?'} Messwerten`), b(ausgewertet(fo), ausgewertet(fo) ? 'ausgewertet mit Fehlerbetrachtung' : 'Auswertung unvollständig'),
+        b([fo.guete.objektiv, fo.guete.reliabel, fo.guete.valide].some(voll), 'Gütekriterien betrachtet')];
+    } else {
       const v = p.karten.filter(x => x.versuch); const nw = v.filter(x => x.versuch!.art === 'nawi').length;
       const plan = v.filter(x => voll(x.versuch!.frage) && (voll(x.versuch!.vermutung) || voll(x.versuch!.kriterium))).length;
       const gem = v.filter(x => hatWerte(x.versuch!.messreihe)).length;

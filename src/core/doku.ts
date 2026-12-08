@@ -12,14 +12,16 @@ import {
 } from './modell';
 import { FARBE, RAND, A4, Satz, type Mass, type Messen, type Seite, type Zelle } from './satz';
 import { datenreihen, diagrammMoeglich, type Messreihe } from './messreihe';
+import { kennwerte, stufenListe, VERLAESSLICH, zahlText } from './forschung';
 import { VORGEHEN } from './schritte';
 import { anzeigeName, programmVon, PROGRAMME } from './werkdateien';
 
 export type KapitelId =
   | 'auftrag' | 'anforderungen' | 'backlog' | 'loesung' | 'umsetzung' | 'versuche' | 'tagebuch' | 'stueckliste' | 'plaene' | 'rechnungen' | 'code'
-  | 'tests' | 'produkt' | 'bedienung' | 'fotos' | 'reflexion';
+  | 'tests' | 'produkt' | 'bedienung' | 'fotos' | 'reflexion'
+  | 'einleitung' | 'methode' | 'ergebnisse' | 'diskussion' | 'fazit' | 'quellen';
 
-export interface KapitelInfo { id: KapitelId; titel: string; erklaerung: string; nurScrum?: boolean; nurVdi?: boolean }
+export interface KapitelInfo { id: KapitelId; titel: string; erklaerung: string; nurScrum?: boolean; nurVdi?: boolean; nurForschen?: boolean }
 
 /** Kapitel in der Reihenfolge der Dokumentation (wie das Projekt verläuft) */
 export const KAPITEL: readonly KapitelInfo[] = [
@@ -39,10 +41,21 @@ export const KAPITEL: readonly KapitelInfo[] = [
   { id: 'bedienung', titel: 'Bedienungsanleitung', erklaerung: 'So benutzt man euer Produkt' },
   { id: 'fotos', titel: 'Fotos vom Bau', erklaerung: 'Fotos aus Arbeitspaketen, Tagebuch und Tests' },
   { id: 'reflexion', titel: 'Reflexion', erklaerung: 'Je Person: Produkt und Prozess' },
+  { id: 'einleitung', titel: 'Einleitung', erklaerung: 'Beobachtung, Forschungsfrage, Hypothese mit Begründung, Vorwissen', nurForschen: true },
+  { id: 'methode', titel: 'Material und Methode', erklaerung: 'Variablen, Messplan, Ablauf, Aufbau, Material, Sicherheit', nurForschen: true },
+  { id: 'ergebnisse', titel: 'Ergebnisse', erklaerung: 'Messwerte, Kennwerte je Stufe, Diagramm', nurForschen: true },
+  { id: 'diskussion', titel: 'Diskussion', erklaerung: 'Deutung, Hypothese bewertet, Fehlerbetrachtung, Gütekriterien', nurForschen: true },
+  { id: 'fazit', titel: 'Fazit und Ausblick', erklaerung: 'Antwort auf die Forschungsfrage, nächste Fragen', nurForschen: true },
+  { id: 'quellen', titel: 'Quellen', erklaerung: 'Bücher, Internetseiten und andere Quellen mit Fundstelle', nurForschen: true },
 ];
 
+/** Reihenfolge im Forschungsbericht: erst der Bericht wie in der Wissenschaft, dann Arbeitsfluss, Reflexion, Quellen */
+const FORSCHUNGSBERICHT: readonly KapitelId[] = ['auftrag', 'einleitung', 'methode', 'ergebnisse', 'diskussion', 'fazit', 'backlog', 'umsetzung', 'versuche', 'tagebuch', 'plaene', 'rechnungen', 'code', 'fotos', 'reflexion', 'quellen'];
+
 export const kapitelInfo = (id: string): KapitelInfo | undefined => KAPITEL.find(k => k.id === id);
-const umsetzungTitel = (p: Projekt) => p.vorgehen === 'vdi' ? 'Umsetzung: Arbeitspakete' : 'Umsetzung in Sprints';
+const umsetzungTitel = (p: Projekt) => p.vorgehen === 'vdi' ? 'Umsetzung: Arbeitspakete' : p.vorgehen === 'forschen' ? 'Durchführung in Sprints' : 'Umsetzung in Sprints';
+/** Projektdokumentation oder, im Forschungsvorhaben, Forschungsbericht */
+export const dokuName = (p: Projekt) => p.vorgehen === 'forschen' ? 'Forschungsbericht' : 'Projektdokumentation';
 
 /** Fotos aus Arbeitspaketen und Tagebuch, mit Unterschrift (Kapitel „Fotos vom Bau“; Fotos der Belege stehen im Testplan) */
 export function bauFotos(p: Projekt): { name: string; unterschrift: string }[] {
@@ -76,6 +89,12 @@ export function kapitelLeer(p: Projekt, id: KapitelId): boolean {
     case 'bedienung': return !d.bedienung.trim();
     case 'fotos': return !bauFotos(p).length;
     case 'reflexion': return !p.reflexionen.some(r => r.produkt.trim() || r.prozess.trim());
+    case 'einleitung': return !p.forschung.frage.trim() && !p.forschung.hypothese.trim() && !p.forschung.beobachtung.trim();
+    case 'methode': return !p.forschung.aendern.trim() && !p.forschung.messen.trim() && !p.forschung.ablauf.trim() && !p.forschung.aufbau.length;
+    case 'ergebnisse': return !kennwerte(p.forschung.messreihe).length;
+    case 'diskussion': { const f = p.forschung; return !f.auswertung.trim() && !f.urteil && !f.entscheidung.trim() && !f.fehlerZufall.trim() && !f.fehlerSystem.trim(); }
+    case 'fazit': return !p.forschung.fazit.trim() && !p.forschung.ausblick.trim();
+    case 'quellen': return !p.forschung.quellen.some(q => q.titel.trim());
   }
 }
 
@@ -84,7 +103,10 @@ export interface KapitelStand { id: KapitelId; titel: string; erklaerung: string
 /** Kapitel, die im Vorgehen vorkommen, mit Stand (an/aus, Pflicht, leer) */
 export function kapitelListe(p: Projekt): KapitelStand[] {
   const pflicht = new Set(p.vorlage?.pflichtkapitel ?? []);
-  return KAPITEL.filter(k => !(k.nurScrum && p.vorgehen === 'vdi') && !(k.nurVdi && p.vorgehen === 'scrum')).map(k => {
+  const liste = p.vorgehen === 'forschen'
+    ? FORSCHUNGSBERICHT.map(id => KAPITEL.find(k => k.id === id)!)
+    : KAPITEL.filter(k => !k.nurForschen && !(k.nurScrum && p.vorgehen === 'vdi') && !(k.nurVdi && p.vorgehen === 'scrum'));
+  return liste.map(k => {
     const istPflicht = pflicht.has(k.id); const leer = kapitelLeer(p, k.id);
     const an = istPflicht || p.doku.kapitel[k.id] !== false;
     return { id: k.id, titel: k.id === 'umsetzung' ? umsetzungTitel(p) : k.titel, erklaerung: k.erklaerung, an, pflicht: istPflicht, leer, drin: an && (!leer || istPflicht) };
@@ -145,7 +167,7 @@ export function dokuSetzen(p: Projekt, messen: Messen, mass: (name: string) => M
     s.y += lh;
   });
   s.seiten.length = merk;
-  s.fusszeilen(`${p.name} · Projektdokumentation`, 2);
+  s.fusszeilen(`${p.name} · ${dokuName(p)}`, 2);
   return { seiten: s.seiten, kapitelSeiten };
 }
 
@@ -153,9 +175,9 @@ function deckblatt(s: Satz, p: Projekt, mass: (n: string) => Mass | null, stand:
   const d = p.doku;
   s.op({ t: 'flaeche', x: 0, y: 0, w: A4.b, h: 8, farbe: FARBE.akzent });
   s.y = 46;
-  s.text('Projektdokumentation', { s: 12, f: 'fett', farbe: FARBE.akzent, nach: 3 });
+  s.text(dokuName(p), { s: 12, f: 'fett', farbe: FARBE.akzent, nach: 3 });
   s.text(p.name, { s: 28, f: 'fett', nach: 2 });
-  const unter = d.untertitel || p.steckbrief.ziel || p.steckbrief.thema;
+  const unter = d.untertitel || (p.vorgehen === 'forschen' ? p.forschung.frage : '') || p.steckbrief.ziel || p.steckbrief.thema;
   if (unter) s.text(unter, { s: 13, farbe: FARBE.grau, nach: 6 });
   if (d.titelbild) s.bild(d.titelbild, mass(d.titelbild), '', { maxH: 95 });
   else s.abstand(10);
@@ -180,6 +202,58 @@ const ERGEBNIS: Record<string, Zelle> = { '': '–', erfuellt: { text: '✓ erf�
 const ROLLE = (p: Projekt, r: string) => r === 'scrumMaster' ? (p.vorgehen === 'vdi' ? 'Projektleitung' : begriff('scrumMaster', p.stufe)) : 'Teammitglied';
 
 const KAPITEL_SATZ: Record<KapitelId, KapitelSatz> = {
+  einleitung(s, p) {
+    const f = p.forschung; const nawi = f.art === 'nawi';
+    if (f.beobachtung.trim()) { s.ueberschrift('Beobachtung', 2); s.text(f.beobachtung); }
+    s.ueberschrift('Forschungsfrage', 2);
+    s.text(f.frage || 'noch offen', { f: 'fett' });
+    s.text(nawi ? 'Naturwissenschaftliche Frage: Wir wollen verstehen, wie zwei Größen zusammenhängen.' : 'Technische Frage: Wir wollen herausfinden, welche Lösung am besten ist.', { s: 9, farbe: FARBE.grau });
+    s.ueberschrift('Hypothese', 2);
+    s.felder([['Hypothese', f.hypothese], ['Begründung', f.begruendung]].filter(([, w]) => w.trim()) as [string, string][]);
+    if (f.vorwissen.trim()) { s.ueberschrift('Vorwissen', 2); s.text(f.vorwissen); }
+  },
+  methode(s, p, mass) {
+    const f = p.forschung; const st = stufenListe(f.stufen);
+    s.ueberschrift('Variablen', 2);
+    s.felder(([['Wir verändern', f.aendern], ['Wir messen', f.messen], ['Messgerät', f.messgeraet], ['Gleich bleibt', f.gleich.filter(x => x.trim()).join(', ')]] as [string, string][]).filter(([, w]) => w.trim()), { breiteLinks: 32 });
+    s.ueberschrift('Messplan', 2);
+    s.felder(([['Stufen', f.stufen], ['Wiederholungen', `${f.wiederholungen} je Stufe${st.length ? `, zusammen ${st.length * f.wiederholungen} Messwerte` : ''}`]] as [string, string][]).filter(([, w]) => w.trim()), { breiteLinks: 32 });
+    if (f.ablauf.trim()) { s.ueberschrift('Ablauf', 3); s.text(f.ablauf); }
+    if (f.aufbau.length) { s.ueberschrift('Aufbau', 2); if (f.aufbau.length === 1) s.bild(f.aufbau[0], mass(f.aufbau[0]), 'Versuchsaufbau', { maxH: 110 }); else s.bilderRaster(f.aufbau.map((n, i) => ({ name: n, unterschrift: `Aufbau ${i + 1}`, mass: mass(n) }))); }
+    const rest = ([['Material und Geräte', f.material], ['Sicherheit', f.sicherheit], ['Vorversuch', f.vorversuch]] as [string, string][]).filter(([, w]) => w.trim());
+    if (rest.length) { s.ueberschrift('Material, Sicherheit, Vorversuch', 2); s.felder(rest, { breiteLinks: 32 }); }
+  },
+  ergebnisse(s, p) {
+    const f = p.forschung; const m = f.messreihe!; const kw = kennwerte(m);
+    s.ueberschrift('Messwerte', 2);
+    const n = m.reihen.length;
+    s.tabelle([{ titel: m.x || 'Stufe', b: 1.4, a: 'r' }, ...m.reihen.map((r, i) => ({ titel: r || `Wiederholung ${i + 1}`, b: 1.4, a: 'r' as const }))], m.werte.map(w => w.slice(0, n + 1)));
+    s.ueberschrift('Kennwerte je Stufe', 2);
+    s.tabelle([{ titel: m.x || 'Stufe', b: 1.5, a: 'r' }, { titel: 'n', b: 0.6, a: 'r' }, { titel: 'Mittelwert', b: 1.4, a: 'r' }, { titel: 'Median', b: 1.3, a: 'r' }, { titel: 'kleinster', b: 1.3, a: 'r' }, { titel: 'größter', b: 1.3, a: 'r' }, { titel: 'Spannweite', b: 1.4, a: 'r' }],
+      kw.map(w => [zahlText(w.stufe), String(w.n), { text: zahlText(w.mittel), f: 'fett' as const }, zahlText(w.median), zahlText(w.min), zahlText(w.max), zahlText(w.max - w.min)]));
+    s.ueberschrift('Diagramm', 2);
+    s.kennwertDiagramm(m.x || f.aendern || 'Stufe', f.messen || (n === 1 ? m.reihen[0] : '') || 'Messwert', kw, { verbinden: f.art === 'nawi', box: p.stufe === 'profi' });
+  },
+  diskussion(s, p) {
+    const f = p.forschung; const nawi = f.art === 'nawi';
+    if (f.auswertung.trim()) { s.ueberschrift('Deutung der Ergebnisse', 2); s.text(f.auswertung); }
+    if (nawi) { s.ueberschrift('Hypothese', 2); s.felder([['Hypothese', f.hypothese], ['Ergebnis', f.urteil ? `${URTEILE.find(u => u[0] === f.urteil)?.[1] ?? ''}` : 'noch nicht bewertet']].filter(([, w]) => w.trim()) as [string, string][]); }
+    else if (f.entscheidung.trim()) { s.ueberschrift('Entscheidung', 2); s.text(f.entscheidung); }
+    const fehler = ([['Zufällige Fehler', f.fehlerZufall], ['Systematische Fehler', f.fehlerSystem]] as [string, string][]).filter(([, w]) => w.trim());
+    if (fehler.length) { s.ueberschrift('Fehlerbetrachtung', 2); s.felder(fehler, { breiteLinks: 38 }); }
+    const guete = ([['Objektivität', f.guete.objektiv], ['Reliabilität', f.guete.reliabel], ['Validität', f.guete.valide]] as [string, string][]).filter(([, w]) => w.trim());
+    if (guete.length) { s.ueberschrift('Gütekriterien', 2); s.felder(guete, { breiteLinks: 38 }); }
+  },
+  fazit(s, p) {
+    const f = p.forschung;
+    if (f.fazit.trim()) { s.ueberschrift('Antwort auf die Forschungsfrage', 2); s.text(f.fazit); }
+    if (f.ausblick.trim()) { s.ueberschrift('Ausblick', 2); s.text(f.ausblick); }
+  },
+  quellen(s, p) {
+    const ql = p.forschung.quellen.filter(q => q.titel.trim());
+    s.tabelle([{ titel: 'Nr.', b: 0.6, a: 'm' }, { titel: 'Quelle', b: 4.2 }, { titel: 'Fundstelle', b: 3 }, { titel: 'Verlässlich?', b: 1.5 }, { titel: 'Was steht drin?', b: 3.6 }],
+      ql.map((q, i) => [`[${i + 1}]`, q.titel, q.fundstelle, VERLAESSLICH.find(v => v[0] === q.verlaesslich)?.[1] ?? '', q.notiz]));
+  },
   auftrag(s, p) {
     const sb = p.steckbrief;
     if (p.vorlage?.auftrag) { s.ueberschrift('Auftrag', 2); s.text(p.vorlage.auftrag); }

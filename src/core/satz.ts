@@ -269,6 +269,53 @@ export class Satz {
     }
   }
 
+  /** Forschung: je Stufe Einzelwerte (grau), Spannweite (Strich mit Enden), Mittelwert (Punkt); mit `box` Quartile und Median */
+  kennwertDiagramm(x: string, y: string, kw: readonly { stufe: number; mittel: number; median: number; min: number; max: number; q1: number; q3: number; n: number; werte: readonly number[] }[], o: { verbinden: boolean; box: boolean }): void {
+    if (!kw.length) return;
+    const b = 120, h = 64, x0 = this.links + 14, s = 7.5;
+    this.platz(h + 22);
+    const top = this.y + 4, y0 = top + h;
+    const alle = kw.flatMap(w => w.werte); const lo = Math.min(...alle), hi = Math.max(...alle);
+    const ab0 = lo >= 0 && lo <= hi * 0.6;
+    const roh = ((hi - (ab0 ? 0 : lo)) || 1) / 4; const e = 10 ** Math.floor(Math.log10(roh)); const r = roh / e;
+    const st = (r <= 1 ? 1 : r <= 2 ? 2 : r <= 2.5 ? 2.5 : r <= 5 ? 5 : 10) * e;
+    const ymin = ab0 ? 0 : Math.floor(lo / st) * st; const ymax = Math.max(ymin + st, Math.ceil(hi / st) * st);
+    const xa = kw[0].stufe, xb = kw[kw.length - 1].stufe; const rand = kw.length > 1 ? 6 : 0;
+    const px = (v: number) => kw.length > 1 ? x0 + rand + (v - xa) / (xb - xa) * (b - 2 * rand) : x0 + b / 2;
+    const py = (v: number) => y0 - (v - ymin) / (ymax - ymin) * h;
+    const zahl = (v: number) => String(Math.round(v * 100) / 100).replace('.', ',');
+    for (let v = ymin; v <= ymax + st / 2; v += st) {
+      this.op({ t: 'linie', x1: x0, y1: py(v), x2: x0 + b, y2: py(v), b: 0.1, farbe: FARBE.linie });
+      this.op({ t: 'text', x: x0 - 1.5, y: py(v) + 1, s, f: 'sans', text: zahl(v), farbe: FARBE.grau, a: 'r' });
+    }
+    this.op({ t: 'linie', x1: x0, y1: y0, x2: x0 + b, y2: y0, b: 0.3, farbe: FARBE.grau });
+    this.op({ t: 'linie', x1: x0, y1: top, x2: x0, y2: y0, b: 0.3, farbe: FARBE.grau });
+    const akzent = REIHENFARBEN[0];
+    if (o.verbinden) for (let i = 1; i < kw.length; i++) this.op({ t: 'linie', x1: px(kw[i - 1].stufe), y1: py(kw[i - 1].mittel), x2: px(kw[i].stufe), y2: py(kw[i].mittel), b: 0.35, farbe: akzent });
+    for (const w of kw) {
+      const cx = px(w.stufe);
+      this.op({ t: 'linie', x1: cx, y1: py(w.max), x2: cx, y2: py(w.min), b: 0.3, farbe: FARBE.text });
+      for (const v of [w.min, w.max]) this.op({ t: 'linie', x1: cx - 1.2, y1: py(v), x2: cx + 1.2, y2: py(v), b: 0.3, farbe: FARBE.text });
+      if (o.box && w.n >= 4) {
+        const l = cx - 2, rr = cx + 2, a = py(w.q3), u = py(w.q1);
+        for (const [x1, y1, x2, y2] of [[l, a, rr, a], [rr, a, rr, u], [rr, u, l, u], [l, u, l, a]]) this.op({ t: 'linie', x1, y1, x2, y2, b: 0.3, farbe: akzent });
+        this.op({ t: 'linie', x1: l, y1: py(w.median), x2: rr, y2: py(w.median), b: 0.5, farbe: FARBE.text });
+      }
+      w.werte.forEach((v, j) => { const vx = cx - 4.5 + (j - (w.n - 1) / 2) * 0.8; this.op({ t: 'flaeche', x: vx - 0.4, y: py(v) - 0.4, w: 0.8, h: 0.8, farbe: FARBE.hell }); });
+      this.op({ t: 'flaeche', x: cx - 1.1, y: py(w.mittel) - 1.1, w: 2.2, h: 2.2, farbe: akzent });
+      this.op({ t: 'text', x: cx, y: y0 + 4, s, f: 'sans', text: zahl(w.stufe), farbe: FARBE.grau, a: 'm' });
+    }
+    this.op({ t: 'text', x: x0 + b / 2, y: y0 + 8.5, s, f: 'fett', text: x, farbe: FARBE.grau, a: 'm' });
+    this.op({ t: 'text', x: x0, y: top - 1.5, s, f: 'fett', text: y, farbe: FARBE.grau, a: 'l' });
+    const ly = y0 + 13.5; let lx = x0;
+    const leg = (text: string, zeichne: (x: number) => void) => { zeichne(lx); this.op({ t: 'text', x: lx + 4, y: ly, s, f: 'sans', text, farbe: FARBE.text, a: 'l' }); lx += 8 + this.messen(text, 'sans', s); };
+    leg('Mittelwert', x1 => this.op({ t: 'flaeche', x: x1, y: ly - 2.1, w: 2.2, h: 2.2, farbe: akzent }));
+    leg('Spannweite (kleinster bis größter Wert)', x1 => this.op({ t: 'linie', x1: x1 + 1, y1: ly - 3, x2: x1 + 1, y2: ly, b: 0.3, farbe: FARBE.text }));
+    leg('Einzelwerte', x1 => this.op({ t: 'flaeche', x: x1 + 0.6, y: ly - 1.4, w: 0.8, h: 0.8, farbe: FARBE.hell }));
+    if (o.box) leg('Kasten: Q1 bis Q3, Strich: Median', x1 => this.op({ t: 'linie', x1, y1: ly - 1, x2: x1 + 2.5, y2: ly - 1, b: 0.5, farbe: akzent }));
+    this.y = ly + 4;
+  }
+
   /** Fußzeile auf allen Seiten ab `ab` (1-basiert): Projektname links, Seitenzahl rechts */
   fusszeilen(links: string, ab = 2): void {
     const n = this.seiten.length; const y = A4.h - 13;

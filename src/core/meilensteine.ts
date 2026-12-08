@@ -3,10 +3,11 @@
  * „Lösung festgelegt“), fällig und überfällig. Daraus auch die Phase und der Stand für die Klassenübersicht.
  * Rein, damit testbar.
  */
+import { ausgewertet, frageFertig, gemessen, planFertig } from './forschung';
 import type { Projekt, Termin } from './modell';
 
 /** Woran ein Meilenstein als erreicht gilt; `sprint-N`: der N-te Sprint ist abgeschlossen */
-export const MEILENSTEIN_PRUEFUNGEN = ['anforderungen', 'backlog', 'loesung', 'umsetzung', 'sprint-1', 'sprint-2', 'sprint-3', 'sprint-4', 'tests', 'produkt', 'reflexion', 'abgabe'] as const;
+export const MEILENSTEIN_PRUEFUNGEN = ['anforderungen', 'backlog', 'loesung', 'umsetzung', 'sprint-1', 'sprint-2', 'sprint-3', 'sprint-4', 'tests', 'produkt', 'reflexion', 'abgabe', 'frage', 'plan', 'gemessen', 'ausgewertet'] as const;
 export type MeilensteinPruefung = typeof MEILENSTEIN_PRUEFUNGEN[number];
 
 export const PRUEFUNG_NAME: Record<MeilensteinPruefung, string> = {
@@ -14,6 +15,7 @@ export const PRUEFUNG_NAME: Record<MeilensteinPruefung, string> = {
   umsetzung: 'erstes Arbeitspaket erledigt', 'sprint-1': 'Sprint 1 abgeschlossen', 'sprint-2': 'Sprint 2 abgeschlossen',
   'sprint-3': 'Sprint 3 abgeschlossen', 'sprint-4': 'Sprint 4 abgeschlossen', tests: 'alle Festforderungen getestet',
   produkt: 'Produkt bewertet', reflexion: 'Reflexion von allen geschrieben', abgabe: 'Dokumentation abgegeben',
+  frage: 'Frage und begründete Hypothese', plan: 'Versuchsplan vollständig', gemessen: 'alle geplanten Messwerte eingetragen', ausgewertet: 'Auswertung mit Fehlerbetrachtung',
 };
 
 const offen = (w: string) => /…|\.\.\./.test(w);
@@ -30,6 +32,10 @@ export function pruefungErfuellt(p: Projekt, pr: MeilensteinPruefung): boolean {
     case 'produkt': return Object.keys(p.produkt.punkte).length > 0;
     case 'reflexion': return p.team.length > 0 && p.team.every(m => p.reflexionen.some(r => r.person === m.id && r.produkt.trim() && r.prozess.trim()));
     case 'abgabe': return !!p.doku.abgegeben;
+    case 'frage': return frageFertig(p.forschung);
+    case 'plan': return planFertig(p.forschung);
+    case 'gemessen': return gemessen(p.forschung);
+    case 'ausgewertet': return ausgewertet(p.forschung);
     default: {
       const n = Number(pr.slice(7));
       return p.sprints.filter(s => s.status === 'fertig').length >= n;
