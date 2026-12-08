@@ -349,7 +349,7 @@ function schrittleisteAufbauen() {
   for (const s of SCHRITTE) {
     const b = document.createElement('button');
     b.className = 'schritt'; b.dataset.schritt = s.id; b.title = `${s.titel} (Alt+${s.nr})`;
-    b.innerHTML = `<span class="schrittnr" aria-hidden="true">${s.nr}</span>${symbolHtml(s.id as SymbolName, 20)}<span class="schrittname">${esc(s.name)}</span>`;
+    b.innerHTML = `<span class="schrittnr" aria-hidden="true">${s.nr}</span>${symbolHtml(s.id as SymbolName, 20)}<span class="schrittname">${trennbar(s.name)}</span>`;
     b.setAttribute('aria-label', `${s.nr} ${s.name}`);
     b.onclick = () => schrittWaehlen(s.id, true);
     nav.appendChild(b);
@@ -370,6 +370,11 @@ function schrittleisteAufbauen() {
 /** Kennungen gelesener Rückmeldungen der Lehrkraft (an diesem PC) */
 function gelesen(): Set<string> { try { const a = JSON.parse(lsLesen(SPEICHER.gelesen) || '[]'); return new Set(Array.isArray(a) ? a.filter((x: unknown) => typeof x === 'string') : []); } catch { return new Set(); } }
 const ungelesen = (): number => { const g = gelesen(); return z.projekt?.rueckmeldungen.filter(r => !g.has(r.id)).length ?? 0; };
+
+/** Schrittnamen mit festen Trennstellen (weiches Trennzeichen): Die Windows-Webansicht trennt Deutsch nicht selbst
+ * und bricht sonst mitten im Wort um („Anforderun|gen“). */
+const TRENNUNG: Record<string, string> = { Anforderungen: 'Anfor\u00adde\u00adrungen', Lösungsideen: 'Lösungs\u00adideen', Dokumentation: 'Doku\u00admen\u00adtation', Umsetzung: 'Um\u00adsetzung' };
+const trennbar = (name: string) => esc(TRENNUNG[name] ?? name);
 
 function schrittleisteZeichnen() {
   const rm = ungelesen();
