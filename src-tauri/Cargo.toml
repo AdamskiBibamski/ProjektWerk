@@ -1,6 +1,6 @@
 [package]
 name = "projektwerk"
-version = "0.12.0"
+version = "0.12.1"
 description = "ProjektWerk: Schülerprojekte nach VDI 2222 und Scrum"
 edition = "2021"
 license = "GPL-3.0-or-later"

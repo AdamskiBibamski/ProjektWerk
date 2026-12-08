@@ -107,7 +107,7 @@ Je Schritt: **Wo** (Ort und Knöpfe) · **Felder** (wörtlich) · **Im PDF** (Ka
 ### ④ Umsetzung (VDI: Entwerfen und Bauen)
 
 - **Teilreiter:** **Board** (bei „nur VDI 2222“: **Arbeitspakete**) · **Tagebuch**.
-- **Sprint:** Knopf **Sprint starten**, Felder **Ziel des Sprints** („Was soll am Ende fertig sein?“), **Beginn**, **Ende**, **Phase (VDI 2222)**; dann **Aus dem Backlog aufs Board holen**. Am Ende **Sprint abschließen**.
+- **Sprint:** Knopf **Sprint starten**, Felder **Ziel des Sprints** („Was soll am Ende fertig sein?“), **Beginn**, **Ende**, **Phase (VDI 2222)**; dann **Aus dem Backlog aufs Board holen**. Am Ende **Sprint abschließen**. Danach zeigt das Board **Sprint 2 planen** mit drei Schritten (Vorführen, Rückblick, Arbeitspakete sammeln) und dem Knopf **Sprint 2 starten …**.
 - **Knöpfe:** **Neues Arbeitspaket** (`N`), **Neuer Versuch**, **Stand-up**, **Foto**, **Datei aus Maßwerk, RoboWerk oder SimWerk anhängen**.
 - **Arbeitspaket:** Titel, **Verantwortlich**, Spalte, **Größe (Schätzung)** im Einstieg bzw. **Story Points**, Sprint, **Anforderungen**, Notiz, **Teilschritte** (ab Profi „Teilschritte und Definition of Done“), Fotos, **Rechnungen und Skizzen** (Knopf **„Rechnung hinzufügen“**, BP 2.2 (5)), Anhänge. Eine Karte mit Rechnungen zeigt auf dem Board ein Taschenrechner-Zeichen mit der Anzahl. Verschieben mit Maus oder `Umschalt+Pfeile`.
 - **Tagebuch:** **Stand-up** mit drei Fragen: „Was habe ich seit dem letzten Mal gemacht?“, „Was mache ich jetzt?“, „Was hält mich auf?“. **Stundenabschluss**: „Was habe ich heute gemacht?“, dazu ein Foto.
