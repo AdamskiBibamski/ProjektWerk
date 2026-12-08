@@ -525,6 +525,21 @@ button.befund:hover { border-color: var(--border2); }
 .sprintchip { height: 26px; padding: 0 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surf2); color: var(--text2); font: 500 var(--fs-1) var(--sans); cursor: pointer; }
 .sprintchip:hover { color: var(--text); border-color: var(--border2); }
 .sprintchip.aktiv { color: var(--accent-text); border-color: var(--accent-border); background: var(--accent-bg); font-weight: 600; }
+.sprintchip.planchip { border-style: dashed; }
+.sprintchip.planchip.aktiv { border-style: solid; }
+.knopf.klein { height: 26px; padding: 0 10px; font-size: var(--fs-2); }
+.sprintleiste.planung { flex-direction: column; align-items: stretch; gap: 10px; }
+.plankopf h2 { margin: 0; font: 600 var(--fs-4) var(--sans); color: var(--text); }
+.plankopf .leer-text { margin: 4px 0 0; }
+.planschritte { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.planschritt { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--surf2); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.plannr { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 600 var(--fs-2) var(--mono); color: var(--accent-text); border: 1px solid var(--accent-border); background: var(--accent-bg); }
+.planschritt.ok .plannr { color: var(--accent-on); background: var(--accent-flaeche); border-color: var(--accent-flaeche); }
+.plantext { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: var(--fs-2); color: var(--text2); }
+.plantext b { color: var(--text); font-size: var(--fs-3); }
+.planschritt.ok .plantext b { color: var(--text2); }
+.planstart { display: flex; justify-content: flex-end; }
+.boardtitel { margin: 14px 0 6px; font: 600 var(--fs-3) var(--sans); color: var(--text2); }
 .sprintfelder { display: flex; flex-wrap: wrap; gap: 10px; flex: 1; min-width: 0; }
 .sprintfelder .ziel { flex: 1; min-width: 220px; }
 .sprintfelder .datum { width: 140px; }

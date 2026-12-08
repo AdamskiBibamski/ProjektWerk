@@ -34,15 +34,18 @@ export function ichImTeam(p: Projekt, anmeldung: string): Person | undefined {
   return p.team.find(m => m.konto.toLowerCase() === a || m.name.trim().toLowerCase() === a);
 }
 
-/** Sprint, der gezeigt wird: der gewählte, sonst der laufende, sonst der letzte */
+/** Sprint, der gezeigt wird: der gewählte, sonst der laufende; läuft keiner, die Planung des nächsten (undefined) */
 export function gezeigterSprint(k: Kontext): Sprint | undefined {
   const p = k.projekt(); const id = k.sprintAnsicht();
-  return (id ? p.sprints.find(s => s.id === id) : undefined) ?? laufenderSprint(p) ?? p.sprints[p.sprints.length - 1];
+  return (id ? p.sprints.find(s => s.id === id) : undefined) ?? laufenderSprint(p);
 }
+const naechsterName = (p: Projekt) => sprintName(leererSprint(naechsteId('S', p.sprints, 1)));
 
-/** Arbeitspakete auf dem Board: ohne Sprints alle; sonst die des gezeigten Sprints (beim laufenden auch die ohne Sprint) */
+/** Arbeitspakete auf dem Board: ohne Sprints alle; sonst die des gezeigten Sprints (beim laufenden auch die ohne Sprint);
+ * in der Planung die ohne Sprint: unfertige aus dem letzten und neu angelegte */
 function kartenImBoard(p: Projekt, s: Sprint | undefined): Karte[] {
-  if (!scrum(p) || !s) return p.karten;
+  if (!scrum(p)) return p.karten;
+  if (!s) return p.karten.filter(x => !x.sprint);
   return p.karten.filter(x => x.sprint === s.id || (s.status === 'laeuft' && !x.sprint));
 }
 
@@ -106,12 +109,14 @@ export function umsetzungZeichnen(ziel: HTMLElement, k: Kontext): void {
 function sprintleiste(k: Kontext, f: Formular, s: Sprint | undefined): string {
   const p = k.projekt(); const lern = k.lern();
   if (!p.sprints.length) return `<div class="sprintleiste leer-sprint"><p class="leer-text">${lern ? `Ein ${esc(begriff('sprint', p.stufe))} dauert meist zwei Wochen. Ihr nehmt euch ein Ziel vor und holt dafür Arbeitspakete aus dem ${esc(begriff('backlog', p.stufe))}.` : 'Noch kein Sprint.'} Startet den ersten mit <span class="schluessel">Sprint starten</span>.</p></div>`;
+  const planbar = !laufenderSprint(p);
   const chips = p.sprints.map(x => f.knopf(`sp-${x.id}`, `${x.status === 'fertig' ? '✓ ' : x.status === 'laeuft' ? '● ' : ''}${esc(sprintName(x))}`, () => k.sprintAnsichtWaehlen(x.id),
-    { klasse: 'sprintchip' + (x.id === s?.id ? ' aktiv' : ''), gedrueckt: x.id === s?.id, titel: x.status === 'fertig' ? 'abgeschlossen' : x.status === 'laeuft' ? 'läuft' : 'geplant' })).join('');
-  if (!s) return `<div class="sprintleiste"><div class="sprintchips">${chips}</div></div>`;
+    { klasse: 'sprintchip' + (x.id === s?.id ? ' aktiv' : ''), gedrueckt: x.id === s?.id, titel: x.status === 'fertig' ? 'abgeschlossen' : x.status === 'laeuft' ? 'läuft' : 'geplant' })).join('')
+    + (planbar ? f.knopf('sp-plan', `${esc(naechsterName(p))} planen`, () => k.sprintAnsichtWaehlen(null), { klasse: 'sprintchip planchip' + (!s ? ' aktiv' : ''), gedrueckt: !s, titel: 'nächsten Sprint vorbereiten und starten' }) : '');
+  if (!s) return planung(k, f, chips);
   const ph = phasen(p); const fort = sprintFortschritt(p, s.id); const zeigeFort = p.stufe !== 'einstieg';
   const pct = fort.alle ? Math.round((fort.erledigt / fort.alle) * 100) : 0;
-  const zu = s.status === 'fertig' ? 'Abgeschlossen. Vorführen und Rückblick haltet ihr in Schritt 5 fest.' : '';
+  const zu = s.status === 'fertig' ? `Abgeschlossen. Vorführen und Rückblick haltet ihr in Schritt 5 fest.${planbar ? ` ${f.knopf('sp-weiter', `${esc(naechsterName(p))} planen`, () => k.sprintAnsichtWaehlen(null), { klasse: 'knopf klein' })}` : ''}` : '';
   return `<div class="sprintleiste">
     <div class="sprintchips" role="group" aria-label="Sprints">${chips}</div>
     <div class="sprintfelder">
@@ -123,6 +128,36 @@ function sprintleiste(k: Kontext, f: Formular, s: Sprint | undefined): string {
     ${burndownHtml(p, s, k.heute())}
     ${zeigeFort ? `<div class="fortschritt" title="${fort.erledigt} von ${fort.alle} Arbeitspaketen erledigt"><span class="balken"><i style="width:${pct}%"></i></span><span class="mono">${fort.erledigt} / ${fort.alle} erledigt</span></div>` : ''}
     ${zu ? `<p class="leer-text">${zu}</p>` : ''}
+  </div>`;
+}
+
+/** Zwischen zwei Sprints: was noch zu tun ist, bevor der nächste startet, und der Knopf zum Starten */
+function planung(k: Kontext, f: Formular, chips: string): string {
+  const p = k.projekt(); const lern = k.lern(); const neu = naechsterName(p);
+  const letzter = [...p.sprints].reverse().find(x => x.status === 'fertig');
+  const warten = p.karten.filter(c => !c.sprint && c.spalte !== 'erledigt').length;
+  const offenBl = p.backlog.filter(b => !p.karten.some(c => c.backlog === b.id)).length;
+  const bl = esc(begriff('backlog', p.stufe));
+  const schritt = (nr: number, ok: boolean, titel: string, text: string, knopf: string) =>
+    `<li class="planschritt${ok ? ' ok' : ''}"><span class="plannr" aria-hidden="true">${ok ? symbolHtml('haken', 14) : nr}</span><span class="plantext"><b>${titel}</b><span>${text}</span></span>${knopf}</li>`;
+  const gezeigt = !!letzter && !!(letzter.gezeigt.trim() || letzter.rueckmeldung.trim());
+  const rueck = !!letzter && letzter.gut.length + letzter.schlecht.length + letzter.aendern.length > 0;
+  const liste = [
+    ...(letzter ? [
+      schritt(1, gezeigt, `${esc(begriff('review', p.stufe))} zu ${esc(sprintName(letzter))}`, gezeigt ? 'Festgehalten.' : 'Zeigt eurer Lehrkraft, was fertig ist, und schreibt ihre Rückmeldung auf.',
+        f.knopf('pl-review', 'Zu Schritt 5', () => k.springen('pruefen', 'review', null), { klasse: 'knopf klein' })),
+      schritt(2, rueck, `${esc(begriff('retro', p.stufe))} zu ${esc(sprintName(letzter))}`, rueck ? 'Festgehalten.' : 'Was lief gut, was nicht, was ändert ihr im nächsten Sprint?',
+        f.knopf('pl-retro', 'Zu Schritt 5', () => k.springen('pruefen', 'retro', null), { klasse: 'knopf klein' })),
+    ] : []),
+    schritt(letzter ? 3 : 1, false, `Arbeitspakete für ${esc(neu)} sammeln`,
+      `${warten ? `${warten} ${warten === 1 ? 'Arbeitspaket wartet' : 'Arbeitspakete warten'} unten auf dem Board.` : 'Unten auf dem Board könnt ihr schon Arbeitspakete anlegen.'} ${offenBl ? `Im ${bl} ${offenBl === 1 ? 'liegt noch ein Eintrag' : `liegen noch ${offenBl} Einträge`}, die ihr beim Start holen könnt.` : `Neue Ideen schreibt ihr in den ${bl}.`}`,
+      f.knopf('pl-backlog', `Zum ${bl}`, () => k.springen('anforderungen', 'backlog', null), { klasse: 'knopf klein' })),
+  ].join('');
+  return `<div class="sprintleiste planung">
+    <div class="sprintchips" role="group" aria-label="Sprints">${chips}</div>
+    <div class="plankopf"><h2>${esc(neu)} planen</h2>${lern && letzter ? `<p class="leer-text">${esc(sprintName(letzter))} ist vorbei. Bevor der nächste ${esc(begriff('sprint', p.stufe))} beginnt, schaut ihr zurück und sucht euch neue Arbeit aus.</p>` : ''}</div>
+    <ol class="planschritte">${liste}</ol>
+    <div class="planstart">${f.knopf('pl-start', `${esc(neu)} starten …`, () => void sprintStartenDialog(k), { klasse: 'knopf primaer', titel: 'Ziel festlegen und Arbeitspakete aus dem Backlog holen' })}</div>
   </div>`;
 }
 
@@ -171,6 +206,7 @@ function board(k: Kontext, f: Formular): string {
   const karten = kartenImBoard(p, s); const aus = k.auswahl();
   const sp = spalten(p.stufe);
   const kopf = scrum(p) ? sprintleiste(k, f, s) : '';
+  const planTitel = scrum(p) && !s && p.sprints.length ? `<h2 class="boardtitel">Arbeitspakete für ${esc(naechsterName(p))}</h2>` : '';
   const spaltenHtml = sp.map(x => {
     const liste = karten.filter(c => anzeigeSpalte(c, p.stufe) === x.id);
     return `<section class="spalte" data-spalte="${x.id}" aria-label="${esc(x.name)}">
@@ -180,7 +216,7 @@ function board(k: Kontext, f: Formular): string {
     </section>`;
   }).join('');
   return `${lern ? `<p class="erklaerung box">Jede Karte ist ein Arbeitspaket. Zieht sie mit der Maus in die nächste Spalte, wenn ihr damit anfangt oder fertig seid. Mit der Tastatur: Karte anwählen, dann <kbd>Umschalt</kbd> + <kbd>→</kbd>.</p>` : ''}
-    ${kopf}
+    ${kopf}${planTitel}
     <div class="board spalten-${sp.length}">${spaltenHtml}</div>`;
 }
 
@@ -263,8 +299,19 @@ function tagebuch(k: Kontext, f: Formular): string {
 
 /** Stand-up: drei Fragen je Person, wer fehlt, wird übersprungen */
 export async function standupDialog(k: Kontext): Promise<void> {
-  const p = k.projekt();
+  let p = k.projekt();
   if (!p.team.length) { k.meldung('Tragt zuerst in Schritt 1 euer Team ein.'); return; }
+  if (scrum(p) && !laufenderSprint(p)) { // ohne laufenden Sprint erst fragen, sonst sucht man den Eintrag auf dem Board
+    const su = esc(begriff('standup', p.stufe));
+    const w = await dialog({
+      titel: `Es läuft kein ${begriff('sprint', p.stufe)}`, abbruch: 'abbrechen', breite: 460,
+      inhalt: `<p>Ein ${su} gehört zu einem laufenden ${esc(begriff('sprint', p.stufe))}. Wollt ihr jetzt ${esc(naechsterName(p))} starten?</p>
+        <p class="leer-text">Ihr könnt den ${su} auch so eintragen. Er steht dann im Tagebuch.</p>`,
+      knoepfe: [{ wert: 'abbrechen', text: 'Abbrechen' }, { wert: 'trotzdem', text: 'Trotzdem eintragen' }, { wert: 'start', text: 'Sprint starten …', art: 'primaer' }],
+    });
+    if (w === 'start') { await sprintStartenDialog(k); if (!laufenderSprint(k.projekt())) return; p = k.projekt(); }
+    else if (w !== 'trotzdem') return;
+  }
   const inhalt = `<p class="leer-text">Jede Person beantwortet kurz drei Fragen. Wer heute fehlt, bekommt ein Häkchen bei „fehlt heute“.</p>
     <div class="standup">${p.team.map(m => `<fieldset class="su-person" data-person="${m.id}">
       <legend><b>${esc(m.name || 'ohne Namen')}</b><label class="fehlt"><input type="checkbox" data-fehlt> fehlt heute</label></legend>
@@ -295,7 +342,8 @@ export async function standupDialog(k: Kontext): Promise<void> {
     for (const a of antworten) tagebuchVon(q, a.person, k.heute()).eintraege.push({ ...leererEintrag('standup', zeit), gestern: a.gestern, heute: a.heute, hindernis: a.hindernis });
   });
   const hin = antworten.filter(a => a.hindernis && !/^(nichts|nix|-|–)$/i.test(a.hindernis)).length;
-  k.meldung(`${begriff('standup', p.stufe)} eingetragen.${hin ? ` ${hin} ${hin === 1 ? 'Person wird' : 'Personen werden'} aufgehalten: Der Scrum Master kümmert sich darum.` : ''}`);
+  k.teilWaehlen('tagebuch');
+  k.meldung(`${begriff('standup', p.stufe)} eingetragen. Ihr findet ihn im Tagebuch.${hin ? ` ${hin} ${hin === 1 ? 'Person wird' : 'Personen werden'} aufgehalten: Der Scrum Master kümmert sich darum.` : ''}`);
 }
 
 /** Stundenabschluss: Was habe ich heute gemacht? Optional mit Foto */
@@ -402,7 +450,7 @@ export async function sprintAbschliessenDialog(k: Kontext): Promise<void> {
     x.abschluss = { am: k.heute(), karten: drin.map(c => c.id), offen: drin.filter(c => c.spalte !== 'erledigt').map(c => c.id) };
     for (const c of q.karten) if (c.sprint === s.id && c.spalte !== 'erledigt') c.sprint = '';
   });
-  k.springen('pruefen', 'review', null); k.sprintAnsichtWaehlen(s.id);
+  k.springen('pruefen', 'review', null); k.sprintAnsichtWaehlen(null);
   k.meldung(`${sprintName(s)} abgeschlossen. Haltet jetzt fest, was ihr vorgeführt habt.`);
 }
 
