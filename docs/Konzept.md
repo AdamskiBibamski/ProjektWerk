@@ -539,12 +539,20 @@ Jede Etappe endet wie in Maßwerk mit einer lauffähigen Windows-EXE (GitHub-Lau
 - [x] Messreihe mit einer bis sechs Datenreihen (`core/messreihe.ts`): Datei mit einer Reihe im alten Format `{x, y, werte}`, ab zwei Reihen `{x, reihen, werte}`; Diagramm in App, PDF und Präsentation mit Legende, Farbe und Form der Marke je Reihe
 - [x] Projektcheck `vs-` (abschaltbar als „Versuche“), Doku-Kapitel „Versuche“, Folie je Versuch, Bewertungsraster-Zeile 2.1 mit Belegen
 - [x] Vorlagen: Abschnitt „Versuche“ im Editor; Solarfahrzeug und Windkraftanlage mit je einem naturwissenschaftlichen und einem technischen Versuch
-- **Grenze:** Eine reine Forschungseinheit ohne Produkt geht als Projekt, das fast nur aus Versuchen besteht; Schritte ② und ③ bleiben dann leer. Eine eigene Projektart „Forschungsvorhaben“ ist zurückgestellt, bis der Pilot zeigt, ob sie gebraucht wird
+- **Grenze:** Eine reine Forschungseinheit ohne Produkt geht als Projekt, das fast nur aus Versuchen besteht; Schritte ② und ③ bleiben dann leer. Seit 0.13.0 gibt es dafür das eigene Vorgehen „Forschungsvorhaben“ (Etappe 10)
 - [x] Arbeitsfluss (0.12.0): Schätzung im Einstieg klein/mittel/groß (1/3/5 Punkte), ab Fortgeschritten Story Points; Verlauf je Arbeitspaket (`verlauf`: Tag, Spalte, wer), Momentaufnahme beim Sprint-Abschluss (`abschluss`); Burndown im Board; Doku-Kapitel „Umsetzung“ kompakt mit Kennzahlen, „Wer hat was gemacht?“, Zeitleiste, Burndown je Sprint und Sprints in kurz (`core/arbeitsfluss.ts`, `core/dokuFluss.ts`); Bewertungsraster 2.3: Punkte je Person. Alte Dateien: `groesse` S/M/L wird zu 1/3/5; ohne Verlauf gilt das Datum `seit`
 - [x] Belege im Testplan als Liste (`Test.belege`: Text und/oder Foto je Eintrag); alte Dateien: Textfeld `beleg` und `fotos` werden je ein Beleg, beim Schreiben steht das alte Format zusätzlich in der Datei; Doku: Belege je Anforderung unter der Testtabelle, Fotos der Belege nicht mehr doppelt unter „Fotos vom Bau“
 - [x] Aufgaben im Team als Mehrfachauswahl (Zeitwächter, Materialwart, Protokoll, Fotos, Präsentation, eigene); in der Datei weiter ein Text mit Komma, alte Projekte lesen sich unverändert (0.11.1)
 - [x] Vorlagenfenster am Kopf verschiebbar (Maus, Stift, Finger; `Alt`+Pfeile), Lage je Rechner gemerkt und beim Verkleinern eingepasst, Knopf „Zurück an den Rand“ (0.11.0)
 - **Offen:** Die Zeile 2.1 im Bewertungsraster nutzt den Wortlaut aus 3.2.1 (4); die Teilkompetenzen von 2.1 sind noch nicht eingetragen
+
+### Etappe 10 · Forschungsvorhaben (0.13.0)
+
+- [x] Vorgehen „Forschungsvorhaben“ (BP 3.2.1 (1)–(8)): ① Auftrag · ② Frage · ③ Versuchsplan · ④ Durchführung mit Board und Sprints · ⑤ Auswerten · ⑥ Forschungsbericht; Daten im Ordner `forschung/` (`frage.json`, `plan.json`, `messreihe.json`, `auswertung.json`), eine Frage je Projekt
+- [x] Auswerten: Kennwerte je Stufe (n, Mittelwert, Median, Minimum, Maximum, ab Profi Quartile und Boxplot), Diagramm mit Mittelwert und Spannweite, Urteil zur Hypothese, Fehlerbetrachtung, Gütekriterien, Fazit
+- [x] Projektcheck `fo-`, Meilenstein-Bedingungen (Frage, Versuchsplan, gemessen, ausgewertet), Kapitel des Forschungsberichts, Folien, Bewertungsraster 2.1
+- [x] Vorlage „Kresse und Temperatur“ (Klasse 10, 6 Wochen) und Musterprojekt mit gekennzeichneten Beispielwerten (`npm run muster`); Vorlagen-Editor mit Abschnitt „Forschungsvorhaben“
+- [x] Board: Karten mit Zeigerereignissen ziehen (Maus, Stift, Finger); Vorlage „mBot im Labyrinth“ (Klasse 9)
 
 ### Version 1.0
 

@@ -1,6 +1,6 @@
 # ProjektWerk und Arbeitsheft: wie beide zusammenarbeiten
 
-*Für die Planung von Arbeitsheften NIT/NwT (Klasse 8–11). Stand: ProjektWerk 0.12, Dezember 2026. Alle Bezeichnungen in Anführungszeichen oder **fett** stehen genau so in der App, damit Arbeitsaufträge im Heft sie wörtlich übernehmen können. Bildungsplanbezüge: NIT(V3.0), Anhörungsfassung vom 21.10.2026.*
+*Für die Planung von Arbeitsheften NIT/NwT (Klasse 8–11). Stand: ProjektWerk 0.13, Dezember 2026. Alle Bezeichnungen in Anführungszeichen oder **fett** stehen genau so in der App, damit Arbeitsaufträge im Heft sie wörtlich übernehmen können. Bildungsplanbezüge: NIT(V3.0), Anhörungsfassung vom 21.10.2026.*
 
 ---
 
