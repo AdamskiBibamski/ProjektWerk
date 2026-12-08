@@ -6,6 +6,7 @@
  */
 import { leereKarte, leererVersuch, leeresProjekt, tageDazu, type Anforderung, type Art, type Karte, type VersuchArt, type HeftVerweise, type Kriterium, type Projekt, type Sprintlaenge, type Termin } from './modell';
 import { heftLesen } from './ordner';
+import { leereForschung, WIEDERHOLUNGEN_MAX } from './forschung';
 import { MEILENSTEIN_PRUEFUNGEN, type MeilensteinPruefung } from './meilensteine';
 import { STUFEN, VORGEHEN, type Stufe, type Vorgehen } from './schritte';
 
@@ -60,6 +61,13 @@ export interface Vorlage {
   skizzePflicht?: boolean;
   /** vorgegebene Versuche (BP 2.1): jedes Team bekommt dazu ein Arbeitspaket mit Versuch; fehlt = keine */
   versuche?: VorlageVersuch[];
+  /** Forschungsvorhaben: Startwerte für Frage und Versuchsplan; das Team kann alles ändern und schreibt die Hypothese selbst */
+  forschung?: VorlageForschung;
+}
+
+export interface VorlageForschung {
+  art: VersuchArt; frage: string; aendern: string; messen: string; messgeraet: string; gleich: string[]; stufen: string; wiederholungen: number;
+  material: string; sicherheit: string;
 }
 
 export interface VorlageVersuch { titel: string; art: VersuchArt; frage: string; heft?: string }
@@ -245,7 +253,40 @@ export const LABYRINTH: Vorlage = {
   ],
 };
 
-export const VORLAGEN: readonly Vorlage[] = [SOLARFAHRZEUG, WINDKRAFTANLAGE, LABYRINTH, METHODE];
+export const KRESSE: Vorlage = {
+  id: 'kresse-temperatur', name: 'Kresse und Temperatur', klasse: 'Klasse 10', stufe: 'fortgeschritten', vorgehen: 'forschen', sprintlaenge: 'fest', dauer: '6 Wochen',
+  auftrag: 'Untersucht in einem eigenen Forschungsvorhaben, wie die Temperatur das Wachstum von Kresse beeinflusst. Stellt eine begründete Hypothese auf, plant einen fairen Versuch mit der Klimabox, messt mit Wiederholungen und wertet mit Mittelwert, Median und Spannweite aus. Am Ende steht euer Forschungsbericht.',
+  thema: 'Kresse und Temperatur',
+  phasen: [{ name: 'Fragen', wochen: 1 }, { name: 'Planen', wochen: 1 }, { name: 'Messen', wochen: 2 }, { name: 'Auswerten und Berichten', wochen: 2 }],
+  meilensteine: [
+    { titel: 'Frage und Hypothese', tag: 6, pruefung: 'frage' },
+    { titel: 'Versuchsplan (Freigabe)', tag: 13, pruefung: 'plan', freigabe: true },
+    { titel: 'Vorversuch', tag: 16 },
+    { titel: 'Messung abgeschlossen', tag: 27, pruefung: 'gemessen' },
+    { titel: 'Auswertung', tag: 34, pruefung: 'ausgewertet' },
+  ],
+  abgabe: { titel: 'Forschungsbericht abgeben', tag: 41 },
+  anforderungen: [], gesamtfunktion: '', funktionen: [], kriterien: [], gewichteGesperrt: false, kriterienGesperrt: false,
+  pflichtkapitel: ['einleitung', 'methode', 'ergebnisse', 'diskussion', 'fazit', 'quellen', 'reflexion'],
+  abgabeSperre: false, pruefungenAus: [],
+  fertigWenn: [
+    'Frage und Hypothese stehen da, die Hypothese ist mit Fachwissen begründet (Biologie: Enzyme, Keimung), mit mindestens zwei Quellen.',
+    'Der Versuchsplan ist freigegeben: Was ihr verändert, was ihr messt, was gleich bleibt, vier Temperaturen mit je drei Schalen.',
+    'Alle Messwerte stehen in der Tabelle; Kennwerte und Diagramm sind im Bericht.',
+    'Ihr bewertet die Hypothese mit Zahlen aus euren Messungen und nennt zufällige und systematische Fehler.',
+    'Jede und jeder hat die eigene Reflexion geschrieben.',
+  ],
+  forschung: {
+    art: 'nawi', frage: 'Wie hängt das Wachstum von Kresse von der Temperatur ab?',
+    aendern: 'Temperatur in °C', messen: 'Höhe der Keimlinge nach 7 Tagen in mm (Median aus 10 Keimlingen je Schale)', messgeraet: 'Lineal mit Millimeterteilung',
+    gleich: ['Saatgut (Sorte, Packung)', 'Anzahl Samen: 30 je Schale', 'Untergrund: zwei Lagen Watte', 'Wassermenge: 10 ml am Tag', 'Licht: Dauer und Abstand zur Lampe', 'Schalengröße'],
+    stufen: '15, 20, 25, 30 °C', wiederholungen: 3,
+    material: 'Kressesamen, 12 Petrischalen, Watte, Messzylinder (25 ml), Klimabox mit Thermostat (oder Kühlschrank, Raum, Wärmeschrank), Thermometer, Lineal, Pinzette, Beschriftungsstift',
+    sicherheit: 'Netzteil der Klimabox trocken halten, Wasser nur außerhalb der Box nachfüllen. Saatgut kann gebeizt sein: nicht essen, danach Hände waschen.',
+  },
+};
+
+export const VORLAGEN: readonly Vorlage[] = [SOLARFAHRZEUG, WINDKRAFTANLAGE, LABYRINTH, KRESSE, METHODE];
 
 /** leere Vorlage als Anfang im Editor */
 export function leereVorlage(): Vorlage {
@@ -309,6 +350,10 @@ export function ausVorlage(vorlage: string | Vorlage, name: string, beginn: stri
     ...leereKarte(`K-${nr3(i)}`, x.titel), seit: beginn,
     versuch: { ...leererVersuch(x.art, x.frage), ...(x.heft ? { heft: x.heft } : {}) },
   }));
+  if (v.forschung) {
+    const f = v.forschung;
+    p.forschung = { ...leereForschung(f.art), frage: f.frage, aendern: f.aendern, messen: f.messen, messgeraet: f.messgeraet, gleich: [...f.gleich], stufen: f.stufen, wiederholungen: f.wiederholungen, material: f.material, sicherheit: f.sicherheit };
+  }
   return p;
 }
 
@@ -355,6 +400,15 @@ export function vorlageLesen(text: string): Vorlage {
     ...(heftLesen(v.heft) ? { heft: heftLesen(v.heft)! } : {}),
     ...(v.skizzePflicht === true ? { skizzePflicht: true } : {}),
     ...(versuche.length ? { versuche } : {}),
+    ...(v.forschung && typeof v.forschung === 'object' ? { forschung: forschungLesenV(obj(v.forschung)) } : {}),
+  };
+}
+
+function forschungLesenV(x: Record<string, unknown>): VorlageForschung {
+  return {
+    art: eins<VersuchArt>(x.art, ['nawi', 'technik'], 'nawi'), frage: s(x.frage, 300), aendern: s(x.aendern, 200), messen: s(x.messen, 200), messgeraet: s(x.messgeraet, 200),
+    gleich: liste(x.gleich).map(g => s(g, 200)).filter(Boolean).slice(0, 20), stufen: s(x.stufen, 200), wiederholungen: zahl(x.wiederholungen, 1, WIEDERHOLUNGEN_MAX, 3),
+    material: s(x.material, 2000), sicherheit: s(x.sicherheit, 1000),
   };
 }
 

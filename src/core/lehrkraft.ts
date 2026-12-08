@@ -39,6 +39,7 @@ export const PRUEFGRUPPEN: readonly { id: string; name: string; vor: readonly st
   { id: 'termine', name: 'Abgabetermin und Termine mit Datum', vor: ['termin-'] },
   { id: 'anforderungen', name: 'Anforderungen mit Wert und Prüfkriterium', vor: ['anf-'] },
   { id: 'loesung', name: 'Funktionen, Varianten und Bewertung', vor: ['fu-', 'var-', 'bew-', 'loe-'] },
+  { id: 'forschung', name: 'Forschungsvorhaben: Frage, Versuchsplan, Messung, Auswertung', vor: ['fo-'] },
   { id: 'backlog', name: 'Backlog', vor: ['bl-'] },
   { id: 'sprints', name: 'Sprintziel, Vorführen und Rückblick', vor: ['sp-'] },
   { id: 'arbeitspakete', name: 'Arbeitspakete mit Titel und Verantwortlichen', vor: ['ka-titel', 'ka-wer'] },

@@ -28,6 +28,7 @@ export function zielDerDatei(pfad: string): string {
   if (pfad.startsWith('loesung/')) return 'loesung';
   if (pfad.startsWith('pruefen/')) return 'produkt';
   if (pfad.startsWith('doku/')) return 'doku';
+  if (pfad.startsWith('forschung/')) return 'forschung';
   if (pfad.startsWith('reflexion/')) return `reflexion-${id}`;
   return id;
 }

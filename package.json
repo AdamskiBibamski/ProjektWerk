@@ -12,7 +12,8 @@
     "test": "vitest run",
     "bibliotheken": "node scripts/bibliotheken.mjs",
     "kontrast": "node scripts/kontrast.mjs --md docs/Kontrast.md",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "muster": "vite-node scripts/muster.ts"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.13.0",

@@ -11,6 +11,7 @@ import { bildUrl } from './bilder';
 import { dialog } from './dialog';
 import { symbolHtml } from './symbole';
 import { streuSvg } from './forschung';
+import { zahlText } from '../core/forschung';
 import { diagrammSvg } from './messreihe';
 
 /** Folienfläche in CSS-Pixeln (16:9); skaliert auf den Bildschirm */
@@ -33,7 +34,9 @@ function blockHtml(b: Block): string {
     case 'balken': return `<div class="pf-balken${b.zeilen.some(z => z.hervor) ? '' : ' einfarbig'}">${b.zeilen.map(z => `<div class="pf-bzeile${z.hervor ? ' hervor' : ''}"><span class="pf-bname">${esc(z.name)}${z.hervor ? ' <b>gewählt</b>' : ''}</span>
         <span class="pf-bspur"><span style="width:${Math.max(0, Math.min(100, z.wert / z.max * 100)).toFixed(1)}%"></span></span><span class="pf-bwert">${esc(z.text)}</span></div>`).join('')}</div>`;
     case 'fotos': return `<div class="pf-fotos n${b.fotos.length}">${b.fotos.map(f => `<figure>${bildUrl(f.name) ? `<img src="${bildUrl(f.name)}" alt="${esc(f.unterschrift)}">` : '<div class="pf-fehlt">Foto fehlt</div>'}<figcaption>${esc(f.unterschrift)}</figcaption></figure>`).join('')}</div>`;
-    case 'streu': return `<div class="pf-diagramm pf-streu">${streuSvg(b.kw, b)}</div>`;
+    case 'streu': return `<div class="pf-streu-raster"><div class="pf-diagramm pf-streu">${streuSvg(b.kw, b)}</div>
+      <table class="pf-tabelle pf-kennwerte"><thead><tr><th>${esc(b.x || 'Stufe')}</th><th>Mittelwert</th><th>von … bis</th></tr></thead>
+      <tbody>${b.kw.map(w => `<tr><td>${zahlText(w.stufe)}</td><td><b>${zahlText(w.mittel)}</b></td><td>${zahlText(w.min)} … ${zahlText(w.max)}</td></tr>`).join('')}</tbody></table></div>`;
     case 'versuch': return `<div class="pf-versuch${b.messreihe ? ' mit-diagramm' : ''}"><dl class="pf-felder">${b.felder.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${absatz(v)}</dd></div>`).join('')}</dl>${b.messreihe ? `<div class="pf-diagramm">${diagrammSvg(b.messreihe)}</div>` : ''}</div>`;
     case 'kennzahlen': return `<div class="pf-zahlen">${b.werte.map(w => `<div class="${w.ton ? `ton-${w.ton}` : ''}"><b>${esc(w.zahl)}</b><span>${esc(w.text)}</span></div>`).join('')}</div>`;
     case 'ende': return `<div class="pf-ende"><h1>${esc(b.text)}</h1><p>${esc(b.unter)}</p></div>`;

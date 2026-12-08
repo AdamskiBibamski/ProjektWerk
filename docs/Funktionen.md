@@ -19,7 +19,7 @@ Die Projektdaten stehen nur im Projektordner bzw. im Paket des Teams. Eine Ausna
 
 ### Vorgehen und Stufen
 
-- **Vorgehen:** nur VDI 2222, nur Scrum, oder kombiniert (VDI-Phasen mit Sprints). Die Lehrkraft kann einen Standard vorgeben.
+- **Vorgehen:** nur VDI 2222, nur Scrum, kombiniert (VDI-Phasen mit Sprints) oder **Forschungsvorhaben** (forschen statt ein Produkt entwickeln, siehe Abschnitt 2a). Die Lehrkraft kann einen Standard vorgeben.
 - **Stufen:**
 
   | Stufe | Für | Was sie zeigt |
@@ -139,6 +139,22 @@ Die Projektdaten stehen nur im Projektordner bzw. im Paket des Teams. Eine Ausna
 
 ---
 
+## 2a. Forschungsvorhaben (BP 3.2.1 (1)–(8))
+
+Ein Vorgehen für Projekte, die eine Frage untersuchen statt ein Produkt zu bauen. Die Schritte heißen dann ① Auftrag · ② Frage · ③ Versuchsplan · ④ Durchführung · ⑤ Auswerten · ⑥ Bericht. Board, Sprints, Stand-up, Tagebuch, Vorführen und Rückblick bleiben wie bei Scrum. Die Daten liegen im Ordner `forschung/` (`frage.json`, `plan.json`, `messreihe.json`, `auswertung.json`).
+
+- **② Frage:** Art der Frage (naturwissenschaftlich: verstehen, technisch: gestalten), Beobachtung, Forschungsfrage, Hypothese mit Begründung, Vorwissen, Quellen mit Fundstelle und „Wie verlässlich?“; daneben der Backlog
+- **③ Versuchsplan:** was ihr verändert (unabhängige Variable), was ihr messt (abhängige Variable) und womit, was gleich bleibt (Liste), Stufen (zum Beispiel „15, 20, 25, 30 °C“), Wiederholungen je Stufe (1 bis 6), daraus „4 Stufen × 3 Wiederholungen = 12 Messwerte“; Ablauf, Aufbau als Fotos oder Skizzen, Material, Sicherheit, Vorversuch. „Messreihe aus dem Plan anlegen“ legt die Tabelle an
+- **⑤ Auswerten:** Messwerttabelle (eine Zeile je Stufe, eine Spalte je Wiederholung), **Kennwerte je Stufe** (n, Mittelwert, Median, kleinster und größter Wert, Spannweite), Diagramm mit Einzelwerten, Mittelwert und Spannweite (bei naturwissenschaftlichen Fragen verbunden); in der Stufe Profi zusätzlich Kasten von Q1 bis Q3 mit Median. Dazu Deutung, Hypothese bestätigt, widerlegt oder unklar (technisch: Entscheidung), zufällige und systematische Fehler, Gütekriterien (objektiv, reliabel, valide), Fazit und Ausblick. Reiter Vorführen und Rückblick wie bei Scrum
+- **⑥ Bericht:** Forschungsbericht mit Einleitung, Material und Methode, Ergebnissen (Tabellen und Diagramm), Diskussion, Fazit und Ausblick, danach Backlog, Durchführung in Sprints, Tagebuch, Reflexion und Quellen. Produktkapitel (Anforderungen, Lösungsfindung, Stückliste, Testplan, Produktbewertung, Bedienungsanleitung) entfallen
+- **Präsentation:** Folien zu Forschungsfrage, Messmethode, Versuchsaufbau, Ergebnissen (Diagramm und Kennwerte), Deutung und Antwort
+- **Projektcheck:** zum Beispiel „Die Hypothese hat keine Begründung“, „Es fehlt, was ihr gleich haltet“, „Ihr wiederholt jede Stufe nur einmal“, „Die Messreihe hat weniger Stufen als der Messplan“, „Die Fehlerbetrachtung fehlt“
+- **Meilensteine** mit den Bedingungen „Frage und begründete Hypothese“, „Versuchsplan vollständig“, „alle geplanten Messwerte eingetragen“, „Auswertung mit Fehlerbetrachtung“
+- **Bewertungsraster:** Zeile 2.1 / 3.2.1 (4) bekommt die Belege aus Frage, Quellen, Plan, Messung, Auswertung und Gütekriterien
+- Versuche an Arbeitspaketen gehen weiterhin, zum Beispiel für einen Vorversuch
+
+---
+
 ## 3. Projektcheck
 
 - Er prüft laufend, was fehlt oder nicht passt (rund 45 Prüfungen). Beispiele:
@@ -212,7 +228,8 @@ Alles Folgende liegt hinter einer **PIN** (4–8 Ziffern). Nach der Eingabe blei
 
 ### Projektvorlagen
 
-- **Eingebaut:** Solarfahrzeug (Klasse 8, Einstieg), Windkraftanlage (Klasse 11, Profi), mBot im Labyrinth (Klasse 9, Fortgeschritten, 8 Doppelstunden, siehe `Vorlage_mBot_Labyrinth.md`) und das Übungsprojekt Papierturm (2 Doppelstunden).
+- **Eingebaut:** Solarfahrzeug (Klasse 8, Einstieg), Windkraftanlage (Klasse 11, Profi), mBot im Labyrinth (Klasse 9, Fortgeschritten, 8 Doppelstunden, siehe `Vorlage_mBot_Labyrinth.md`), Kresse und Temperatur (Klasse 10, Forschungsvorhaben, 6 Wochen, siehe `Vorlage_Kresse_Temperatur.md`) und das Übungsprojekt Papierturm (2 Doppelstunden).
+- **Musterprojekt:** `beispiele/Musterprojekt_Kresse.pwz` ist ein fertig ausgefülltes Forschungsvorhaben aus der Vorlage Kresse und Temperatur. Alle Messwerte sind ausgedachte Beispielwerte; das steht im Namen, auf dem Deckblatt und in der Auswertung. Öffnen über „Team-Projekt öffnen“.
 - **Vorlagen-Editor:** eigene Vorlagen als `.pwvorlage`. Eine Vorlage enthält:
   - Thema, Auftrag, Klasse, Stufe, Vorgehen, Sprintlänge
   - „Fertig, wenn …“
@@ -223,6 +240,7 @@ Alles Folgende liegt hinter einer **PIN** (4–8 Ziffern). Nach der Eingabe blei
   - Pflichtkapitel, Abgabe-Sperre, abgeschaltete Prüfungen
   - „Ideenskizze ist Pflicht“
   - **Versuche:** Titel, Art, Forschungsfrage, im Heft; jedes Team bekommt sie als Arbeitspakete
+  - **Forschungsvorhaben** (bei diesem Vorgehen statt Anforderungen und Lösungsideen): Startwerte für Art, Frage, Variablen, Messgerät, was gleich bleibt, Stufen, Wiederholungen, Material und Sicherheit; das Team kann alles ändern und schreibt die Hypothese selbst
   - **Arbeitsheft:** Titel des Hefts, Seiten je Schritt und je Meilenstein (Spalte „im Heft“)
 - **„Projekt aus Vorlage …“** findet Vorlagen im Tauschordner und im Unterordner `vorlagen`.
 - **Vorlagenfenster** im Projekt (links „Vorlage“):

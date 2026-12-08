@@ -242,6 +242,7 @@ export function auswertenZeichnen(k: Kontext, f: Formular): string {
 /** Diagramm je Stufe: Einzelwerte, Spannweite (kleinster bis größter Wert), Mittelwert; mit `box` Quartile und Median */
 export function streuSvg(kw: readonly Kennwerte[], o: { x: string; y: string; verbinden: boolean; box: boolean }): string {
   if (!kw.length) return '';
+  o = { ...o, y: o.y.replace(/\s*\(.*\)\s*$/, '').slice(0, 40) };
   const B = 320, H = 180, L = 38, R = 10, O = 10, U = 34;
   const alle = kw.flatMap(w => w.werte); const lo = Math.min(...alle); const hi = Math.max(...alle);
   const schritt = runderSchritt(((hi - (lo >= 0 && lo <= hi * 0.6 ? 0 : lo)) || 1) / 4);

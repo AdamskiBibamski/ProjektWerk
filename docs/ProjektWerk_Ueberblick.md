@@ -43,7 +43,7 @@ Die Zeitanteile sind Vorschläge von ProjektWerk; Ihre Vorlage legt die tatsäch
 
 | | **Einstieg** (Kl. 8) | **Fortgeschritten** (Kl. 9–10) | **Profi** (Kl. 11) |
 |---|---|---|---|
-| Vorgehen | VDI 2222 mit Scrum-Grundzügen | kombiniert | kombiniert oder Scrum |
+| Vorgehen | VDI 2222 mit Scrum-Grundzügen | kombiniert oder Forschungsvorhaben | kombiniert, Scrum oder Forschungsvorhaben |
 | Board | 3 Spalten, Schätzung klein/mittel/groß, Burndown | 4 Spalten (+ Prüfen), Story Points | + Fortschrittsbalken |
 | Prüfen | Testplan, Vorführen, Rückblick | + neue Backlog-Einträge aus dem Review | + Messreihen als Beleg |
 | Sprache | einfache Sprache, Scrum-Begriffe mit deutschem Wort („Sprint (Arbeitsabschnitt)“) | Beispiele aufklappbar | Fachbegriffe |
@@ -54,7 +54,7 @@ Ob die Teams Kriterien und Gewichte der Bewertungsmatrix selbst festlegen, besti
 
 ProjektWerk deckt vor allem die prozessbezogenen Kompetenzen **2.2 Produkte entwickeln** und **2.3 Projekte organisieren** ab, dazu **2.1 Forschung gestalten** über Versuche:
 
-- **2.1 Forschung gestalten:** Versuche an Arbeitspaketen, naturwissenschaftlich (verstehen) oder technisch (gestalten), mit Forschungsfrage, Hypothese, Planung, Messreihe und Auswertung (④)
+- **2.1 Forschung gestalten:** Versuche an Arbeitspaketen, naturwissenschaftlich (verstehen) oder technisch (gestalten), mit Forschungsfrage, Hypothese, Planung, Messreihe und Auswertung (④). Ganze Forschungsprojekte (3.2.1 (1)–(8)) laufen im Vorgehen **Forschungsvorhaben**: Frage und begründete Hypothese mit Quellen, Versuchsplan mit Variablen und Wiederholungen, Messen in Sprints, Kennwerte je Stufe (Mittelwert, Median, Spannweite, Quartile), Fehlerbetrachtung und Gütekriterien, Forschungsbericht
 
 - **2.2 (1)–(4) planen:** Machbarkeit, Anforderungen und Funktionen, Teillösungen kombinieren und bewerten, Lösung auswählen, Ideenskizze als Foto (① bis ③)
 - **2.2 (5)–(9) entwerfen und fertigen:** Arbeitspakete mit Rechnungen, Anhänge aus Maßwerk und RoboWerk, Stückliste mit „Warum dieses Material?“, Fotos vom Prototyp (④, ⑥)
@@ -72,6 +72,7 @@ VDI 2222, Scrum und der morphologische Kasten stehen nicht wörtlich im Plan. De
   - **Solarfahrzeug**: Klasse 8, Stufe Einstieg, 6–8 Wochen
   - **Windkraftanlage**: Klasse 11, Stufe Profi, 8–12 Wochen
   - **mBot im Labyrinth**: Klasse 9, Stufe Fortgeschritten, 8 Doppelstunden; Abschlussprojekt des RoboWerk-Kurses „Gesteuert und geregelt am mBot“ (Labyrinth 1–4)
+  - **Kresse und Temperatur**: Klasse 10, Forschungsvorhaben, 6 Wochen; dazu ein fertiges Musterprojekt mit ausgedachten Beispielwerten, damit die Teams sehen, wie ein guter Forschungsbericht aussieht
 - **Meilensteine mit Freigabe:** zum Beispiel „Lösung festgelegt“. So baut kein Team los, bevor die Lösungswahl begründet ist.
 - **Klassenübersicht:** Tabelle Team × Meilenstein, Tagebuch je Person, schriftliche Rückmeldung an das Team.
 - **Bewertungsraster** mit den Teilkompetenzen 2.2 (1)–(13) und 2.3 (1)–(11) und Belegen aus dem Projekt; Export als CSV und PDF. ProjektWerk rechnet **keine Note** aus.

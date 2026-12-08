@@ -1222,7 +1222,10 @@ dialog.pv .dlg-inhalt { max-height: min(68vh, 640px); }
 .mlegende .lg.mittel { border-radius: 50%; background: var(--accent); }
 .mlegende .lg.spanne { width: 2px; background: var(--text2); }
 .mlegende .lg.box { background: var(--accent-bg); border: 1px solid var(--accent); border-radius: 2px; }
-.pf-streu { max-width: 720px; }
+.pf-streu-raster { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 28px; align-items: start; }
+.pf-streu { min-width: 0; }
+.pf-kennwerte td, .pf-kennwerte th { text-align: right; }
+.pf-kennwerte td:first-child, .pf-kennwerte th:first-child { text-align: left; }
 .pf-streu .streu .einzel { fill: var(--pf-grau); }
 .pf-streu .streu .spanne { stroke: var(--pf-text); }
 .pf-streu .streu .mittel { stroke: #fff; }

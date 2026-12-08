@@ -7,7 +7,7 @@ import { KAPITEL } from '../core/doku';
 import { PRUEFGRUPPEN } from '../core/lehrkraft';
 import { MEILENSTEIN_PRUEFUNGEN, PRUEFUNG_NAME } from '../core/meilensteine';
 import { VERSUCHARTEN } from '../core/modell';
-import { SCHRITTE, STUFEN, VORGEHEN } from '../core/schritte';
+import { SCHRITTE, schrittIm, STUFEN, VORGEHEN } from '../core/schritte';
 import { esc } from '../core/text';
 import type { Vorlage } from '../core/vorlagen';
 import { dialog } from './dialog';
@@ -61,7 +61,9 @@ function html(v: Vorlage): string {
   const kr = v.kriterien.map((k, i) => `<tr><td>${inp(`kriterien.${i}.text`, k.text, { max: 200, label: 'Kriterium' })}</td><td class="schmal">${inp(`kriterien.${i}.gewicht`, k.gewicht, { typ: 'number', label: 'Gewicht in Prozent', klasse: 'mitte' })}</td>
     <td><select data-p="kriterien.${i}.anforderung" data-zahl="1" aria-label="aus Anforderung">${opt(anfWahl, String(k.anforderung))}</select></td>${knopfe('kriterien', i, v.kriterien.length)}</tr>`).join('');
   const summe = v.kriterien.reduce((a, k) => a + k.gewicht, 0);
-  const vdi = v.vorgehen !== 'scrum';
+  const forschen = v.vorgehen === 'forschen';
+  const vdi = v.vorgehen !== 'scrum' && !forschen;
+  const fo = v.forschung;
   return `
   <section class="abschnitt"><h2>Thema und Auftrag</h2>
     <div class="raster3">${feld('Name der Vorlage', inp('name', v.name, { max: 120 }))}${feld('Klasse', inp('klasse', v.klasse, { max: 60, ph: 'z. B. Klasse 8' }))}${feld('Dauer', inp('dauer', v.dauer, { max: 40, ph: 'z. B. 8 Wochen' }))}</div>
@@ -84,11 +86,11 @@ function html(v: Vorlage): string {
     ${plus('meilensteine', 'Meilenstein hinzufügen')}
     <div class="raster3">${feld('Abgabe', inp('abgabe.titel', v.abgabe.titel, { max: 120 }))}${feld('am Tag', inp('abgabe.tag', v.abgabe.tag, { typ: 'number', klasse: 'mitte' }))}</div>
   </section>
-  <section class="abschnitt"><h2>Vorgegebene Anforderungen</h2>
+  ${forschen ? '' : `  <section class="abschnitt"><h2>Vorgegebene Anforderungen</h2>
     <p class="erklaerung">Gesperrte Anforderungen kann das Team nicht ändern, nur ergänzen. Werte, die du erst mit dem Material kennst, trägst du als „…“ ein.</p>
     ${v.anforderungen.length ? `<table class="tabelle"><thead><tr><th class="zahl nr">Nr.</th><th class="schmal">F/W</th><th>Anforderung</th><th class="schmal">Wert</th><th class="schmal">Einheit</th><th>Prüfkriterium</th><th class="zahl">gesperrt</th><th class="aktion"></th></tr></thead><tbody>${anf}</tbody></table>` : '<p class="leer-text">Keine vorgegebenen Anforderungen.</p>'}
     ${plus('anforderungen', 'Anforderung hinzufügen')}
-  </section>
+  </section>`}
   ${vdi ? `<section class="abschnitt"><h2>Lösungsideen</h2>
     ${feld('Gesamtfunktion', inp('gesamtfunktion', v.gesamtfunktion, { max: 300 }))}
     ${v.funktionen.length ? `<table class="tabelle"><thead><tr><th>Funktion</th><th>Beispiel-Ideen für den morphologischen Kasten</th><th class="aktion"></th></tr></thead><tbody>${fu}</tbody></table>` : ''}
@@ -100,6 +102,14 @@ function html(v: Vorlage): string {
     ${haken('kriterienGesperrt', v.kriterienGesperrt, 'Nur die Kriterien vorgegeben: Das Team legt die Gewichte selbst fest und begründet sie')}
     ${haken('skizzePflicht', !!v.skizzePflicht, 'Ideenskizze nötig: „Lösung festlegen“ verlangt ein Foto der Skizze, zum Beispiel aus dem Arbeitsheft')}
   </section>` : ''}
+  ${forschen && fo ? `<section class="abschnitt"><h2>Forschungsvorhaben</h2>
+    <p class="erklaerung">Startwerte für Frage und Versuchsplan. Das Team kann alles ändern; die Hypothese mit Begründung schreibt es selbst.</p>
+    <div class="raster3">${feld('Art der Frage', `<select data-p="forschung.art">${opt(VERSUCHARTEN.map(a => [a.id, a.name] as const), fo.art)}</select>`)}${feld('Stufen', inp('forschung.stufen', fo.stufen, { max: 200, ph: 'z. B. 15, 20, 25, 30 °C' }))}${feld('Wiederholungen je Stufe', inp('forschung.wiederholungen', fo.wiederholungen, { typ: 'number', klasse: 'mitte' }))}</div>
+    ${feld('Forschungsfrage', inp('forschung.frage', fo.frage, { max: 300, ph: 'Wie hängt … von … ab?' }))}
+    <div class="raster3">${feld('Das verändern sie', inp('forschung.aendern', fo.aendern, { max: 200 }))}${feld('Das messen sie', inp('forschung.messen', fo.messen, { max: 200 }))}${feld('Womit', inp('forschung.messgeraet', fo.messgeraet, { max: 200 }))}</div>
+    ${feld('Das bleibt gleich (eine Zeile je Größe)', `<textarea data-p="forschung.gleich" data-zeilen="1" rows="3">${esc(fo.gleich.join('\n'))}</textarea>`)}
+    <div class="raster2">${feld('Material', `<textarea data-p="forschung.material" rows="3" maxlength="2000">${esc(fo.material)}</textarea>`)}${feld('Sicherheit', `<textarea data-p="forschung.sicherheit" rows="3" maxlength="1000">${esc(fo.sicherheit)}</textarea>`)}</div>
+  </section>` : ''}
   <section class="abschnitt"><h2>Versuche</h2>
     <p class="erklaerung">Forschungsfragen, die jedes Team untersucht (BP 2.1). Jedes Team bekommt dazu ein Arbeitspaket mit Versuch: Frage, Vermutung, Planung, Messreihe, Auswertung. <b>Naturwissenschaftlich</b> heißt verstehen („Wie hängt … von … ab?“), <b>technisch</b> heißt gestalten („Was ist für unser Produkt am besten?“).</p>
     ${vs.length ? `<table class="tabelle"><thead><tr><th>Titel</th><th class="schmal">Art</th><th>Forschungsfrage</th><th class="schmal">im Heft</th><th class="aktion"></th></tr></thead><tbody>${vs}</tbody></table>` : '<p class="leer-text">Keine vorgegebenen Versuche. Die Teams können selbst welche anlegen.</p>'}
@@ -108,11 +118,11 @@ function html(v: Vorlage): string {
   <section class="abschnitt"><h2>Arbeitsheft</h2>
     <p class="erklaerung">Arbeiten die Teams mit einem Arbeitsheft, steht hier, wo es im Heft weitergeht. ProjektWerk zeigt den Hinweis im jeweiligen Schritt und bei den Meilensteinen, im Prüfungsmodus nicht. Leer lassen, was nicht gebraucht wird.</p>
     ${feld('Titel des Hefts', inp('heft.titel', v.heft?.titel ?? '', { max: 120, ph: 'z. B. Arbeitsheft Solarfahrzeug' }))}
-    <div class="raster2">${SCHRITTE.filter(x => vdi || x.id !== 'loesung').map(x => feld(`${x.nr} ${esc(x.name)}`, inp(`heft.schritte.${x.id}`, v.heft?.schritte[x.id] ?? '', { max: 120, ph: x.nr === 2 ? 'z. B. S. 12–15: Prüfkriterien formulieren' : '' }))).join('')}</div>
+    <div class="raster2">${SCHRITTE.filter(x => vdi || forschen || x.id !== 'loesung').map(x => feld(`${x.nr} ${esc(schrittIm(x.id, v.vorgehen).name)}`, inp(`heft.schritte.${x.id}`, v.heft?.schritte[x.id] ?? '', { max: 120, ph: x.nr === 2 ? 'z. B. S. 12–15: Prüfkriterien formulieren' : '' }))).join('')}</div>
   </section>
   <section class="abschnitt"><h2>Dokumentation und Projektcheck</h2>
     <p class="erklaerung">Pflichtkapitel stehen immer in der Doku; sind sie leer, kann das Team nicht abgeben.</p>
-    <div class="lk-pruefungen">${KAPITEL.map(k => haken(`pflicht:${k.id}`, v.pflichtkapitel.includes(k.id), esc(k.titel))).join('')}</div>
+    <div class="lk-pruefungen">${KAPITEL.filter(k => forschen ? !['anforderungen', 'loesung', 'tests', 'produkt', 'stueckliste', 'bedienung'].includes(k.id) : !k.nurForschen).map(k => haken(`pflicht:${k.id}`, v.pflichtkapitel.includes(k.id), esc(k.titel))).join('')}</div>
     ${haken('abgabeSperre', v.abgabeSperre, 'Abgabe-Sperre: PDF und Abgabe erst, wenn der Projektcheck keine Fehler mehr zeigt')}
     <p class="erklaerung">Diese Prüfungen des Projektchecks sind bei Projekten aus dieser Vorlage an:</p>
     <div class="lk-pruefungen">${PRUEFGRUPPEN.map(g => haken(`pruef:${g.id}`, !v.pruefungenAus.includes(g.id), esc(g.name))).join('')}</div>
@@ -159,6 +169,7 @@ export async function vorlageBearbeiten(start: Vorlage): Promise<Vorlage | null>
   box.addEventListener('change', e => {
     const el = (e.target as HTMLElement).closest<HTMLInputElement>('[data-p]'); if (!el) return;
     setzen(v, el);
+    if (v.vorgehen === 'forschen') v.forschung ??= { art: 'nawi', frage: '', aendern: '', messen: '', messgeraet: '', gleich: [], stufen: '', wiederholungen: 3, material: '', sicherheit: '' };
     if (el.dataset.neu || el.dataset.p?.startsWith('versuche.') || el.dataset.p?.startsWith('kriterien.') || el.dataset.p?.startsWith('anforderungen.')) zeichnen();
   });
   // Enter in einem Feld speichert hier nicht (der Editor hat viele Felder)
@@ -196,5 +207,7 @@ function aufraeumen(v: Vorlage): Vorlage {
   v.versuche = (v.versuche ?? []).map(x => ({ ...x, titel: x.titel.trim(), frage: x.frage.trim(), heft: (x.heft ?? '').trim() }))
     .filter(x => x.titel || x.frage).map(({ heft, ...x }) => (heft ? { ...x, heft } : x));
   if (!v.versuche.length) delete v.versuche;
+  if (v.vorgehen !== 'forschen') delete v.forschung;
+  else if (v.forschung) v.forschung.wiederholungen = Math.max(1, Math.min(6, v.forschung.wiederholungen || 3));
   return v;
 }

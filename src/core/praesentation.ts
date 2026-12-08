@@ -118,11 +118,9 @@ export function alleFolien(p: Projekt): Folie[] {
     const auf = fo.aufbau.slice(0, FOTOS_JE_FOLIE);
     dazu('aufbau', 'Methode', 'Unser Versuchsaufbau', auf.length ? [{ art: 'fotos', fotos: auf.map((name, i) => ({ name, unterschrift: auf.length > 1 ? `Aufbau ${i + 1}` : 'Aufbau' })) }] : []);
     const kw = kennwerte(fo.messreihe);
-    dazu('ergebnisse', 'Ergebnisse', 'Das haben wir gemessen', kw.length ? [{ art: 'streu', x: fo.messreihe?.x || fo.aendern, y: fo.messen, kw, verbinden: nawi, box: p.stufe === 'profi' },
-      { art: 'tabelle', kopf: [fo.messreihe?.x || 'Stufe', 'Mittelwert', 'Spannweite', 'n'], mitte: [3],
-        zeilen: kw.slice(0, ZEILEN_MAX).map(w => ({ zellen: [zahlText(w.stufe), zahlText(w.mittel), `${zahlText(w.min)} bis ${zahlText(w.max)}`, String(w.n)] })) }] : []);
+    dazu('ergebnisse', 'Ergebnisse', 'Das haben wir gemessen', kw.length ? [{ art: 'streu', x: fo.messreihe?.x || fo.aendern, y: fo.messen, kw, verbinden: nawi, box: p.stufe === 'profi' }] : []);
     const urteil = nawi && fo.urteil ? `Hypothese ${URTEILE.find(u => u[0] === fo.urteil)?.[1] ?? ''}` : '';
-    const disk = ([['Ergebnis', [urteil, fo.auswertung].filter(x => x.trim()).join(': ')], ...(nawi ? [] : [['Entscheidung', fo.entscheidung]]), ['Fehlerquellen', [fo.fehlerZufall, fo.fehlerSystem].filter(x => x.trim()).join(' ')]] as [string, string][])
+    const disk = ([['Ergebnis', [urteil && `${urteil}.`, fo.auswertung].filter(x => x.trim()).join(' ')], ...(nawi ? [] : [['Entscheidung', fo.entscheidung]]), ['Fehlerquellen', [fo.fehlerZufall, fo.fehlerSystem].filter(x => x.trim()).join(' ')]] as [string, string][])
       .filter(([, t]) => t.trim()).map(([a1, t]) => [a1, kurz(t, 240)] as [string, string]);
     dazu('diskussion', 'Ergebnisse', 'Was bedeutet das?', disk.length ? [{ art: 'felder', felder: disk }] : []);
     dazu('antwort', 'Ergebnisse', 'Unsere Antwort', fo.fazit.trim() ? [{ art: 'text', text: kurz(fo.fazit, 260), gross: true }, ...(fo.ausblick.trim() ? [{ art: 'text' as const, text: `Als Nächstes: ${kurz(fo.ausblick, 200)}` }] : [])] : []);

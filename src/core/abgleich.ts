@@ -14,7 +14,7 @@
  * Rein und ohne Oberfläche, damit testbar.
  */
 import { naechsteId, nummer, type Projekt } from './modell';
-import { dateienZuProjekt, projektZuInhalten, stabil, EINSTIEG, type Dateien } from './ordner';
+import { dateienZuProjekt, projektZuInhalten, stabil, EINSTIEG, UNTERORDNER, type Dateien } from './ordner';
 
 type Obj = Record<string, unknown>;
 const META = ['fassung', 'geaendertVon', 'geaendertAm'];
@@ -142,7 +142,8 @@ export function dateienEinsetzen(p: Projekt, aenderung: Record<string, Obj | nul
 }
 
 /** Nur Projektdateien (keine Fotos, kein Verlauf) */
-export const istProjektdatei = (pfad: string): boolean => pfad === EINSTIEG || /^(anforderungen|loesung|backlog|karten|sprints|tagebuch|tests|pruefen|doku|reflexion|rueckmeldung)\/[^/]+\.json$/.test(pfad);
+const PROJEKTDATEI = new RegExp(`^(${UNTERORDNER.join('|')})/[^/]+\\.json$`);
+export const istProjektdatei = (pfad: string): boolean => pfad === EINSTIEG || PROJEKTDATEI.test(pfad);
 
 /**
  * Abgleich: `basis` und `platte` sind Dateitexte (mit Metadaten), `lokal` das Projekt im Speicher.
@@ -230,6 +231,10 @@ const FELD: Record<string, string> = {
   sprintlaenge: 'Sprintlänge', funktionen: 'Funktionen', gesamtfunktion: 'Gesamtfunktion', teilloesungen: 'Ideen im Kasten',
   varianten: 'Varianten', kriterien: 'Kriterien', punkte: 'Punkte (Schätzung oder Bewertung)', gewaehlt: 'gewählte Lösung', begruendung: 'Begründung',
   ideen: 'Optimierungsansätze', gewicht: 'Gewicht', rolle: 'Rolle', staerken: 'Stärken', klasse: 'Klasse',
+  beobachtung: 'Beobachtung', frage: 'Forschungsfrage', hypothese: 'Hypothese', vorwissen: 'Vorwissen', quellen: 'Quellen', messen: 'Gemessene Größe',
+  messgeraet: 'Messgerät', stufen: 'Stufen', wiederholungen: 'Wiederholungen', ablauf: 'Ablauf', aufbau: 'Aufbau', material: 'Material', sicherheit: 'Sicherheit',
+  vorversuch: 'Vorversuch', auswertung: 'Auswertung', urteil: 'Urteil', entscheidung: 'Entscheidung', fehlerZufall: 'Zufällige Fehler', fehlerSystem: 'Systematische Fehler',
+  guete: 'Gütekriterien', fazit: 'Fazit', ausblick: 'Ausblick', werte: 'Messwerte', reihen: 'Datenreihen',
   machbarZeit: 'Machbar: Zeit', machbarMaterial: 'Machbar: Material', machbarKoennen: 'Machbar: Können', machbarNotiz: 'Machbar: Notiz',
 };
 
@@ -249,6 +254,10 @@ export function dateiName(pfad: string, p?: Projekt): string {
   if (pfad === 'doku/doku.json') return 'Dokumentation';
   if (pfad.startsWith('reflexion/')) return `Reflexion von ${p?.team.find(m => m.id === id)?.name || id}`;
   if (pfad.startsWith('rueckmeldung/')) return 'Rückmeldung der Lehrkraft';
+  if (pfad === 'forschung/frage.json') return 'Frage und Hypothese';
+  if (pfad === 'forschung/plan.json') return 'Versuchsplan';
+  if (pfad === 'forschung/messreihe.json') return 'Messwerte';
+  if (pfad === 'forschung/auswertung.json') return 'Auswertung';
   return pfad;
 }
 
