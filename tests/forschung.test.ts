@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { quartile, ausgewertet, forschungDateien, frageFertig, gemessen, kennwerte, leereForschung, median, messreiheAusPlan, messstand, planFertig, stufenListe, zahlText } from '../src/core/forschung';
+import { forschungskreis, quartile, ausgewertet, forschungDateien, frageFertig, gemessen, kennwerte, leereForschung, median, messreiheAusPlan, messstand, planFertig, stufenListe, zahlText } from '../src/core/forschung';
 import { leeresProjekt } from '../src/core/modell';
 import { dateienZuProjekt, schreibplan } from '../src/core/ordner';
 
@@ -54,5 +54,21 @@ describe('Forschungsvorhaben', () => {
     const q = dateienZuProjekt(d).projekt;
     expect(q.vorgehen).toBe('forschen');
     expect(q.forschung).toEqual(p.forschung);
+  });
+});
+
+describe('Forschungskreis', () => {
+  it('hat sechs Stationen in der Reihenfolge der Schritte', () => {
+    const k = forschungskreis(leereForschung(), false);
+    expect(k.map(x => x.id)).toEqual(['frage', 'hypothese', 'planen', 'messen', 'auswerten', 'berichten']);
+    expect(k.map(x => x.schritt)).toEqual(['anforderungen', 'anforderungen', 'loesung', 'umsetzung', 'pruefen', 'doku']);
+    expect(k.every(x => !x.fertig)).toBe(true);
+  });
+  it('hakt Frage ab, sobald sie dasteht, Hypothese erst mit Begründung', () => {
+    const f = leereForschung(); f.frage = 'Wie hängt … ab?'; f.hypothese = 'Je wärmer, desto höher';
+    let k = forschungskreis(f, false);
+    expect(k[0].fertig).toBe(true); expect(k[1].fertig).toBe(false);
+    f.begruendung = 'Enzyme'; k = forschungskreis(f, true);
+    expect(k[1].fertig).toBe(true); expect(k[5].fertig).toBe(true);
   });
 });

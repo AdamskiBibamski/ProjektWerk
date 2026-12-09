@@ -126,6 +126,24 @@ export const planFertig = (f: Forschung) => voll(f.aendern) && voll(f.messen) &&
 export function gemessen(f: Forschung): boolean { const m = messstand(f); return m.geplant > 0 ? m.da >= m.geplant : m.da >= 4; }
 export const ausgewertet = (f: Forschung) => voll(f.auswertung) && (f.art === 'nawi' ? !!f.urteil : voll(f.entscheidung)) && (voll(f.fehlerZufall) || voll(f.fehlerSystem));
 
+/* ───────── Forschungskreis ───────── */
+
+export type KreisId = 'frage' | 'hypothese' | 'planen' | 'messen' | 'auswerten' | 'berichten';
+export interface KreisPunkt { id: KreisId; name: string; schritt: 'anforderungen' | 'loesung' | 'umsetzung' | 'pruefen' | 'doku'; fertig: boolean; tipp: string }
+
+/** Die sechs Stationen des Forschungskreises mit Stand; `abgegeben`: Bericht ist abgegeben */
+export function forschungskreis(f: Forschung, abgegeben: boolean): KreisPunkt[] {
+  const m = messstand(f); const nawi = f.art === 'nawi';
+  return [
+    { id: 'frage', name: 'Frage', schritt: 'anforderungen', fertig: voll(f.frage), tipp: 'Schreibt eure Forschungsfrage auf: Was wollt ihr herausfinden?' },
+    { id: 'hypothese', name: 'Hypothese', schritt: 'anforderungen', fertig: frageFertig(f), tipp: nawi ? 'Stellt eine Hypothese auf und begründet sie mit eurem Fachwissen.' : 'Schreibt auf, was ihr erwartet.' },
+    { id: 'planen', name: 'Planen', schritt: 'loesung', fertig: planFertig(f), tipp: 'Legt fest, was ihr verändert, was ihr messt und was gleich bleibt, und schreibt den Ablauf auf.' },
+    { id: 'messen', name: 'Messen', schritt: 'umsetzung', fertig: gemessen(f), tipp: m.geplant ? `Messt und tragt die Werte in ⑤ Auswerten ein: ${m.da} von ${m.geplant} sind da.` : 'Messt und tragt die Werte in ⑤ Auswerten ein.' },
+    { id: 'auswerten', name: 'Auswerten', schritt: 'pruefen', fertig: ausgewertet(f), tipp: nawi ? 'Deutet die Kennwerte, urteilt über die Hypothese und nennt mögliche Fehler.' : 'Vergleicht die Ergebnisse, entscheidet euch und nennt mögliche Fehler.' },
+    { id: 'berichten', name: 'Berichten', schritt: 'doku', fertig: abgegeben, tipp: 'Schreibt Fazit und Ausblick und gebt den Forschungsbericht ab. Aus dem Ausblick kann eine neue Frage werden.' },
+  ];
+}
+
 /* ───────── Dateien ───────── */
 
 const s = (v: unknown, max = 2000): string => typeof v === 'string' ? v.slice(0, max) : typeof v === 'number' ? String(v) : '';

@@ -1236,3 +1236,33 @@ dialog.pv .dlg-inhalt { max-height: min(68vh, 640px); }
 .pf-streu .streu .achsname { fill: var(--pf-grau); }
 .pf-streu .lg.einzel { background: var(--pf-grau); }
 .pf-streu .lg.spanne { background: var(--pf-text); }
+
+/* Forschungskreis über ②–⑥ eines Forschungsvorhabens */
+.forschungskreis { display: flex; flex-wrap: wrap; align-items: center; gap: 22px; padding: 10px 18px 10px 10px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surf); }
+.fk-kreis { position: relative; flex: none; }
+.fk-kreis svg { position: absolute; inset: 0; overflow: visible; }
+.fk-kreis path { fill: none; stroke: var(--border2); stroke-width: 2; stroke-linecap: round; }
+.fk-kreis path.fertig { stroke: var(--ok-text); }
+.fk-kreis path.zurueck { stroke-dasharray: 3 4; }
+.fk-kreis marker path { fill: none; stroke: var(--text3); stroke-width: 1.6; stroke-linejoin: round; stroke-dasharray: none; }
+.fk-punkt { display: inline-flex; align-items: center; justify-content: center; gap: 5px; border: 1.5px solid var(--border2); background: var(--surf2); color: var(--text2); cursor: pointer; font: 600 var(--fs-1) var(--sans); }
+.fk-kreis .fk-punkt { position: absolute; width: 24px; height: 24px; border-radius: 50%; padding: 0; }
+.fk-punkt:hover { border-color: var(--accent); color: var(--text); }
+.fk-punkt.fertig { border-color: var(--ok-border); background: var(--ok-bg); color: var(--ok-text); }
+.fk-punkt svg { stroke-width: 2.6; }
+.fk-punkt.naechster { border-style: dashed; border-color: var(--accent); }
+.fk-punkt.hier { background: var(--accent-flaeche); border-color: var(--accent-flaeche); border-style: solid; color: var(--accent-on); box-shadow: 0 0 0 4px var(--accent-bg); }
+.fk-name { position: absolute; white-space: nowrap; font-size: var(--fs-1); line-height: 18px; color: var(--text2); pointer-events: none; }
+.fk-name.hier { color: var(--text); font-weight: 600; }
+.fk-text { flex: 1 1 240px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; font-size: var(--fs-2); color: var(--text2); }
+.fk-text b { color: var(--text); }
+.fk-titel { display: flex; align-items: center; gap: 6px; font: 600 var(--fs-3) var(--sans); color: var(--text); }
+.fk-titel .symbolknopf svg { transform: rotate(180deg); }
+.fk-tipp { max-width: 62ch; }
+.fk-text .knopf { margin-top: 4px; }
+.forschungskreis.eingeklappt { padding: 6px 8px 6px 12px; gap: 6px; }
+.fk-zeile { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; width: 100%; }
+.fk-zeile .fk-punkt { height: 24px; padding: 0 8px; border-radius: 13px; border-width: 1px; }
+.fk-zeile .fk-punkt.hier { box-shadow: none; }
+.fk-pfeil { color: var(--text3); font-size: var(--fs-1); }
+.fk-auf { margin-left: auto; }

@@ -59,6 +59,7 @@ import { alleMenusSchliessen, menuAnmelden } from './ui/menue';
 import { pdfWerkzeug } from './ui/pdf';
 import { pruefenTeile, pruefenZeichnen, testEigenschaften, testEintragen } from './ui/pruefen';
 import { aufbauFoto, frageZeichnen, planZeichnen, quelleNeu, zurMessreihe } from './ui/forschung';
+import { forschungskreisEinsetzen } from './ui/forschungskreis';
 import { symbol, symbolHtml, type SymbolName } from './ui/symbole';
 import { fotoAnKarte, karteEigenschaften, karteNeu, sprintAbschliessenDialog, sprintStartenDialog, standupDialog, stundenabschlussDialog, umsetzungZeichnen } from './ui/umsetzung';
 import { vorlageBearbeiten } from './ui/vorlageneditor';
@@ -548,6 +549,7 @@ function flaecheZeichnen() {
     case 'pruefen': pruefenZeichnen(fl, kontext); break;
     case 'doku': dokuZeichnen(fl, kontext); break;
   }
+  if (p.vorgehen === 'forschen') forschungskreisEinsetzen(fl, kontext, z.schritt);
 }
 
 /** Optionsleiste: was jetzt geht, in einem Satz */
