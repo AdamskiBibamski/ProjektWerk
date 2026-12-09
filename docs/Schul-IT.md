@@ -104,7 +104,7 @@ Die Datei darf mit oder ohne BOM in UTF-8 gespeichert sein. Pfade in JSON brauch
 └── Solarfahrzeug_Team_Rot\
 ```
 
-- Jeder Eintrag ist eine eigene kleine JSON-Datei. So können mehrere PCs gleichzeitig schreiben, ohne sich zu überschreiben. ProjektWerk liest den Ordner alle 5 Sekunden ein und führt Änderungen Feld für Feld zusammen.
+- Jeder Eintrag ist eine eigene kleine JSON-Datei. So können mehrere PCs gleichzeitig schreiben, ohne sich zu überschreiben. ProjektWerk liest den Ordner jede Minute ein (dazu vor jedem Speichern) und führt Änderungen Feld für Feld zusammen.
 - Geschrieben wird über eine temporäre Datei (`….tmp`) und anschließendes Umbenennen.
 - Dateien in `anhaenge\` werden nie überschrieben oder gelöscht; ihr Name enthält eine Prüfsumme.
 - **Benötigte Rechte für die Schülerinnen und Schüler:** im Ordner der Klasse Ordner anlegen; im eigenen Projektordner lesen, schreiben, umbenennen und löschen (gelöscht werden nur Einträge in den Unterordnern, die ProjektWerk verwaltet). Lesend auf `vorlagen\`.

@@ -58,7 +58,7 @@ Unten links zeigt eine **Ampel**, ob noch etwas fehlt. Ein Klick darauf öffnet 
 
 ## 5. Im Team an mehreren PCs
 
-- Alle öffnen **denselben Projektordner** im Tauschordner. ProjektWerk speichert automatisch und liest alle 5 Sekunden die Änderungen der anderen ein.
+- Alle öffnen **denselben Projektordner** im Tauschordner. ProjektWerk speichert automatisch und liest jede Minute die Änderungen der anderen ein, außerdem bei jedem Speichern und wenn ihr ins Fenster zurückkommt.
 - Unten rechts steht, wer gerade mitarbeitet.
 - Ändern zwei dasselbe Feld unterschiedlich, fragt ProjektWerk nach, welche Fassung gelten soll. Alles andere wird von selbst zusammengeführt.
 - Ist das Laufwerk kurz weg, arbeitet ihr einfach weiter. Unten steht dann „nicht verbunden · N Änderungen warten“. Sobald das Laufwerk wieder da ist, wird gespeichert.

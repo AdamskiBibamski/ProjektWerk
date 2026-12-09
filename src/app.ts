@@ -1001,7 +1001,7 @@ function ruhigZeichnen() {
   a.addEventListener('focusout', () => { ruhigWartet = false; neuZeichnen(); }, { once: true });
 }
 
-/** Alle 5 Sekunden: Ordner einlesen, Neues übernehmen, Wartendes speichern */
+/** Jede Minute (und wenn das Fenster den Fokus bekommt): Ordner einlesen, Neues übernehmen, Wartendes speichern */
 async function pollen(): Promise<void> {
   if (!z.projekt || !ordnerModus() || beschaeftigt || dialogOffen() || z.schutzWartet) return;
   const ordner = (z.ort as { pfad: string }).pfad; const warWeg = !z.verbunden;
@@ -1016,6 +1016,9 @@ async function pollen(): Promise<void> {
   if (z.verbunden && z.zaehler !== z.gespeichertBei) await ordnerSpeichern(true);
   statusZeichnen(); kopfZeichnen();
 }
+
+/** Abstand des Einlesens; dazu liest jedes Speichern vorher ein und das Fenster beim Fokus */
+const EINLESEN_MS = 60_000;
 
 let autoTimer = 0;
 /** Im Projektordner speichert ProjektWerk kurz nach jeder Änderung von selbst, damit die anderen sie sehen */
@@ -2105,7 +2108,7 @@ export async function appStarten(): Promise<void> {
   z.schulText = await schulDatei();
   z.lehr = wirksam(z.lehrPc, z.schulText); lehrAnwenden();
   statusZeichnen();
-  window.setInterval(() => void pollen(), 5000);
+  window.setInterval(() => void pollen(), EINLESEN_MS);
   window.addEventListener('focus', () => void pollen());
 
   void beiDateiVonAussen(pfad => void oeffnenPfad(pfad));
