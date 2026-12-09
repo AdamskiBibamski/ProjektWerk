@@ -553,6 +553,7 @@ Jede Etappe endet wie in Maßwerk mit einer lauffähigen Windows-EXE (GitHub-Lau
 - [x] Projektcheck `fo-`, Meilenstein-Bedingungen (Frage, Versuchsplan, gemessen, ausgewertet), Kapitel des Forschungsberichts, Folien, Bewertungsraster 2.1
 - [x] Vorlage „Kresse und Temperatur“ (Klasse 10, 6 Wochen) und Musterprojekt mit gekennzeichneten Beispielwerten (`npm run muster`); Vorlagen-Editor mit Abschnitt „Forschungsvorhaben“
 - [x] Board: Karten mit Zeigerereignissen ziehen (Maus, Stift, Finger); Vorlage „mBot im Labyrinth“ (Klasse 9)
+- [x] Forschungskreis als Grafik über ② bis ⑥ mit Stand, Tipp und Sprung, einklappbar; Teilreiter mit ruhigerem Hover (0.13.1)
 
 ### Version 1.0
 
