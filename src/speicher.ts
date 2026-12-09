@@ -26,7 +26,15 @@ export function ortName(o: Ort | null): string {
 
 const fs = () => import('@tauri-apps/plugin-fs');
 const elternOrdner = (p: string) => p.replace(/[\\/][^\\/]*$/, '');
-const dlg = () => import('@tauri-apps/plugin-dialog');
+import { imSystemDialog } from './systemdialog';
+/** Dialoge von Windows; während einer offen ist, ruht das Einlesen (siehe systemdialog.ts) */
+const dlg = async () => {
+  const d = await import('@tauri-apps/plugin-dialog');
+  return {
+    open: (o: Parameters<typeof d.open>[0]) => imSystemDialog(() => d.open(o)),
+    save: (o: Parameters<typeof d.save>[0]) => imSystemDialog(() => d.save(o)),
+  };
+};
 
 /** Geänderte Dateien in den Projektordner schreiben, Entferntes löschen; neue Fotos dazuschreiben (Fotos nie löschen) */
 export async function ordnerSchreiben(ordner: string, schreiben: Dateien, loeschen: string[], bilder: Bilder = {}): Promise<void> {

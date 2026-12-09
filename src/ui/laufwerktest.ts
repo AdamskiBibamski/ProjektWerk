@@ -3,6 +3,7 @@
  * Tauschordner, wie schnell ist das Einlesen, und sehen sich zwei PCs? Am besten auf zwei PCs gleichzeitig im selben
  * Ordner starten. Das Ergebnis ist ein Text zum Kopieren, zum Beispiel für die Schul-IT.
  */
+import { imSystemDialog } from '../systemdialog';
 import { esc } from '../core/text';
 import { isTauri } from '../platform';
 import { sicherSchreiben, verbinden } from '../laufwerk';
@@ -24,7 +25,7 @@ interface Ablage {
 
 async function tauriAblage(): Promise<Ablage | null> {
   const { open } = await import('@tauri-apps/plugin-dialog');
-  const eltern = await open({ directory: true, recursive: true, title: 'Ordner für den Test wählen (zum Beispiel der Tauschordner der Klasse)' });
+  const eltern = await imSystemDialog(() => open({ directory: true, recursive: true, title: 'Ordner für den Test wählen (zum Beispiel der Tauschordner der Klasse)' }));
   if (!eltern || Array.isArray(eltern)) return null;
   const f = await import('@tauri-apps/plugin-fs');
   const d = verbinden(eltern, ORDNER);

@@ -2,6 +2,7 @@
  * Dialoge und Rückfragen (Designsystem 8.3): eigener Dialog statt confirm()/alert(), Promise als Ergebnis,
  * Abbrechen links, Hauptaktion rechts, gefährliche Aktion nie vorausgewählt, Fokus danach zurück.
  */
+import { systemDialogOffen } from '../systemdialog';
 import { esc } from '../core/text';
 
 export interface DialogOptionen {
@@ -21,7 +22,8 @@ export interface DialogOptionen {
 }
 
 /** Offener Dialog: alle anderen Eingaben ruhen, solange er offen ist */
-export const dialogOffen = (): boolean => !!document.querySelector('dialog[open]');
+/** eigener Dialog oder Dialog von Windows offen */
+export const dialogOffen = (): boolean => systemDialogOffen() || !!document.querySelector('dialog[open]');
 
 export function dialog(o: DialogOptionen): Promise<string> {
   return new Promise(res => {
