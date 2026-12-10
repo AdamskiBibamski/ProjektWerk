@@ -555,6 +555,7 @@ Jede Etappe endet wie in Maßwerk mit einer lauffähigen Windows-EXE (GitHub-Lau
 - [x] Board: Karten mit Zeigerereignissen ziehen (Maus, Stift, Finger); Vorlage „mBot im Labyrinth“ (Klasse 9)
 - [x] Forschungskreis als Grafik über ② bis ⑥ mit Stand, Tipp und Sprung, einklappbar; Teilreiter mit ruhigerem Hover (0.13.1)
 - [x] 0.13.2: Ordner `forschung/` in den Dateirechten der Windows-App (vorher „forbidden path“ beim Öffnen von Projektordnern), Test für die Rechte; Einlesen jede Minute und Pause während der Dialoge von Windows
+- [x] 0.13.3: Sprints nach Start oder Abschluss bearbeiten („Bearbeiten …“ mit kurzer Warnung), zuletzt abgeschlossenen Sprint wieder öffnen
 
 ### Version 1.0
 
