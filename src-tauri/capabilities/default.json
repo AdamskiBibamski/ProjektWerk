@@ -134,6 +134,12 @@
           "path": "**/rueckmeldung/*"
         },
         {
+          "path": "**/forschung"
+        },
+        {
+          "path": "**/forschung/*"
+        },
+        {
           "path": "**/*.csv"
         },
         {
