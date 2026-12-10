@@ -557,6 +557,7 @@ Jede Etappe endet wie in Maßwerk mit einer lauffähigen Windows-EXE (GitHub-Lau
 - [x] 0.13.2: Ordner `forschung/` in den Dateirechten der Windows-App (vorher „forbidden path“ beim Öffnen von Projektordnern), Test für die Rechte; Einlesen jede Minute und Pause während der Dialoge von Windows
 - [x] 0.13.3: Sprints nach Start oder Abschluss bearbeiten („Bearbeiten …“ mit kurzer Warnung), zuletzt abgeschlossenen Sprint wieder öffnen
 - [x] 0.13.4: Sprints löschen (Arbeitspakete bleiben), Abschluss bei jedem abgeschlossenen Sprint zurücknehmen, solange keiner läuft
+- [x] 0.13.5: Beim Bearbeiten eines laufenden Sprints Einträge aus dem Backlog dazuholen
 
 ### Version 1.0
 
