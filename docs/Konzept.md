@@ -558,6 +558,7 @@ Jede Etappe endet wie in Maßwerk mit einer lauffähigen Windows-EXE (GitHub-Lau
 - [x] 0.13.3: Sprints nach Start oder Abschluss bearbeiten („Bearbeiten …“ mit kurzer Warnung), zuletzt abgeschlossenen Sprint wieder öffnen
 - [x] 0.13.4: Sprints löschen (Arbeitspakete bleiben), Abschluss bei jedem abgeschlossenen Sprint zurücknehmen, solange keiner läuft
 - [x] 0.13.5: Beim Bearbeiten eines laufenden Sprints Einträge aus dem Backlog dazuholen
+- [x] 0.13.6: Versuche der Vorlagen warten im Backlog; „Sprint 1 starten“ zentral im Board mit Backlog-Vorschau, leere Spalten erst mit Arbeitspaketen; Sprintleiste nutzt die Breite; Ladebildschirm beim Öffnen
 
 ### Version 1.0
 
