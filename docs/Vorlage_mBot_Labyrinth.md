@@ -65,7 +65,7 @@ Gesamtfunktion: *Selbstständig vom Start durch ein unbekanntes Labyrinth zum Zi
 Naheliegende zweite Ideen für den morphologischen Kasten: Linke-Hand-Regel, Zelle mit Kursregelung (P-Regler), Drehen über die
 Zeit. Die Kriterien sind vorgegeben (Zuverlässigkeit, Schnelligkeit, übersichtliches Programm), die Gewichte legt das Team fest.
 
-## Versuche (je ein Arbeitspaket auf dem Board)
+## Versuche (im Backlog, mit „Sprint starten“ je ein Arbeitspaket auf dem Board)
 
 | Versuch | Forschungsfrage | Verweis |
 |---|---|---|

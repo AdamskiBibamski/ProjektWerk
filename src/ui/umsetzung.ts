@@ -18,7 +18,7 @@ import { Formular } from './formular';
 import { teilreiter, verlaufAbschnitt, type Kontext } from './kontext';
 import { werkdateienAbschnitt } from './werkdateien';
 import { schaetzOptionen } from './backlog';
-import { angelegt, burndown, schaetzKurz, schaetzName, schaetzWert, zugMerken } from '../core/arbeitsfluss';
+import { angelegt, ausBacklog, burndown, schaetzKurz, schaetzName, schaetzWert, zugMerken } from '../core/arbeitsfluss';
 import { symbolHtml } from './symbole';
 import { messreiheAbschnitt } from './messreihe';
 
@@ -435,14 +435,7 @@ function holliste(p: Projekt, vorwahl: number): string {
     : '<p class="leer-text">Im Backlog liegt nichts, was noch nicht auf dem Board ist. Ihr könnt Arbeitspakete auch direkt auf dem Board anlegen.</p>';
 }
 const angekreuzt = (d: HTMLElement) => [...d.querySelectorAll<HTMLInputElement>('.hol input:checked')].map(x => x.value);
-/** Angekreuzte Backlog-Einträge als Arbeitspakete in den Sprint legen */
-function holen(q: Projekt, sprint: string, ids: readonly string[], am: string): void {
-  for (const bid of ids) {
-    const b = q.backlog.find(x => x.id === bid); if (!b || q.karten.some(c => c.backlog === bid)) continue;
-    q.karten.push({ ...leereKarte(naechsteId('K', q.karten), b.text), sprint, anforderungen: [...b.anforderungen], backlog: b.id, punkte: b.punkte, ...angelegt(am),
-      haken: q.stufe === 'profi' ? q.dod.map(t => ({ text: t, ok: false })) : [] });
-  }
-}
+const holen = ausBacklog;
 
 export async function sprintStartenDialog(k: Kontext): Promise<void> {
   const p = k.projekt();

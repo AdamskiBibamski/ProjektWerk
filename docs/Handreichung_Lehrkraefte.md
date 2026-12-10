@@ -45,7 +45,7 @@ Mit einer Vorlage geben Sie Thema und Rahmen vor; die Teams starten daraus ihr P
 - vorgegebene Anforderungen, auf Wunsch gesperrt
 - Funktionen mit Beispiel-Ideen, Bewertungskriterien mit oder ohne Gewichte
 - Pflichtkapitel der Doku, Abgabe-Sperre, abgeschaltete Prüfungen
-- Abschnitt **Versuche**: Forschungsfragen (BP 2.1) mit Art (naturwissenschaftlich oder technisch) und Heftseite. Jedes Team bekommt sie als Arbeitspakete mit Versuch. Solarfahrzeug und Windkraftanlage bringen je einen naturwissenschaftlichen und einen technischen Versuch mit.
+- Abschnitt **Versuche**: Forschungsfragen (BP 2.1) mit Art (naturwissenschaftlich oder technisch) und Heftseite. Jedes Team findet sie zuerst im Backlog; beim Start eines Sprints holt es sie als Arbeitspakete mit Versuch aufs Board (bei „nur VDI 2222“ liegen sie gleich auf dem Board). Solarfahrzeug und Windkraftanlage bringen je einen naturwissenschaftlichen und einen technischen Versuch mit.
 - **Ideenskizze ist Pflicht** (Abschnitt Lösungsideen): Die Teams legen ihre Lösung erst fest, wenn ein Foto ihrer Skizze dabei ist.
 - Abschnitt **Arbeitsheft**: Titel Ihres Hefts und je Schritt die passenden Seiten, dazu in der Meilenstein-Tabelle die Spalte **im Heft**. Die Teams sehen die Verweise oben im Schritt und im Vorlagenfenster; im Prüfungsmodus sind sie ausgeblendet.
 

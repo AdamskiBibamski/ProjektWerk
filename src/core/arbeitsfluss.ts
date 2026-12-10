@@ -6,7 +6,7 @@
  * Gespeichert sind immer Punkte (`Karte.punkte`). Ist im Projekt nichts geschätzt, zählt jedes Arbeitspaket als 1.
  */
 import {
-  nummer, type Karte, type Person, type Projekt, type Spalte, type Sprint,
+  leereKarte, naechsteId, nummer, type Karte, type Person, type Projekt, type Spalte, type Sprint,
 } from './modell';
 import type { Stufe } from './schritte';
 
@@ -197,3 +197,12 @@ export const zahlText = (n: number): string => String(Math.round(n * 10) / 10).r
 
 /** Kartennummern als Text „3, 5, 8“ */
 export const nummern = (k: readonly Karte[]): string => k.map(x => nummer(x.id)).sort((a, b) => a - b).join(', ');
+
+/** Einträge des Backlogs als Arbeitspakete aufs Board legen (in `sprint`, leer = ohne Sprint); ein Versuch aus der Vorlage kommt mit */
+export function ausBacklog(q: Projekt, sprint: string, ids: readonly string[], am: string): void {
+  for (const bid of ids) {
+    const b = q.backlog.find(x => x.id === bid); if (!b || q.karten.some(c => c.backlog === bid)) continue;
+    q.karten.push({ ...leereKarte(naechsteId('K', q.karten), b.text), sprint, anforderungen: [...b.anforderungen], backlog: b.id, punkte: b.punkte, ...angelegt(am),
+      ...(b.versuch ? { versuch: structuredClone(b.versuch) } : {}), haken: q.stufe === 'profi' ? q.dod.map(t => ({ text: t, ok: false })) : [] });
+  }
+}

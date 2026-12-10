@@ -243,7 +243,7 @@ Alles Folgende liegt hinter einer **PIN** (4–8 Ziffern). Nach der Eingabe blei
   - Lösungsideen und Kriterien
   - Pflichtkapitel, Abgabe-Sperre, abgeschaltete Prüfungen
   - „Ideenskizze ist Pflicht“
-  - **Versuche:** Titel, Art, Forschungsfrage, im Heft; jedes Team bekommt sie als Arbeitspakete
+  - **Versuche:** Titel, Art, Forschungsfrage, im Heft; jedes Team bekommt sie in den Backlog; mit „Sprint starten“ kommen sie als Arbeitspakete mit Versuch aufs Board (bei „nur VDI 2222“ gleich aufs Board)
   - **Forschungsvorhaben** (bei diesem Vorgehen statt Anforderungen und Lösungsideen): Startwerte für Art, Frage, Variablen, Messgerät, was gleich bleibt, Stufen, Wiederholungen, Material und Sicherheit; das Team kann alles ändern und schreibt die Hypothese selbst
   - **Arbeitsheft:** Titel des Hefts, Seiten je Schritt und je Meilenstein (Spalte „im Heft“)
 - **„Projekt aus Vorlage …“** findet Vorlagen im Tauschordner und im Unterordner `vorlagen`.

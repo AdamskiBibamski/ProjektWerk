@@ -198,7 +198,8 @@ export function dateienZuProjekt(d: Dateien): Gelesen {
   const verlauf = (v: unknown): Spaltenwechsel[] => liste(v).map(obj).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(s(x.am, 10)) && (SPALTEN as readonly unknown[]).includes(x.nach))
     .slice(-200).map(x => ({ am: s(x.am, 10), nach: x.nach as Spalte, ...(s(x.wer) ? { wer: s(x.wer, 40) } : {}) }));
   const notizen = (v: unknown): Notiz[] => liste(v).map(obj).filter(x => s(x.id)).map(x => ({ id: s(x.id, 40), text: s(x.text, 500), ...(s(x.karte) ? { karte: s(x.karte, 40) } : {}) }));
-  const backlog = sortiert<BacklogEintrag>('backlog', o => s(o.id) ? { id: s(o.id, 40), text: s(o.text, 500), anforderungen: ids(o.anforderungen), punkte: schaetzung(o) } : null);
+  const backlog = sortiert<BacklogEintrag>('backlog', o => s(o.id) ? { id: s(o.id, 40), text: s(o.text, 500), anforderungen: ids(o.anforderungen), punkte: schaetzung(o),
+    ...(o.versuch && typeof o.versuch === 'object' ? { versuch: versuchLesen(o.versuch) } : {}) } : null);
   const karten = sortiert<Karte>('karten', o => s(o.id) ? {
     ...leereKarte(s(o.id, 40), s(o.titel, 200)), spalte: eins(o.spalte, SPALTEN, 'zuTun'),
     sprint: s(o.sprint, 40), verantwortlich: ids(o.verantwortlich), anforderungen: ids(o.anforderungen), backlog: s(o.backlog, 40),

@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { pruefungErfuellt } from '../src/core/meilensteine';
 import { ausVorlage, LABYRINTH, vorlageLesen, vorlageText } from '../src/core/vorlagen';
+import { ausBacklog } from '../src/core/arbeitsfluss';
+import type { Projekt } from '../src/core/modell';
+/** wie „Sprint starten“: die Versuche der Vorlage aus dem Backlog aufs Board */
+const aufsBoard = (p: Projekt) => { ausBacklog(p, '', p.backlog.map(b => b.id), '2027-01-11'); return p; };
 
 describe('Vorlage mBot im Labyrinth (Klasse 9)', () => {
-  const p = ausVorlage(LABYRINTH, 'Team Gyro', '2027-06-07');
+  const p = aufsBoard(ausVorlage(LABYRINTH, 'Team Gyro', '2027-06-07'));
   it('legt Projekt, Anforderungen, Funktionen und Versuche an', () => {
     expect(p.stufe).toBe('fortgeschritten'); expect(p.vorgehen).toBe('kombiniert');
     expect(p.anforderungen).toHaveLength(8);

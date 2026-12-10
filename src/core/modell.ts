@@ -123,6 +123,8 @@ export interface BacklogEintrag {
   anforderungen: string[];
   /** Schätzung in Story Points (ab Stufe Fortgeschritten), 0 = nicht geschätzt */
   punkte: number;
+  /** Versuch aus der Vorlage: wird zum Versuch am Arbeitspaket, sobald der Eintrag aufs Board kommt */
+  versuch?: Versuch;
 }
 /** Story Points zur Auswahl (Fibonacci wie im Planning Poker); 0 = nicht geschätzt */
 export const PUNKTE = [0, 1, 2, 3, 5, 8, 13] as const;

@@ -4,7 +4,7 @@
  * eigene Vorlagen schreibt der Vorlagen-Editor als `.pwvorlage` (JSON). Werte, die von Material, Bausatz und Raum
  * abhängen, stehen als „…“ da: Erfunden ist nichts außer dem Aufbau. Rein, damit testbar.
  */
-import { leereKarte, leererVersuch, leeresProjekt, tageDazu, type Anforderung, type Art, type Karte, type VersuchArt, type HeftVerweise, type Kriterium, type Projekt, type Sprintlaenge, type Termin } from './modell';
+import { leereKarte, leererVersuch, leeresProjekt, tageDazu, type Anforderung, type Art, type BacklogEintrag, type Karte, type VersuchArt, type HeftVerweise, type Kriterium, type Projekt, type Sprintlaenge, type Termin } from './modell';
 import { heftLesen } from './ordner';
 import { leereForschung, WIEDERHOLUNGEN_MAX } from './forschung';
 import { MEILENSTEIN_PRUEFUNGEN, type MeilensteinPruefung } from './meilensteine';
@@ -346,10 +346,10 @@ export function ausVorlage(vorlage: string | Vorlage, name: string, beginn: stri
   }));
   if (v.gewichteGesperrt) l.gewichteGesperrt = true;
   if (v.kriterienGesperrt) l.kriterienGesperrt = true;
-  p.karten = (v.versuche ?? []).map((x, i): Karte => ({
-    ...leereKarte(`K-${nr3(i)}`, x.titel), seit: beginn,
-    versuch: { ...leererVersuch(x.art, x.frage), ...(x.heft ? { heft: x.heft } : {}) },
-  }));
+  // Versuche der Vorlage: mit Sprints warten sie im Backlog und kommen mit „Sprint starten“ aufs Board, ohne Sprints liegen sie gleich dort
+  const versuch = (x: VorlageVersuch) => ({ ...leererVersuch(x.art, x.frage), ...(x.heft ? { heft: x.heft } : {}) });
+  if (v.vorgehen === 'vdi') p.karten = (v.versuche ?? []).map((x, i): Karte => ({ ...leereKarte(`K-${nr3(i)}`, x.titel), seit: beginn, versuch: versuch(x) }));
+  else p.backlog = (v.versuche ?? []).map((x, i): BacklogEintrag => ({ id: `B-${nr3(i)}`, text: x.titel, anforderungen: [], punkte: 0, versuch: versuch(x) }));
   if (v.forschung) {
     const f = v.forschung;
     p.forschung = { ...leereForschung(f.art), frage: f.frage, aendern: f.aendern, messen: f.messen, messgeraet: f.messgeraet, gleich: [...f.gleich], stufen: f.stufen, wiederholungen: f.wiederholungen, material: f.material, sicherheit: f.sicherheit };

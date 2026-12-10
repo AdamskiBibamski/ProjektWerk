@@ -11,6 +11,9 @@ import { dateienZuProjekt, schreibplan } from '../src/core/ordner';
 import { alleFolien } from '../src/core/praesentation';
 import type { Messen } from '../src/core/satz';
 import { ausVorlage, SOLARFAHRZEUG, vorlageLesen, vorlageText, WINDKRAFTANLAGE, type Vorlage } from '../src/core/vorlagen';
+import { ausBacklog } from '../src/core/arbeitsfluss';
+/** wie „Sprint starten“: die Versuche der Vorlage aus dem Backlog aufs Board */
+const aufsBoard = (p: Projekt) => { ausBacklog(p, '', p.backlog.map(b => b.id), '2027-01-11'); return p; };
 
 const messen: Messen = (t, _f, s) => t.length * s * 0.18;
 const rund = (p: Projekt) => dateienZuProjekt(schreibplan(p, {}, 'lena', '2027-01-11T08:00').dateien).projekt;
@@ -42,7 +45,7 @@ describe('Messreihe mit mehreren Datenreihen', () => {
     expect(hatWerte(leereMessreihe())).toBe(false);
   });
   it('Test mit zwei Datenreihen übersteht den Projektordner', () => {
-    const p = ausVorlage(WINDKRAFTANLAGE, 'Team Rot', '2027-01-11');
+    const p = aufsBoard(ausVorlage(WINDKRAFTANLAGE, 'Team Rot', '2027-01-11'));
     const t = testZu(p, 'A-001'); t.messreihe = { x: 'v in m/s', reihen: ['Flügel A', 'Flügel B'], werte: [['3', '0,5', '0,7'], ['5', '2,1', '2,9']] };
     expect(rund(p).tests[0].messreihe).toEqual(t.messreihe);
     expect(JSON.parse(datei(p, 'tests/T-A-001.json')).messreihe.reihen).toEqual(['Flügel A', 'Flügel B']);
@@ -51,7 +54,7 @@ describe('Messreihe mit mehreren Datenreihen', () => {
 
 describe('Versuch am Arbeitspaket', () => {
   const mitVersuch = () => {
-    const p = ausVorlage(SOLARFAHRZEUG, 'Team Blau', '2027-01-11');
+    const p = aufsBoard(ausVorlage(SOLARFAHRZEUG, 'Team Blau', '2027-01-11'));
     const v = p.karten[0].versuch!;
     v.vermutung = 'Je heller, desto mehr Strom, weil mehr Licht mehr Ladungen löst.';
     v.aendern = 'Beleuchtungsstärke in lx'; v.messen = 'Stromstärke in mA'; v.gleich = 'Winkel, Lampe';
@@ -59,7 +62,7 @@ describe('Versuch am Arbeitspaket', () => {
     return p;
   };
   it('Vorlage legt die Versuche als Arbeitspakete an; Versuch übersteht den Projektordner', () => {
-    const p = ausVorlage(SOLARFAHRZEUG, 'Team Blau', '2027-01-11');
+    const p = aufsBoard(ausVorlage(SOLARFAHRZEUG, 'Team Blau', '2027-01-11'));
     expect(p.karten.map(k => [k.id, k.titel, k.versuch?.art])).toEqual([['K-001', 'Solarzelle untersuchen', 'nawi'], ['K-002', 'Übersetzung wählen', 'technik']]);
     expect(p.karten[0].versuch!.frage).toMatch(/Beleuchtungsstärke/);
     const q = mitVersuch(); q.karten[0].versuch!.urteil = 'bestaetigt'; q.karten[0].versuch!.heft = 'S. 30';
@@ -71,12 +74,12 @@ describe('Versuch am Arbeitspaket', () => {
   it('Versuche in der .pwvorlage, mit Heftverweis', () => {
     const v: Vorlage = { ...structuredClone(SOLARFAHRZEUG), versuche: [{ titel: 'Kresse', art: 'nawi', frage: 'Wie hängt das Wachstum von der Temperatur ab?', heft: 'S. 40' }] };
     expect(vorlageLesen(vorlageText(v))).toEqual(v);
-    expect(ausVorlage(v, 'T', '2027-01-11').karten[0].versuch!.heft).toBe('S. 40');
+    expect(aufsBoard(ausVorlage(v, 'T', '2027-01-11')).karten[0].versuch!.heft).toBe('S. 40');
     const leer = vorlageLesen(vorlageText({ ...v, versuche: [{ titel: ' ', art: 'nawi', frage: '' }] }));
     expect(leer.versuche).toBeUndefined();
   });
   it('Projektcheck führt durch den Forschungskreis', () => {
-    const p = ausVorlage(SOLARFAHRZEUG, 'Team Blau', '2027-01-11');
+    const p = aufsBoard(ausVorlage(SOLARFAHRZEUG, 'Team Blau', '2027-01-11'));
     const k = p.karten[0]; const ids = () => pruefen(p).filter(b => b.id.startsWith('vs-')).map(b => `${b.id}:${b.art}`);
     k.versuch!.frage = '';
     expect(ids()).toContain('vs-frage-K-001:hinweis');
@@ -110,5 +113,17 @@ describe('Versuch am Arbeitspaket', () => {
   });
   it('leerer Versuch hat alle Felder', () => {
     expect(leererVersuch('technik', 'Welche?')).toMatchObject({ art: 'technik', frage: 'Welche?', messreihe: null, urteil: '' });
+  });
+});
+
+describe('Versuche der Vorlage', () => {
+  it('warten im Backlog und kommen erst mit dem Sprint aufs Board; ohne Sprints liegen sie gleich dort', () => {
+    const p = ausVorlage(SOLARFAHRZEUG, 'Team Blau', '2027-01-11');
+    expect(p.karten).toEqual([]);
+    expect(p.backlog.map(b => [b.text, b.versuch?.art])).toEqual([['Solarzelle untersuchen', 'nawi'], ['Übersetzung wählen', 'technik']]);
+    const q = rund(p);
+    expect(q.backlog[0].versuch).toEqual(p.backlog[0].versuch);
+    const vdi = ausVorlage({ ...SOLARFAHRZEUG, vorgehen: 'vdi' }, 'Team Grün', '2027-01-11');
+    expect(vdi.backlog).toEqual([]); expect(vdi.karten.map(k => k.titel)).toEqual(['Solarzelle untersuchen', 'Übersetzung wählen']);
   });
 });
