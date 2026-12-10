@@ -116,14 +116,16 @@ function sprintleiste(k: Kontext, f: Formular, s: Sprint | undefined): string {
   if (!s) return planung(k, f, chips);
   const ph = phasen(p); const fort = sprintFortschritt(p, s.id); const zeigeFort = p.stufe !== 'einstieg';
   const pct = fort.alle ? Math.round((fort.erledigt / fort.alle) * 100) : 0;
+  const gesperrt = `Zum Ändern: „Bearbeiten …“`;
   const zu = s.status === 'fertig' ? `Abgeschlossen. Vorführen und Rückblick haltet ihr in Schritt 5 fest.${planbar ? ` ${f.knopf('sp-weiter', `${esc(naechsterName(p))} planen`, () => k.sprintAnsichtWaehlen(null), { klasse: 'knopf klein' })}` : ''}` : '';
   return `<div class="sprintleiste">
     <div class="sprintchips" role="group" aria-label="Sprints">${chips}</div>
     <div class="sprintfelder">
-      <label class="feld ziel" data-ziel="sprintziel"><span>Ziel</span>${f.inp('sprintziel', s.ziel, v => k.aendern(`Ziel von ${sprintName(s)}`, q => { sp(q, s.id).ziel = v.trim(); }), { max: 200, ph: lern ? 'z. B. Das Fahrgestell rollt.' : 'Was soll am Ende dieses Sprints fertig sein?' })}</label>
-      <label class="feld datum"><span>Beginn</span>${f.inp('sprintbeginn', s.beginn, v => k.aendern(`Beginn von ${sprintName(s)}`, q => { sp(q, s.id).beginn = v; }), { typ: 'date' })}</label>
-      <label class="feld datum"><span>Ende</span>${f.inp('sprintende', s.ende, v => k.aendern(`Ende von ${sprintName(s)}`, q => { sp(q, s.id).ende = v; }), { typ: 'date' })}</label>
-      ${ph.length ? `<label class="feld phase"><span>Phase</span>${f.sel('sprintphase', s.phase, [['', '–'], ...ph.map(x => [x, x] as const)], v => k.aendern(`Phase von ${sprintName(s)}`, q => { sp(q, s.id).phase = v; }))}</label>` : ''}
+      <label class="feld ziel" data-ziel="sprintziel"><span>Ziel</span>${f.inp('sprintziel', s.ziel, () => {}, { gesperrt: gesperrt, ph: 'noch kein Ziel' })}</label>
+      <label class="feld datum"><span>Beginn</span>${f.inp('sprintbeginn', s.beginn, () => {}, { typ: 'date', gesperrt })}</label>
+      <label class="feld datum"><span>Ende</span>${f.inp('sprintende', s.ende, () => {}, { typ: 'date', gesperrt })}</label>
+      ${ph.length ? `<label class="feld phase"><span>Phase</span>${f.sel('sprintphase', s.phase, [['', '–'], ...ph.map(x => [x, x] as const)], () => {}, { gesperrt })}</label>` : ''}
+      <span class="feld sprint-bearbeiten">${f.knopf('sp-bearb', `${symbolHtml('reflexion', 15)}Bearbeiten …`, () => void sprintBearbeitenDialog(k, s.id), { klasse: 'knopf klein', titel: `Ziel, Zeitraum und Phase von ${sprintName(s)} ändern${s.status === 'fertig' ? ' oder den Sprint wieder öffnen' : ''}` })}</span>
     </div>
     ${burndownHtml(p, s, k.heute())}
     ${zeigeFort ? `<div class="fortschritt" title="${fort.erledigt} von ${fort.alle} Arbeitspaketen erledigt"><span class="balken"><i style="width:${pct}%"></i></span><span class="mono">${fort.erledigt} / ${fort.alle} erledigt</span></div>` : ''}
@@ -469,6 +471,54 @@ export async function sprintStartenDialog(k: Kontext): Promise<void> {
   });
   k.sprintAnsichtWaehlen(id); k.teilWaehlen('board');
   k.meldung(`${sprintName(leererSprint(id))} läuft. Verteilt die Arbeitspakete: Wer macht was?`);
+}
+
+/**
+ * Ziel, Beginn, Ende und Phase eines laufenden oder abgeschlossenen Sprints ändern, mit kurzer Warnung vorweg.
+ * Der zuletzt abgeschlossene Sprint lässt sich wieder öffnen, solange kein anderer läuft: Die unfertigen Arbeitspakete
+ * von damals kommen zurück, wenn sie noch in keinem anderen Sprint liegen.
+ */
+export async function sprintBearbeitenDialog(k: Kontext, id: string): Promise<void> {
+  const p = k.projekt(); const s = p.sprints.find(x => x.id === id); if (!s) return;
+  const ph = phasen(p); const fertig = s.status === 'fertig'; const name = sprintName(s);
+  const oeffnen = fertig && !laufenderSprint(p) && p.sprints[p.sprints.length - 1]?.id === s.id;
+  const warnung = fertig
+    ? `<b>${esc(name)} ist schon abgeschlossen.</b> Ändert ihr Beginn oder Ende, ändern sich auch Burndown und Zeitleiste in der Dokumentation. Vorführen und Rückblick bleiben, wie sie sind.`
+    : `<b>${esc(name)} läuft schon.</b> Ändert ihr Beginn oder Ende, ändert sich auch der Burndown. Sagt dem Team Bescheid, wenn sich das Ziel ändert.`;
+  const inhalt = `<p class="hinweisbox warnung"><span>${warnung}</span></p>
+    <label class="feld"><span>Ziel des Sprints</span><input id="sbZiel" type="text" maxlength="200" value="${esc(s.ziel)}"></label>
+    <div class="raster2"><label class="feld"><span>Beginn</span><input id="sbBeginn" type="date" value="${esc(s.beginn)}"></label><label class="feld"><span>Ende</span><input id="sbEnde" type="date" value="${esc(s.ende)}"></label></div>
+    ${ph.length ? `<label class="feld"><span>Phase (VDI 2222)</span><select id="sbPhase"><option value="">–</option>${ph.map(x => `<option${x === s.phase ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></label>` : ''}
+    ${oeffnen ? `<p class="leer-text klein">Zu früh abgeschlossen? Mit „Wieder öffnen“ läuft ${esc(name)} weiter${s.abschluss?.offen.length ? `, und die ${s.abschluss.offen.length} unfertigen Arbeitspakete kommen zurück` : ''}.</p>` : ''}
+    <p class="fehlertext" id="sbFehler" role="alert" hidden></p>`;
+  let werte = { ziel: '', beginn: '', ende: '', phase: '' };
+  const w = await dialog({
+    titel: `${name} bearbeiten`, inhalt, abbruch: 'abbrechen', breite: 520, fokus: '#sbZiel',
+    knoepfe: [{ wert: 'abbrechen', text: 'Abbrechen' }, ...(oeffnen ? [{ wert: 'oeffnen', text: 'Wieder öffnen' }] : []), { wert: 'ok', text: 'Änderungen übernehmen', art: 'primaer' as const }],
+    pruefen: (wert, d) => {
+      if (wert !== 'ok') return true;
+      const v = (x: string) => d.querySelector<HTMLInputElement>(x)?.value.trim() ?? '';
+      werte = { ziel: v('#sbZiel'), beginn: v('#sbBeginn'), ende: v('#sbEnde'), phase: ph.length ? v('#sbPhase') : s.phase };
+      const f = d.querySelector<HTMLElement>('#sbFehler')!;
+      const fehler = !werte.ziel ? 'Ein Sprint braucht ein Ziel.' : !datumOk(werte.beginn) || !datumOk(werte.ende) ? 'Wählt Beginn und Ende.' : werte.ende < werte.beginn ? 'Das Ende liegt vor dem Beginn.' : '';
+      if (fehler) { f.textContent = fehler; f.hidden = false; return false; }
+      return true;
+    },
+  });
+  if (w === 'oeffnen') {
+    k.aendern(`${name} wieder geöffnet`, q => {
+      const x = sp(q, id); const offen = x.abschluss?.offen ?? [];
+      x.status = 'laeuft'; delete x.abschluss;
+      for (const c of q.karten) if (offen.includes(c.id) && !c.sprint && c.spalte !== 'erledigt') c.sprint = id;
+    });
+    k.sprintAnsichtWaehlen(id); k.teilWaehlen('board');
+    k.meldung(`${name} läuft wieder.`);
+    return;
+  }
+  if (w !== 'ok') return;
+  if (werte.ziel === s.ziel && werte.beginn === s.beginn && werte.ende === s.ende && werte.phase === s.phase) return;
+  k.aendern(`${name} bearbeitet`, q => { Object.assign(sp(q, id), werte); });
+  k.meldung(`${name} geändert.`);
 }
 
 export async function sprintAbschliessenDialog(k: Kontext): Promise<void> {
