@@ -1,4 +1,5 @@
 mod freigaben;
+mod laufwerk;
 
 /// Erste ProjektWerk-Datei unter den Argumenten eines Programmstarts: Einstieg in einen Projektordner (`projekt.pw`),
 /// gepacktes Projekt (`.pwz`) oder Projektvorlage (`.pwvorlage`). Groß- und Kleinschreibung egal.
@@ -149,7 +150,7 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         // Gemerkte Ordner (Ordner der Klasse, Tauschordner) nach einem Neustart wieder freigeben
         .setup(|app| { freigaben_herstellen(app.handle()); Ok(()) })
-        .invoke_handler(tauri::generate_handler![startdatei, anmeldename, schuleinstellungen, ordner_merken, gemerkte_ordner, ordner_vergessen])
+        .invoke_handler(tauri::generate_handler![startdatei, anmeldename, schuleinstellungen, ordner_merken, gemerkte_ordner, ordner_vergessen, laufwerk::ordner_stand, laufwerk::ersetzen_durch])
         .run(tauri::generate_context!())
         .expect("ProjektWerk konnte nicht gestartet werden");
 }

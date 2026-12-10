@@ -251,7 +251,8 @@ export async function lehrSchluesselTexte(ordner: readonly string[]): Promise<{ 
   const f = await fs(); const r: { pfad: string; text: string }[] = [];
   for (const o of new Set(ordner.filter(Boolean))) {
     const pfad = verbinden(o, LEHR_DATEI);
-    try { if (await f.exists(pfad)) r.push({ pfad, text: await f.readTextFile(pfad) }); } catch { /* nicht erreichbar */ }
+    // ohne exists: das liefe auf dem Hauptthread; fehlt die Datei, schlägt das Lesen fehl
+    try { r.push({ pfad, text: await f.readTextFile(pfad) }); } catch { /* fehlt oder nicht erreichbar */ }
   }
   return r;
 }

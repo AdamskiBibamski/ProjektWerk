@@ -185,7 +185,7 @@ Ein Vorgehen für Projekte, die eine Frage untersuchen statt ein Produkt zu baue
 - **Notfall-Sicherung** im Browser-Speicher (abschaltbar).
 - **Mehrere PCs an einem Projekt:**
   - Beim Öffnen eines Projekts zeigt ein Ladebildschirm „… wird geöffnet“, bis alle Dateien und Fotos eingelesen sind (auf Netzlaufwerken kann das ein paar Sekunden dauern).
-  - Der Ordner wird jede Minute eingelesen, außerdem vor jedem Speichern und wenn das Fenster den Fokus bekommt; 1,5 s nach jeder Änderung speichert ProjektWerk von selbst.
+  - Der Ordner wird jede Minute eingelesen, außerdem vor jedem Speichern und wenn das Fenster den Fokus bekommt; 1,5 s nach jeder Änderung speichert ProjektWerk von selbst. Einlesen und Speichern laufen im Hintergrund; auch auf einem langsamen Netzlaufwerk stockt das Tippen dabei nicht.
   - Änderungen anderer werden Feld für Feld zusammengeführt. Eine Rückfrage kommt nur bei einem echten Widerspruch („meine Fassung / Fassung von Tim“).
   - Doppelte Nummern von zwei PCs (z. B. zwei K-007) werden automatisch umnummeriert.
   - Ohne Laufwerk wird weitergearbeitet („nicht verbunden · N Änderungen warten“).

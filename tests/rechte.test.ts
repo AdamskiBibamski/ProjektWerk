@@ -12,4 +12,9 @@ describe('Rechte der Windows-App', () => {
     expect(pfade.has(`**/${o}`)).toBe(true);
     expect(pfade.has(`**/${o}/*`)).toBe(true);
   });
+  it.each([...UNTERORDNER, VERLAUF, ANHAENGE])('Einlesen im Hintergrund (laufwerk.rs) kennt den Ordner %s', o => {
+    const rs = readFileSync('src-tauri/src/laufwerk.rs', 'utf8');
+    const liste = rs.slice(rs.indexOf('pub const UNTERORDNER'), rs.indexOf('];', rs.indexOf('pub const UNTERORDNER')));
+    expect(liste).toContain(`"${o}"`);
+  });
 });

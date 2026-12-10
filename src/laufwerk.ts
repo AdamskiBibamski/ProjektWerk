@@ -43,26 +43,35 @@ export const verbinden = (a: string, ...teile: string[]): string => {
 };
 const fs = () => import('@tauri-apps/plugin-fs');
 
+/**
+ * Eigene Befehle der App (src-tauri/src/laufwerk.rs). Sie laufen im Hintergrund: `stat`, `exists` und `rename` des
+ * Dateiplugins laufen auf dem Hauptthread und lassen auf einem Netzlaufwerk die Eingabe stocken.
+ */
+const befehl = async <T>(name: string, args: Record<string, unknown>): Promise<T> => (await import('@tauri-apps/api/core')).invoke<T>(name, args);
+
+/** Ordner, die es in dieser Sitzung schon gab: nicht bei jedem Speichern wieder nachfragen */
+const gibtEs = new Set<string>();
+async function ordnerDa(pfad: string): Promise<void> {
+  if (gibtEs.has(pfad)) return;
+  const f = await fs();
+  if (!(await f.exists(pfad))) await f.mkdir(pfad, { recursive: true });
+  gibtEs.add(pfad);
+}
+
 export async function sicherSchreiben(ziel: string, inhalt: string | Uint8Array): Promise<void> {
   const f = await fs();
   const tmp = `${ziel}.${zufall()}.tmp`;
   if (typeof inhalt === 'string') await f.writeTextFile(tmp, inhalt); else await f.writeFile(tmp, inhalt);
-  try { await f.rename(tmp, ziel); } catch (e) { try { await f.remove(tmp); } catch { /* egal */ } throw e; }
+  try { await befehl('ersetzen_durch', { von: tmp, nach: ziel }); } catch (e) { try { await f.remove(tmp); } catch { /* egal */ } throw e; }
 }
 
 export const tauriLaufwerk: Laufwerk = {
   async stand(ordner) {
-    const f = await fs(); const st: Stand = {};
-    const stempel = async (pfad: string) => { const i = await f.stat(pfad); return `${i.mtime ? +new Date(i.mtime) : 0}|${i.size}`; };
-    st[EINSTIEG] = await stempel(verbinden(ordner, EINSTIEG));
-    for (const u of [...ORDNER, ANHAENGE]) {
-      const d = verbinden(ordner, u);
-      if (!(await f.exists(d))) continue;
-      for (const e of await f.readDir(d)) {
-        if (!e.isFile) continue;
-        if (u === ANHAENGE ? !anhangnameOk(e.name) : !e.name.endsWith('.json')) continue;
-        try { st[`${u}/${e.name}`] = await stempel(verbinden(d, e.name)); } catch { st[`${u}/${e.name}`] = '?'; /* gerade umbenannt: wird neu gelesen, gilt aber nicht als gelöscht */ }
-      }
+    const roh = await befehl<Stand>('ordner_stand', { ordner, unter: [...ORDNER, ANHAENGE] });
+    const st: Stand = {};
+    for (const [k, v] of Object.entries(roh)) {
+      const [u, name] = k.split('/');
+      if (name === undefined ? k === EINSTIEG : (u === ANHAENGE ? anhangnameOk(name) : name.endsWith('.json'))) st[k] = v;
     }
     return st;
   },
@@ -78,15 +87,13 @@ export const tauriLaufwerk: Laufwerk = {
   },
   async schreiben(ordner, schreiben, loeschen, bilder, ersetzen = false) {
     const f = await fs();
-    if (!(await f.exists(ordner))) await f.mkdir(ordner, { recursive: true });
+    await ordnerDa(ordner);
     const neu = Object.keys(bilder).filter(anhangnameOk);
     if (neu.length) {
-      const d = verbinden(ordner, ANHAENGE); if (!(await f.exists(d))) await f.mkdir(d, { recursive: true });
+      const d = verbinden(ordner, ANHAENGE); await ordnerDa(d);
       for (const n of neu) { const z = verbinden(d, n); if (ersetzen || !(await f.exists(z))) await sicherSchreiben(z, bilder[n]); }
     }
-    for (const u of new Set(Object.keys(schreiben).filter(p => p.includes('/')).map(p => p.split('/')[0]))) {
-      const d = verbinden(ordner, u); if (!(await f.exists(d))) await f.mkdir(d, { recursive: true });
-    }
+    for (const u of new Set(Object.keys(schreiben).filter(p => p.includes('/')).map(p => p.split('/')[0]))) await ordnerDa(verbinden(ordner, u));
     for (const p of reihe(schreiben)) await sicherSchreiben(verbinden(ordner, p), schreiben[p]);
     for (const p of loeschen) { const d = verbinden(ordner, p); if (await f.exists(d)) await f.remove(d); }
   },
