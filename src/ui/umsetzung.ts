@@ -125,7 +125,9 @@ function sprintleiste(k: Kontext, f: Formular, s: Sprint | undefined): string {
       <label class="feld datum"><span>Beginn</span>${f.inp('sprintbeginn', s.beginn, () => {}, { typ: 'date', gesperrt })}</label>
       <label class="feld datum"><span>Ende</span>${f.inp('sprintende', s.ende, () => {}, { typ: 'date', gesperrt })}</label>
       ${ph.length ? `<label class="feld phase"><span>Phase</span>${f.sel('sprintphase', s.phase, [['', '–'], ...ph.map(x => [x, x] as const)], () => {}, { gesperrt })}</label>` : ''}
-      <span class="feld sprint-bearbeiten">${f.knopf('sp-bearb', `${symbolHtml('reflexion', 15)}Bearbeiten …`, () => void sprintBearbeitenDialog(k, s.id), { klasse: 'knopf klein', titel: `Ziel, Zeitraum und Phase von ${sprintName(s)} ändern${s.status === 'fertig' ? ' oder den Sprint wieder öffnen' : ''}` })}</span>
+      <span class="feld sprint-bearbeiten">${f.knopf('sp-bearb', `${symbolHtml('reflexion', 15)}Bearbeiten …`, () => void sprintBearbeitenDialog(k, s.id), { klasse: 'knopf klein', titel: `Ziel, Zeitraum und Phase von ${sprintName(s)} ändern` })}
+        ${s.status === 'fertig' ? f.knopf('sp-auf', `${symbolHtml('rueckblick', 15)}Abschluss zurücknehmen …`, () => void sprintWiederOeffnen(k, s.id), { klasse: 'knopf klein', titel: laufenderSprint(p) ? `Geht erst, wenn ${sprintName(laufenderSprint(p)!)} abgeschlossen oder gelöscht ist` : `${sprintName(s)} wieder aktiv stellen`, aus: laufenderSprint(p) ? `Es läuft schon ${sprintName(laufenderSprint(p)!)}` : false }) : ''}
+        ${f.sym('sp-weg', 'loeschen', `${sprintName(s)} löschen …`, () => void sprintLoeschen(k, s.id))}</span>
     </div>
     ${burndownHtml(p, s, k.heute())}
     ${zeigeFort ? `<div class="fortschritt" title="${fort.erledigt} von ${fort.alle} Arbeitspaketen erledigt"><span class="balken"><i style="width:${pct}%"></i></span><span class="mono">${fort.erledigt} / ${fort.alle} erledigt</span></div>` : ''}
@@ -473,6 +475,49 @@ export async function sprintStartenDialog(k: Kontext): Promise<void> {
   k.meldung(`${sprintName(leererSprint(id))} läuft. Verteilt die Arbeitspakete: Wer macht was?`);
 }
 
+function oeffnenAusfuehren(k: Kontext, id: string): void {
+  const s = k.projekt().sprints.find(x => x.id === id); if (!s) return; const name = sprintName(s);
+  k.aendern(`${name} wieder geöffnet`, q => {
+    const x = sp(q, id); const offen = x.abschluss?.offen ?? [];
+    x.status = 'laeuft'; delete x.abschluss;
+    // unfertige Arbeitspakete von damals kommen zurück, wenn sie in keinem anderen Sprint liegen
+    for (const c of q.karten) if (offen.includes(c.id) && !c.sprint && c.spalte !== 'erledigt') c.sprint = id;
+  });
+  k.sprintAnsichtWaehlen(id); k.teilWaehlen('board');
+  k.meldung(`${name} läuft wieder.`);
+}
+
+/** Abschluss zurücknehmen: ein abgeschlossener Sprint läuft wieder (nur, solange kein anderer läuft) */
+export async function sprintWiederOeffnen(k: Kontext, id: string): Promise<void> {
+  const p = k.projekt(); const s = p.sprints.find(x => x.id === id); if (!s || s.status !== 'fertig') return;
+  const lauf = laufenderSprint(p); const name = sprintName(s);
+  if (lauf) { k.meldung(`Es läuft schon ${sprintName(lauf)}. Schließt ihn ab oder löscht ihn, dann geht ${name} wieder auf.`); return; }
+  const offen = (s.abschluss?.offen ?? []).filter(cid => p.karten.some(c => c.id === cid && !c.sprint && c.spalte !== 'erledigt')).length;
+  const spaeter = p.sprints.filter(x => x.status === 'fertig' && x.id !== id && x.beginn > s.beginn).length;
+  const w = await dialog({ titel: 'Abschluss zurücknehmen', breite: 460, abbruch: 'abbrechen',
+    inhalt: `<p class="hinweisbox"><span><b>${esc(name)} läuft danach wieder.</b> Burndown und Doku zählen ihn als laufend, bis ihr ihn erneut abschließt.${offen ? ` Die ${offen} unfertigen Arbeitspakete von damals kommen zurück in den Sprint.` : ''}${spaeter ? ` Spätere Sprints bleiben, wie sie sind.` : ''}</span></p>`,
+    knoepfe: [{ wert: 'abbrechen', text: 'Abbrechen' }, { wert: 'ok', text: 'Wieder öffnen', art: 'primaer' }] });
+  if (w === 'ok') oeffnenAusfuehren(k, id);
+}
+
+/** Sprint löschen: die Arbeitspakete bleiben und sind danach ohne Sprint; Vorführen und Rückblick des Sprints fallen weg */
+export async function sprintLoeschen(k: Kontext, id: string): Promise<void> {
+  const p = k.projekt(); const s = p.sprints.find(x => x.id === id); if (!s) return; const name = sprintName(s);
+  const karten = p.karten.filter(c => c.sprint === id).length;
+  const rueck = !!(s.gezeigt.trim() || s.rueckmeldung.trim() || s.gut.length || s.schlecht.length || s.aendern.length);
+  const w = await dialog({ titel: `${name} löschen?`, breite: 460, abbruch: 'abbrechen',
+    inhalt: `<p class="hinweisbox"><span><b>${esc(name)}${s.ziel ? ` („${esc(s.ziel)}“)` : ''} wird gelöscht.</b> ${karten ? `Die ${karten} Arbeitspakete darin bleiben erhalten und haben danach keinen Sprint.` : 'Arbeitspakete gehen dabei nicht verloren.'}${rueck ? ' Was ihr zu diesem Sprint bei Vorführen und Rückblick aufgeschrieben habt, ist danach weg.' : ''}</span></p>
+      <p class="leer-text klein">Aus Versehen gelöscht? Mit „Rückgängig“ (Strg+Z) holt ihr ihn zurück.</p>`,
+    knoepfe: [{ wert: 'abbrechen', text: 'Abbrechen' }, { wert: 'ok', text: 'Löschen', art: 'gefahr' }] });
+  if (w !== 'ok') return;
+  k.aendern(`${name} gelöscht`, q => {
+    q.sprints = q.sprints.filter(x => x.id !== id);
+    for (const c of q.karten) if (c.sprint === id) c.sprint = '';
+  });
+  k.sprintAnsichtWaehlen(null);
+  k.meldung(`${name} gelöscht. Die Arbeitspakete sind noch da.`);
+}
+
 /**
  * Ziel, Beginn, Ende und Phase eines laufenden oder abgeschlossenen Sprints ändern, mit kurzer Warnung vorweg.
  * Der zuletzt abgeschlossene Sprint lässt sich wieder öffnen, solange kein anderer läuft: Die unfertigen Arbeitspakete
@@ -481,7 +526,7 @@ export async function sprintStartenDialog(k: Kontext): Promise<void> {
 export async function sprintBearbeitenDialog(k: Kontext, id: string): Promise<void> {
   const p = k.projekt(); const s = p.sprints.find(x => x.id === id); if (!s) return;
   const ph = phasen(p); const fertig = s.status === 'fertig'; const name = sprintName(s);
-  const oeffnen = fertig && !laufenderSprint(p) && p.sprints[p.sprints.length - 1]?.id === s.id;
+  const oeffnen = fertig && !laufenderSprint(p);
   const warnung = fertig
     ? `<b>${esc(name)} ist schon abgeschlossen.</b> Ändert ihr Beginn oder Ende, ändern sich auch Burndown und Zeitleiste in der Dokumentation. Vorführen und Rückblick bleiben, wie sie sind.`
     : `<b>${esc(name)} läuft schon.</b> Ändert ihr Beginn oder Ende, ändert sich auch der Burndown. Sagt dem Team Bescheid, wenn sich das Ziel ändert.`;
@@ -489,12 +534,12 @@ export async function sprintBearbeitenDialog(k: Kontext, id: string): Promise<vo
     <label class="feld"><span>Ziel des Sprints</span><input id="sbZiel" type="text" maxlength="200" value="${esc(s.ziel)}"></label>
     <div class="raster2"><label class="feld"><span>Beginn</span><input id="sbBeginn" type="date" value="${esc(s.beginn)}"></label><label class="feld"><span>Ende</span><input id="sbEnde" type="date" value="${esc(s.ende)}"></label></div>
     ${ph.length ? `<label class="feld"><span>Phase (VDI 2222)</span><select id="sbPhase"><option value="">–</option>${ph.map(x => `<option${x === s.phase ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></label>` : ''}
-    ${oeffnen ? `<p class="leer-text klein">Zu früh abgeschlossen? Mit „Wieder öffnen“ läuft ${esc(name)} weiter${s.abschluss?.offen.length ? `, und die ${s.abschluss.offen.length} unfertigen Arbeitspakete kommen zurück` : ''}.</p>` : ''}
+    ${oeffnen ? `<p class="leer-text klein">Zu früh abgeschlossen? Mit „Wieder öffnen“ läuft ${esc(name)} weiter.</p>` : fertig ? `<p class="leer-text klein">Wieder öffnen geht erst, wenn ${esc(sprintName(laufenderSprint(p)!))} abgeschlossen oder gelöscht ist.</p>` : ''}
     <p class="fehlertext" id="sbFehler" role="alert" hidden></p>`;
   let werte = { ziel: '', beginn: '', ende: '', phase: '' };
   const w = await dialog({
     titel: `${name} bearbeiten`, inhalt, abbruch: 'abbrechen', breite: 520, fokus: '#sbZiel',
-    knoepfe: [{ wert: 'abbrechen', text: 'Abbrechen' }, ...(oeffnen ? [{ wert: 'oeffnen', text: 'Wieder öffnen' }] : []), { wert: 'ok', text: 'Änderungen übernehmen', art: 'primaer' as const }],
+    knoepfe: [{ wert: 'loeschen', text: 'Löschen …', art: 'gefahr' as const }, { wert: 'abbrechen', text: 'Abbrechen' }, ...(oeffnen ? [{ wert: 'oeffnen', text: 'Wieder öffnen' }] : []), { wert: 'ok', text: 'Änderungen übernehmen', art: 'primaer' as const }],
     pruefen: (wert, d) => {
       if (wert !== 'ok') return true;
       const v = (x: string) => d.querySelector<HTMLInputElement>(x)?.value.trim() ?? '';
@@ -505,16 +550,8 @@ export async function sprintBearbeitenDialog(k: Kontext, id: string): Promise<vo
       return true;
     },
   });
-  if (w === 'oeffnen') {
-    k.aendern(`${name} wieder geöffnet`, q => {
-      const x = sp(q, id); const offen = x.abschluss?.offen ?? [];
-      x.status = 'laeuft'; delete x.abschluss;
-      for (const c of q.karten) if (offen.includes(c.id) && !c.sprint && c.spalte !== 'erledigt') c.sprint = id;
-    });
-    k.sprintAnsichtWaehlen(id); k.teilWaehlen('board');
-    k.meldung(`${name} läuft wieder.`);
-    return;
-  }
+  if (w === 'oeffnen') { oeffnenAusfuehren(k, id); return; }
+  if (w === 'loeschen') { await sprintLoeschen(k, id); return; }
   if (w !== 'ok') return;
   if (werte.ziel === s.ziel && werte.beginn === s.beginn && werte.ende === s.ende && werte.phase === s.phase) return;
   k.aendern(`${name} bearbeitet`, q => { Object.assign(sp(q, id), werte); });

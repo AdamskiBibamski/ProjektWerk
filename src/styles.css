@@ -547,7 +547,7 @@ button.befund:hover { border-color: var(--border2); }
 .sprintfelder .ziel { flex: 1; min-width: 220px; }
 .sprintfelder .datum { width: 140px; }
 .sprintfelder .phase { width: 180px; }
-.sprintfelder .sprint-bearbeiten { justify-content: flex-end; }
+.sprintfelder .sprint-bearbeiten { flex-direction: row; align-items: flex-end; flex-wrap: wrap; gap: 6px; }
 .sprintfelder [readonly] { cursor: default; }
 .fortschritt { display: flex; align-items: center; gap: 8px; font-size: var(--fs-1); color: var(--text2); height: 30px; }
 .balken { width: 140px; height: 6px; background: var(--surf3); border-radius: 3px; overflow: hidden; }
