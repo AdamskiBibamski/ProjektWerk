@@ -96,6 +96,8 @@ Die Projektdaten stehen nur im Projektordner bzw. im Paket des Teams. Eine Ausna
 - **Sprint bearbeiten …** (im Board neben Ziel, Beginn, Ende und Phase): Auch ein laufender oder abgeschlossener Sprint lässt sich noch ändern. Eine kurze Warnung sagt vorher, was sich mitändert (Burndown, Zeitleiste in der Doku). Beim laufenden Sprint holt ihr dort auch weitere Einträge aus dem Backlog dazu, wie beim Starten. Den zuletzt abgeschlossenen Sprint kann man **wieder öffnen**, solange kein anderer läuft; seine unfertigen Arbeitspakete kommen dann zurück.
 - **Abschluss zurücknehmen …** (bei jedem abgeschlossenen Sprint): Der Sprint läuft wieder, seine unfertigen Arbeitspakete von damals kommen zurück. Das geht, solange kein anderer Sprint läuft; sonst diesen erst abschließen oder löschen.
 - **Sprint löschen** (Papierkorb neben „Bearbeiten …“, auch im Dialog): mit Rückfrage; die Arbeitspakete bleiben und haben danach keinen Sprint, Vorführen und Rückblick des Sprints fallen weg. Rückgängig mit Strg+Z.
+- **Vor dem ersten Sprint** steht mitten im Board „Sprint 1 starten …“ mit einer Vorschau auf den Backlog (bis zu sechs Einträge, Versuche mit Kolben-Symbol). Leere Spalten erscheinen erst, wenn es Arbeitspakete gibt; bis dahin sagt ein kurzer Hinweis, dass die Arbeit aus dem Backlog kommt, und bietet „+ Arbeitspaket“ für Einzelnes an.
+- **Sprintleiste:** Ziel, Beginn, Ende und Phase stehen links, Burndown und Fortschritt rechts daneben; erst bei schmalen Fenstern rutschen sie untereinander.
 - **Zwischen zwei Sprints** zeigt das Board „Sprint N planen“: Vorführen und Rückblick (mit Häkchen, sobald festgehalten), Arbeitspakete sammeln und den Knopf zum Starten. Darunter liegen die Arbeitspakete für den nächsten Sprint, auch neu angelegte.
 - **Stand-up ohne laufenden Sprint** fragt, ob ein Sprint gestartet werden soll; eingetragen wird ins Tagebuch, die Ansicht springt dorthin.
 - **Kapitel „Umsetzung“ in der Doku** (kompakt, meist zwei Seiten): Kennzahlen in einer Zeile · **Wer hat was gemacht?** (je Person erledigte Pakete, Punkte, Anteil als Balken, Nummern) · **Zeitleiste** aller Arbeitspakete (wartet, in Bearbeitung, erledigt, Sprints als Bänder, heute) · **Burndown je Sprint** (ohne Sprints: „Erledigt über die Zeit“) · je Sprint Ziel, Ergebnis, Review und Retro in kurz.
@@ -182,6 +184,7 @@ Ein Vorgehen für Projekte, die eine Frage untersuchen statt ein Produkt zu baue
 - **Rückgängig und Wiederholen** (`Strg+Z` / `Strg+Y`).
 - **Notfall-Sicherung** im Browser-Speicher (abschaltbar).
 - **Mehrere PCs an einem Projekt:**
+  - Beim Öffnen eines Projekts zeigt ein Ladebildschirm „… wird geöffnet“, bis alle Dateien und Fotos eingelesen sind (auf Netzlaufwerken kann das ein paar Sekunden dauern).
   - Der Ordner wird jede Minute eingelesen, außerdem vor jedem Speichern und wenn das Fenster den Fokus bekommt; 1,5 s nach jeder Änderung speichert ProjektWerk von selbst.
   - Änderungen anderer werden Feld für Feld zusammengeführt. Eine Rückfrage kommt nur bei einem echten Widerspruch („meine Fassung / Fassung von Tim“).
   - Doppelte Nummern von zwei PCs (z. B. zwei K-007) werden automatisch umnummeriert.

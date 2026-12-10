@@ -108,7 +108,7 @@ export function umsetzungZeichnen(ziel: HTMLElement, k: Kontext): void {
 
 function sprintleiste(k: Kontext, f: Formular, s: Sprint | undefined): string {
   const p = k.projekt(); const lern = k.lern();
-  if (!p.sprints.length) return `<div class="sprintleiste leer-sprint"><p class="leer-text">${lern ? `Ein ${esc(begriff('sprint', p.stufe))} dauert meist zwei Wochen. Ihr nehmt euch ein Ziel vor und holt dafür Arbeitspakete aus dem ${esc(begriff('backlog', p.stufe))}.` : 'Noch kein Sprint.'} Startet den ersten mit <span class="schluessel">Sprint starten</span>.</p></div>`;
+  if (!p.sprints.length) return planung(k, f, '');
   const planbar = !laufenderSprint(p);
   const chips = p.sprints.map(x => f.knopf(`sp-${x.id}`, `${x.status === 'fertig' ? '✓ ' : x.status === 'laeuft' ? '● ' : ''}${esc(sprintName(x))}`, () => k.sprintAnsichtWaehlen(x.id),
     { klasse: 'sprintchip' + (x.id === s?.id ? ' aktiv' : ''), gedrueckt: x.id === s?.id, titel: x.status === 'fertig' ? 'abgeschlossen' : x.status === 'laeuft' ? 'läuft' : 'geplant' })).join('')
@@ -129,9 +129,9 @@ function sprintleiste(k: Kontext, f: Formular, s: Sprint | undefined): string {
         ${s.status === 'fertig' ? f.knopf('sp-auf', `${symbolHtml('rueckblick', 15)}Abschluss zurücknehmen …`, () => void sprintWiederOeffnen(k, s.id), { klasse: 'knopf klein', titel: laufenderSprint(p) ? `Geht erst, wenn ${sprintName(laufenderSprint(p)!)} abgeschlossen oder gelöscht ist` : `${sprintName(s)} wieder aktiv stellen`, aus: laufenderSprint(p) ? `Es läuft schon ${sprintName(laufenderSprint(p)!)}` : false }) : ''}
         ${f.sym('sp-weg', 'loeschen', `${sprintName(s)} löschen …`, () => void sprintLoeschen(k, s.id))}</span>
     </div>
-    ${burndownHtml(p, s, k.heute())}
-    ${zeigeFort ? `<div class="fortschritt" title="${fort.erledigt} von ${fort.alle} Arbeitspaketen erledigt"><span class="balken"><i style="width:${pct}%"></i></span><span class="mono">${fort.erledigt} / ${fort.alle} erledigt</span></div>` : ''}
-    ${zu ? `<p class="leer-text">${zu}</p>` : ''}
+    <div class="sprintstand">${burndownHtml(p, s, k.heute())}
+    ${zeigeFort ? `<div class="fortschritt" title="${fort.erledigt} von ${fort.alle} Arbeitspaketen erledigt"><span class="balken"><i style="width:${pct}%"></i></span><span class="mono">${fort.erledigt} / ${fort.alle} erledigt</span></div>` : ''}</div>
+    ${zu ? `<p class="leer-text sprintzu">${zu}</p>` : ''}
   </div>`;
 }
 
@@ -142,6 +142,7 @@ function planung(k: Kontext, f: Formular, chips: string): string {
   const warten = p.karten.filter(c => !c.sprint && c.spalte !== 'erledigt').length;
   const offenBl = p.backlog.filter(b => !p.karten.some(c => c.backlog === b.id)).length;
   const bl = esc(begriff('backlog', p.stufe));
+  const vorschau = p.backlog.filter(b => !p.karten.some(c => c.backlog === b.id)).slice(0, 6);
   const schritt = (nr: number, ok: boolean, titel: string, text: string, knopf: string) =>
     `<li class="planschritt${ok ? ' ok' : ''}"><span class="plannr" aria-hidden="true">${ok ? symbolHtml('haken', 14) : nr}</span><span class="plantext"><b>${titel}</b><span>${text}</span></span>${knopf}</li>`;
   const gezeigt = !!letzter && !!(letzter.gezeigt.trim() || letzter.rueckmeldung.trim());
@@ -154,14 +155,15 @@ function planung(k: Kontext, f: Formular, chips: string): string {
         f.knopf('pl-retro', 'Zu Schritt 5', () => k.springen('pruefen', 'retro', null), { klasse: 'knopf klein' })),
     ] : []),
     schritt(letzter ? 3 : 1, false, `Arbeitspakete für ${esc(neu)} sammeln`,
-      `${warten ? `${warten} ${warten === 1 ? 'Arbeitspaket wartet' : 'Arbeitspakete warten'} unten auf dem Board.` : 'Unten auf dem Board könnt ihr schon Arbeitspakete anlegen.'} ${offenBl ? `Im ${bl} ${offenBl === 1 ? 'liegt noch ein Eintrag' : `liegen noch ${offenBl} Einträge`}, die ihr beim Start holen könnt.` : `Neue Ideen schreibt ihr in den ${bl}.`}`,
+      `${offenBl ? `Im ${bl} ${offenBl === 1 ? 'liegt ein Eintrag' : `liegen ${offenBl} Einträge`}. Beim Start kreuzt ihr an, welche aufs Board kommen.` : `Der ${bl} ist leer. Schreibt hinein, was ihr vorhabt, oder legt Arbeitspakete direkt auf dem Board an.`}${warten ? ` ${warten} ${warten === 1 ? 'Arbeitspaket wartet' : 'Arbeitspakete warten'} schon auf dem Board.` : ''}`,
       f.knopf('pl-backlog', `Zum ${bl}`, () => k.springen('anforderungen', 'backlog', null), { klasse: 'knopf klein' })),
   ].join('');
   return `<div class="sprintleiste planung">
     <div class="sprintchips" role="group" aria-label="Sprints">${chips}</div>
-    <div class="plankopf"><h2>${esc(neu)} planen</h2>${lern && letzter ? `<p class="leer-text">${esc(sprintName(letzter))} ist vorbei. Bevor der nächste ${esc(begriff('sprint', p.stufe))} beginnt, schaut ihr zurück und sucht euch neue Arbeit aus.</p>` : ''}</div>
+    <div class="plankopf"><h2>${esc(neu)} planen</h2>${!letzter ? `<p class="leer-text">Ein ${esc(begriff('sprint', p.stufe))} dauert meist ein bis zwei Wochen. Ihr nehmt euch ein Ziel vor und holt dafür Arbeitspakete aus dem ${bl} aufs Board.</p>` : ''}${lern && letzter ? `<p class="leer-text">${esc(sprintName(letzter))} ist vorbei. Bevor der nächste ${esc(begriff('sprint', p.stufe))} beginnt, schaut ihr zurück und sucht euch neue Arbeit aus.</p>` : ''}</div>
     <ol class="planschritte">${liste}</ol>
-    <div class="planstart">${f.knopf('pl-start', `${esc(neu)} starten …`, () => void sprintStartenDialog(k), { klasse: 'knopf primaer', titel: 'Ziel festlegen und Arbeitspakete aus dem Backlog holen' })}</div>
+    ${vorschau.length ? `<ul class="blvorschau" aria-label="Im ${bl}">${vorschau.map(b => `<li>${b.versuch ? symbolHtml('versuch', 13) : symbolHtml('backlog', 13)}<span>${esc(b.text || 'ohne Text')}</span></li>`).join('')}${offenBl > vorschau.length ? `<li class="mehr">und ${offenBl - vorschau.length} weitere</li>` : ''}</ul>` : ''}
+    <div class="planstart">${f.knopf('pl-start', `${symbolHtml('umsetzung', 17)}${esc(neu)} starten …`, () => void sprintStartenDialog(k), { klasse: 'knopf primaer gross', titel: 'Ziel festlegen und Arbeitspakete aus dem Backlog holen' })}</div>
   </div>`;
 }
 
@@ -219,6 +221,8 @@ function board(k: Kontext, f: Formular): string {
         ${x.id === 'zuTun' && !(s && s.status === 'fertig') ? f.knopf('k-neu', `${symbolHtml('plus', 15)}Arbeitspaket`, () => karteNeu(k), { klasse: 'knopf still kneu' }) : ''}</div>
     </section>`;
   }).join('');
+  if (scrum(p) && !s && !karten.length) return `${kopf}
+    <p class="board-leer">Das Board füllt sich, sobald ihr den ${esc(begriff('sprint', p.stufe))} startet. Was nicht im ${esc(begriff('backlog', p.stufe))} steht, könnt ihr auch hier anlegen: ${f.knopf('k-neu', `${symbolHtml('plus', 15)}Arbeitspaket`, () => karteNeu(k), { klasse: 'knopf still klein' })}</p>`;
   return `${lern ? `<p class="erklaerung box">Jede Karte ist ein Arbeitspaket. Zieht sie mit der Maus (oder am Touchscreen: Finger kurz halten, dann ziehen) in die nächste Spalte, wenn ihr damit anfangt oder fertig seid. Mit der Tastatur: Karte anwählen, dann <kbd>Umschalt</kbd> + <kbd>→</kbd>.</p>` : ''}
     ${kopf}${planTitel}
     <div class="board spalten-${sp.length}">${spaltenHtml}</div>`;

@@ -60,6 +60,7 @@ import { pdfWerkzeug } from './ui/pdf';
 import { pruefenTeile, pruefenZeichnen, testEigenschaften, testEintragen } from './ui/pruefen';
 import { aufbauFoto, frageZeichnen, planZeichnen, quelleNeu, zurMessreihe } from './ui/forschung';
 import { forschungskreisEinsetzen } from './ui/forschungskreis';
+import { mitLaden, mitLadenSofort } from './ui/laden';
 import { symbol, symbolHtml, type SymbolName } from './ui/symbole';
 import { fotoAnKarte, karteEigenschaften, karteNeu, sprintAbschliessenDialog, sprintStartenDialog, standupDialog, stundenabschlussDialog, umsetzungZeichnen } from './ui/umsetzung';
 import { vorlageBearbeiten } from './ui/vorlageneditor';
@@ -1513,7 +1514,7 @@ async function oeffnen(): Promise<void> {
       if (testModus()) { await testordnerOeffnen(); return; }
       const r = await speicher.hochladen(); if (!r) return;
       const e = await entsperren(r.dateien, r.bilder, r.ort); if (!e) return;
-      geladen(e.dateien, r.ort, e.bilder, undefined, e);
+      await mitLadenSofort('Projekt wird geöffnet …', () => geladen(e.dateien, r.ort, e.bilder, undefined, e));
     }
   } catch (e) { await oeffnenFehler(e); }
 }
@@ -1526,9 +1527,10 @@ async function oeffnenPfad(pfad: string, fragen = true): Promise<void> {
     return;
   }
   try {
-    const r = await speicher.dateiLesen(pfad);
+    const name = pfad.split(/[\\/]/).filter(Boolean).slice(/projekt\.pw$/i.test(pfad) ? -2 : -1)[0] || 'Projekt';
+    const r = await mitLaden(`„${name}“ wird geöffnet …`, () => speicher.dateiLesen(pfad), 'ProjektWerk liest alle Dateien und Fotos ein. Auf einem Netzlaufwerk kann das ein paar Sekunden dauern.');
     const e = await entsperren(r.dateien, r.bilder, r.ort); if (!e) return;
-    geladen(e.dateien, r.ort, e.bilder, r.stand, e);
+    await mitLadenSofort(`„${name}“ wird geöffnet …`, () => geladen(e.dateien, r.ort, e.bilder, r.stand, e));
   } catch (e) { await oeffnenFehler(e); }
 }
 
@@ -1544,10 +1546,10 @@ async function testordnerOeffnen(): Promise<void> {
     pruefen: (_w, d) => { wahl = d.querySelector<HTMLInputElement>('input[name="toName"]:checked')?.value || ''; return !!wahl; },
   });
   if (w !== 'oeffnen' || !wahl) return;
-  const r = await speicher.ordnerLesen(wahl);
+  const r = await mitLaden(`„${wahl}“ wird geöffnet …`, () => speicher.ordnerLesen(wahl));
   const ort: Ort = { art: 'ordner', pfad: wahl };
   const e = await entsperren(r.dateien, r.bilder, ort); if (!e) return;
-  geladen(e.dateien, ort, e.bilder, r.stand, e);
+  await mitLadenSofort(`„${wahl}“ wird geöffnet …`, () => geladen(e.dateien, ort, e.bilder, r.stand, e));
 }
 
 function geladen(dateien: Dateien, ort: Ort, bilder: Record<string, Uint8Array>, stand?: Stand, schutz?: Entsperrt) {
