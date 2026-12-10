@@ -428,11 +428,26 @@ function endeVorschlag(p: Projekt, beginn: string): string {
   return n ? n.datum : tageDazu(beginn, 13);
 }
 
+/** Einträge des Backlogs, die noch kein Arbeitspaket sind, zum Ankreuzen; `vorwahl`: so viele sind schon angekreuzt */
+function holliste(p: Projekt, vorwahl: number): string {
+  const offen = p.backlog.filter(b => !p.karten.some(c => c.backlog === b.id));
+  return offen.length ? `<div class="holliste">${offen.map((b, i) => `<label class="hol"><input type="checkbox" value="${b.id}"${i < vorwahl ? ' checked' : ''}><span class="mono">${p.backlog.indexOf(b) + 1}</span><span>${esc(b.text || 'ohne Text')}</span>${b.punkte ? `<span class="chip" title="${esc(schaetzName(p.stufe))}">${schaetzKurz(b.punkte, p.stufe)}</span>` : ''}</label>`).join('')}</div>`
+    : '<p class="leer-text">Im Backlog liegt nichts, was noch nicht auf dem Board ist. Ihr könnt Arbeitspakete auch direkt auf dem Board anlegen.</p>';
+}
+const angekreuzt = (d: HTMLElement) => [...d.querySelectorAll<HTMLInputElement>('.hol input:checked')].map(x => x.value);
+/** Angekreuzte Backlog-Einträge als Arbeitspakete in den Sprint legen */
+function holen(q: Projekt, sprint: string, ids: readonly string[], am: string): void {
+  for (const bid of ids) {
+    const b = q.backlog.find(x => x.id === bid); if (!b || q.karten.some(c => c.backlog === bid)) continue;
+    q.karten.push({ ...leereKarte(naechsteId('K', q.karten), b.text), sprint, anforderungen: [...b.anforderungen], backlog: b.id, punkte: b.punkte, ...angelegt(am),
+      haken: q.stufe === 'profi' ? q.dod.map(t => ({ text: t, ok: false })) : [] });
+  }
+}
+
 export async function sprintStartenDialog(k: Kontext): Promise<void> {
   const p = k.projekt();
   if (laufenderSprint(p)) { k.meldung('Es läuft schon ein Sprint. Schließt ihn zuerst ab.'); return; }
   const beginn = k.heute(); const ph = phasen(p);
-  const offen = p.backlog.filter(b => !p.karten.some(c => c.backlog === b.id));
   const reste = p.karten.filter(c => !c.sprint && c.spalte !== 'erledigt');
   const phaseJetzt = (() => { // Phase aus den Terminen der Vorlage: letzte Phase, die vor heute beginnt
     const t = termineSortiert(p.termine).filter(x => x.art === 'phase' && x.datum && x.datum <= beginn);
@@ -442,8 +457,7 @@ export async function sprintStartenDialog(k: Kontext): Promise<void> {
     <div class="raster2"><label class="feld"><span>Beginn</span><input id="ssBeginn" type="date" value="${beginn}"></label><label class="feld"><span>Ende</span><input id="ssEnde" type="date" value="${endeVorschlag(p, beginn)}"></label></div>
     ${ph.length ? `<label class="feld"><span>Phase (VDI 2222)</span><select id="ssPhase">${ph.map(x => `<option${x === phaseJetzt ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></label>` : ''}
     <fieldset class="wahlgruppe"><legend>Aus dem ${esc(begriff('backlog', p.stufe))} aufs Board holen</legend>
-      ${offen.length ? `<div class="holliste">${offen.map((b, i) => `<label class="hol"><input type="checkbox" value="${b.id}"${i < 5 ? ' checked' : ''}><span class="mono">${p.backlog.indexOf(b) + 1}</span><span>${esc(b.text || 'ohne Text')}</span>${b.punkte ? `<span class="chip" title="${esc(schaetzName(p.stufe))}">${schaetzKurz(b.punkte, p.stufe)}</span>` : ''}</label>`).join('')}</div>`
-        : '<p class="leer-text">Im Backlog liegt nichts, was noch nicht auf dem Board ist. Ihr könnt Arbeitspakete auch direkt auf dem Board anlegen.</p>'}
+      ${holliste(p, 5)}
       ${reste.length ? `<p class="leer-text klein">Dazu kommen ${reste.length} unfertige Arbeitspakete aus dem letzten Sprint.</p>` : ''}
     </fieldset>
     <p class="fehlertext" id="ssFehler" role="alert" hidden></p>`;
@@ -453,7 +467,7 @@ export async function sprintStartenDialog(k: Kontext): Promise<void> {
     knoepfe: [{ wert: 'abbrechen', text: 'Abbrechen' }, { wert: 'ok', text: 'Sprint starten', art: 'primaer' }],
     pruefen: (_w, d) => {
       const v = (s: string) => d.querySelector<HTMLInputElement>(s)?.value.trim() ?? '';
-      werte = { ziel: v('#ssZiel'), beginn: v('#ssBeginn'), ende: v('#ssEnde'), phase: v('#ssPhase'), hol: [...d.querySelectorAll<HTMLInputElement>('.hol input:checked')].map(x => x.value) };
+      werte = { ziel: v('#ssZiel'), beginn: v('#ssBeginn'), ende: v('#ssEnde'), phase: v('#ssPhase'), hol: angekreuzt(d) };
       const f = d.querySelector<HTMLElement>('#ssFehler')!;
       const fehler = !werte.ziel ? 'Gebt dem Sprint ein Ziel: Was soll am Ende fertig sein?' : !datumOk(werte.beginn) || !datumOk(werte.ende) ? 'Wählt Beginn und Ende.' : werte.ende < werte.beginn ? 'Das Ende liegt vor dem Beginn.' : '';
       if (fehler) { f.textContent = fehler; f.hidden = false; return false; }
@@ -465,11 +479,7 @@ export async function sprintStartenDialog(k: Kontext): Promise<void> {
   k.aendern(`${sprintName(leererSprint(id))} gestartet`, q => {
     q.sprints.push({ ...leererSprint(id), ziel: werte.ziel, beginn: werte.beginn, ende: werte.ende, phase: werte.phase, status: 'laeuft' });
     for (const c of q.karten) if (!c.sprint && c.spalte !== 'erledigt') c.sprint = id;
-    for (const bid of werte.hol) {
-      const b = q.backlog.find(x => x.id === bid); if (!b) continue;
-      q.karten.push({ ...leereKarte(naechsteId('K', q.karten), b.text), sprint: id, anforderungen: [...b.anforderungen], backlog: b.id, punkte: b.punkte, ...angelegt(werte.beginn),
-        haken: q.stufe === 'profi' ? q.dod.map(t => ({ text: t, ok: false })) : [] });
-    }
+    holen(q, id, werte.hol, werte.beginn);
   });
   k.sprintAnsichtWaehlen(id); k.teilWaehlen('board');
   k.meldung(`${sprintName(leererSprint(id))} läuft. Verteilt die Arbeitspakete: Wer macht was?`);
@@ -534,16 +544,17 @@ export async function sprintBearbeitenDialog(k: Kontext, id: string): Promise<vo
     <label class="feld"><span>Ziel des Sprints</span><input id="sbZiel" type="text" maxlength="200" value="${esc(s.ziel)}"></label>
     <div class="raster2"><label class="feld"><span>Beginn</span><input id="sbBeginn" type="date" value="${esc(s.beginn)}"></label><label class="feld"><span>Ende</span><input id="sbEnde" type="date" value="${esc(s.ende)}"></label></div>
     ${ph.length ? `<label class="feld"><span>Phase (VDI 2222)</span><select id="sbPhase"><option value="">–</option>${ph.map(x => `<option${x === s.phase ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></label>` : ''}
-    ${oeffnen ? `<p class="leer-text klein">Zu früh abgeschlossen? Mit „Wieder öffnen“ läuft ${esc(name)} weiter.</p>` : fertig ? `<p class="leer-text klein">Wieder öffnen geht erst, wenn ${esc(sprintName(laufenderSprint(p)!))} abgeschlossen oder gelöscht ist.</p>` : ''}
+    ${fertig ? '' : `<fieldset class="wahlgruppe"><legend>Aus dem ${esc(begriff('backlog', p.stufe))} dazuholen</legend>${holliste(p, 0)}</fieldset>`}
+    ${oeffnen ? `<p class="leer-text klein">Zu früh abgeschlossen? Mit „Wieder öffnen“ läuft ${esc(name)} weiter, dann könnt ihr auch wieder Einträge aus dem ${esc(begriff('backlog', p.stufe))} dazuholen.</p>` : fertig ? `<p class="leer-text klein">Wieder öffnen geht erst, wenn ${esc(sprintName(laufenderSprint(p)!))} abgeschlossen oder gelöscht ist.</p>` : ''}
     <p class="fehlertext" id="sbFehler" role="alert" hidden></p>`;
-  let werte = { ziel: '', beginn: '', ende: '', phase: '' };
+  let werte = { ziel: '', beginn: '', ende: '', phase: '' }; let hol: string[] = [];
   const w = await dialog({
     titel: `${name} bearbeiten`, inhalt, abbruch: 'abbrechen', breite: 520, fokus: '#sbZiel',
     knoepfe: [{ wert: 'loeschen', text: 'Löschen …', art: 'gefahr' as const }, { wert: 'abbrechen', text: 'Abbrechen' }, ...(oeffnen ? [{ wert: 'oeffnen', text: 'Wieder öffnen' }] : []), { wert: 'ok', text: 'Änderungen übernehmen', art: 'primaer' as const }],
     pruefen: (wert, d) => {
       if (wert !== 'ok') return true;
       const v = (x: string) => d.querySelector<HTMLInputElement>(x)?.value.trim() ?? '';
-      werte = { ziel: v('#sbZiel'), beginn: v('#sbBeginn'), ende: v('#sbEnde'), phase: ph.length ? v('#sbPhase') : s.phase };
+      werte = { ziel: v('#sbZiel'), beginn: v('#sbBeginn'), ende: v('#sbEnde'), phase: ph.length ? v('#sbPhase') : s.phase }; hol = angekreuzt(d);
       const f = d.querySelector<HTMLElement>('#sbFehler')!;
       const fehler = !werte.ziel ? 'Ein Sprint braucht ein Ziel.' : !datumOk(werte.beginn) || !datumOk(werte.ende) ? 'Wählt Beginn und Ende.' : werte.ende < werte.beginn ? 'Das Ende liegt vor dem Beginn.' : '';
       if (fehler) { f.textContent = fehler; f.hidden = false; return false; }
@@ -553,9 +564,10 @@ export async function sprintBearbeitenDialog(k: Kontext, id: string): Promise<vo
   if (w === 'oeffnen') { oeffnenAusfuehren(k, id); return; }
   if (w === 'loeschen') { await sprintLoeschen(k, id); return; }
   if (w !== 'ok') return;
-  if (werte.ziel === s.ziel && werte.beginn === s.beginn && werte.ende === s.ende && werte.phase === s.phase) return;
-  k.aendern(`${name} bearbeitet`, q => { Object.assign(sp(q, id), werte); });
-  k.meldung(`${name} geändert.`);
+  const gleich = werte.ziel === s.ziel && werte.beginn === s.beginn && werte.ende === s.ende && werte.phase === s.phase;
+  if (gleich && !hol.length) return;
+  k.aendern(hol.length ? `${name} bearbeitet, ${hol.length} aus dem Backlog geholt` : `${name} bearbeitet`, q => { Object.assign(sp(q, id), werte); holen(q, id, hol, k.heute()); });
+  k.meldung(hol.length ? `${name} geändert. ${hol.length === 1 ? 'Ein Arbeitspaket ist' : `${hol.length} Arbeitspakete sind`} neu auf dem Board.` : `${name} geändert.`);
 }
 
 export async function sprintAbschliessenDialog(k: Kontext): Promise<void> {
