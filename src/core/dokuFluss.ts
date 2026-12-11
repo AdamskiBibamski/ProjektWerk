@@ -8,6 +8,7 @@ import {
   type Burndown,
 } from './arbeitsfluss';
 import { BEGRIFFE } from './begriffe';
+import { mitSprints as sprintsImVorgehen } from './schritte';
 import { nummer, type Karte, type Person, type Projekt } from './modell';
 import { FARBE, type Satz, type Schrift } from './satz';
 
@@ -34,7 +35,7 @@ function strich(s: Satz, x1: number, y1: number, x2: number, y2: number, farbe: 
 
 export function arbeitsflussSetzen(s: Satz, p: Projekt, heute: string): void {
   const z = kennzahlen(p); const e = z.einheit; const zr = zeitraum(p, heute);
-  const mitSprints = p.vorgehen !== 'vdi' && p.sprints.length > 0;
+  const mitSprints = sprintsImVorgehen(p.vorgehen) && p.sprints.length > 0;
   const teile = [
     `${z.pakete} Arbeitspakete, ${z.erledigt} erledigt`,
     ...(e.punkte ? [`${zahlText(z.summe)} ${e.name}, davon ${zahlText(z.summeErledigt)} erledigt`] : []),
@@ -125,7 +126,7 @@ function zeitleiste(s: Satz, p: Projekt, heute: string, zr: { von: string; bis: 
   const n = Math.max(1, tageZwischen(zr.von, zr.bis) + 1);
   const px = (tag: string) => ax + Math.max(0, Math.min(n, tageZwischen(zr.von, tag))) / n * aw;
   const tagB = aw / n;
-  const sprints = p.vorgehen !== 'vdi' ? [...p.sprints].sort((a, b) => nummer(a.id) - nummer(b.id)).filter(x => x.beginn && x.ende) : [];
+  const sprints = sprintsImVorgehen(p.vorgehen) ? [...p.sprints].sort((a, b) => nummer(a.id) - nummer(b.id)).filter(x => x.beginn && x.ende) : [];
   const e = kennzahlen(p).einheit;
 
   const kopf = () => {

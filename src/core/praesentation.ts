@@ -4,6 +4,7 @@
  * Rein und ohne Oberfläche, damit testbar; gezeichnet wird in `ui/praesentation.ts`.
  */
 import { bauFotos } from './doku';
+import { mitSprints } from './schritte';
 import { kennwerte, stufenListe, zahlText, type Kennwerte } from './forschung';
 import { diagrammMoeglich, type Messreihe } from './messreihe';
 import {
@@ -65,7 +66,7 @@ export function alleFolien(p: Projekt): Folie[] {
   dazu('auftrag', 'Auftrag', 'Unser Auftrag', auftrag.length ? [{ art: 'felder', felder: auftrag.map(([a, t]) => [a, kurz(t, 260)]) }] : []);
 
   // Team
-  const team = p.team.filter(m => m.name).map(m => [m.name, [m.rolle === 'scrumMaster' ? 'Scrum Master' : '', m.aufgabe, m.staerken && `Stärken: ${m.staerken}`].filter(Boolean).join(' · ')] as [string, string]);
+  const team = p.team.filter(m => m.name).map(m => [m.name, [m.rolle === 'scrumMaster' ? (mitSprints(p.vorgehen) ? 'Scrum Master' : 'Projektleitung') : '', m.aufgabe, m.staerken && `Stärken: ${m.staerken}`].filter(Boolean).join(' · ')] as [string, string]);
   dazu('team', 'Auftrag', 'Unser Team', team.length ? [{ art: 'felder', felder: team }, ...(p.teamvertrag.filter(Boolean).length ? [{ art: 'text' as const, text: `Unser Teamvertrag: ${p.teamvertrag.filter(Boolean).join(' · ')}` }] : [])] : []);
 
   // Anforderungen
@@ -129,7 +130,7 @@ export function alleFolien(p: Projekt): Folie[] {
   // Umsetzung
   const fertig = p.karten.filter(k => k.spalte === 'erledigt').length;
   const tage = new Set(p.tagebuch.filter(t => t.eintraege.length).map(t => t.datum)).size;
-  const sprints = [...p.sprints].sort((a, b) => nummer(a.id) - nummer(b.id));
+  const sprints = !mitSprints(p.vorgehen) ? [] : [...p.sprints].sort((a, b) => nummer(a.id) - nummer(b.id));
   const um: Block[] = [];
   if (p.karten.length || sprints.length) {
     um.push({ art: 'kennzahlen', werte: [

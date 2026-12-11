@@ -7,6 +7,8 @@ import { kresseMuster, MUSTER_HINWEIS } from '../src/core/muster';
 import { dateienZuProjekt, schreibplan } from '../src/core/ordner';
 import { entpackenAlles, packen } from '../src/core/paket';
 import { ausVorlage, KRESSE, vorlageLesen, vorlageText } from '../src/core/vorlagen';
+import { mitBacklog, mitSprints } from '../src/core/schritte';
+import { kapitelListe } from '../src/core/doku';
 
 describe('Vorlage „Kresse und Temperatur“ (Klasse 10)', () => {
   const p = ausVorlage(KRESSE, 'Team Keim', '2027-02-01');
@@ -42,5 +44,18 @@ describe('Musterprojekt Kresse', () => {
     expect(dateienZuProjekt(neu.dateien).projekt.forschung).toEqual(m.forschung);
     const datei = entpackenAlles(new Uint8Array(readFileSync('beispiele/Musterprojekt_Kresse.pwz')));
     expect(dateienZuProjekt(datei.dateien).projekt.forschung).toEqual(m.forschung);
+  });
+});
+
+describe('Forschungsvorhaben ohne Sprints', () => {
+  it('hat Backlog und Board, aber keine Sprints', () => {
+    expect(mitSprints('forschen')).toBe(false); expect(mitBacklog('forschen')).toBe(true);
+    expect(mitSprints('kombiniert')).toBe(true); expect(mitSprints('scrum')).toBe(true); expect(mitSprints('vdi')).toBe(false);
+  });
+  it('Musterprojekt: Arbeitspakete ohne Sprint, Kapitel „Durchführung“, kein Befund zu Sprints', () => {
+    const m = kresseMuster();
+    expect(m.sprints).toEqual([]); expect(m.karten.every(k => k.sprint === '')).toBe(true);
+    expect(kapitelListe(m).find(k => k.id === 'umsetzung')?.titel).toBe('Durchführung');
+    expect(pruefen(m, '2027-03-10').filter(b => /^sp-|team-sm/.test(b.id))).toEqual([]);
   });
 });

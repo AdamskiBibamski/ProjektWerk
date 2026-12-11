@@ -4,6 +4,7 @@
  * werden muss, wird mit einem Klick ein Arbeitspaket in ④.
  */
 import { begriff } from '../core/begriffe';
+import { mitSprints } from '../core/schritte';
 import { angelegt } from '../core/arbeitsfluss';
 import {
   datumLesbar, laufenderSprint, leereKarte, naechsteId, nummer, PRODUKTKRITERIEN, PUNKTE_MAX, testZu,
@@ -22,12 +23,12 @@ import { auswertenZeichnen } from './forschung';
 export const ERGEBNISSE: readonly (readonly [Ergebnis, string])[] = [['', '–'], ['erfuellt', '✓ erfüllt'], ['teilweise', '~ teilweise'], ['nicht', '✕ nicht erfüllt']];
 const PUNKTE: readonly (readonly [string, string])[] = [['', '–'], ...Array.from({ length: PUNKTE_MAX + 1 }, (_, i) => [String(i), String(i)] as const)];
 const EINHALTUNG: readonly (readonly [Einhaltung, string])[] = [['ja', 'ja'], ['teilweise', 'teilweise'], ['nein', 'nein']];
-const scrum = (p: Projekt) => p.vorgehen !== 'vdi';
+const scrum = (p: Projekt) => mitSprints(p.vorgehen);
 const tz = (q: Projekt, a: string) => testZu(q, a);
 const spr = (q: Projekt, id: string) => q.sprints.find(x => x.id === id)!;
 
 export function pruefenTeile(p: Projekt): [string, string][] {
-  if (p.vorgehen === 'forschen') return [['auswerten', 'Auswerten'], ['review', begriff('review', p.stufe)], ['retro', begriff('retro', p.stufe)]];
+  if (p.vorgehen === 'forschen') return [['auswerten', 'Auswerten']];
   return [['testplan', 'Testplan'], ...(scrum(p) ? [['review', begriff('review', p.stufe)], ['retro', begriff('retro', p.stufe)]] as [string, string][] : []), ['produkt', 'Produktbewertung']];
 }
 

@@ -42,14 +42,14 @@ export const SCHRITTE: readonly SchrittInfo[] = [
 
 export const schrittInfo = (id: Schritt): SchrittInfo => SCHRITTE.find(s => s.id === id)!;
 
-/** Forschungsvorhaben: ②, ③, ④, ⑤ und ⑥ heißen nach dem Forschungskreis; Board und Sprints bleiben */
+/** Forschungsvorhaben: ②, ③, ④, ⑤ und ⑥ heißen nach dem Forschungskreis; Board und Tagebuch ohne Sprints */
 const FORSCHEN: Partial<Record<Schritt, Pick<SchrittInfo, 'name' | 'titel' | 'hauptaktion' | 'inhalt'>>> = {
   anforderungen: { name: 'Frage', titel: 'Frage: Beobachtung, Forschungsfrage, Hypothese und Vorwissen (Forschungskreis)', hauptaktion: null,
     inhalt: 'Hier stehen eure Forschungsfrage, eure Hypothese mit Begründung und was ihr schon wisst, mit Quellen.' },
   loesung: { name: 'Versuchsplan', titel: 'Versuchsplan: Variablen, Messplan, Aufbau, Material und Sicherheit (Forschungskreis)', hauptaktion: null,
     inhalt: 'Hier plant ihr den Versuch: Was verändert ihr, was messt ihr, was haltet ihr gleich, wie oft wiederholt ihr?' },
-  umsetzung: { name: 'Durchführung', titel: 'Durchführung: Sprints, Board, Stand-up, Messen (Forschungskreis)', hauptaktion: 'Sprint starten',
-    inhalt: 'Hier plant ihr Sprints und arbeitet am Board: Aufbauen, Vorversuch, Messen.' },
+  umsetzung: { name: 'Durchführung', titel: 'Durchführung: Board und Tagebuch, Messen (Forschungskreis)', hauptaktion: 'Neues Arbeitspaket',
+    inhalt: 'Hier arbeitet ihr am Board: Aufbauen, Vorversuch, Messen. Das Tagebuch hält fest, was ihr jede Stunde gemacht habt.' },
   pruefen: { name: 'Auswerten', titel: 'Auswerten: Messwerte, Kennwerte, Hypothese bewerten, Fehler und Gütekriterien; Vorführen, Rückblick', hauptaktion: null,
     inhalt: 'Hier tragt ihr die Messwerte ein, wertet sie aus und bewertet eure Hypothese.' },
   doku: { name: 'Bericht', titel: 'Forschungsbericht: alles für die Abgabe als PDF', hauptaktion: 'PDF speichern',
@@ -62,7 +62,9 @@ export function schrittIm(id: Schritt, vorgehen: Vorgehen): SchrittInfo {
 }
 
 /** Arbeitet das Vorgehen mit Sprints, Board-Sprintleiste, Stand-up, Vorführen und Rückblick? */
-export const mitSprints = (v: Vorgehen): boolean => v !== 'vdi';
+export const mitSprints = (v: Vorgehen): boolean => v === 'kombiniert' || v === 'scrum';
+/** Gibt es einen Backlog (Einträge, die später Arbeitspakete werden)? Auch im Forschungsvorhaben, dort ohne Sprints */
+export const mitBacklog = (v: Vorgehen): boolean => v !== 'vdi';
 /** Gibt es Anforderungen, Lösungsideen, Tests und Produktbewertung (Produktentwicklung)? */
 export const mitProdukt = (v: Vorgehen): boolean => v !== 'forschen';
 
@@ -97,5 +99,5 @@ export const VORGEHEN: readonly { id: Vorgehen; name: string; kurz: string; erkl
   { id: 'kombiniert', name: 'VDI 2222 mit Scrum', kurz: 'VDI 2222 mit Scrum', erklaerung: 'Phasen nach VDI 2222, darin arbeitet ihr in Sprints mit Board, Stand-up und Rückblick. Empfohlen.' },
   { id: 'vdi', name: 'Nur VDI 2222', kurz: 'VDI 2222', erklaerung: 'Planen, Konzipieren, Entwerfen, Ausarbeiten, ohne Sprints.' },
   { id: 'scrum', name: 'Nur Scrum', kurz: 'Scrum', erklaerung: 'Backlog, Sprints, Board, Vorführen und Rückblick, ohne Lösungsideen nach VDI.' },
-  { id: 'forschen', name: 'Forschungsvorhaben', kurz: 'Forschungsvorhaben', erklaerung: 'Forschen statt Produkt: Frage und Hypothese, Versuchsplan, Messen in Sprints, Auswerten, Forschungsbericht.' },
+  { id: 'forschen', name: 'Forschungsvorhaben', kurz: 'Forschungsvorhaben', erklaerung: 'Forschen statt Produkt: Frage und Hypothese, Versuchsplan, Messen, Auswerten, Forschungsbericht.' },
 ];

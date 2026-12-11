@@ -18,7 +18,7 @@ import { bilderImProjekt, nummer, ergebnis, besteVarianten, laufenderSprint, lee
 import { abgleichen, dateienEinsetzen, dateiName, istProjektdatei, kennungUmbenennen, konfliktLoesen, ohneMeta, parse, schrittDerDatei, type Konflikt } from './core/abgleich';
 import { ANHAENGE, dateienZuProjekt, ordnerName, schreibplan, type Dateien } from './core/ordner';
 import { neuesProjekt, unterzeile, NAME_MAX } from './core/projekt';
-import { SCHRITTE, STUFEN, VORGEHEN, mitProdukt, schrittIm, schrittInfo, schrittNachWechsel, schrittSichtbar, schrittZurZiffer, type Schritt, type Stufe, type Vorgehen } from './core/schritte';
+import { SCHRITTE, STUFEN, VORGEHEN, mitProdukt, mitSprints, schrittIm, schrittInfo, schrittNachWechsel, schrittSichtbar, schrittZurZiffer, type Schritt, type Stufe, type Vorgehen } from './core/schritte';
 import { BREIT_AB, REITER_NAME, REITER_TITEL, merkLesen, reiterImSchritt, zustandBeimBetreten, zustandMerken, type LeistenMerk, type ReiterId } from './core/seitenleiste';
 import { fingerabdruck as schluesselFp, LEHR_DATEI } from './core/schutz';
 import { betroffen, fingerabdruck, nameZuKonto, verlaufAnhaengen, verlaufDatei, verlaufLesen, werArbeitet, zielDerDatei, type VerlaufEintrag } from './core/teamverlauf';
@@ -496,7 +496,7 @@ function flaecheZeichnen() {
     if (z.schritt === 'anforderungen' && z.teile.anforderungen === 'backlog' && p.vorgehen !== 'vdi') { b.textContent = 'Neuer Eintrag'; b.title = `Neuer Eintrag im ${begriff('backlog', p.stufe)}`; b.onclick = () => backlogNeu(kontext); }
     else if (z.schritt === 'anforderungen') { b.title = 'Neue Anforderung (A)'; b.onclick = () => anforderungNeu(kontext); }
     else if (z.schritt === 'umsetzung') {
-      if (p.vorgehen === 'vdi') { b.textContent = 'Neues Arbeitspaket'; b.title = 'Neues Arbeitspaket (N)'; b.onclick = () => karteNeu(kontext); }
+      if (!mitSprints(p.vorgehen)) { b.textContent = 'Neues Arbeitspaket'; b.title = 'Neues Arbeitspaket (N)'; b.onclick = () => karteNeu(kontext); }
       else if (laufenderSprint(p)) { b.textContent = 'Sprint abschließen …'; b.title = 'Sprint beenden; danach Vorführen und Rückblick in Schritt 5'; b.onclick = () => void sprintAbschliessenDialog(kontext); }
       else { b.textContent = 'Sprint starten …'; b.title = 'Ziel festlegen und Arbeitspakete aus dem Backlog holen'; b.onclick = () => void sprintStartenDialog(kontext); }
     }

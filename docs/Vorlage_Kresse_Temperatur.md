@@ -8,8 +8,7 @@ Musterprojekt `beispiele/Musterprojekt_Kresse.pwz`.*
 | | |
 |---|---|
 | Stufe | Fortgeschritten (Klasse 9–10) |
-| Vorgehen | Forschungsvorhaben (② Frage · ③ Versuchsplan · ④ Durchführung in Sprints · ⑤ Auswerten · ⑥ Bericht) |
-| Sprintlänge | fest, 2 Wochen |
+| Vorgehen | Forschungsvorhaben (② Frage · ③ Versuchsplan · ④ Durchführung (Board und Tagebuch, ohne Sprints) · ⑤ Auswerten · ⑥ Bericht) |
 | Dauer | 6 Wochen |
 | Bildungsplan | 2.1 Forschung gestalten, 3.2.1 (1)–(8); Querbezug Biologie: Enzyme und Temperatur, Keimung |
 | Abgabe-Sperre | aus (Pflichtkapitel müssen trotzdem gefüllt sein) |
@@ -72,7 +71,7 @@ Einleitung · Material und Methode · Ergebnisse · Diskussion · Fazit und Ausb
 
 `beispiele/Musterprojekt_Kresse.pwz` zeigt ein fertig bearbeitetes Vorhaben: Frage, begründete Hypothese, zwei Quellen,
 Versuchsplan mit Vorversuch, zwölf Messwerte, Kennwerte, Diagramm, Deutung, Fehlerbetrachtung, Gütekriterien, Fazit und Ausblick,
-dazu drei Sprints mit Board, Tagebuch und einer Reflexion.
+dazu acht Arbeitspakete auf dem Board, Tagebuch und eine Reflexion.
 
 **Alle Zahlen sind ausgedachte Beispielwerte**, keine echte Messung. Das steht im Projektnamen, auf dem Deckblatt des Berichts, in
 der Auswertung und bei den Namen im Team. Die Quellen sind Platzhalter („Biologiebuch der Klasse, Kapitel Enzyme“).

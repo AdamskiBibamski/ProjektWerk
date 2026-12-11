@@ -2,6 +2,7 @@
  * ① Auftrag (Konzept 5.1): Steckbrief, „Ist das machbar?“, Team mit Rollen und Stärken, Teamvertrag, Termine.
  */
 import { begriff } from '../core/begriffe';
+import { mitSprints } from '../core/schritte';
 import { aufgabenListe, aufgabeUmschalten, datumLesbar, naechsteId, termineSortiert, type Machbar, type Person, type Projekt, type Rolle, type Sprintlaenge, type Termin, type TerminArt } from '../core/modell';
 import { esc } from '../core/text';
 import { Formular } from './formular';
@@ -22,7 +23,7 @@ function zielText(p: Projekt, id: string): string {
 }
 
 export function rollenListe(p: Projekt): readonly (readonly [Rolle, string])[] {
-  return p.vorgehen === 'vdi'
+  return !mitSprints(p.vorgehen)
     ? [['mitglied', 'Teammitglied'], ['scrumMaster', 'Projektleitung']]
     : [['mitglied', 'Teammitglied'], ['scrumMaster', begriff('scrumMaster', p.stufe)]];
 }
@@ -106,7 +107,7 @@ export function auftragZeichnen(ziel: HTMLElement, k: Kontext): void {
     <h2>Team</h2>
     ${p.team.length ? `<table class="tabelle"><thead><tr><th>Name</th><th>Klasse</th><th>Rolle</th><th>Aufgabe im Team</th><th>Stärken</th><th class="aktion"></th></tr></thead><tbody>${p.team.map(personZeile).join('')}</tbody></table>` : `<p class="leer-text">Noch niemand eingetragen. Zwei bis fünf Personen sind ein gutes Team.</p>`}
     <p class="zeilenknoepfe">${f.knopf('team-neu', `${symbolHtml('personNeu', 15)}Person hinzufügen`, () => personHinzufuegen(k))}${k.person() && !ichDrin ? f.knopf('team-ich', `${symbolHtml('person', 15)}Mich eintragen`, () => personHinzufuegen(k, true), { titel: `Mit deinem Anmeldenamen ${k.person()}` }) : ''}</p>
-    ${p.vorgehen !== 'vdi' ? `<p class="erklaerung">${esc(begriff('productOwner', p.stufe))} ist eure Lehrkraft. ${lern ? 'Der Scrum Master (Teamleitung) leitet die Kurzbesprechung und achtet darauf, dass alle mitarbeiten können.' : ''}</p>` : ''}
+    ${mitSprints(p.vorgehen) ? `<p class="erklaerung">${esc(begriff('productOwner', p.stufe))} ist eure Lehrkraft. ${lern ? 'Der Scrum Master (Teamleitung) leitet die Kurzbesprechung und achtet darauf, dass alle mitarbeiten können.' : ''}</p>` : ''}
     <datalist id="dlStaerken">${STAERKEN.map(a => `<option value="${a}">`).join('')}</datalist>
   </section>`;
 
@@ -136,7 +137,7 @@ export function auftragZeichnen(ziel: HTMLElement, k: Kontext): void {
     <h2>Termine</h2>
     ${p.termine.length ? `<table class="tabelle"><thead><tr><th>Datum</th><th class="leer"></th><th>Termin</th><th>Art</th><th class="aktion"></th></tr></thead><tbody>${termineSortiert(p.termine).map(terminZeile).join('')}</tbody></table>` : '<p class="leer-text">Noch keine Termine.</p>'}
     <p class="zeilenknoepfe">${f.knopf('t-neu', `${symbolHtml('termin', 15)}Termin hinzufügen`, () => terminHinzufuegen(k))}</p>
-    ${p.vorgehen !== 'vdi' ? `<div class="feld"><span>${esc(begriff('sprint', p.stufe))}: Länge</span>${f.wahl('sprintlaenge', p.sprintlaenge, SPRINT, v => { if (v) k.aendern('Sprintlänge geändert', q => { q.sprintlaenge = v as Sprintlaenge; }); }, 'Sprintlänge')}</div>
+    ${mitSprints(p.vorgehen) ? `<div class="feld"><span>${esc(begriff('sprint', p.stufe))}: Länge</span>${f.wahl('sprintlaenge', p.sprintlaenge, SPRINT, v => { if (v) k.aendern('Sprintlänge geändert', q => { q.sprintlaenge = v as Sprintlaenge; }); }, 'Sprintlänge')}</div>
       <p class="erklaerung">Kurzbesprechung und Board gibt es jede Stunde, egal wie lang ein Sprint ist. Sprints plant ihr in Schritt 4.</p>` : ''}
   </section>`;
 

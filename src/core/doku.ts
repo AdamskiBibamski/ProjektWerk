@@ -13,7 +13,7 @@ import {
 import { FARBE, RAND, A4, Satz, type Mass, type Messen, type Seite, type Zelle } from './satz';
 import { datenreihen, diagrammMoeglich, type Messreihe } from './messreihe';
 import { kennwerte, stufenListe, VERLAESSLICH, zahlText } from './forschung';
-import { VORGEHEN } from './schritte';
+import { mitSprints, VORGEHEN } from './schritte';
 import { anzeigeName, programmVon, PROGRAMME } from './werkdateien';
 
 export type KapitelId =
@@ -53,7 +53,7 @@ export const KAPITEL: readonly KapitelInfo[] = [
 const FORSCHUNGSBERICHT: readonly KapitelId[] = ['auftrag', 'einleitung', 'methode', 'ergebnisse', 'diskussion', 'fazit', 'backlog', 'umsetzung', 'versuche', 'tagebuch', 'plaene', 'rechnungen', 'code', 'fotos', 'reflexion', 'quellen'];
 
 export const kapitelInfo = (id: string): KapitelInfo | undefined => KAPITEL.find(k => k.id === id);
-const umsetzungTitel = (p: Projekt) => p.vorgehen === 'vdi' ? 'Umsetzung: Arbeitspakete' : p.vorgehen === 'forschen' ? 'Durchführung in Sprints' : 'Umsetzung in Sprints';
+const umsetzungTitel = (p: Projekt) => p.vorgehen === 'vdi' ? 'Umsetzung: Arbeitspakete' : p.vorgehen === 'forschen' ? 'Durchführung' : 'Umsetzung in Sprints';
 /** Projektdokumentation oder, im Forschungsvorhaben, Forschungsbericht */
 export const dokuName = (p: Projekt) => p.vorgehen === 'forschen' ? 'Forschungsbericht' : 'Projektdokumentation';
 
@@ -199,7 +199,7 @@ function deckblatt(s: Satz, p: Projekt, mass: (n: string) => Mass | null, stand:
 type KapitelSatz = (s: Satz, p: Projekt, mass: (n: string) => Mass | null, heute: string) => void;
 const MACHBAR: Record<string, string> = { '': 'nicht eingeschätzt', ja: 'ja', unsicher: 'unsicher', nein: 'nein' };
 const ERGEBNIS: Record<string, Zelle> = { '': '–', erfuellt: { text: '✓ erfüllt', farbe: '#157f43' }, teilweise: { text: '~ teilweise', farbe: '#8a5a12' }, nicht: { text: '✕ nicht erfüllt', farbe: '#b22f2c' } };
-const ROLLE = (p: Projekt, r: string) => r === 'scrumMaster' ? (p.vorgehen === 'vdi' ? 'Projektleitung' : begriff('scrumMaster', p.stufe)) : 'Teammitglied';
+const ROLLE = (p: Projekt, r: string) => r === 'scrumMaster' ? (!mitSprints(p.vorgehen) ? 'Projektleitung' : begriff('scrumMaster', p.stufe)) : 'Teammitglied';
 
 const KAPITEL_SATZ: Record<KapitelId, KapitelSatz> = {
   einleitung(s, p) {

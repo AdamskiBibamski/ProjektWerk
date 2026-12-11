@@ -6,7 +6,7 @@
 import { begriff } from '../core/begriffe';
 import { angelegt, schaetzName, schaetzWert, schaetzAuswahl } from '../core/arbeitsfluss';
 import { leereKarte, naechsteId, nummer, type BacklogEintrag, type Projekt } from '../core/modell';
-import type { Stufe } from '../core/schritte';
+import { mitSprints, type Stufe } from '../core/schritte';
 import { esc } from '../core/text';
 import { Formular } from './formular';
 import type { Kontext } from './kontext';
@@ -55,7 +55,7 @@ export function backlogZeichnen(f: Formular, k: Kontext): string {
       <div class="bl-haupt">
         ${f.ta(`b-${b.id}-text`, b.text, v => k.aendern('Backlog-Eintrag geändert', q => { be(q, b.id).text = v.trim(); }), { zeilen: 1, max: 500, label: 'Eintrag', ph: profi ? 'Als … möchte ich …, damit …' : lern ? 'z. B. Rahmen aus Holzleisten zusägen' : 'Aufgabe oder User Story' })}
         <div class="bl-fuss">
-          ${b.versuch ? `<span class="chip" title="Versuch aus der Vorlage: kommt mit dem Sprint als Arbeitspaket aufs Board">${symbolHtml('versuch', 12)}${b.versuch.art === 'nawi' ? 'Versuch, naturwissenschaftlich' : 'Versuch, technisch'}</span>` : ''}
+          ${b.versuch ? `<span class="chip" title="${mitSprints(p.vorgehen) ? 'Versuch aus der Vorlage: kommt mit dem Sprint als Arbeitspaket aufs Board' : 'Versuch: mit dem Board-Symbol wird er ein Arbeitspaket'}">${symbolHtml('versuch', 12)}${b.versuch.art === 'nawi' ? 'Versuch, naturwissenschaftlich' : 'Versuch, technisch'}</span>` : ''}
           ${b.anforderungen.map(a => `<span class="chip verweis">${symbolHtml('anforderungen', 12)}Anf. ${nummer(a)}${f.knopf(`b-${b.id}-a-${a}`, '×', () => k.aendern('Verknüpfung gelöst', q => { be(q, b.id).anforderungen = be(q, b.id).anforderungen.filter(x => x !== a); }), { klasse: 'chip-weg', label: `Verknüpfung mit Anforderung ${nummer(a)} lösen` })}</span>`).join('')}
           ${p.anforderungen.length ? f.sel(`b-${b.id}-anf`, '', ANF.filter(([id]) => !b.anforderungen.includes(id)), v => { if (v) k.aendern('Mit Anforderung verknüpft', q => { be(q, b.id).anforderungen.push(v); }); }, { label: 'Mit Anforderung verknüpfen', klasse: 'klein-sel' }) : ''}
           ${karten.length ? `<span class="chip ok" title="Arbeitspakete auf dem Board">${symbolHtml('umsetzung', 12)}${karten.map(x => nummer(x.id)).join(', ')}</span>` : ''}
@@ -76,7 +76,7 @@ export function backlogZeichnen(f: Formular, k: Kontext): string {
     <ol class="regeln">${p.dod.map((d, i) => `<li>${f.inp(`dod-${i}`, d, v => k.aendern('Definition of Done geändert', q => { if (v.trim()) q.dod[i] = v.trim(); else q.dod.splice(i, 1); }), { max: 200, label: `Punkt ${i + 1}`, ph: 'z. B. getestet und Foto im Projekt' })}${f.sym(`dod-${i}-weg`, 'loeschen', 'Punkt löschen', () => k.aendern('Punkt der Definition of Done gelöscht', q => { q.dod.splice(i, 1); }))}</li>`).join('')}</ol>
     <p class="zeilenknoepfe">${f.knopf('dod-neu', `${symbolHtml('plus', 15)}Punkt hinzufügen`, () => { const i = p.dod.length; k.aendern('Punkt der Definition of Done', q => { q.dod.push(''); }, `dod-${i}`); })}</p>
   </section>` : '';
-  return `${lern ? `<p class="erklaerung box">Der ${esc(begriff('backlog', p.stufe))} sammelt alles, was zu tun ist. Oben steht das Wichtigste. Zu Beginn jedes Sprints holt ihr euch daraus Arbeitspakete aufs Board. Eure Lehrkraft (Product Owner) hilft beim Sortieren.</p>` : ''}
+  return `${lern ? `<p class="erklaerung box">Der ${esc(begriff('backlog', p.stufe))} sammelt alles, was zu tun ist. Oben steht das Wichtigste. ${mitSprints(p.vorgehen) ? 'Zu Beginn jedes Sprints holt ihr euch daraus Arbeitspakete aufs Board. Eure Lehrkraft (Product Owner) hilft beim Sortieren.' : 'Mit dem Board-Symbol wird ein Eintrag ein Arbeitspaket in Schritt 4.'}</p>` : ''}
     ${p.backlog.length ? `<ol class="backlog">${p.backlog.map(zeile).join('')}</ol>` : `<div class="leer"><p class="leer-titel">Der ${esc(begriff('backlog', p.stufe))} ist leer</p><p class="leer-text">Übernehmt Anforderungen mit <span class="schluessel">In den Backlog übernehmen</span> oder legt Aufgaben mit <span class="schluessel">Neuer Eintrag</span> an.</p></div>`}
     <p class="zeilenknoepfe">${f.knopf('b-neu', `${symbolHtml('plus', 15)}Neuer Eintrag`, () => backlogNeu(k))}${f.knopf('b-alle', `${symbolHtml('backlog', 15)}Anforderungen übernehmen`, () => { k.waehlen(null); inDenBacklog(k); })}</p>
     ${dod}`;

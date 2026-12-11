@@ -7,7 +7,7 @@ import { KAPITEL } from '../core/doku';
 import { PRUEFGRUPPEN } from '../core/lehrkraft';
 import { MEILENSTEIN_PRUEFUNGEN, PRUEFUNG_NAME } from '../core/meilensteine';
 import { VERSUCHARTEN } from '../core/modell';
-import { SCHRITTE, schrittIm, STUFEN, VORGEHEN } from '../core/schritte';
+import { mitSprints, SCHRITTE, schrittIm, STUFEN, VORGEHEN } from '../core/schritte';
 import { esc } from '../core/text';
 import type { Vorlage } from '../core/vorlagen';
 import { dialog } from './dialog';
@@ -70,7 +70,7 @@ function html(v: Vorlage): string {
     <div class="raster3">
       ${feld('Stufe', `<select data-p="stufe">${opt(STUFEN.map(x => [x.id, `${x.name} (${x.klassen})`] as const), v.stufe)}</select>`)}
       ${feld('Vorgehen', `<select data-p="vorgehen" data-neu="1">${opt(VORGEHEN.map(x => [x.id, x.name] as const), v.vorgehen)}</select>`)}
-      ${feld('Sprintlänge', `<select data-p="sprintlaenge">${opt([['fest', 'fest (2 Wochen)'], ['phase', 'ein Sprint je Phase'], ['frei', 'frei']], v.sprintlaenge)}</select>`)}
+      ${mitSprints(v.vorgehen) ? feld('Sprintlänge', `<select data-p="sprintlaenge">${opt([['fest', 'fest (2 Wochen)'], ['phase', 'ein Sprint je Phase'], ['frei', 'frei']], v.sprintlaenge)}</select>`) : ''}
     </div>
     ${feld('Thema (steht im Steckbrief)', inp('thema', v.thema, { max: 120 }))}
     ${feld('Auftrag an die Teams', `<textarea data-p="auftrag" rows="3" maxlength="4000">${esc(v.auftrag)}</textarea>`)}

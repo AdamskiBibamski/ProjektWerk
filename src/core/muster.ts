@@ -4,7 +4,7 @@
  * Beispielwerte gekennzeichnet (Name, Deckblatt, Beobachtung, Auswertung). Rein, damit testbar; `npm run muster`
  * legt daraus `beispiele/Musterprojekt_Kresse.pwz` an.
  */
-import { tageDazu, type Karte, type Projekt, type Sprint, type Tagebuch } from './modell';
+import { tageDazu, type Karte, type Projekt, type Tagebuch } from './modell';
 import { messreiheAusPlan } from './forschung';
 import { ausVorlage, KRESSE } from './vorlagen';
 
@@ -67,44 +67,23 @@ export function kresseMuster(beginn = '2027-02-01'): Projekt {
   f.fazit = 'In unserem Versuch (Beispielwerte) wuchs Kresse bei 25 °C am höchsten. Wärmer als 25 °C war nicht besser: Bei 30 °C wuchs sie wieder weniger. Unsere Hypothese ist damit bestätigt.';
   f.ausblick = 'Wir würden bei 30 °C mehr gießen, um Wassermangel auszuschließen, und zusätzlich 27,5 °C messen, um das Optimum genauer zu finden. Spannend wäre auch die Masse der Keimlinge statt der Höhe.';
 
-  // Backlog, Sprints und Arbeitspakete: so könnte ein Team das Vorhaben in drei Sprints organisieren
+  // Backlog und Arbeitspakete: Ein Forschungsvorhaben hat keine Sprints, der Forschungskreis gibt den Takt
   p.backlog = [
-    { id: 'B-01', text: 'Box und Lampe vorbereiten, Temperatur prüfen', anforderungen: [], punkte: 2 },
-    { id: 'B-02', text: 'Plakat für die Präsentation', anforderungen: [], punkte: 3 },
+    { id: 'B-01', text: 'Plakat für die Präsentation', anforderungen: [], punkte: 0 },
   ];
-  const s = (n: number, ziel: string, a: number, e: number, status: Sprint['status'], extra: Partial<Sprint> = {}): Sprint => ({
-    id: `S-${n}`, ziel, beginn: tag(a), ende: tag(e), phase: '', status, gezeigt: '', rueckmeldung: '', gut: [], schlecht: [], aendern: [], vertrag: [], ...extra,
-  });
-  p.sprints = [
-    s(1, 'Frage, Hypothese und Versuchsplan stehen; der Plan ist freigegeben.', 0, 13, 'fertig', {
-      gezeigt: 'Versuchsplan mit vier Temperaturen und drei Schalen je Stufe.', rueckmeldung: 'Lehrkraft: Plan freigegeben; achtet bei 30 °C auf die Wassermenge.',
-      gut: [{ id: 'N-01', text: 'Die Hypothese war schnell klar, weil wir Enzyme gerade in Bio hatten.' }],
-      schlecht: [{ id: 'N-02', text: 'Wir haben zu spät gemerkt, dass die Box nur bis 30 °C geht.' }],
-      aendern: [{ id: 'N-03', text: 'Material vorher ausprobieren (Vorversuch).' }], vertrag: ['ja', 'ja', 'teilweise'],
-      abschluss: { am: tag(13), karten: ['K-001', 'K-002', 'K-003'], offen: [] },
-    }),
-    s(2, 'Alle 12 Schalen sind gemessen und eingetragen.', 14, 27, 'fertig', {
-      gezeigt: 'Messtabelle mit allen Werten, Fotos der Schalen am Tag 7.', rueckmeldung: 'Lehrkraft: gut dokumentiert; schreibt auf, warum ihr den Median nehmt.',
-      gut: [{ id: 'N-04', text: 'Jeden Tag gegossen, keine Schale vergessen.' }],
-      schlecht: [{ id: 'N-05', text: 'Bei 30 °C war die Watte einmal fast trocken.' }],
-      aendern: [{ id: 'N-06', text: 'Im Bericht die Fehlerquelle Wasser nennen.' }], vertrag: ['ja', 'teilweise', 'ja'],
-      abschluss: { am: tag(27), karten: ['K-004', 'K-005', 'K-006'], offen: [] },
-    }),
-    s(3, 'Auswertung und Forschungsbericht sind fertig.', 28, 41, 'laeuft'),
-  ];
-  const k = (n: number, titel: string, sprint: string, spalte: Karte['spalte'], wer: string[], punkte: number, a: number, notiz = ''): Karte => ({
-    id: `K-${String(n).padStart(3, '0')}`, titel, spalte, sprint, verantwortlich: wer, anforderungen: [], backlog: '', punkte, notiz, haken: [], fotos: [], dateien: [], seit: tag(a),
+  const k = (n: number, titel: string, spalte: Karte['spalte'], wer: string[], a: number, notiz = ''): Karte => ({
+    id: `K-${String(n).padStart(3, '0')}`, titel, spalte, sprint: '', verantwortlich: wer, anforderungen: [], backlog: '', punkte: 0, notiz, haken: [], fotos: [], dateien: [], seit: tag(a),
     verlauf: [{ am: tag(a - 3 < 0 ? 0 : a - 3), nach: 'inArbeit' }, ...(spalte === 'erledigt' ? [{ am: tag(a), nach: 'erledigt' as const }] : [])],
   });
   p.karten = [
-    k(1, 'Quellen zu Enzymen und Keimung lesen', 'S-1', 'erledigt', ['P-03'], 2, 4),
-    k(2, 'Hypothese mit Begründung schreiben', 'S-1', 'erledigt', ['P-01', 'P-03'], 2, 6),
-    k(3, 'Versuchsplan und Vorversuch', 'S-1', 'erledigt', ['P-02'], 5, 12, 'Wassermenge nach dem Vorversuch von 5 auf 10 ml erhöht.'),
-    k(4, 'Schalen ansetzen (12 Stück)', 'S-2', 'erledigt', ['P-02', 'P-01'], 3, 15),
-    k(5, 'Täglich gießen und Temperatur notieren', 'S-2', 'erledigt', ['P-01', 'P-02', 'P-03'], 3, 21),
-    k(6, 'Keimlinge messen, Median eintragen', 'S-2', 'erledigt', ['P-03', 'P-02'], 3, 22),
-    k(7, 'Auswertung und Fehlerbetrachtung schreiben', 'S-3', 'inArbeit', ['P-03', 'P-01'], 5, 30),
-    k(8, 'Präsentation vorbereiten', 'S-3', 'zuTun', ['P-01'], 3, 28),
+    k(1, 'Quellen zu Enzymen und Keimung lesen', 'erledigt', ['P-03'], 4),
+    k(2, 'Hypothese mit Begründung schreiben', 'erledigt', ['P-01', 'P-03'], 6),
+    k(3, 'Versuchsplan und Vorversuch', 'erledigt', ['P-02'], 12, 'Wassermenge nach dem Vorversuch von 5 auf 10 ml erhöht.'),
+    k(4, 'Schalen ansetzen (12 Stück)', 'erledigt', ['P-02', 'P-01'], 15),
+    k(5, 'Täglich gießen und Temperatur notieren', 'erledigt', ['P-01', 'P-02', 'P-03'], 21),
+    k(6, 'Keimlinge messen, Median eintragen', 'erledigt', ['P-03', 'P-02'], 22),
+    k(7, 'Auswertung und Fehlerbetrachtung schreiben', 'inArbeit', ['P-03', 'P-01'], 30),
+    k(8, 'Präsentation vorbereiten', 'zuTun', ['P-01'], 28),
   ];
   const tb = (person: string, n: number, text: string): Tagebuch => ({ id: `${tag(n)}_${person}`, person, datum: tag(n), eintraege: [{ zeit: `${tag(n)}T10:30:00`, art: 'abschluss', gestern: '', heute: '', hindernis: '', text, foto: '' }] });
   p.tagebuch = [
@@ -114,7 +93,7 @@ export function kresseMuster(beginn = '2027-02-01'): Projekt {
     tb('P-03', 22, 'Alle Schalen gemessen, je 10 Keimlinge.'),
   ];
   p.reflexionen = [
-    { person: 'P-01', produkt: 'Unser Ergebnis ist klar, aber bei 30 °C wissen wir nicht sicher, ob es an der Wärme oder am Wasser lag.', prozess: 'Als Scrum Master habe ich gelernt, die Aufgaben früh zu verteilen. Der Vorversuch hat uns viel Ärger gespart.' },
+    { person: 'P-01', produkt: 'Unser Ergebnis ist klar, aber bei 30 °C wissen wir nicht sicher, ob es an der Wärme oder am Wasser lag.', prozess: 'Als Teamleitung habe ich gelernt, die Aufgaben früh zu verteilen. Der Vorversuch hat uns viel Ärger gespart.' },
   ];
   for (const t of p.termine) if (t.titel === 'Versuchsplan (Freigabe)') t.freigegeben = { von: 'Lehrkraft (Beispiel)', am: tag(13) };
   return p;

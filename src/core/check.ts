@@ -4,7 +4,7 @@
  */
 import { ergebnis, gewichtSumme, nummer, tageDazu, varianteVollstaendig, type Machbar, type Projekt } from './modell';
 import { hatWerte } from './messreihe';
-import type { Schritt } from './schritte';
+import { mitSprints, type Schritt } from './schritte';
 import { kapitelListe } from './doku';
 import { kennwerte, messstand, stufenListe } from './forschung';
 import { meilensteine, type MeilensteinPruefung } from './meilensteine';
@@ -35,7 +35,7 @@ export function pruefen(p: Projekt, heute = ''): Befund[] {
   const b: Befund[] = [];
   const add = (x: Befund) => b.push(x);
   const sb = p.steckbrief;
-  const scrum = p.vorgehen !== 'vdi';
+  const scrum = mitSprints(p.vorgehen);
   const forschen = p.vorgehen === 'forschen';
 
   /* ① Auftrag */
@@ -99,8 +99,10 @@ export function pruefen(p: Projekt, heute = ''): Befund[] {
   }
 
   /* ② Backlog und ④ Umsetzung */
-  if (scrum) {
+  if (scrum || forschen) {
     if ((forschen ? !!p.forschung.frage.trim() : p.anforderungen.length > 0) && !p.backlog.length && !p.karten.length) add({ id: 'bl-leer', art: 'hinweis', titel: 'Euer Backlog (Aufgabenliste) ist leer.', warum: 'Aus dem Backlog nehmt ihr die Arbeitspakete für jeden Sprint. Übernehmt Anforderungen oder schreibt Aufgaben hinein.', schritt: 'anforderungen', teil: 'backlog' });
+  }
+  if (scrum) {
     for (const sp of p.sprints) {
       const name = `Sprint ${sp.id.replace(/^S-/, '')}`;
       if (sp.status === 'laeuft') {

@@ -1,7 +1,7 @@
 /**
  * Forschungsvorhaben (BP 3.2.1 (1)–(8), (4) „eigene Forschungsvorhaben planen und durchführen“): ein Projekt, das
  * forscht statt ein Produkt zu entwickeln. Eine Frage, eine Hypothese, ein Versuchsplan, eine Messreihe, eine Auswertung.
- * Die Schritte ② Frage, ③ Versuchsplan und ⑤ Auswerten zeigen diesen Block; Board, Sprints und Tagebuch bleiben.
+ * Die Schritte ② Frage, ③ Versuchsplan und ⑤ Auswerten zeigen diesen Block; Board und Tagebuch bleiben, Sprints gibt es nicht.
  *
  * Messreihe für die Statistik: erste Spalte die Stufe der veränderten Größe (z. B. 20 °C), jede Datenreihe eine
  * Wiederholung (Schale 1, 2, 3). Zeilen mit gleicher Stufe zählen zusammen, so geht auch „eine Zeile je Messung“.

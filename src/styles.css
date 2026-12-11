@@ -1242,19 +1242,20 @@ dialog.pv .dlg-inhalt { max-height: min(68vh, 640px); }
 /* Forschungskreis über ②–⑥ eines Forschungsvorhabens */
 .forschungskreis { display: flex; flex-wrap: wrap; align-items: center; gap: 22px; padding: 10px 18px 10px 10px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surf); }
 .fk-kreis { position: relative; flex: none; }
-.fk-kreis svg { position: absolute; inset: 0; overflow: visible; }
-.fk-kreis path { fill: none; stroke: var(--border2); stroke-width: 2; stroke-linecap: round; }
-.fk-kreis path.fertig { stroke: var(--ok-text); }
-.fk-kreis path.zurueck { stroke-dasharray: 3 4; }
-.fk-kreis marker path { fill: none; stroke: var(--text3); stroke-width: 1.6; stroke-linejoin: round; stroke-dasharray: none; }
+.fk-kreis > svg { position: absolute; inset: 0; overflow: visible; }
+.fk-kreis > svg path { fill: none; stroke: var(--border2); stroke-width: 2.5; stroke-linecap: round; }
+.fk-kreis > svg path.fertig { stroke: var(--ok-text); }
+.fk-kreis > svg path.zurueck { stroke-dasharray: 3 4; }
+.fk-kreis > svg marker path { fill: none; stroke: var(--text3); stroke-width: 1.6; stroke-linejoin: round; stroke-dasharray: none; }
 .fk-punkt { display: inline-flex; align-items: center; justify-content: center; gap: 5px; border: 1.5px solid var(--border2); background: var(--surf2); color: var(--text2); cursor: pointer; font: 600 var(--fs-1) var(--sans); }
-.fk-kreis .fk-punkt { position: absolute; width: 24px; height: 24px; border-radius: 50%; padding: 0; }
+.fk-kreis .fk-punkt { position: absolute; width: 36px; height: 36px; border-radius: 50%; padding: 0; border-width: 2px; font-size: var(--fs-3); }
+.fk-kreis .fk-punkt svg { display: block; flex: none; }
 .fk-punkt:hover { border-color: var(--accent); color: var(--text); }
-.fk-punkt.fertig { border-color: var(--ok-border); background: var(--ok-bg); color: var(--ok-text); }
-.fk-punkt svg { stroke-width: 2.6; }
+.fk-punkt.fertig { border-color: var(--ok-text); background: var(--ok-bg); color: var(--ok-text); }
+.fk-punkt svg { stroke-width: 3; }
 .fk-punkt.naechster { border-style: dashed; border-color: var(--accent); }
 .fk-punkt.hier { background: var(--accent-flaeche); border-color: var(--accent-flaeche); border-style: solid; color: var(--accent-on); box-shadow: 0 0 0 4px var(--accent-bg); }
-.fk-name { position: absolute; white-space: nowrap; font-size: var(--fs-1); line-height: 18px; color: var(--text2); pointer-events: none; }
+.fk-name { position: absolute; white-space: nowrap; font-size: var(--fs-2); line-height: 20px; color: var(--text2); pointer-events: none; }
 .fk-name.hier { color: var(--text); font-weight: 600; }
 .fk-text { flex: 1 1 240px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; font-size: var(--fs-2); color: var(--text2); }
 .fk-text b { color: var(--text); }

@@ -8,7 +8,7 @@ import { leereKarte, leererVersuch, leeresProjekt, tageDazu, type Anforderung, t
 import { heftLesen } from './ordner';
 import { leereForschung, WIEDERHOLUNGEN_MAX } from './forschung';
 import { MEILENSTEIN_PRUEFUNGEN, type MeilensteinPruefung } from './meilensteine';
-import { STUFEN, VORGEHEN, type Stufe, type Vorgehen } from './schritte';
+import { mitSprints, STUFEN, VORGEHEN, type Stufe, type Vorgehen } from './schritte';
 
 export const VORLAGE_FORMAT = 'projektwerk-vorlage';
 
@@ -348,7 +348,7 @@ export function ausVorlage(vorlage: string | Vorlage, name: string, beginn: stri
   if (v.kriterienGesperrt) l.kriterienGesperrt = true;
   // Versuche der Vorlage: mit Sprints warten sie im Backlog und kommen mit „Sprint starten“ aufs Board, ohne Sprints liegen sie gleich dort
   const versuch = (x: VorlageVersuch) => ({ ...leererVersuch(x.art, x.frage), ...(x.heft ? { heft: x.heft } : {}) });
-  if (v.vorgehen === 'vdi') p.karten = (v.versuche ?? []).map((x, i): Karte => ({ ...leereKarte(`K-${nr3(i)}`, x.titel), seit: beginn, versuch: versuch(x) }));
+  if (!mitSprints(v.vorgehen)) p.karten = (v.versuche ?? []).map((x, i): Karte => ({ ...leereKarte(`K-${nr3(i)}`, x.titel), seit: beginn, versuch: versuch(x) }));
   else p.backlog = (v.versuche ?? []).map((x, i): BacklogEintrag => ({ id: `B-${nr3(i)}`, text: x.titel, anforderungen: [], punkte: 0, versuch: versuch(x) }));
   if (v.forschung) {
     const f = v.forschung;

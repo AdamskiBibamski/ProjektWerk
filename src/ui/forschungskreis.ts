@@ -9,7 +9,7 @@ import type { Kontext } from './kontext';
 import { symbolHtml } from './symbole';
 
 const SPEICHER = 'projektwerk.forschungskreis';
-const B = 260, H = 156, CX = B / 2, CY = H / 2, R = 52, RP = 12;
+const B = 380, H = 236, CX = B / 2, CY = H / 2, R = 82, RP = 18;
 const NR: Record<string, string> = { anforderungen: '②', loesung: '③', umsetzung: '④', pruefen: '⑤', doku: '⑥' };
 
 const winkel = (i: number) => (-90 + i * 60) * Math.PI / 180;
@@ -25,9 +25,9 @@ function bogen(i: number): string {
 /** Lage der Beschriftung außen an der Station: oben, unten, rechts oder links */
 function beschriftung(i: number): string {
   const [x, y] = punkt(winkel(i));
-  if (i === 0) return `left:${x}px;top:${y - RP - 18}px;transform:translateX(-50%)`;
-  if (i === 3) return `left:${x}px;top:${y + RP + 3}px;transform:translateX(-50%)`;
-  return i < 3 ? `left:${x + RP + 5}px;top:${y - 9}px` : `right:${B - x + RP + 5}px;top:${y - 9}px`;
+  if (i === 0) return `left:${x}px;top:${y - RP - 24}px;transform:translateX(-50%)`;
+  if (i === 3) return `left:${x}px;top:${y + RP + 5}px;transform:translateX(-50%)`;
+  return i < 3 ? `left:${x + RP + 8}px;top:${y - 10}px` : `right:${B - x + RP + 8}px;top:${y - 10}px`;
 }
 
 function zu(): boolean { try { return localStorage.getItem(SPEICHER) === 'zu'; } catch { return false; } }
@@ -45,14 +45,14 @@ function html(punkte: KreisPunkt[], schritt: Schritt, eingeklappt: boolean): str
   const pfeile = punkte.map((_, i) => `<path d="${bogen(i)}" class="${i === 5 ? 'zurueck' : punkte[i].fertig ? 'fertig' : ''}" marker-end="url(#fk-spitze)"/>`).join('');
   const knoten = punkte.map((x, i) => {
     const [px, py] = punkt(winkel(i));
-    return `<button type="button" class="${klasse(x)}" data-fk="${x.id}" style="left:${px - RP}px;top:${py - RP}px" title="${esc(titel(x))}" aria-label="${esc(titel(x))}">${x.fertig ? symbolHtml('haken', 13) : `<span class="fk-nr">${i + 1}</span>`}</button>
+    return `<button type="button" class="${klasse(x)}" data-fk="${x.id}" style="left:${px - RP}px;top:${py - RP}px" title="${esc(titel(x))}" aria-label="${esc(titel(x))}">${x.fertig ? symbolHtml('haken', 20) : `<span class="fk-nr">${i + 1}</span>`}</button>
       <span class="fk-name${x.schritt === schritt ? ' hier' : ''}" style="${beschriftung(i)}" aria-hidden="true">${esc(x.name)}</span>`;
   }).join('');
   const weiter = naechster && naechster.schritt !== schritt
     ? `<button type="button" class="knopf klein" data-fk="${naechster.id}">Weiter zu ${NR[naechster.schritt]} ${esc(naechster.name)}</button>` : '';
   return `<div class="fk-kreis" style="width:${B}px;height:${H}px">
       <svg viewBox="0 0 ${B} ${H}" width="${B}" height="${H}" aria-hidden="true">
-        <defs><marker id="fk-spitze" viewBox="0 0 10 10" refX="7" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1.5 L7 5 L1 8.5"/></marker></defs>${pfeile}
+        <defs><marker id="fk-spitze" viewBox="0 0 10 10" refX="7" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M1 1.5 L7 5 L1 8.5"/></marker></defs>${pfeile}
       </svg>${knoten}
     </div>
     <div class="fk-text">

@@ -548,7 +548,7 @@ Jede Etappe endet wie in Maßwerk mit einer lauffähigen Windows-EXE (GitHub-Lau
 
 ### Etappe 10 · Forschungsvorhaben (0.13.0)
 
-- [x] Vorgehen „Forschungsvorhaben“ (BP 3.2.1 (1)–(8)): ① Auftrag · ② Frage · ③ Versuchsplan · ④ Durchführung mit Board und Sprints · ⑤ Auswerten · ⑥ Forschungsbericht; Daten im Ordner `forschung/` (`frage.json`, `plan.json`, `messreihe.json`, `auswertung.json`), eine Frage je Projekt
+- [x] Vorgehen „Forschungsvorhaben“ (BP 3.2.1 (1)–(8)): ① Auftrag · ② Frage · ③ Versuchsplan · ④ Durchführung mit Board (seit 0.13.8 ohne Sprints) · ⑤ Auswerten · ⑥ Forschungsbericht; Daten im Ordner `forschung/` (`frage.json`, `plan.json`, `messreihe.json`, `auswertung.json`), eine Frage je Projekt
 - [x] Auswerten: Kennwerte je Stufe (n, Mittelwert, Median, Minimum, Maximum, ab Profi Quartile und Boxplot), Diagramm mit Mittelwert und Spannweite, Urteil zur Hypothese, Fehlerbetrachtung, Gütekriterien, Fazit
 - [x] Projektcheck `fo-`, Meilenstein-Bedingungen (Frage, Versuchsplan, gemessen, ausgewertet), Kapitel des Forschungsberichts, Folien, Bewertungsraster 2.1
 - [x] Vorlage „Kresse und Temperatur“ (Klasse 10, 6 Wochen) und Musterprojekt mit gekennzeichneten Beispielwerten (`npm run muster`); Vorlagen-Editor mit Abschnitt „Forschungsvorhaben“
