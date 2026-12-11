@@ -341,7 +341,8 @@ Alles Folgende liegt hinter einer **PIN** (4–8 Ziffern). Nach der Eingabe blei
 
 ## 9. Anleitungen
 
-- [`Kurzanleitung_Schueler.md`](Kurzanleitung_Schueler.md): für Schülerinnen und Schüler
+- [`Anleitung_Schueler_Projekt.md`](Anleitung_Schueler_Projekt.md) und [`Anleitung_Schueler_Forschungsvorhaben.md`](Anleitung_Schueler_Forschungsvorhaben.md): Schritt für Schritt für Schülerinnen und Schüler
+- [`Kurzanleitung_Schueler.md`](Kurzanleitung_Schueler.md): für Schülerinnen und Schüler (kurz)
 - [`Handreichung_Lehrkraefte.md`](Handreichung_Lehrkraefte.md): Einstieg, Vorlagen, Klassenübersicht, Bewertung, Datenschutz
 - [`Schul-IT.md`](Schul-IT.md): Installation, Einstellungsdatei, Tauschordner und Rechte, Speicherorte, Fehlersuche
 

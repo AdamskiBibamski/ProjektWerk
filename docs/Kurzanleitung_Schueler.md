@@ -1,6 +1,6 @@
 # ProjektWerk: Kurzanleitung für Schülerinnen und Schüler
 
-*Stand: 5.12.2026, Version 0.7*
+*Stand: 5.12.2026, Version 0.7* · Ausführlicher und aktuell: [Anleitung für euer Projekt](Anleitung_Schueler_Projekt.md) · [Anleitung für euer Forschungsvorhaben](Anleitung_Schueler_Forschungsvorhaben.md)
 
 Mit ProjektWerk plant, baut und dokumentiert ihr euer Projekt im Team. Ihr geht dabei durch sechs Schritte, von der Idee bis zur Doku. Am Ende entsteht die Dokumentation als PDF fast von selbst.
 

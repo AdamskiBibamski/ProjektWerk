@@ -6,7 +6,7 @@ ProjektWerk begleitet Schülerprojekte im NIT-Unterricht der Klassen 8 bis 11 na
 
 ProjektWerk läuft offline, braucht kein Konto und speichert nichts in der Cloud. Alles liegt im Tauschordner Ihrer Schule.
 
-Bezug zum Bildungsplan: [`Bildungsplan_NIT.md`](Bildungsplan_NIT.md). Alle Funktionen: [`Funktionen.md`](Funktionen.md). Für die Schülerinnen und Schüler: [`Kurzanleitung_Schueler.md`](Kurzanleitung_Schueler.md).
+Bezug zum Bildungsplan: [`Bildungsplan_NIT.md`](Bildungsplan_NIT.md). Alle Funktionen: [`Funktionen.md`](Funktionen.md). Für die Schülerinnen und Schüler: [`Anleitung_Schueler_Projekt.md`](Anleitung_Schueler_Projekt.md), [`Anleitung_Schueler_Forschungsvorhaben.md`](Anleitung_Schueler_Forschungsvorhaben.md) und die [`Kurzanleitung_Schueler.md`](Kurzanleitung_Schueler.md).
 
 ## 1. Vor dem ersten Projekt
 

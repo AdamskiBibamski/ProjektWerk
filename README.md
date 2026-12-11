@@ -5,7 +5,7 @@ Werkzeug zur Verwaltung und Dokumentation von Schülerprojekten nach **VDI 2222*
 - Konzept, Featureset und Projektplan: [`docs/Konzept.md`](docs/Konzept.md)
 - Bezug zum Bildungsplan NIT: [`docs/Bildungsplan_NIT.md`](docs/Bildungsplan_NIT.md)
 - Alle Funktionen im Überblick: [`docs/Funktionen.md`](docs/Funktionen.md)
-- Anleitungen: [Kurzanleitung für Schüler](docs/Kurzanleitung_Schueler.md) · [Handreichung für Lehrkräfte](docs/Handreichung_Lehrkraefte.md) · [Hinweise für die Schul-IT](docs/Schul-IT.md)
+- Anleitungen: [Anleitung für Schüler: Projekt](docs/Anleitung_Schueler_Projekt.md) · [Anleitung für Schüler: Forschungsvorhaben](docs/Anleitung_Schueler_Forschungsvorhaben.md) · [Kurzanleitung für Schüler](docs/Kurzanleitung_Schueler.md) · [Handreichung für Lehrkräfte](docs/Handreichung_Lehrkraefte.md) · [Hinweise für die Schul-IT](docs/Schul-IT.md)
 
 ## Stand: Etappe 10 (0.13.8)
 
