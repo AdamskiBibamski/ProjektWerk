@@ -561,6 +561,7 @@ Jede Etappe endet wie in Maßwerk mit einer lauffähigen Windows-EXE (GitHub-Lau
 - [x] 0.13.6: Versuche der Vorlagen warten im Backlog; „Sprint 1 starten“ zentral im Board mit Backlog-Vorschau, leere Spalten erst mit Arbeitspaketen; Sprintleiste nutzt die Breite; Ladebildschirm beim Öffnen
 - [x] 0.13.7: Einlesen und Umbenennen auf dem Netzlaufwerk im Hintergrund, damit das Tippen nicht stockt
 - [x] 0.13.8: Forschungsvorhaben ohne Sprints (Board und Tagebuch, der Forschungskreis gibt den Takt); Forschungskreis größer, Haken sichtbar
+- [x] 0.13.9: Zeitleiste im PDF übersichtlicher (Sprint-Bänder, Datumsmarken, Kürzel), PDF-Durchsicht (Quellen-Tabelle, Backlog ohne leere Spalte, Zeitleiste bei heute außerhalb)
 
 ### Version 1.0
 
