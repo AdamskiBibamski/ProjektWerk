@@ -410,6 +410,13 @@ export function naechsteId(vorsilbe: string, vorhanden: readonly { id: string }[
 }
 
 /** Nummer einer Kennung zum Vorlesen: „A-007“ → 7 */
+/** Kürzel einer Person aus den Anfangsbuchstaben ihres Namens (höchstens zwei); Zusätze in Klammern wie „(Beispiel)“ zählen nicht */
+export function kuerzel(m: { name: string }): string {
+  const woerter = m.name.replace(/\([^)]*\)?/g, ' ').trim().split(/\s+/).filter(w => /^\p{L}/u.test(w));
+  const k = woerter.length > 1 ? woerter[0][0] + woerter[woerter.length - 1][0] : (woerter[0] ?? '').slice(0, 2);
+  return (k || '?').toUpperCase();
+}
+
 export const nummer = (id: string): number => Number(/-(\d+)/.exec(id)?.[1] ?? 0);
 
 /* ───────── Bewertung (gewichtete Punktbewertung) ───────── */

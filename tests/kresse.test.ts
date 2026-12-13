@@ -59,3 +59,13 @@ describe('Forschungsvorhaben ohne Sprints', () => {
     expect(pruefen(m, '2027-03-10').filter(b => /^sp-|team-sm/.test(b.id))).toEqual([]);
   });
 });
+
+describe('Kürzel der Personen', () => {
+  it('ignoriert Zusätze in Klammern und nimmt Vor- und Nachname', async () => {
+    const { kuerzel } = await import('../src/core/modell');
+    expect(kuerzel({ name: 'Nina (Beispiel)' })).toBe('NI');
+    expect(kuerzel({ name: 'Mia Sophie (Beispiel)' })).toBe('MS');
+    expect(kuerzel({ name: 'Lena Müller' })).toBe('LM');
+    expect(kuerzel({ name: '' })).toBe('?');
+  });
+});

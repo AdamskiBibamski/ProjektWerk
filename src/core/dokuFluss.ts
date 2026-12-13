@@ -9,13 +9,12 @@ import {
 } from './arbeitsfluss';
 import { BEGRIFFE } from './begriffe';
 import { mitSprints as sprintsImVorgehen } from './schritte';
-import { nummer, type Karte, type Person, type Projekt } from './modell';
+import { kuerzel, nummer, tageDazu, type Karte, type Person, type Projekt } from './modell';
 import { FARBE, type Satz, type Schrift } from './satz';
 
-const HELL = '#b9dcdd', BAND = '#f3f5f8', OFFEN = FARBE.fehlt;
+const HELL = '#b9dcdd', BAND = '#f3f5f8', ZEILE = '#e6e9ee', OFFEN = FARBE.fehlt;
 const kurzDatum = (d: string) => d ? `${d.slice(8, 10)}.${d.slice(5, 7)}.` : '';
 const datum = (d: string) => d ? `${kurzDatum(d)}${d.slice(0, 4)}` : '';
-const kuerzel = (m: Person) => (m.name.trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2) || '?').toUpperCase();
 
 /** Text auf Breite kürzen (mit …) */
 function passend(s: Satz, t: string, b: number, f: Schrift, g: number): string {
@@ -120,60 +119,76 @@ function werTabelle(s: Satz, p: Projekt) {
 /* ───────── Zeitleiste ───────── */
 
 function zeitleiste(s: Satz, p: Projekt, heute: string, zr: { von: string; bis: string }) {
-  const g = 7.6, zh = 4.3;
-  const lx = s.links, tw = 62, kw = 10, pw = 8;
-  const ax = lx + tw + kw + pw + 2, aw = s.links + s.breite - ax;
+  const g = 7.6, zh = 4.6;
+  const e = kennzahlen(p).einheit;
+  const lx = s.links, tw = 64, kw = 16, pw = e.punkte ? 8 : 0;
+  const ax = lx + tw + kw + pw + 3, aw = s.links + s.breite - ax;
   const n = Math.max(1, tageZwischen(zr.von, zr.bis) + 1);
   const px = (tag: string) => ax + Math.max(0, Math.min(n, tageZwischen(zr.von, tag))) / n * aw;
   const tagB = aw / n;
   const sprints = sprintsImVorgehen(p.vorgehen) ? [...p.sprints].sort((a, b) => nummer(a.id) - nummer(b.id)).filter(x => x.beginn && x.ende) : [];
-  const e = kennzahlen(p).einheit;
+  const imZeitraum = heute >= zr.von && heute <= zr.bis;
+  // Marken der Zeitachse: Beginn jedes Sprints, ohne Sprints jeder Monatsanfang (bei kurzen Projekten jeder Montag)
+  const marken: string[] = [];
+  if (sprints.length) for (const sp of sprints) marken.push(sp.beginn);
+  else {
+    const kurz = n <= 42;
+    for (let i = 0; i < n; i++) { const d = tageDazu(zr.von, i); if (kurz ? new Date(d + 'T12:00:00').getDay() === 1 : d.endsWith('-01')) marken.push(d); }
+  }
+  const keineMarke = (x: number) => marken.every(d => Math.abs(px(d) - x) > 9);
 
   const kopf = () => {
-    s.platz(zh * 3);
-    const y = s.y;
+    s.platz(zh * 5);
+    const y = s.y, y1 = s.grundlinie(y, g), y2 = s.grundlinie(y + 3.6, g - 0.6);
     sprints.forEach((sp, i) => {
-      const x1 = px(sp.beginn), x2 = px(sp.ende) + tagB;
-      text(s, (x1 + x2) / 2, s.grundlinie(y, g), passend(s, `S${nummer(sp.id)}`, Math.max(4, x2 - x1), 'fett', g), { g, f: 'fett', farbe: FARBE.akzent, a: 'm' });
+      const x1 = px(sp.beginn), x2 = px(sp.ende) + tagB, b = x2 - x1;
+      if (i % 2 === 0) flaeche(s, x1, y - 0.6, b, 3.9, BAND);
+      const name = b >= s.m('Sprint 9', 'fett', g) + 2 ? `Sprint ${nummer(sp.id)}` : `S${nummer(sp.id)}`;
+      text(s, (x1 + x2) / 2, y1, passend(s, name, Math.max(4, b - 1), 'fett', g), { g, f: 'fett', farbe: FARBE.akzent, a: 'm' });
     });
-    text(s, lx, s.grundlinie(y + 3.4, g), 'Nr.  Arbeitspaket', { g, f: 'fett', farbe: FARBE.grau });
-    text(s, lx + tw + kw / 2, s.grundlinie(y + 3.4, g), 'Wer', { g, f: 'fett', farbe: FARBE.grau, a: 'm' });
-    if (e.punkte) text(s, lx + tw + kw + pw, s.grundlinie(y + 3.4, g), e.kurz, { g, f: 'fett', farbe: FARBE.grau, a: 'r' });
-    text(s, ax, s.grundlinie(y + 3.4, g), kurzDatum(zr.von), { g, farbe: FARBE.grau });
-    text(s, ax + aw, s.grundlinie(y + 3.4, g), kurzDatum(zr.bis), { g, farbe: FARBE.grau, a: 'r' });
-    s.y += 7.6; linie(s, lx, s.y, lx + s.breite, s.y, 0.35, FARBE.grau);
+    text(s, lx, y2 + 0.4, 'Nr.  Arbeitspaket', { g, f: 'fett', farbe: FARBE.grau });
+    text(s, lx + tw, y2 + 0.4, 'Wer', { g, f: 'fett', farbe: FARBE.grau });
+    if (e.punkte) text(s, lx + tw + kw + pw - 1, y2 + 0.4, e.kurz, { g, f: 'fett', farbe: FARBE.grau, a: 'r' });
+    let frei = ax;
+    for (const d of marken) { const x = px(d); if (x < frei) continue; text(s, x + 0.6, y2, kurzDatum(d), { g: g - 0.6, farbe: FARBE.grau }); frei = x + s.m(kurzDatum(d), 'sans', g - 0.6) + 3; }
+    if (keineMarke(ax)) text(s, ax + 0.6, y2, kurzDatum(zr.von), { g: g - 0.6, farbe: FARBE.grau });
+    if (frei < ax + aw - 10) text(s, ax + aw, y2, kurzDatum(zr.bis), { g: g - 0.6, farbe: FARBE.grau, a: 'r' });
+    s.y += 8.2; linie(s, lx, s.y, lx + s.breite, s.y, 0.35, FARBE.grau);
     return s.y;
   };
   let oben = kopf(); let yl = oben;
-  const baender = (von: number, bis: number) => {
+  // Bänder und Hilfslinien liegen unter den Zeilen (was zuerst gezeichnet ist, liegt unten)
+  const grund = (von: number, bis: number, zeilen: number) => {
     sprints.forEach((sp, i) => { if (i % 2 === 0) { const x1 = px(sp.beginn), x2 = px(sp.ende) + tagB; flaeche(s, x1, von, x2 - x1, bis - von, BAND); } });
-    if (heute >= zr.von && heute <= zr.bis) linie(s, px(heute) + tagB / 2, von, px(heute) + tagB / 2, bis, 0.25, OFFEN);
+    for (const d of marken) linie(s, px(d), von, px(d), bis, 0.15, FARBE.linie);
+    for (let i = 1; i < zeilen; i++) linie(s, lx, von + i * zh, lx + s.breite, von + i * zh, 0.1, ZEILE);
+    if (imZeitraum) linie(s, px(heute) + tagB / 2, von, px(heute) + tagB / 2, bis, 0.3, OFFEN);
   };
-  // Bänder liegen unter den Zeilen (was zuerst gezeichnet ist, liegt unten): deshalb je Seite erst sammeln, dann Bänder, dann Zeilen
   const karten = [...p.karten].sort((a, b) => (begonnenAm(a) || '9') .localeCompare(begonnenAm(b) || '9') || nummer(a.id) - nummer(b.id));
-  let abschnitt: Karte[] = [];
+  let abschnitt: Karte[] = []; let offenDa = false;
   const ausgeben = () => {
     if (!abschnitt.length) return;
-    baender(oben, oben + abschnitt.length * zh);
+    grund(oben, oben + abschnitt.length * zh, abschnitt.length);
     for (const k of abschnitt) zeile(k);
     abschnitt = [];
   };
   const zeile = (k: Karte) => {
-    const y = s.y, yt = s.grundlinie(y + 0.2, g);
+    const y = s.y, yt = s.grundlinie(y + 0.35, g);
     text(s, lx, yt, String(nummer(k.id)), { g, farbe: FARBE.grau });
-    text(s, lx + 6, yt, passend(s, k.titel || 'ohne Titel', tw - 7, k.titel ? 'sans' : 'kursiv', g), { g, f: k.titel ? 'sans' : 'kursiv' });
+    text(s, lx + 6, yt, passend(s, k.titel || 'ohne Titel', tw - 9, k.titel ? 'sans' : 'kursiv', g), { g, f: k.titel ? 'sans' : 'kursiv' });
     const wer = k.verantwortlich.map(id => p.team.find(m => m.id === id)).filter((m): m is Person => !!m).map(kuerzel).join(' ');
-    text(s, lx + tw + kw / 2, yt, passend(s, wer || '–', kw, 'sans', g - 0.6), { g: g - 0.6, a: 'm', farbe: wer ? FARBE.text : FARBE.hell });
-    if (e.punkte) text(s, lx + tw + kw + pw, yt, schaetzKurz(k.punkte, p.stufe) || '–', { g, a: 'r', farbe: k.punkte ? FARBE.text : FARBE.hell });
+    text(s, lx + tw, yt, passend(s, wer || '–', kw - 2, 'sans', g - 0.8), { g: g - 0.8, farbe: wer ? FARBE.text : FARBE.hell });
+    if (e.punkte) text(s, lx + tw + kw + pw - 1, yt, schaetzKurz(k.punkte, p.stufe) || '–', { g, a: 'r', farbe: k.punkte ? FARBE.text : FARBE.hell });
     const an = k.verlauf?.[0]?.nach === 'zuTun' ? k.verlauf[0].am : '';
     const beg = begonnenAm(k), fertig = erledigtAm(k);
-    const ende = fertig || (beg ? (heute < zr.bis ? heute : zr.bis) : '');
+    const bisHeute = heute < zr.bis ? heute : zr.bis;
+    const ende = fertig || (beg ? bisHeute : '');
     const mitte = y + zh / 2;
-    if (an) linie(s, px(an), mitte, px(beg || fertig || (heute < zr.bis ? heute : zr.bis)) + (beg || fertig ? 0 : tagB), mitte, 0.25, FARBE.hell);
+    if (an) linie(s, px(an), mitte, px(beg || fertig || bisHeute) + (beg || fertig ? 0 : tagB), mitte, 0.3, FARBE.hell);
     if (beg || fertig) {
-      const x1 = px(beg || fertig), x2 = px(ende) + tagB;
-      flaeche(s, x1, y + 1, Math.max(0.8, x2 - x1), zh - 2, fertig ? FARBE.akzent : HELL);
-      if (!fertig) linie(s, x2, y + 1, x2, y + zh - 1, 0.5, OFFEN);
+      const x1 = px(beg || fertig), x2 = Math.max(px(ende) + tagB, x1 + 1.4);
+      flaeche(s, x1, y + 1.1, x2 - x1, zh - 2.2, fertig ? FARBE.akzent : HELL);
+      if (!fertig) { offenDa = true; linie(s, x2, y + 0.9, x2, y + zh - 0.9, 0.5, OFFEN); }
     } else if (!an) text(s, ax + 1, yt, 'nicht begonnen', { g: g - 0.8, f: 'kursiv', farbe: FARBE.hell });
     s.y += zh;
   };
@@ -182,15 +197,15 @@ function zeitleiste(s: Satz, p: Projekt, heute: string, zr: { von: string; bis: 
     abschnitt.push(k); yl += zh;
   }
   s.y = oben; ausgeben();
-  linie(s, lx, s.y, lx + s.breite, s.y, 0.2);
+  linie(s, lx, s.y, lx + s.breite, s.y, 0.25, FARBE.grau);
   // Legende
-  s.y += 2; const ly = s.grundlinie(s.y, 7.5); let x = lx;
+  s.y += 2.2; const ly = s.grundlinie(s.y, 7.5); let x = lx;
   const eintrag = (zeichnen: () => void, t: string) => { zeichnen(); text(s, x + 7, ly, t, { g: 7.5, farbe: FARBE.grau }); x += 9 + s.m(t, 'sans', 7.5) + 4; };
-  eintrag(() => linie(s, x, s.y + 1.6, x + 5, s.y + 1.6, 0.25, FARBE.hell), 'wartet in „Zu tun“');
-  eintrag(() => flaeche(s, x, s.y + 0.6, 5, 2, HELL), 'in Bearbeitung');
-  eintrag(() => flaeche(s, x, s.y + 0.6, 5, 2, FARBE.akzent), 'bis erledigt');
+  eintrag(() => linie(s, x, s.y + 1.6, x + 5, s.y + 1.6, 0.3, FARBE.hell), 'wartet in „Zu tun“');
+  eintrag(() => flaeche(s, x, s.y + 0.6, 5, 2, FARBE.akzent), 'begonnen bis erledigt');
+  if (offenDa) eintrag(() => flaeche(s, x, s.y + 0.6, 5, 2, HELL), 'noch in Bearbeitung');
   if (sprints.length) eintrag(() => flaeche(s, x, s.y + 0.2, 5, 2.8, BAND), 'Sprint');
-  if (heute >= zr.von && heute <= zr.bis) eintrag(() => linie(s, x + 2.5, s.y, x + 2.5, s.y + 3, 0.25, OFFEN), 'heute');
+  if (imZeitraum) eintrag(() => linie(s, x + 2.5, s.y, x + 2.5, s.y + 3, 0.3, OFFEN), 'heute');
   s.y += 6;
   if (p.karten.some(k => !k.verlauf?.length && k.spalte !== 'zuTun')) s.text('Bei Arbeitspaketen aus älteren Versionen ist nur der letzte Spaltenwechsel bekannt.', { s: 7.5, farbe: FARBE.grau, nach: 1 });
   s.abstand(2);

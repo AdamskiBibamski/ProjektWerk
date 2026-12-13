@@ -11,6 +11,7 @@ import {
   anzeigeSpalte, datumLesbar, laufenderSprint, leereKarte, leererEintrag, leererSprint, leererVersuch, naechsteId, nummer, phasen, URTEILE, VERSUCHARTEN,
   spalten, sprintFortschritt, sprintTage, tageDazu, tagebuchVon, termineSortiert,
   type Karte, type Person, type Projekt, type Spalte, type Sprint, type Versuch, type VersuchArt,
+  kuerzel,
 } from '../core/modell';
 import { esc } from '../core/text';
 import { bildUrl, fotoDrehen, fotosWaehlen } from './bilder';
@@ -27,7 +28,6 @@ const ka = (q: Projekt, id: string) => q.karten.find(x => x.id === id)!;
 const sp = (q: Projekt, id: string) => q.sprints.find(x => x.id === id)!;
 export const sprintName = (s: Sprint) => `Sprint ${s.id.replace(/^S-/, '')}`;
 const scrum = (p: Projekt) => mitSprints(p.vorgehen);
-const kuerzel = (m: Person) => (m.name.trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2) || '?').toUpperCase();
 
 /** Person im Team, die am PC angemeldet ist (über Konto oder Namen) */
 export function ichImTeam(p: Projekt, anmeldung: string): Person | undefined {
