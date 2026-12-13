@@ -73,7 +73,8 @@ export function kresseMuster(beginn = '2027-02-01'): Projekt {
   ];
   const k = (n: number, titel: string, spalte: Karte['spalte'], wer: string[], a: number, notiz = ''): Karte => ({
     id: `K-${String(n).padStart(3, '0')}`, titel, spalte, sprint: '', verantwortlich: wer, anforderungen: [], backlog: '', punkte: 0, notiz, haken: [], fotos: [], dateien: [], seit: tag(a),
-    verlauf: [{ am: tag(a - 3 < 0 ? 0 : a - 3), nach: 'inArbeit' }, ...(spalte === 'erledigt' ? [{ am: tag(a), nach: 'erledigt' as const }] : [])],
+    verlauf: spalte === 'zuTun' ? [{ am: tag(a), nach: 'zuTun' }]
+      : [{ am: tag(a - 3 < 0 ? 0 : a - 3), nach: 'inArbeit' }, ...(spalte === 'erledigt' ? [{ am: tag(a), nach: 'erledigt' as const }] : [])],
   });
   p.karten = [
     k(1, 'Quellen zu Enzymen und Keimung lesen', 'erledigt', ['P-03'], 4),

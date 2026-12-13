@@ -181,7 +181,8 @@ function zeitleiste(s: Satz, p: Projekt, heute: string, zr: { von: string; bis: 
     if (e.punkte) text(s, lx + tw + kw + pw - 1, yt, schaetzKurz(k.punkte, p.stufe) || '–', { g, a: 'r', farbe: k.punkte ? FARBE.text : FARBE.hell });
     const an = k.verlauf?.[0]?.nach === 'zuTun' ? k.verlauf[0].am : '';
     const beg = begonnenAm(k), fertig = erledigtAm(k);
-    const bisHeute = heute < zr.bis ? heute : zr.bis;
+    // offene Pakete laufen bis heute; liegt heute außerhalb des Zeitraums (etwa im Musterprojekt), bis zu seinem Ende
+    const bisHeute = heute >= zr.von && heute < zr.bis ? heute : zr.bis;
     const ende = fertig || (beg ? bisHeute : '');
     const mitte = y + zh / 2;
     if (an) linie(s, px(an), mitte, px(beg || fertig || bisHeute) + (beg || fertig ? 0 : tagB), mitte, 0.3, FARBE.hell);

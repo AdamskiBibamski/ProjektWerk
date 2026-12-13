@@ -251,7 +251,7 @@ const KAPITEL_SATZ: Record<KapitelId, KapitelSatz> = {
   },
   quellen(s, p) {
     const ql = p.forschung.quellen.filter(q => q.titel.trim());
-    s.tabelle([{ titel: 'Nr.', b: 0.6, a: 'm' }, { titel: 'Quelle', b: 4.2 }, { titel: 'Fundstelle', b: 3 }, { titel: 'Verlässlich?', b: 1.5 }, { titel: 'Was steht drin?', b: 3.6 }],
+    s.tabelle([{ titel: 'Nr.', b: 0.9, a: 'm' }, { titel: 'Quelle', b: 4 }, { titel: 'Fundstelle', b: 2.8 }, { titel: 'Verlässlich?', b: 2.1 }, { titel: 'Was steht drin?', b: 3.4 }],
       ql.map((q, i) => [`[${i + 1}]`, q.titel, q.fundstelle, VERLAESSLICH.find(v => v[0] === q.verlaesslich)?.[1] ?? '', q.notiz]));
   },
   auftrag(s, p) {
@@ -282,8 +282,10 @@ const KAPITEL_SATZ: Record<KapitelId, KapitelSatz> = {
     const geschaetzt = p.backlog.some(b => b.punkte > 0);
     const wert = (n: number) => !n ? '' : p.stufe === 'einstieg' ? g[schaetzWert(n, p.stufe)] : String(n);
     s.text('Oben steht das Wichtigste.', { s: 9, farbe: FARBE.grau });
-    s.tabelle([{ titel: 'Nr.', b: 0.7, a: 'm' }, { titel: 'Eintrag', b: 6 }, { titel: 'Anforderungen', b: 2 }, ...(geschaetzt ? [{ titel: p.stufe === 'einstieg' ? 'Größe' : 'Story Points', b: 1.3, a: 'm' as const }] : [])],
-      p.backlog.map((b, i) => [String(i + 1), b.text, b.anforderungen.map(a => String(nummer(a))).join(', '), ...(geschaetzt ? [wert(b.punkte)] : [])]));
+    // die Spalte Anforderungen nur, wenn ein Eintrag welche nennt (ein Forschungsvorhaben hat keine)
+    const mitAnf = p.backlog.some(b => b.anforderungen.length);
+    s.tabelle([{ titel: 'Nr.', b: 0.7, a: 'm' }, { titel: 'Eintrag', b: 6 }, ...(mitAnf ? [{ titel: 'Anforderungen', b: 2 }] : []), ...(geschaetzt ? [{ titel: p.stufe === 'einstieg' ? 'Größe' : 'Story Points', b: 1.3, a: 'm' as const }] : [])],
+      p.backlog.map((b, i) => [String(i + 1), b.text, ...(mitAnf ? [b.anforderungen.map(a => String(nummer(a))).join(', ')] : []), ...(geschaetzt ? [wert(b.punkte)] : [])]));
     if (p.dod.length) { s.ueberschrift('Definition of Done', 3); s.punkte(p.dod); }
   },
   loesung(s, p, mass) {
