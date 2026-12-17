@@ -1,7 +1,8 @@
 /**
- * ④ Umsetzung (Konzept 5.4): Sprintleiste mit Ziel und Zeitraum, Board mit Arbeitspaketen (Maus: ziehen; Tastatur:
- * Umschalt+Pfeile), Tagebuch mit Stand-up und Stundenabschluss. Im Vorgehen „nur VDI 2222“ ohne Sprints: eine Liste
- * von Arbeitspaketen auf dem Board.
+ * Sprints (Konzept 5.4): „Planen“ mit Sprintplanung und Backlog; „Durchführung“ mit Stundentakt (Stundenbeginn,
+ * Board, Stundenabschluss), Sprintleiste mit Ziel und Zeitraum, Board mit Arbeitspaketen (Maus: ziehen; Tastatur:
+ * Umschalt+Pfeile) und Tagebuch. Im Vorgehen „nur VDI 2222“ und im Forschungsvorhaben ohne Sprints: eine Liste von
+ * Arbeitspaketen auf dem Board.
  * Stufen: Einstieg drei Spalten ohne Schätzung und Fortschritt; Fortgeschritten vier Spalten mit Schätzung und
  * Fortschrittsbalken; Profi dazu die Definition of Done als Häkchenliste.
  */
@@ -19,7 +20,7 @@ import { dialog } from './dialog';
 import { Formular } from './formular';
 import { teilreiter, verlaufAbschnitt, type Kontext } from './kontext';
 import { werkdateienAbschnitt } from './werkdateien';
-import { schaetzOptionen } from './backlog';
+import { backlogZeichnen, schaetzOptionen } from './backlog';
 import { angelegt, ausBacklog, burndown, schaetzKurz, schaetzName, schaetzWert, zugMerken } from '../core/arbeitsfluss';
 import { symbolHtml } from './symbole';
 import { messreiheAbschnitt } from './messreihe';
@@ -101,24 +102,70 @@ export async function fotoAnKarte(k: Kontext, id: string): Promise<void> {
 
 export function umsetzungZeichnen(ziel: HTMLElement, k: Kontext): void {
   const p = k.projekt(); const f = new Formular(); const teil = k.teil();
-  const reiter = teilreiter(f, k, [['board', scrum(p) ? 'Board' : 'Arbeitspakete'], ['tagebuch', 'Tagebuch']], 'Teile der Umsetzung');
-  ziel.innerHTML = `<div class="blatt breit">${reiter}${teil === 'tagebuch' ? tagebuch(k, f) : board(k, f)}</div>`;
+  const reiter = teilreiter(f, k, [['board', scrum(p) ? 'Board' : 'Arbeitspakete'], ['tagebuch', 'Tagebuch']], 'Teile der Durchführung');
+  ziel.innerHTML = `<div class="blatt breit">${stundentakt(k, f)}${reiter}${teil === 'tagebuch' ? tagebuch(k, f) : board(k, f)}</div>`;
   f.anbinden(ziel);
   if (teil !== 'tagebuch') boardAnbinden(ziel, k);
 }
 
+/* ───────── Planen: nächsten Sprint vorbereiten, Backlog ───────── */
+
+export const PLANEN_TEILE = (p: Projekt): [string, string][] => [['sprint', 'Sprint planen'], ['backlog', begriff('backlog', p.stufe)]];
+
+export function planenZeichnen(ziel: HTMLElement, k: Kontext): void {
+  const p = k.projekt(); const f = new Formular();
+  const teile = PLANEN_TEILE(p); const teil = teile.some(t => t[0] === k.teil()) ? k.teil() : teile[0][0];
+  const reiter = teilreiter(f, k, teile, 'Teile von Planen');
+  const l = laufenderSprint(p);
+  const inhalt = teil === 'backlog' ? backlogZeichnen(f, k)
+    : l ? `<div class="leer"><p class="leer-titel">${esc(sprintName(l))} läuft${l.ende ? ` bis ${esc(datumLesbar(l.ende))}` : ''}</p>
+        <p class="leer-text">${l.ziel.trim() ? `Ziel: ${esc(l.ziel)}. ` : ''}Den nächsten ${esc(begriff('sprint', p.stufe))} plant ihr, wenn dieser abgeschlossen ist. Den ${esc(begriff('backlog', p.stufe))} könnt ihr jederzeit pflegen.</p>
+        <p class="zeilenknoepfe">${f.knopf('pl-zur-df', `${symbolHtml('umsetzung', 15)}Zur Durchführung`, () => k.springen('umsetzung', 'board', null), { klasse: 'knopf' })}${f.knopf('pl-zum-ende', `${symbolHtml('sprintende', 15)}Zum Sprint-Ende`, () => k.springen('sprintende', undefined, null), { klasse: 'knopf' })}</p></div>`
+    : planung(k, f);
+  ziel.innerHTML = `<div class="blatt breit">${reiter}${inhalt}</div>`;
+  f.anbinden(ziel);
+}
+
+/* ───────── Stundentakt: Stundenbeginn → Board → Stundenabschluss ───────── */
+
+/** Wer heute schon einen Stand-up bzw. Stundenabschluss im Tagebuch hat */
+export function heuteImTagebuch(p: Projekt, heute: string): { standup: boolean; abschluss: Set<string> } {
+  const tage = p.tagebuch.filter(t => t.datum === heute);
+  return {
+    standup: tage.some(t => t.eintraege.some(e => e.art === 'standup')),
+    abschluss: new Set(tage.filter(t => t.eintraege.some(e => e.art === 'abschluss')).map(t => t.person)),
+  };
+}
+
+function stundentakt(k: Kontext, f: Formular): string {
+  const p = k.projekt(); const h = heuteImTagebuch(p, k.heute());
+  const mitStandup = scrum(p) && !!laufenderSprint(p);
+  const n = p.team.length; const fertig = p.team.filter(m => h.abschluss.has(m.id)).length;
+  const feld = (nr: number, ok: boolean, sym: 'stundenbeginn' | 'umsetzung' | 'stundenende', titel: string, text: string, fn: (() => void) | null, id: string) => {
+    const inhalt = `<span class="takt-nr" aria-hidden="true">${ok ? symbolHtml('haken', 13) : nr}</span>${symbolHtml(sym, 16)}<span class="takt-text"><b>${titel}</b><small>${text}</small></span>`;
+    return fn ? f.knopf(id, inhalt, fn, { klasse: 'takt' + (ok ? ' ok' : ''), titel: titel }) : `<span class="takt${ok ? ' ok' : ''}">${inhalt}</span>`;
+  };
+  const su = esc(begriff('standup', p.stufe));
+  const teile = [
+    ...(mitStandup ? [feld(1, h.standup, 'stundenbeginn', 'Stundenbeginn', h.standup ? `${su} ist eingetragen` : `${su}: drei Fragen an alle`, () => void standupDialog(k), 'takt-beginn')] : []),
+    feld(mitStandup ? 2 : 1, false, 'umsetzung', 'Arbeiten', scrum(p) ? 'am Board, Karten weiterziehen' : 'an den Arbeitspaketen', null, 'takt-board'),
+    feld(mitStandup ? 3 : 2, n > 0 && fertig === n, 'stundenende', 'Stundenabschluss', n ? `${fertig} von ${n} geschrieben` : 'Was habe ich heute gemacht?', () => void stundenabschlussDialog(k), 'takt-ende'),
+  ];
+  return `<div class="stundentakt" role="group" aria-label="Ablauf der Stunde">${teile.join('<span class="takt-pfeil" aria-hidden="true">→</span>')}</div>`;
+}
+
 function sprintleiste(k: Kontext, f: Formular, s: Sprint | undefined): string {
   const p = k.projekt(); const lern = k.lern();
-  if (!p.sprints.length) return planung(k, f, '');
+  if (!p.sprints.length) return keinSprint(k, f, '');
   const planbar = !laufenderSprint(p);
   const chips = p.sprints.map(x => f.knopf(`sp-${x.id}`, `${x.status === 'fertig' ? '✓ ' : x.status === 'laeuft' ? '● ' : ''}${esc(sprintName(x))}`, () => k.sprintAnsichtWaehlen(x.id),
     { klasse: 'sprintchip' + (x.id === s?.id ? ' aktiv' : ''), gedrueckt: x.id === s?.id, titel: x.status === 'fertig' ? 'abgeschlossen' : x.status === 'laeuft' ? 'läuft' : 'geplant' })).join('')
-    + (planbar ? f.knopf('sp-plan', `${esc(naechsterName(p))} planen`, () => k.sprintAnsichtWaehlen(null), { klasse: 'sprintchip planchip' + (!s ? ' aktiv' : ''), gedrueckt: !s, titel: 'nächsten Sprint vorbereiten und starten' }) : '');
-  if (!s) return planung(k, f, chips);
+    + (planbar ? f.knopf('sp-plan', 'Ohne Sprint', () => k.sprintAnsichtWaehlen(null), { klasse: 'sprintchip planchip' + (!s ? ' aktiv' : ''), gedrueckt: !s, titel: 'Arbeitspakete, die auf den nächsten Sprint warten' }) : '');
+  if (!s) return keinSprint(k, f, chips);
   const ph = phasen(p); const fort = sprintFortschritt(p, s.id); const zeigeFort = p.stufe !== 'einstieg';
   const pct = fort.alle ? Math.round((fort.erledigt / fort.alle) * 100) : 0;
   const gesperrt = `Zum Ändern: „Bearbeiten …“`;
-  const zu = s.status === 'fertig' ? `Abgeschlossen. Vorführen und Rückblick haltet ihr in Schritt 5 fest.${planbar ? ` ${f.knopf('sp-weiter', `${esc(naechsterName(p))} planen`, () => k.sprintAnsichtWaehlen(null), { klasse: 'knopf klein' })}` : ''}` : '';
+  const zu = s.status === 'fertig' ? `Abgeschlossen. Vorführen und Rückblick haltet ihr unter Sprint-Ende fest. ${f.knopf('sp-zum-ende', 'Zum Sprint-Ende', () => k.springen('sprintende', undefined, null), { klasse: 'knopf klein' })}${planbar ? ` ${f.knopf('sp-weiter', `${esc(naechsterName(p))} planen`, () => k.springen('planen', 'sprint', null), { klasse: 'knopf klein' })}` : ''}` : '';
   return `<div class="sprintleiste">
     <div class="sprintchips" role="group" aria-label="Sprints">${chips}</div>
     <div class="sprintfelder">
@@ -136,8 +183,17 @@ function sprintleiste(k: Kontext, f: Formular, s: Sprint | undefined): string {
   </div>`;
 }
 
+/** Durchführung ohne laufenden Sprint: kurzer Hinweis, geplant wird unter „Planen“ */
+function keinSprint(k: Kontext, f: Formular, chips: string): string {
+  const p = k.projekt(); const sn = esc(begriff('sprint', p.stufe));
+  return `<div class="sprintleiste planung ohne-sprint">
+    ${chips ? `<div class="sprintchips" role="group" aria-label="Sprints">${chips}</div>` : ''}
+    <p class="leer-text"><span>Gerade läuft kein ${sn}. Den nächsten plant und startet ihr unter <b>Planen</b>.</span>${f.knopf('sp-zu-planen', `${symbolHtml('planen', 15)}Zu Planen`, () => k.springen('planen', 'sprint', null), { klasse: 'knopf klein' })}</p>
+  </div>`;
+}
+
 /** Zwischen zwei Sprints: was noch zu tun ist, bevor der nächste startet, und der Knopf zum Starten */
-function planung(k: Kontext, f: Formular, chips: string): string {
+function planung(k: Kontext, f: Formular): string {
   const p = k.projekt(); const lern = k.lern(); const neu = naechsterName(p);
   const letzter = [...p.sprints].reverse().find(x => x.status === 'fertig');
   const warten = p.karten.filter(c => !c.sprint && c.spalte !== 'erledigt').length;
@@ -151,16 +207,15 @@ function planung(k: Kontext, f: Formular, chips: string): string {
   const liste = [
     ...(letzter ? [
       schritt(1, gezeigt, `${esc(begriff('review', p.stufe))} zu ${esc(sprintName(letzter))}`, gezeigt ? 'Festgehalten.' : 'Zeigt eurer Lehrkraft, was fertig ist, und schreibt ihre Rückmeldung auf.',
-        f.knopf('pl-review', 'Zu Schritt 5', () => k.springen('pruefen', 'review', null), { klasse: 'knopf klein' })),
+        f.knopf('pl-review', 'Zum Sprint-Ende', () => k.springen('sprintende', 'review', null), { klasse: 'knopf klein' })),
       schritt(2, rueck, `${esc(begriff('retro', p.stufe))} zu ${esc(sprintName(letzter))}`, rueck ? 'Festgehalten.' : 'Was lief gut, was nicht, was ändert ihr im nächsten Sprint?',
-        f.knopf('pl-retro', 'Zu Schritt 5', () => k.springen('pruefen', 'retro', null), { klasse: 'knopf klein' })),
+        f.knopf('pl-retro', 'Zum Sprint-Ende', () => k.springen('sprintende', 'retro', null), { klasse: 'knopf klein' })),
     ] : []),
     schritt(letzter ? 3 : 1, false, `Arbeitspakete für ${esc(neu)} sammeln`,
       `${offenBl ? `Im ${bl} ${offenBl === 1 ? 'liegt ein Eintrag' : `liegen ${offenBl} Einträge`}. Beim Start kreuzt ihr an, welche aufs Board kommen.` : `Der ${bl} ist leer. Schreibt hinein, was ihr vorhabt, oder legt Arbeitspakete direkt auf dem Board an.`}${warten ? ` ${warten} ${warten === 1 ? 'Arbeitspaket wartet' : 'Arbeitspakete warten'} schon auf dem Board.` : ''}`,
-      f.knopf('pl-backlog', `Zum ${bl}`, () => k.springen('anforderungen', 'backlog', null), { klasse: 'knopf klein' })),
+      f.knopf('pl-backlog', `Zum ${bl}`, () => k.teilWaehlen('backlog'), { klasse: 'knopf klein' })),
   ].join('');
   return `<div class="sprintleiste planung">
-    <div class="sprintchips" role="group" aria-label="Sprints">${chips}</div>
     <div class="plankopf"><h2>${esc(neu)} planen</h2>${!letzter ? `<p class="leer-text">Ein ${esc(begriff('sprint', p.stufe))} dauert meist ein bis zwei Wochen. Ihr nehmt euch ein Ziel vor und holt dafür Arbeitspakete aus dem ${bl} aufs Board.</p>` : ''}${lern && letzter ? `<p class="leer-text">${esc(sprintName(letzter))} ist vorbei. Bevor der nächste ${esc(begriff('sprint', p.stufe))} beginnt, schaut ihr zurück und sucht euch neue Arbeit aus.</p>` : ''}</div>
     <ol class="planschritte">${liste}</ol>
     ${vorschau.length ? `<ul class="blvorschau" aria-label="Im ${bl}">${vorschau.map(b => `<li>${b.versuch ? symbolHtml('versuch', 13) : symbolHtml('backlog', 13)}<span>${esc(b.text || 'ohne Text')}</span></li>`).join('')}${offenBl > vorschau.length ? `<li class="mehr">und ${offenBl - vorschau.length} weitere</li>` : ''}</ul>` : ''}
@@ -346,7 +401,7 @@ function tagebuch(k: Kontext, f: Formular): string {
 /** Stand-up: drei Fragen je Person, wer fehlt, wird übersprungen */
 export async function standupDialog(k: Kontext): Promise<void> {
   let p = k.projekt();
-  if (!p.team.length) { k.meldung('Tragt zuerst in Schritt 1 euer Team ein.'); return; }
+  if (!p.team.length) { k.meldung('Tragt zuerst im Auftrag euer Team ein.'); return; }
   if (scrum(p) && !laufenderSprint(p)) { // ohne laufenden Sprint erst fragen, sonst sucht man den Eintrag auf dem Board
     const su = esc(begriff('standup', p.stufe));
     const w = await dialog({
@@ -395,7 +450,7 @@ export async function standupDialog(k: Kontext): Promise<void> {
 /** Stundenabschluss: Was habe ich heute gemacht? Optional mit Foto */
 export async function stundenabschlussDialog(k: Kontext): Promise<void> {
   const p = k.projekt();
-  if (!p.team.length) { k.meldung('Tragt zuerst in Schritt 1 euer Team ein.'); return; }
+  if (!p.team.length) { k.meldung('Tragt zuerst im Auftrag euer Team ein.'); return; }
   const ich = ichImTeam(p, k.person());
   let foto = '';
   const inhalt = `<label class="feld"><span>Wer?</span><select id="saPerson">${p.team.map(m => `<option value="${m.id}"${m.id === ich?.id ? ' selected' : ''}>${esc(m.name || 'ohne Namen')}</option>`).join('')}</select></label>
@@ -479,7 +534,8 @@ export async function sprintStartenDialog(k: Kontext): Promise<void> {
     for (const c of q.karten) if (!c.sprint && c.spalte !== 'erledigt') c.sprint = id;
     holen(q, id, werte.hol, werte.beginn);
   });
-  k.sprintAnsichtWaehlen(id); k.teilWaehlen('board');
+  // nach dem Start geht es in die Durchführung ans Board
+  k.sprintAnsichtWaehlen(id); k.springen('umsetzung', 'board', null);
   k.meldung(`${sprintName(leererSprint(id))} läuft. Verteilt die Arbeitspakete: Wer macht was?`);
 }
 
@@ -573,7 +629,7 @@ export async function sprintAbschliessenDialog(k: Kontext): Promise<void> {
   const fort = sprintFortschritt(p, s.id); const offen = fort.alle - fort.erledigt;
   const inhalt = `<p><b>${esc(sprintName(s))}</b>${s.ziel ? `: ${esc(s.ziel)}` : ''}</p>
     <p>${fort.erledigt} von ${fort.alle} Arbeitspaketen sind erledigt.${offen ? ` Die ${offen} unfertigen wandern in den nächsten Sprint.` : ''}</p>
-    <p class="leer-text">Danach zeigt ihr in Schritt 5 eure Ergebnisse (${esc(begriff('review', p.stufe))}) und haltet den ${esc(begriff('retro', p.stufe))} fest.</p>`;
+    <p class="leer-text">Danach zeigt ihr unter Sprint-Ende eure Ergebnisse (${esc(begriff('review', p.stufe))}) und haltet den ${esc(begriff('retro', p.stufe))} fest.</p>`;
   const w = await dialog({ titel: 'Sprint abschließen', inhalt, abbruch: 'abbrechen', breite: 460, knoepfe: [{ wert: 'abbrechen', text: 'Abbrechen' }, { wert: 'ok', text: 'Abschließen', art: 'primaer' }] });
   if (w !== 'ok') return;
   k.aendern(`${sprintName(s)} abgeschlossen`, q => {
@@ -584,7 +640,7 @@ export async function sprintAbschliessenDialog(k: Kontext): Promise<void> {
     x.abschluss = { am: k.heute(), karten: drin.map(c => c.id), offen: drin.filter(c => c.spalte !== 'erledigt').map(c => c.id) };
     for (const c of q.karten) if (c.sprint === s.id && c.spalte !== 'erledigt') c.sprint = '';
   });
-  k.springen('pruefen', 'review', null); k.sprintAnsichtWaehlen(null);
+  k.springen('sprintende', 'review', null); k.sprintAnsichtWaehlen(null);
   k.meldung(`${sprintName(s)} abgeschlossen. Haltet jetzt fest, was ihr vorgeführt habt.`);
 }
 
@@ -606,7 +662,7 @@ export function karteEigenschaften(ziel: HTMLElement, k: Kontext, id: string): b
     <label class="feld"><span>Titel</span>${f.inp(`ek-${id}-titel`, c.titel, setze(`Titel von Arbeitspaket ${nr}`, (x, v) => { x.titel = v.trim(); }), { max: 200, ph: lern ? 'z. B. Rahmen zusägen' : 'Was ist zu tun?' })}</label>
     <div class="feld"><span>Verantwortlich</span>${p.team.length ? `<span class="personen">${p.team.map(m => f.knopf(`ek-${id}-p-${m.id}`, esc(m.name || 'ohne Namen'), () => k.aendern(`Verantwortlich bei Arbeitspaket ${nr}`, q => {
       const x = ka(q, id); x.verantwortlich = x.verantwortlich.includes(m.id) ? x.verantwortlich.filter(y => y !== m.id) : [...x.verantwortlich, m.id];
-    }), { klasse: 'chip waehlbar', gedrueckt: c.verantwortlich.includes(m.id) })).join('')}</span>` : '<span class="leer-text klein">Tragt in Schritt 1 euer Team ein.</span>'}</div>
+    }), { klasse: 'chip waehlbar', gedrueckt: c.verantwortlich.includes(m.id) })).join('')}</span>` : '<span class="leer-text klein">Tragt im Auftrag euer Team ein.</span>'}</div>
     <div class="raster2">
       <label class="feld"><span>Spalte</span>${f.sel(`ek-${id}-spalte`, anzeigeSpalte(c, p.stufe), sp.map(x => [x.id, x.name] as const), v => karteVerschieben(k, id, v as Spalte))}</label>
       <label class="feld"><span>${esc(schaetzName(p.stufe))}</span>${f.sel(`ek-${id}-gr`, String(schaetzWert(c.punkte, p.stufe)), schaetzOptionen(p.stufe), setze('Schätzung geändert', (x, v) => { x.punkte = Number(v) || 0; }))}</label>

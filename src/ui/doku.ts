@@ -13,7 +13,7 @@ import { teilreiter, type Kontext } from './kontext';
 import { pdfWerkzeug, seiteSvg, type PdfWerkzeug } from './pdf';
 import { symbolHtml } from './symbole';
 
-export const DOKU_TEILE: readonly (readonly [string, string])[] = [['vorschau', 'Vorschau'], ['ergaenzen', 'Ergänzen'], ['reflexion', 'Reflexion']];
+export const DOKU_TEILE: readonly (readonly [string, string])[] = [['vorschau', 'Vorschau'], ['ergaenzen', 'Ergänzen']];
 
 /* ───────── Satz (für Vorschau und PDF) ───────── */
 
@@ -48,7 +48,6 @@ let letzterSatz: DokuSatz | null = null;
 export function dokuZeichnen(ziel: HTMLElement, k: Kontext): void {
   const p = k.projekt(); const f = new Formular(); const teil = k.teil();
   const kopf = teilreiter(f, k, DOKU_TEILE, 'Teile der Dokumentation');
-  if (teil === 'reflexion') { ziel.innerHTML = `<div class="blatt">${kopf}${reflexionHtml(f, k, p)}</div>`; f.anbinden(ziel); return; }
   if (teil === 'ergaenzen') { ziel.innerHTML = `<div class="blatt">${kopf}${ergaenzenHtml(f, k, p)}</div>`; f.anbinden(ziel); return; }
 
   const kap = kapitelListe(p); const fehlt = kap.filter(x => x.pflicht && x.leer);
@@ -191,11 +190,11 @@ export async function planDazu(k: Kontext): Promise<void> {
   }, `pl-${naechsteId('PL', k.projekt().doku.plaene, 2)}-titel`);
 }
 
-/* ───────── Reflexion ───────── */
+/* ───────── Reflexion (liegt im Abschluss unter Prüfen) ───────── */
 
-function reflexionHtml(f: Formular, k: Kontext, p: Projekt): string {
+export function reflexionHtml(f: Formular, k: Kontext, p: Projekt): string {
   const lern = k.lern(); const ich = k.person();
-  if (!p.team.length) return `<section class="abschnitt"><h2>Reflexion</h2><p class="leer-text">Tragt zuerst in Schritt 1 euer Team ein. Dann schreibt jede und jeder hier die eigene Reflexion.</p></section>`;
+  if (!p.team.length) return `<section class="abschnitt"><h2>Reflexion</h2><p class="leer-text">Tragt zuerst unter Auftrag euer Team ein. Dann schreibt jede und jeder hier die eigene Reflexion.</p></section>`;
   const fragen = {
     produkt: 'Was ist an eurem Produkt gut gelungen? Was erfüllt es, was nicht? Was würdest du beim nächsten Mal anders bauen?',
     prozess: 'Wie habt ihr zusammengearbeitet? Was war dein Beitrag? Was hat gut geklappt, was willst du beim nächsten Projekt anders machen?',
@@ -208,7 +207,7 @@ function reflexionHtml(f: Formular, k: Kontext, p: Projekt): string {
     return `<section class="abschnitt reflexion${darf ? '' : ' fremd'}" data-ziel="${m.id}">
       <h2>${esc(m.name || 'ohne Namen')}${m.konto ? ` <span class="konto mono">${esc(m.konto)}</span>` : ''}${!darf ? `<span class="schloss" title="${esc(gesperrt!)}">${symbolHtml('schloss', 13)}</span>` : ''}</h2>
       ${feld('produkt', 'Produkt')}${feld('prozess', 'Prozess')}
-      ${!m.konto ? '<p class="leer-text klein">Ohne Anmeldenamen in Schritt 1 kann jede und jeder im Team hier schreiben.</p>' : ''}
+      ${!m.konto ? '<p class="leer-text klein">Ohne Anmeldenamen im Auftrag kann jede und jeder im Team hier schreiben.</p>' : ''}
     </section>`;
   }).join('');
   return `${lern ? '<p class="erklaerung">Jede und jeder schreibt die eigene Reflexion, getrennt nach Produkt (was ihr gebaut habt) und Prozess (wie ihr gearbeitet habt). Ändern kann sie nur, wer am eigenen Anmeldenamen sitzt.</p>' : ''}${karten}`;

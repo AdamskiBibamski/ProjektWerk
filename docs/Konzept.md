@@ -154,7 +154,9 @@ Die folgenden Regeln gelten unverändert, weil sie sich in Maßwerk im Unterrich
 
 ## 4. Die sechs Schritte
 
-Die Leiste links ist das Vorgehensmodell. Die Nummern bleiben in allen Modi gleich.
+> **Seit 0.14.0 nach Phasen geordnet** (Entwurf und Begründung: [Entwurf_Leiste_nach_Phasen.md](Entwurf_Leiste_nach_Phasen.md)). Die Leiste hat bis zu acht Schritte in vier Phasen: **Start** (Auftrag, Anforderungen, Lösungsideen) · **Sprints** (Planen, Durchführung, Sprint-Ende) · **Abschluss** (Prüfen: Testplan, Produktbewertung, Präsentation, Reflexion) · **Dokumentation** (Vorschau, Ergänzen). Planen und Sprint-Ende gibt es nur mit Sprints; ohne Sprints heißt die mittlere Phase „Umsetzung“ bzw. „Forschen“. Der Backlog liegt unter Planen, Review und Retro unter Sprint-Ende, die Reflexion unter Prüfen. Die Durchführung zeigt oben den Stundentakt (Stundenbeginn → Arbeiten → Stundenabschluss). Die Nummern zählen jetzt die sichtbaren Schritte (`Alt+1…8`); die internen Schritt-Ids bleiben für Vorlagen und Heftverweise gleich. Die Tabelle unten beschreibt den ursprünglichen Plan mit sechs Schritten.
+
+Die Leiste links ist das Vorgehensmodell. Die Nummern bleiben in allen Modi gleich (bis 0.13).
 
 | Schritt | Phase nach VDI 2222 | Scrum | Arbeitsfläche | Werkzeuge | Hauptaktion (Petrol) |
 |---|---|---|---|---|---|

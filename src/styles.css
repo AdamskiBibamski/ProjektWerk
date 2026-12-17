@@ -161,6 +161,15 @@ kbd { font-family: var(--mono); font-size: var(--fs-1); color: var(--text3); }
 .schrittnr { position: absolute; top: 4px; left: 6px; font-family: var(--mono); font-size: var(--fs-1); color: var(--text3); }
 .schritt[aria-pressed="true"] .schrittnr { color: var(--accent-text); }
 .schrittleiste hr { border: 0; border-top: 1px solid var(--border); margin: 6px 8px; }
+/* Phasen der Leiste: kleine Überschrift (Start, Sprints, Abschluss), vor der Dokumentation nur ein Strich */
+.phasekopf { flex: none; padding: 8px 0 1px; font: 600 10px var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--text3);
+  text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.phasekopf:first-child { padding-top: 0; }
+.phasekopf.strich { height: 0; padding: 0; margin: 7px 8px 4px; border-top: 1px solid var(--border); }
+.phasekopf[hidden] { display: none; }
+@media (max-height: 760px) { .schritt { padding: 5px 2px 4px; gap: 2px; } .phasekopf { padding-top: 4px; } .schrittleiste { gap: 2px; padding-top: 6px; } }
+/* niedrige Fenster (1024 × 640): Phasen nur als Strich, damit alle Schritte ohne Scrollen passen */
+@media (max-height: 700px) { .phasekopf { font-size: 0; height: 0; padding: 0; margin: 4px 8px 3px; border-top: 1px solid var(--border); } .phasekopf:first-child { display: none; } }
 .schrittleiste hr + .schritt { margin-top: auto; }
 
 /* Fläche */
@@ -542,6 +551,22 @@ button.befund:hover { border-color: var(--border2); }
 .plantext b { color: var(--text); font-size: var(--fs-3); }
 .planschritt.ok .plantext b { color: var(--text2); }
 .planstart { display: flex; justify-content: flex-end; }
+/* Durchführung: Ablauf der Stunde */
+.stundentakt { display: flex; align-items: stretch; gap: 6px; margin: 0 0 12px; }
+.takt { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 7px 10px; border: 1px solid var(--border);
+  border-radius: var(--radius-md); background: var(--surf); color: var(--text2); font: inherit; text-align: left; }
+button.takt { cursor: pointer; }
+button.takt:hover { border-color: var(--border2); color: var(--text); }
+.takt > svg { flex: none; color: var(--text3); }
+.takt-nr { flex: none; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font: 600 var(--fs-1) var(--mono);
+  color: var(--accent-text); border: 1px solid var(--accent-border); background: var(--accent-bg); }
+.takt.ok .takt-nr { color: var(--accent-on); background: var(--accent-flaeche); border-color: var(--accent-flaeche); }
+.takt-text { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.takt-text b { font-size: var(--fs-2); color: var(--text); font-weight: 600; }
+.takt-text small { font-size: var(--fs-1); color: var(--text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.takt-pfeil { align-self: center; color: var(--text3); flex: none; }
+.sprintleiste.planung.ohne-sprint { padding: 10px 14px; gap: 8px; }
+.sprintleiste.planung.ohne-sprint .leer-text { margin: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; }
 .boardtitel { margin: 14px 0 6px; font: 600 var(--fs-3) var(--sans); color: var(--text2); }
 .sprintfelder { display: flex; flex-wrap: wrap; gap: 10px; flex: 1; min-width: 0; }
 .sprintfelder .ziel { flex: 1; min-width: 220px; }

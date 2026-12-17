@@ -6,9 +6,8 @@
 import { naechsteId, nummer, type Anforderung, type Art, type Projekt } from '../core/modell';
 import { esc } from '../core/text';
 import { Formular } from './formular';
-import { backlogZeichnen } from './backlog';
 import { begriff } from '../core/begriffe';
-import { GESPERRT, teilreiter, type Kontext } from './kontext';
+import { GESPERRT, type Kontext } from './kontext';
 import { symbolHtml } from './symbole';
 
 const ART: readonly (readonly [Art, string])[] = [['F', 'F'], ['W', 'W']];
@@ -59,15 +58,8 @@ export function anforderungenZeichnen(ziel: HTMLElement, k: Kontext): void {
     </tr>`;
   };
 
-  const mitBacklog = p.vorgehen !== 'vdi';
-  const reiter = mitBacklog ? teilreiter(f, k, [['liste', 'Anforderungsliste'], ['backlog', begriff('backlog', p.stufe)]], 'Teile der Anforderungen') : '';
-  if (mitBacklog && k.teil() === 'backlog') {
-    ziel.innerHTML = `<div class="blatt breit">${reiter}${backlogZeichnen(f, k)}</div>`;
-    f.anbinden(ziel);
-    return;
-  }
   const fest = p.anforderungen.filter(a => a.art === 'F').length;
-  ziel.innerHTML = `<div class="blatt breit">${reiter}
+  ziel.innerHTML = `<div class="blatt breit">
     ${lern ? `<p class="erklaerung box"><b>F</b> = Festforderung: muss unbedingt erfüllt sein, sonst ist das Produkt nicht fertig. <b>W</b> = Wunschforderung: soll möglichst gut erfüllt sein; daraus werden später eure Bewertungskriterien. Das <b>Prüfkriterium</b> sagt, wie ihr am Ende zeigt, dass die Anforderung erfüllt ist.</p>` : ''}
     ${p.anforderungen.length ? `<table class="tabelle anforderungen" aria-label="Anforderungsliste">
       <thead><tr><th class="nr">Nr.</th><th class="art" title="Festforderung oder Wunschforderung">F/W</th><th>Anforderung</th><th class="wert">Wert</th><th class="einheit">Einheit</th><th>Prüfkriterium</th></tr></thead>

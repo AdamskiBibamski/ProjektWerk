@@ -1,7 +1,8 @@
 /**
- * ⑤ Prüfen (Konzept 5.5): Testplan gegen die Anforderungen (Soll aus ②, Ist, Ergebnis, Beleg), Review (Vorführen)
- * und Retro (Rückblick) je Sprint, Produktbewertung nach BP 2.2 (13) mit Optimierungsansätzen. Was nachgebessert
- * werden muss, wird mit einem Klick ein Arbeitspaket in ④.
+ * Prüfen im Abschluss (Konzept 5.5): Testplan gegen die Anforderungen (Soll, Ist, Ergebnis, Beleg), Produktbewertung
+ * nach BP 2.2 (13) mit Optimierungsansätzen, Präsentation und Reflexion. Was nachgebessert werden muss, wird mit einem
+ * Klick ein Arbeitspaket in der Durchführung.
+ * Sprint-Ende: Review (Vorführen) und Retro (Rückblick) je Sprint.
  */
 import { begriff } from '../core/begriffe';
 import { mitSprints } from '../core/schritte';
@@ -19,6 +20,7 @@ import { symbolHtml } from './symbole';
 import { messreiheAbschnitt } from './messreihe';
 import { sprintName } from './umsetzung';
 import { auswertenZeichnen } from './forschung';
+import { reflexionHtml } from './doku';
 
 export const ERGEBNISSE: readonly (readonly [Ergebnis, string])[] = [['', '–'], ['erfuellt', '✓ erfüllt'], ['teilweise', '~ teilweise'], ['nicht', '✕ nicht erfüllt']];
 const PUNKTE: readonly (readonly [string, string])[] = [['', '–'], ...Array.from({ length: PUNKTE_MAX + 1 }, (_, i) => [String(i), String(i)] as const)];
@@ -28,14 +30,17 @@ const tz = (q: Projekt, a: string) => testZu(q, a);
 const spr = (q: Projekt, id: string) => q.sprints.find(x => x.id === id)!;
 
 export function pruefenTeile(p: Projekt): [string, string][] {
-  if (p.vorgehen === 'forschen') return [['auswerten', 'Auswerten']];
-  return [['testplan', 'Testplan'], ...(scrum(p) ? [['review', begriff('review', p.stufe)], ['retro', begriff('retro', p.stufe)]] as [string, string][] : []), ['produkt', 'Produktbewertung']];
+  const schluss: [string, string][] = [['praesentation', 'Präsentation'], ['reflexion', 'Reflexion']];
+  if (p.vorgehen === 'forschen') return [['auswerten', 'Auswerten'], ...schluss];
+  return [['testplan', 'Testplan'], ['produkt', 'Produktbewertung'], ...schluss];
 }
+
+export const sprintendeTeile = (p: Projekt): [string, string][] => [['review', begriff('review', p.stufe)], ['retro', begriff('retro', p.stufe)]];
 
 /** „Test eintragen“: zum ersten Test ohne Ergebnis */
 export function testEintragen(k: Kontext): void {
   const p = k.projekt(); const liste = p.anforderungen.filter(a => a.text.trim());
-  if (!liste.length) { k.meldung('Legt zuerst in Schritt 2 Anforderungen an. Gegen sie wird getestet.'); return; }
+  if (!liste.length) { k.meldung('Legt zuerst unter Anforderungen eure Anforderungen an. Gegen sie wird getestet.'); return; }
   const a = liste.find(x => !p.tests.find(t => t.anforderung === x.id)?.ergebnis) ?? liste[0];
   k.teilWaehlen('testplan'); k.waehlen(a.id);
   k.aendern(`Test von Anforderung ${nummer(a.id)}`, q => { const t = tz(q, a.id); if (!t.datum) t.datum = k.heute(); }, `t-${a.id}-ist`);
@@ -49,15 +54,16 @@ function arbeitspaket(k: Kontext, titel: string, anforderungen: string[], merken
     q.karten.push({ ...leereKarte(id, titel), sprint, anforderungen, ...angelegt(k.heute()), haken: q.stufe === 'profi' ? q.dod.map(t => ({ text: t, ok: false })) : [] });
     merken(q, id);
   });
-  k.meldung(`Arbeitspaket ${nummer(id)} liegt in Schritt 4 unter „Zu tun“${sprint ? '' : scrum(p) ? ' und kommt in den nächsten Sprint' : ''}.`);
+  k.meldung(`Arbeitspaket ${nummer(id)} liegt in der Durchführung unter „Zu tun“${sprint ? '' : scrum(p) ? ' und kommt in den nächsten Sprint' : ''}.`);
 }
 
 export function pruefenZeichnen(ziel: HTMLElement, k: Kontext): void {
   const p = k.projekt(); const f = new Formular();
   const teile = pruefenTeile(p); let teil = k.teil();
   if (!teile.some(t => t[0] === teil)) teil = teile[0][0];
-  const inhalt = teil === 'auswerten' ? auswertenZeichnen(k, f) : teil === 'review' ? review(k, f) : teil === 'retro' ? retro(k, f) : teil === 'produkt' ? produkt(k, f) : testplan(k, f);
-  ziel.innerHTML = `<div class="blatt breit">${teilreiter(f, k, teile, 'Teile von Prüfen')}${inhalt}</div>`;
+  const inhalt = teil === 'auswerten' ? auswertenZeichnen(k, f) : teil === 'praesentation' ? praesentationHtml(k, f) : teil === 'reflexion' ? reflexionHtml(f, k, p)
+    : teil === 'produkt' ? produkt(k, f) : testplan(k, f);
+  ziel.innerHTML = `<div class="blatt breit">${teilreiter(f, k, teile, p.vorgehen === 'forschen' ? 'Teile von Auswerten' : 'Teile von Prüfen')}${inhalt}</div>`;
   f.anbinden(ziel);
 }
 
@@ -66,7 +72,7 @@ export function pruefenZeichnen(ziel: HTMLElement, k: Kontext): void {
 function testplan(k: Kontext, f: Formular): string {
   const p = k.projekt(); const lern = k.lern(); const aus = k.auswahl();
   const liste = p.anforderungen.filter(a => a.text.trim());
-  if (!liste.length) return `<div class="leer"><p class="leer-titel">Noch nichts zu testen</p><p class="leer-text">Der Testplan entsteht aus eurer Anforderungsliste in Schritt 2: Jede Anforderung wird mit ihrem Prüfkriterium getestet.</p></div>`;
+  if (!liste.length) return `<div class="leer"><p class="leer-titel">Noch nichts zu testen</p><p class="leer-text">Der Testplan entsteht aus eurer Anforderungsliste: Jede Anforderung wird mit ihrem Prüfkriterium getestet.</p></div>`;
   const leer: Test = { id: '', anforderung: '', ist: '', ergebnis: '', belege: [], datum: '', dateien: [], messreihe: null };
   const zeilen = liste.map(a => {
     const t = p.tests.find(x => x.anforderung === a.id) ?? leer; const nr = nummer(a.id);
@@ -163,6 +169,29 @@ export function testEigenschaften(ziel: HTMLElement, k: Kontext, aid: string): b
   return true;
 }
 
+/* ───────── Sprint-Ende: Sprint abschließen, Review, Retro ───────── */
+
+export function sprintendeZeichnen(ziel: HTMLElement, k: Kontext): void {
+  const p = k.projekt(); const f = new Formular();
+  const teile = sprintendeTeile(p); const teil = teile.some(t => t[0] === k.teil()) ? k.teil() : teile[0][0];
+  const l = laufenderSprint(p); const sn = esc(begriff('sprint', p.stufe));
+  const lauf = l ? `<p class="hinweisbox">${symbolHtml('sprintende', 15)}<span><b>${esc(sprintName(l))} läuft${l.ende ? ` bis ${esc(datumLesbar(l.ende))}` : ''}.</b> Ist die Zeit um, schließt ihr ihn oben mit „Sprint abschließen …“ ab. Unfertige Arbeitspakete wandern in den nächsten ${sn}. Danach haltet ihr hier ${esc(begriff('review', p.stufe))} und ${esc(begriff('retro', p.stufe))} fest.</span></p>` : '';
+  ziel.innerHTML = `<div class="blatt breit">${teilreiter(f, k, teile, 'Teile von Sprint-Ende')}${lauf}${teil === 'retro' ? retro(k, f) : review(k, f)}</div>`;
+  f.anbinden(ziel);
+}
+
+/* ───────── Präsentation (Abschluss) ───────── */
+
+function praesentationHtml(k: Kontext, f: Formular): string {
+  const lern = k.lern();
+  return `<section class="abschnitt">
+    <h2>Präsentation</h2>
+    ${lern ? '<p class="erklaerung box">Aus eurem Projekt entstehen Folien von selbst: Auftrag, Anforderungen, Lösung, Umsetzung, Tests und Fotos. Ihr schaltet Folien an oder aus und schreibt Notizen dazu. Beim Vortrag blättert ihr mit den Pfeiltasten.</p>' : ''}
+    <p class="leer-text">Im Dialog wählt ihr die Folien und schreibt Notizen. Von dort startet ihr den Vortrag im Vollbild oder druckt einen Handzettel. Kurzweg: <kbd>F5</kbd>.</p>
+    <p class="zeilenknoepfe">${f.knopf('pr-vorbereiten', `${symbolHtml('praesentation', 15)}Präsentation vorbereiten …`, () => k.praesentation(), { klasse: 'knopf' })}</p>
+  </section>`;
+}
+
 /* ───────── Sprint wählen (Review, Retro) ───────── */
 
 function sprintWahl(k: Kontext, f: Formular): { s: Sprint | undefined; html: string } {
@@ -172,7 +201,7 @@ function sprintWahl(k: Kontext, f: Formular): { s: Sprint | undefined; html: str
   if (!s) return { s, html: '' };
   return { s, html: `<div class="sprintchips" role="group" aria-label="Sprints">${sichtbar.map(x => f.knopf(`ps-${x.id}`, `${x.status === 'fertig' ? '✓ ' : '● '}${esc(sprintName(x))}`, () => k.sprintAnsichtWaehlen(x.id), { klasse: 'sprintchip' + (x.id === s.id ? ' aktiv' : ''), gedrueckt: x.id === s.id })).join('')}</div>` };
 }
-const keinSprint = (p: Projekt, was: string) => `<div class="leer"><p class="leer-titel">Noch kein ${esc(begriff('sprint', p.stufe))}</p><p class="leer-text">${was} haltet ihr am Ende jedes Sprints fest. Startet den ersten Sprint in Schritt 4.</p></div>`;
+const keinSprint = (p: Projekt, was: string) => `<div class="leer"><p class="leer-titel">Noch kein ${esc(begriff('sprint', p.stufe))}</p><p class="leer-text">${was} haltet ihr am Ende jedes Sprints fest. Startet den ersten Sprint unter Planen.</p></div>`;
 
 /* ───────── b Review ───────── */
 
@@ -191,7 +220,7 @@ function review(k: Kontext, f: Formular): string {
       <p class="zeilenknoepfe">${f.knopf(`r-${s.id}-bl`, `${symbolHtml('backlog', 15)}Neuer Eintrag im ${esc(begriff('backlog', p.stufe))}`, () => {
         const id = naechsteId('B', p.backlog);
         k.aendern('Neuer Backlog-Eintrag aus dem Review', q => { q.backlog.push({ id, text: '', anforderungen: [], punkte: 0 }); }, `b-${id}-text`);
-        k.springen('anforderungen', 'backlog', null);
+        k.springen('planen', 'backlog', null);
       })}</p>
     </section>`;
 }
@@ -203,7 +232,7 @@ function notizen(k: Kontext, f: Formular, s: Sprint, feld: 'gut' | 'schlecht' | 
   const setze = (n: Notiz) => (v: string) => k.aendern('Rückblick geändert', q => { const l = spr(q, s.id)[feld]; const i = l.findIndex(x => x.id === n.id); if (v.trim()) l[i].text = v.trim(); else l.splice(i, 1); });
   return `<section class="retrospalte ${feld}"><h2>${titel}</h2>
     <ul>${liste.map(n => `<li>${f.ta(`re-${s.id}-${feld}-${n.id}`, n.text, setze(n), { zeilen: 1, max: 300, label: titel })}
-      ${feld === 'aendern' ? n.karte ? `<span class="chip ok" title="Arbeitspaket in Schritt 4">${symbolHtml('umsetzung', 12)}${nummer(n.karte)}</span>`
+      ${feld === 'aendern' ? n.karte ? `<span class="chip ok" title="Arbeitspaket in der Durchführung">${symbolHtml('umsetzung', 12)}${nummer(n.karte)}</span>`
         : f.sym(`re-${s.id}-${feld}-${n.id}-ap`, 'umsetzung', 'Als Arbeitspaket aufs Board', () => arbeitspaket(k, n.text, [], (q, id) => { const x = spr(q, s.id).aendern.find(y => y.id === n.id); if (x) x.karte = id; }), { aus: !n.text.trim() }) : ''}</li>`).join('')}</ul>
     ${f.knopf(`re-${s.id}-${feld}-neu`, `${symbolHtml('plus', 15)}Punkt`, () => { const id = naechsteId('N', liste, 1); k.aendern('Punkt im Rückblick', q => { spr(q, s.id)[feld].push({ id, text: '' }); }, `re-${s.id}-${feld}-${id}`); }, { klasse: 'knopf still' })}
     ${!liste.length ? `<p class="leer-text klein">${esc(ph)}</p>` : ''}
@@ -227,7 +256,7 @@ function retro(k: Kontext, f: Formular): string {
     <section class="abschnitt">
       <h2>Haben wir uns an unseren Teamvertrag gehalten?</h2>
       ${regeln.length ? `<ul class="vertrag">${regeln.map(([r, i]) => `<li><span>${esc(r)}</span>${f.wahl(`rv-${s.id}-${i}`, s.vertrag[i] ?? '', EINHALTUNG, v => k.aendern('Teamvertrag im Rückblick', q => { const x = spr(q, s.id); while (x.vertrag.length <= i) x.vertrag.push(''); x.vertrag[i] = v as Einhaltung; }), r)}</li>`).join('')}</ul>`
-        : `<p class="leer-text">Euer Teamvertrag hat noch keine Regeln. Ihr legt sie in Schritt 1 fest.</p>`}
+        : `<p class="leer-text">Euer Teamvertrag hat noch keine Regeln. Ihr legt sie im Auftrag fest.</p>`}
     </section>`;
 }
 
@@ -241,7 +270,7 @@ function produkt(k: Kontext, f: Formular): string {
     <td>${f.ta(`pb-${c.id}-t`, pb.text[c.id] ?? '', v => k.aendern(`Produktbewertung: ${c.name}`, q => { q.produkt.text[c.id as ProduktKriterium] = v.trim(); }), { zeilen: 1, max: 800, label: `Begründung zu ${c.name}`, ph: lern ? 'Woran macht ihr das fest?' : 'Begründung' })}</td>
   </tr>`).join('');
   const ideen = pb.ideen.map(n => `<li>${f.ta(`pi-${n.id}`, n.text, v => k.aendern('Optimierungsansatz geändert', q => { const l = q.produkt.ideen; const i = l.findIndex(x => x.id === n.id); if (v.trim()) l[i].text = v.trim(); else l.splice(i, 1); }), { zeilen: 1, max: 300, label: 'Optimierungsansatz' })}
-    ${n.karte ? `<span class="chip ok" title="Arbeitspaket in Schritt 4">${symbolHtml('umsetzung', 12)}${nummer(n.karte)}</span>` : f.sym(`pi-${n.id}-ap`, 'umsetzung', 'Als Arbeitspaket aufs Board', () => arbeitspaket(k, n.text, [], (q, id) => { const x = q.produkt.ideen.find(y => y.id === n.id); if (x) x.karte = id; }), { aus: !n.text.trim() })}</li>`).join('');
+    ${n.karte ? `<span class="chip ok" title="Arbeitspaket in der Durchführung">${symbolHtml('umsetzung', 12)}${nummer(n.karte)}</span>` : f.sym(`pi-${n.id}-ap`, 'umsetzung', 'Als Arbeitspaket aufs Board', () => arbeitspaket(k, n.text, [], (q, id) => { const x = q.produkt.ideen.find(y => y.id === n.id); if (x) x.karte = id; }), { aus: !n.text.trim() })}</li>`).join('');
   return `${lern ? `<p class="erklaerung box">Bewertet euer fertiges Produkt mit 0 bis ${PUNKTE_MAX} Punkten je Kriterium und begründet kurz. Was ihr verbessern würdet, schreibt ihr als Optimierungsansatz auf.</p>` : ''}
     <table class="tabelle produkt" aria-label="Produktbewertung">
       <thead><tr><th>Kriterium</th><th class="zahl">Punkte</th><th>Begründung</th></tr></thead>

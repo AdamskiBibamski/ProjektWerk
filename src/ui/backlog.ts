@@ -63,7 +63,7 @@ export function backlogZeichnen(f: Formular, k: Kontext): string {
       </div>
       ${schaetzen ? `<span class="bl-groesse">${f.sel(`b-${b.id}-gr`, String(schaetzWert(b.punkte, p.stufe)), schaetzOptionen(p.stufe), v => k.aendern('Schätzung geändert', q => { be(q, b.id).punkte = Number(v) || 0; }), { label: schaetzName(p.stufe) })}</span>` : ''}
       <span class="bl-aktion">
-        ${f.sym(`b-${b.id}-board`, 'umsetzung', 'Als Arbeitspaket aufs Board', () => { const id = aufsBoard(k, b.id, k.sprintAnsicht() ?? ''); if (id) k.meldung(`Arbeitspaket ${nummer(id)} liegt jetzt unter „Zu tun“ in Schritt 4.`); })}
+        ${f.sym(`b-${b.id}-board`, 'umsetzung', 'Als Arbeitspaket aufs Board', () => { const id = aufsBoard(k, b.id, k.sprintAnsicht() ?? ''); if (id) k.meldung(`Arbeitspaket ${nummer(id)} liegt jetzt in der Durchführung unter „Zu tun“.`); })}
         ${f.sym(`b-${b.id}-hoch`, 'hoch', 'Wichtiger (nach oben)', () => k.aendern('Backlog umsortiert', q => tausch(q.backlog, i, i - 1)), { aus: i === 0 })}
         ${f.sym(`b-${b.id}-runter`, 'runter', 'Weniger wichtig (nach unten)', () => k.aendern('Backlog umsortiert', q => tausch(q.backlog, i, i + 1)), { aus: i === p.backlog.length - 1 })}
         ${f.sym(`b-${b.id}-weg`, 'loeschen', 'Eintrag löschen', () => k.aendern('Backlog-Eintrag gelöscht', q => { q.backlog = q.backlog.filter(x => x.id !== b.id); }))}
@@ -76,7 +76,7 @@ export function backlogZeichnen(f: Formular, k: Kontext): string {
     <ol class="regeln">${p.dod.map((d, i) => `<li>${f.inp(`dod-${i}`, d, v => k.aendern('Definition of Done geändert', q => { if (v.trim()) q.dod[i] = v.trim(); else q.dod.splice(i, 1); }), { max: 200, label: `Punkt ${i + 1}`, ph: 'z. B. getestet und Foto im Projekt' })}${f.sym(`dod-${i}-weg`, 'loeschen', 'Punkt löschen', () => k.aendern('Punkt der Definition of Done gelöscht', q => { q.dod.splice(i, 1); }))}</li>`).join('')}</ol>
     <p class="zeilenknoepfe">${f.knopf('dod-neu', `${symbolHtml('plus', 15)}Punkt hinzufügen`, () => { const i = p.dod.length; k.aendern('Punkt der Definition of Done', q => { q.dod.push(''); }, `dod-${i}`); })}</p>
   </section>` : '';
-  return `${lern ? `<p class="erklaerung box">Der ${esc(begriff('backlog', p.stufe))} sammelt alles, was zu tun ist. Oben steht das Wichtigste. ${mitSprints(p.vorgehen) ? 'Zu Beginn jedes Sprints holt ihr euch daraus Arbeitspakete aufs Board. Eure Lehrkraft (Product Owner) hilft beim Sortieren.' : 'Mit dem Board-Symbol wird ein Eintrag ein Arbeitspaket in Schritt 4.'}</p>` : ''}
+  return `${lern ? `<p class="erklaerung box">Der ${esc(begriff('backlog', p.stufe))} sammelt alles, was zu tun ist. Oben steht das Wichtigste. ${mitSprints(p.vorgehen) ? 'Zu Beginn jedes Sprints holt ihr euch daraus Arbeitspakete aufs Board. Eure Lehrkraft (Product Owner) hilft beim Sortieren.' : 'Mit dem Board-Symbol wird ein Eintrag ein Arbeitspaket in der Durchführung.'}</p>` : ''}
     ${p.backlog.length ? `<ol class="backlog">${p.backlog.map(zeile).join('')}</ol>` : `<div class="leer"><p class="leer-titel">Der ${esc(begriff('backlog', p.stufe))} ist leer</p><p class="leer-text">Übernehmt Anforderungen mit <span class="schluessel">In den Backlog übernehmen</span> oder legt Aufgaben mit <span class="schluessel">Neuer Eintrag</span> an.</p></div>`}
     <p class="zeilenknoepfe">${f.knopf('b-neu', `${symbolHtml('plus', 15)}Neuer Eintrag`, () => backlogNeu(k))}${f.knopf('b-alle', `${symbolHtml('backlog', 15)}Anforderungen übernehmen`, () => { k.waehlen(null); inDenBacklog(k); })}</p>
     ${dod}`;

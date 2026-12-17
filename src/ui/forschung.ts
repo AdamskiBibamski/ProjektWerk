@@ -196,8 +196,8 @@ export function auswertenZeichnen(k: Kontext, f: Formular): string {
         titel: 'Messwerte', diagramm: '', zeile: 'Stufe', reihe: 'Wiederholung',
       })}
       <p class="messplan">${stand.geplant ? `${stand.da} von ${stand.geplant} geplanten Messwerten${stand.da >= stand.geplant ? ` ${symbolHtml('haken', 13)}` : ''}` : `${stand.da} Messwerte`}</p>`
-    : `<div class="leer"><p class="leer-titel">Noch keine Messwerte</p><p class="leer-text">Die Tabelle entsteht aus eurem Versuchsplan in Schritt 3: eine Zeile je Stufe, eine Spalte je Wiederholung.</p>
-        <p>${f.knopf('fa-mneu', `${symbolHtml('messen', 15)}Messreihe aus dem Plan anlegen`, () => messreiheAnlegen(k), { klasse: 'knopf', aus: stufenListe(fr.stufen).length ? false : 'Zuerst in Schritt 3 die Stufen eintragen' })}</p></div>`;
+    : `<div class="leer"><p class="leer-titel">Noch keine Messwerte</p><p class="leer-text">Die Tabelle entsteht aus eurem Versuchsplan: eine Zeile je Stufe, eine Spalte je Wiederholung.</p>
+        <p>${f.knopf('fa-mneu', `${symbolHtml('messen', 15)}Messreihe aus dem Plan anlegen`, () => messreiheAnlegen(k), { klasse: 'knopf', aus: stufenListe(fr.stufen).length ? false : 'Zuerst im Versuchsplan die Stufen eintragen' })}</p></div>`;
 
   const ergebnisse = kw.length ? `<div class="kennwerte-raster">
       <table class="tabelle kennwerte" aria-label="Kennwerte je Stufe">

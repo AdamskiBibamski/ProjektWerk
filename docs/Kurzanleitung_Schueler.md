@@ -1,10 +1,10 @@
 # ProjektWerk: Kurzanleitung für Schülerinnen und Schüler
 
-*Stand: 5.12.2026, Version 0.7* · Ausführlicher und aktuell: [Anleitung für euer Projekt](Anleitung_Schueler_Projekt.md) · [Anleitung für euer Forschungsvorhaben](Anleitung_Schueler_Forschungsvorhaben.md)
+*Stand: 17.12.2026, Version 0.14* · Ausführlicher und aktuell: [Anleitung für euer Projekt](Anleitung_Schueler_Projekt.md) · [Anleitung für euer Forschungsvorhaben](Anleitung_Schueler_Forschungsvorhaben.md)
 
-Mit ProjektWerk plant, baut und dokumentiert ihr euer Projekt im Team. Ihr geht dabei durch sechs Schritte, von der Idee bis zur Doku. Am Ende entsteht die Dokumentation als PDF fast von selbst.
+Mit ProjektWerk plant, baut und dokumentiert ihr euer Projekt im Team. Ihr geht dabei durch vier Phasen: Start, Sprints, Abschluss und Dokumentation. Am Ende entsteht die Dokumentation als PDF fast von selbst.
 
-> **Zum ersten Mal hier?** Klickt im Startbild auf **Methode kennenlernen**. Ein Rundgang mit dem Übungsprojekt „Papierturm“ zeigt euch in zehn Minuten alle sechs Schritte, und ihr probiert jeden gleich aus. Später startet ihr ihn wieder über **Menü → Rundgang**.
+> **Zum ersten Mal hier?** Klickt im Startbild auf **Methode kennenlernen**. Ein Rundgang mit dem Übungsprojekt „Papierturm“ zeigt euch in zehn Minuten alle Schritte, und ihr probiert jeden gleich aus. Später startet ihr ihn wieder über **Menü → Rundgang**.
 
 ## 1. Projekt anlegen oder öffnen
 
@@ -16,20 +16,24 @@ Mit ProjektWerk plant, baut und dokumentiert ihr euer Projekt im Team. Ihr geht 
 
 Beim ersten Speichern (`Strg`+`S`) legt ihr den Projektordner **im Tauschordner eurer Klasse** an. Nur dort sieht ihn das ganze Team.
 
-## 2. Die sechs Schritte
+## 2. Die Phasen und Schritte
 
-Links steht die **Schrittleiste**. Mit `Alt`+`1` bis `Alt`+`6` springt ihr direkt in einen Schritt.
+Links steht die **Schrittleiste**, geordnet nach Phasen. Die Nummern zählen die Schritte, die ihr seht. Mit `Alt`+`1` bis `Alt`+`8` springt ihr direkt in einen Schritt. Planen und Sprint-Ende gibt es nur, wenn ihr in Sprints arbeitet.
 
 Das **Vorlagenfenster** mit Auftrag und Meilensteinen verdeckt etwas? Zieht es am Kopf an eine freie Stelle oder klappt es mit einem Klick auf den Titel ein. Der Pfeil-Knopf im Kopf bringt es zurück an den rechten Rand.
 
-| Schritt | Was ihr dort macht |
+| Phase · Schritt | Was ihr dort macht |
 |---|---|
-| ① **Auftrag** | Thema, Problem, Ziel und „für wen“ eintragen. Team mit Rollen und Stärken, Teamvertrag, Termine. Hier stehen auch Rückmeldungen eurer Lehrkraft (ein Punkt an ① zeigt neue an). |
-| ② **Anforderungen** | Was muss euer Produkt können? **Festforderungen (F)** müssen erfüllt sein, **Wunschforderungen (W)** sollen möglichst gut erfüllt sein. Zu jeder gehört ein **Prüfkriterium**: Wie testet ihr das? Bei Scrum gibt es hier auch den **Backlog**. |
-| ③ **Lösungsideen** | Funktionen sammeln, im **morphologischen Kasten** zu jeder Funktion mehrere Ideen eintragen, Varianten zusammenstellen, bewerten und eine **Lösung festlegen**. |
-| ④ **Umsetzung** | Am **Board** stehen eure Arbeitspakete: Zu tun → In Bearbeitung → Erledigt. Karten zieht ihr mit der Maus oder mit `Umschalt`+Pfeiltasten. Bei Scrum arbeitet ihr in **Sprints**. Im **Tagebuch** stehen Stand-ups und Stundenabschlüsse. |
-| ⑤ **Prüfen** | Im **Testplan** prüft ihr jede Anforderung: Was kam heraus (Ist), ist sie erfüllt? Jeder **Beleg** ist ein eigener Eintrag: ein Messwert, eine Beobachtung oder ein Foto mit einem Satz dazu (**+ Beleg**, **Foto als Beleg**). Bei Scrum: Vorführen (Review) und Rückblick (Retro) je Sprint. |
-| ⑥ **Dokumentation** | Die Vorschau zeigt euer PDF Seite für Seite. Ihr ergänzt Deckblatt, Stückliste, Pläne und Bedienungsanleitung. Jede und jeder schreibt eine eigene **Reflexion**. |
+| **Start** · Auftrag | Thema, Problem, Ziel und „für wen“ eintragen. Team mit Rollen und Stärken, Teamvertrag, Termine. Hier stehen auch Rückmeldungen eurer Lehrkraft (ein Punkt am Schritt zeigt neue an). |
+| **Start** · Anforderungen | Was muss euer Produkt können? **Festforderungen (F)** müssen erfüllt sein, **Wunschforderungen (W)** sollen möglichst gut erfüllt sein. Zu jeder gehört ein **Prüfkriterium**: Wie testet ihr das? |
+| **Start** · Lösungsideen | Funktionen sammeln, im **morphologischen Kasten** zu jeder Funktion mehrere Ideen eintragen, Varianten zusammenstellen, bewerten und eine **Lösung festlegen**. |
+| **Sprints** · Planen | Im **Backlog** sammelt ihr alles, was zu tun ist. Dann wählt ihr Einträge für den nächsten Sprint, gebt ihm ein Ziel und startet ihn mit **Sprint starten …**. |
+| **Sprints** · Durchführung | Oben der **Stundentakt**: Stundenbeginn → Arbeiten → Stundenabschluss. Am **Board** stehen eure Arbeitspakete: Zu tun → In Bearbeitung → Erledigt. Karten zieht ihr mit der Maus oder mit `Umschalt`+Pfeiltasten. Im **Tagebuch** stehen Stand-ups und Stundenabschlüsse. |
+| **Sprints** · Sprint-Ende | **Review**: Ihr führt vor, was fertig ist. **Retro**: Was lief gut, was macht ihr anders? Dann **Sprint abschließen …** und den nächsten planen. |
+| **Abschluss** · Prüfen | Im **Testplan** prüft ihr jede Anforderung: Was kam heraus (Ist), ist sie erfüllt? Jeder **Beleg** ist ein eigener Eintrag (**+ Beleg**, **Foto als Beleg**). Dazu die **Produktbewertung**, die **Präsentation** und eure **Reflexion**: Jede und jeder schreibt eine eigene. |
+| **Dokumentation** | Die Vorschau zeigt euer PDF Seite für Seite. Unter **Ergänzen** tragt ihr Deckblatt, Stückliste, Pläne und Bedienungsanleitung ein. |
+
+Ohne Sprints (Vorgehen nach VDI) heißt die mittlere Phase **Umsetzung** und hat nur den Schritt Durchführung.
 
 ## 3. Wichtige Knöpfe und Tasten
 
@@ -37,12 +41,13 @@ Das **Vorlagenfenster** mit Auftrag und Meilensteinen verdeckt etwas? Zieht es a
 |---|---|
 | `Strg`+`S` | Speichern |
 | `Strg`+`Z` / `Strg`+`Y` | Rückgängig / Wiederholen |
-| `Alt`+`1` … `Alt`+`6` | In einen Schritt springen |
-| `N` | Neues Arbeitspaket (in ④) |
-| `A` | Neue Anforderung (in ②) |
-| `F` / `V` | Neue Funktion / Variante (in ③) |
-| `T` | Neuer Test (in ⑤) |
-| `R` | Reflexion schreiben (in ⑥) |
+| `Alt`+`1` … `Alt`+`8` | In einen Schritt springen |
+| `N` | Neues Arbeitspaket (in Durchführung) |
+| `A` | Neue Anforderung (in Anforderungen) |
+| `F` / `V` | Neue Funktion / Variante (in Lösungsideen) |
+| `T` | Neuer Test (in Prüfen) |
+| `P` / `R` | Präsentation / Reflexion (in Prüfen) |
+| `F5` | Präsentation zeigen |
 | `Esc` | Auswahl aufheben, Menü schließen |
 | `F1` | Hilfe zum aktuellen Schritt |
 
@@ -71,10 +76,10 @@ Unten links zeigt eine **Ampel**, ob noch etwas fehlt. Ein Klick darauf öffnet 
   - Skizze eurer Lösung: beim **Lösung festlegen** auf **Foto der Skizze …**, später unter „Eure Lösung“ mit **Skizze hinzufügen …**.
   - Rechnung: Arbeitspaket anklicken → rechts **Rechnung hinzufügen**. Sie steht dann in der Doku im Kapitel „Berechnungen“.
 - **Schätzen:** Am Arbeitspaket unter **Größe (Schätzung)** klein, mittel oder groß; ab Klasse 9 **Story Points** (1, 2, 3, 5, 8, 13). Neben dem Ziel des Sprints seht ihr den **Burndown**: Liegt eure Linie über der gestrichelten, seid ihr hinter dem Plan.
-- **Versuche:** In ④ mit **Neuer Versuch** (Kolben) oder am Arbeitspaket mit **Als Versuch planen**. Ihr geht fünf Schritte durch: Frage, Hypothese (oder was „am besten“ heißt), Planung, Messen, Auswerten. **Schreibt die Hypothese auf, bevor ihr messt.** Verändert immer nur eine Größe. Mit **Datenreihe** bekommt die Messreihe eine weitere Spalte, zum Beispiel für eine zweite Messung oder eine Simulation.
-- **Warum dieses Material?** In der Stückliste (⑥ → Ergänzen) schreibt ihr unter jedes Teil einen kurzen Grund, zum Beispiel „leicht und lässt sich lasern“ (ab Stufe Fortgeschritten).
+- **Versuche:** In Durchführung mit **Neuer Versuch** (Kolben) oder am Arbeitspaket mit **Als Versuch planen**. Ihr geht fünf Schritte durch: Frage, Hypothese (oder was „am besten“ heißt), Planung, Messen, Auswerten. **Schreibt die Hypothese auf, bevor ihr messt.** Verändert immer nur eine Größe. Mit **Datenreihe** bekommt die Messreihe eine weitere Spalte, zum Beispiel für eine zweite Messung oder eine Simulation.
+- **Warum dieses Material?** In der Stückliste (Dokumentation → Ergänzen) schreibt ihr unter jedes Teil einen kurzen Grund, zum Beispiel „leicht und lässt sich lasern“ (ab Stufe Fortgeschritten).
 - **Heftverweise:** Steht oben im Schritt ein Hinweis wie „Arbeitsheft: S. 18–23“, findet ihr dort im Heft die passenden Seiten.
-- **Dateien aus der Werk-Familie:** Arbeitspaket anklicken → rechts **Datei anhängen** (oder das Büroklammer-Werkzeug in ④). Erlaubt sind Maßwerk (`.mwz`, `.mwteil`, `.mwfw`), RoboWerk (`.rml`, `.rcode`, `.py`) und SimWerk (`.simwerk`), höchstens 8 MB. Auch Tests haben diesen Abschnitt.
+- **Dateien aus der Werk-Familie:** Arbeitspaket anklicken → rechts **Datei anhängen** (oder das Büroklammer-Werkzeug in Durchführung). Erlaubt sind Maßwerk (`.mwz`, `.mwteil`, `.mwfw`), RoboWerk (`.rml`, `.rcode`, `.py`) und SimWerk (`.simwerk`), höchstens 8 MB. Auch Tests haben diesen Abschnitt.
 - Die Datei wird **in den Projektordner kopiert**, damit alle im Team sie haben. **Öffnen** startet sie im passenden Programm.
 - Bei Maßwerk-Dateien zeigt **Teile …** alle Teile mit Anzahl, Werkstoff und Maß. **In die Stückliste übernehmen** trägt sie in die Stückliste der Doku ein; Kosten und Bezugsquelle ergänzt ihr dort.
 
@@ -82,13 +87,13 @@ Unten links zeigt eine **Ampel**, ob noch etwas fehlt. Ein Klick darauf öffnet 
 
 ## 7. Stundenabschluss
 
-Am Ende jeder Stunde: unten rechts **Stundenabschluss** (oder das Kamera-Werkzeug in ④ ohne gewähltes Arbeitspaket). Zwei Sätze, was du heute gemacht hast, gern mit Foto. Daraus entsteht euer **Projekttagebuch**.
+Am Ende jeder Stunde: in Durchführung im Stundentakt auf **Stundenabschluss** (oder unten rechts **Stundenabschluss**). Zwei Sätze, was du heute gemacht hast, gern mit Foto. Daraus entsteht euer **Projekttagebuch**.
 
 ## 8. Dokumentation und Abgabe
 
-1. In ⑥ **Vorschau** prüfen, welche Kapitel noch „fehlt noch“ zeigen.
+1. In der Dokumentation unter **Vorschau** prüfen, welche Kapitel noch „fehlt noch“ zeigen.
 2. In **Ergänzen** Deckblatt, Stückliste, Pläne und Bedienungsanleitung eintragen.
-3. In **Reflexion** schreibt jede und jeder selbst: Was lief gut, was würdest du anders machen?
+3. Unter **Prüfen → Reflexion** schreibt jede und jeder selbst: Was lief gut, was würdest du anders machen?
 4. **Datei → Dokumentation als PDF …** speichert das PDF.
 5. **Datei → Abgeben …** legt euer Projekt als Paket mit dem PDF in den Abgabeordner eurer Lehrkraft. Den Ordner wählt ihr im nächsten Fenster.
 

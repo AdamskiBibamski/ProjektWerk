@@ -15,6 +15,7 @@
  */
 import { naechsteId, nummer, type Projekt } from './modell';
 import { dateienZuProjekt, projektZuInhalten, stabil, EINSTIEG, UNTERORDNER, type Dateien } from './ordner';
+import type { Schritt } from './schritte';
 
 type Obj = Record<string, unknown>;
 const META = ['fassung', 'geaendertVon', 'geaendertAm'];
@@ -278,14 +279,16 @@ export function wertKurz(v: unknown): string {
   return String(v);
 }
 
-/** Welchem Schritt gehört eine Datei? (für den Punkt in der Schrittleiste) */
-export function schrittDerDatei(pfad: string): 'auftrag' | 'anforderungen' | 'loesung' | 'umsetzung' | 'pruefen' | 'doku' | null {
+/** Welchem Schritt gehört eine Datei? (für den Punkt in der Schrittleiste). Mit Sprints liegt der Backlog unter
+ * „Planen“, Review und Retro stehen in den Sprintdateien und zeigen sich unter „Durchführung“. */
+export function schrittDerDatei(pfad: string, sprints = true): Schritt | null {
   if (pfad === EINSTIEG) return 'auftrag';
-  if (/^(anforderungen|backlog)\//.test(pfad)) return 'anforderungen';
+  if (pfad.startsWith('backlog/')) return sprints ? 'planen' : 'anforderungen';
+  if (pfad.startsWith('anforderungen/')) return 'anforderungen';
   if (pfad.startsWith('loesung/')) return 'loesung';
   if (/^(karten|sprints|tagebuch)\//.test(pfad)) return 'umsetzung';
-  if (/^(tests|pruefen)\//.test(pfad)) return 'pruefen';
-  if (/^(doku|reflexion)\//.test(pfad)) return 'doku';
+  if (/^(tests|pruefen|reflexion)\//.test(pfad)) return 'pruefen';
+  if (pfad.startsWith('doku/')) return 'doku';
   if (pfad.startsWith('rueckmeldung/')) return 'auftrag';
   return null;
 }

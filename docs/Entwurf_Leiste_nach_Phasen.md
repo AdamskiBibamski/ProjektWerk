@@ -1,6 +1,6 @@
 # Entwurf: Linke Leiste nach Projektphasen
 
-Stand: Vorschlag zur Abstimmung, noch nicht umgesetzt.
+Stand: umgesetzt in 0.14.0 mit den empfohlenen Antworten (acht Einträge mit Phasenköpfen, Backlog unter Planen, Testplan, Präsentation und Reflexion im Abschluss, Stundentakt in der Durchführung). Die Ausgangslage beschreibt den Stand bis 0.13.9.
 
 ## Ausgangslage
 

@@ -22,6 +22,8 @@ export const REITER_JE_SCHRITT: Record<Schritt, readonly ReiterId[]> = {
   auftrag: ['auswahl', 'verlauf', 'check'],
   anforderungen: ['auswahl', 'verlauf', 'check'],
   loesung: ['auswahl', 'verlauf', 'check'],
+  planen: ['auswahl', 'verlauf', 'check'],
+  sprintende: ['auswahl', 'verlauf', 'check'],
   umsetzung: ['auswahl', 'verlauf', 'check'],
   pruefen: ['auswahl', 'verlauf', 'check'],
   doku: ['auswahl', 'verlauf', 'check'],

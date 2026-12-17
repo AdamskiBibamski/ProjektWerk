@@ -23,14 +23,16 @@ export interface Kontext {
   pruefung(): boolean;
   person(): string;
   meldung(text: string): void;
-  /** Teil der Fläche im aktuellen Schritt (② liste/backlog, ③ funktionen/kasten/bewertung, ④ board/tagebuch, ⑤ testplan/review/retro/produkt) */
+  /** Teil der Fläche im aktuellen Schritt (zum Beispiel Planen: sprint/backlog, Durchführung: board/tagebuch, Sprint-Ende: review/retro) */
   teil(): string;
   teilWaehlen(t: string): void;
-  /** Sprint, der in ④ und ⑤ gezeigt wird; null = der laufende bzw. letzte */
+  /** Sprint, der in Durchführung und Sprint-Ende gezeigt wird; null = der laufende bzw. letzte */
   sprintAnsicht(): string | null;
   sprintAnsichtWaehlen(id: string | null): void;
   /** heutiges Datum JJJJ-MM-TT */
   heute(): string;
+  /** Präsentation vorbereiten und zeigen (wie F5) */
+  praesentation(): void;
   /** in einen anderen Schritt wechseln, optional mit Teil und Auswahl */
   springen(schritt: Schritt, teil?: string, auswahl?: string | null): void;
   /** rechte Leiste mit den Eigenschaften der Auswahl aufklappen */
@@ -63,7 +65,7 @@ export const GESPERRT = 'Aus der Vorlage eurer Lehrkraft: nur sie ändert das.';
 /** Symbol je Teil der Fläche */
 const TEIL_SYMBOL: Record<string, SymbolName> = {
   liste: 'anforderungen', backlog: 'backlog', funktionen: 'funktion', kasten: 'kasten', bewertung: 'bewertung',
-  board: 'umsetzung', tagebuch: 'tagebuch', testplan: 'pruefen', review: 'vorfuehren', retro: 'rueckblick', produkt: 'produkt',
+  sprint: 'planen', board: 'umsetzung', tagebuch: 'tagebuch', praesentation: 'praesentation', testplan: 'pruefen', review: 'vorfuehren', retro: 'rueckblick', produkt: 'produkt',
   frage: 'versuch', auswerten: 'tabelle',
   vorschau: 'doku', ergaenzen: 'kapitel', reflexion: 'reflexion',
 };

@@ -8,7 +8,7 @@ import type { SymbolName } from './symbole';
 
 export type WerkzeugId =
   | 'person' | 'termin'
-  | 'anforderung' | 'backlog' | 'sortieren'
+  | 'anforderung' | 'backlog' | 'sortieren' | 'eintrag' | 'stundenabschluss'
   | 'funktion' | 'variante' | 'kriterium' | 'wunsch'
   | 'karte' | 'versuch' | 'standup' | 'foto' | 'anhang'
   | 'test' | 'review' | 'retro'
@@ -22,7 +22,7 @@ export function werkzeugeImSchritt(s: Schritt, stufe: Stufe, vorgehen: Vorgehen 
   if (vorgehen === 'forschen') {
     if (s === 'anforderungen') return [{ id: 'quelle', symbol: 'kapitel', name: 'Quelle hinzufügen' }];
     if (s === 'loesung') return [{ id: 'aufbau', symbol: 'foto', name: 'Skizze oder Foto vom Aufbau' }, { id: 'messreihe', symbol: 'messen', name: 'Zur Messreihe' }];
-    if (s === 'pruefen') return [{ id: 'messreihe', symbol: 'messen', name: 'Messwerte eintragen' }];
+    if (s === 'pruefen') return [{ id: 'messreihe', symbol: 'messen', name: 'Messwerte eintragen' }, { id: 'praesentation', symbol: 'praesentation', name: 'Präsentation', taste: 'P' }, { id: 'reflexion', symbol: 'reflexion', name: 'Reflexion schreiben', taste: 'R' }];
   }
   switch (s) {
     case 'auftrag': return [{ id: 'person', symbol: 'personNeu', name: 'Person ins Team' }, { id: 'termin', symbol: 'termin', name: 'Termin hinzufügen' }];
@@ -37,24 +37,31 @@ export function werkzeugeImSchritt(s: Schritt, stufe: Stufe, vorgehen: Vorgehen 
       { id: 'kriterium', symbol: 'bewertung', name: 'Kriterium hinzufügen' },
       { id: 'wunsch', symbol: 'uebernehmen', name: 'Kriterien aus Wunschforderungen übernehmen' },
     ];
+    case 'planen': return [
+      { id: 'eintrag', symbol: 'plus', name: 'Neuer Eintrag im ' + begriff('backlog', stufe) },
+    ];
+    case 'sprintende': return [
+      { id: 'review', symbol: 'vorfuehren', name: begriff('review', stufe) },
+      { id: 'retro', symbol: 'rueckblick', name: begriff('retro', stufe) },
+    ];
     case 'umsetzung': return [
       { id: 'karte', symbol: 'plus', name: 'Neues Arbeitspaket', taste: 'N'},
       { id: 'versuch', symbol: 'versuch', name: 'Neuer Versuch (Forschungsfrage, Messreihe, Auswertung)' },
-      ...(scrum ? [{ id: 'standup' as const, symbol: 'standup' as const, name: begriff('standup', stufe)}] : []),
+      ...(scrum ? [{ id: 'standup' as const, symbol: 'stundenbeginn' as const, name: 'Stundenbeginn: ' + begriff('standup', stufe)}] : []),
+      { id: 'stundenabschluss', symbol: 'stundenende', name: 'Stundenabschluss' },
       { id: 'foto', symbol: 'foto', name: 'Foto'},
       { id: 'anhang', symbol: 'anhang', name: 'Datei aus Maßwerk, RoboWerk oder SimWerk anhängen' },
     ];
     case 'pruefen': return [
       { id: 'test', symbol: 'check', name: 'Test eintragen', taste: 'T'},
-      ...(scrum ? [{ id: 'review' as const, symbol: 'vorfuehren' as const, name: begriff('review', stufe)}, { id: 'retro' as const, symbol: 'rueckblick' as const, name: begriff('retro', stufe)}] : []),
+      { id: 'praesentation', symbol: 'praesentation', name: 'Präsentation', taste: 'P' },
+      { id: 'reflexion', symbol: 'reflexion', name: 'Reflexion schreiben', taste: 'R' },
     ];
     case 'doku': return [
       { id: 'kapitel', symbol: 'kapitel', name: 'Kapitel an und aus' },
       { id: 'deckblatt', symbol: 'vorlage', name: 'Deckblatt' },
       { id: 'plan', symbol: 'foto', name: 'Zeichnung oder Plan hinzufügen' },
-      { id: 'reflexion', symbol: 'reflexion', name: 'Reflexion schreiben', taste: 'R' },
       { id: 'pdf', symbol: 'speichern', name: 'PDF speichern' },
-      { id: 'praesentation', symbol: 'praesentation', name: 'Präsentation', taste: 'P' },
     ];
   }
 }

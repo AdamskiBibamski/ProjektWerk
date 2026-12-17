@@ -7,7 +7,7 @@ import { KAPITEL } from '../core/doku';
 import { PRUEFGRUPPEN } from '../core/lehrkraft';
 import { MEILENSTEIN_PRUEFUNGEN, PRUEFUNG_NAME } from '../core/meilensteine';
 import { VERSUCHARTEN } from '../core/modell';
-import { mitSprints, SCHRITTE, schrittIm, STUFEN, VORGEHEN } from '../core/schritte';
+import { mitSprints, sichtbareSchritte, STUFEN, VORGEHEN } from '../core/schritte';
 import { esc } from '../core/text';
 import type { Vorlage } from '../core/vorlagen';
 import { dialog } from './dialog';
@@ -118,7 +118,7 @@ function html(v: Vorlage): string {
   <section class="abschnitt"><h2>Arbeitsheft</h2>
     <p class="erklaerung">Arbeiten die Teams mit einem Arbeitsheft, steht hier, wo es im Heft weitergeht. ProjektWerk zeigt den Hinweis im jeweiligen Schritt und bei den Meilensteinen, im Prüfungsmodus nicht. Leer lassen, was nicht gebraucht wird.</p>
     ${feld('Titel des Hefts', inp('heft.titel', v.heft?.titel ?? '', { max: 120, ph: 'z. B. Arbeitsheft Solarfahrzeug' }))}
-    <div class="raster2">${SCHRITTE.filter(x => vdi || forschen || x.id !== 'loesung').map(x => feld(`${x.nr} ${esc(schrittIm(x.id, v.vorgehen).name)}`, inp(`heft.schritte.${x.id}`, v.heft?.schritte[x.id] ?? '', { max: 120, ph: x.nr === 2 ? 'z. B. S. 12–15: Prüfkriterien formulieren' : '' }))).join('')}</div>
+    <div class="raster2">${sichtbareSchritte(v.vorgehen).map(x => feld(`${x.nr} ${esc(x.name)}`, inp(`heft.schritte.${x.id}`, v.heft?.schritte[x.id] ?? '', { max: 120, ph: x.id === 'anforderungen' ? 'z. B. S. 12–15: Prüfkriterien formulieren' : '' }))).join('')}</div>
   </section>
   <section class="abschnitt"><h2>Dokumentation und Projektcheck</h2>
     <p class="erklaerung">Pflichtkapitel stehen immer in der Doku; sind sie leer, kann das Team nicht abgeben.</p>

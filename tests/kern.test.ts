@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { SCHRITTE, schrittNachWechsel, schrittSichtbar, schrittZurZiffer, sichtbareSchritte } from '../src/core/schritte';
+import { SCHRITTE, phaseName, schrittIm, schrittNachWechsel, schrittSichtbar, schrittZurZiffer, sichtbareSchritte } from '../src/core/schritte';
 import { begriff, begriffTipp } from '../src/core/begriffe';
 import { neuesProjekt, unterzeile } from '../src/core/projekt';
 import { merkLesen, reiterImSchritt, zustandBeimBetreten, zustandMerken } from '../src/core/seitenleiste';
@@ -7,25 +7,40 @@ import { einstellungenLesen, STANDARD } from '../src/core/einstellungen';
 import { esc } from '../src/core/text';
 
 describe('Schritte', () => {
-  it('sechs Schritte mit festen Nummern 1–6', () => {
-    expect(SCHRITTE.map(s => s.nr)).toEqual([1, 2, 3, 4, 5, 6]);
+  it('acht Schritte in vier Phasen', () => {
+    expect(SCHRITTE.map(s => s.id)).toEqual(['auftrag', 'anforderungen', 'loesung', 'planen', 'umsetzung', 'sprintende', 'pruefen', 'doku']);
+    expect(SCHRITTE.map(s => s.phase)).toEqual(['start', 'start', 'start', 'mitte', 'mitte', 'mitte', 'abschluss', 'doku']);
+    expect(phaseName('mitte', 'kombiniert')).toBe('Sprints');
+    expect(phaseName('mitte', 'vdi')).toBe('Umsetzung');
+    expect(phaseName('doku', 'kombiniert')).toBeNull();
   });
   it('genau eine Hauptaktion je Schritt oder keine', () => {
     for (const s of SCHRITTE) expect(s.hauptaktion === null || s.hauptaktion.length > 0).toBe(true);
   });
-  it('nur Scrum blendet Lösungsideen aus, die Nummern bleiben', () => {
+  it('Planen und Sprint-Ende nur mit Sprints, Lösungsideen nicht im reinen Scrum; die Nummern zählen die sichtbaren', () => {
     expect(schrittSichtbar('loesung', 'scrum')).toBe(false);
     expect(schrittSichtbar('loesung', 'kombiniert')).toBe(true);
-    expect(sichtbareSchritte('scrum').map(s => s.nr)).toEqual([1, 2, 4, 5, 6]);
+    expect(schrittSichtbar('planen', 'vdi')).toBe(false);
+    expect(schrittSichtbar('sprintende', 'forschen')).toBe(false);
+    expect(sichtbareSchritte('kombiniert').map(s => s.nr)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(sichtbareSchritte('scrum').map(s => s.id)).toEqual(['auftrag', 'anforderungen', 'planen', 'umsetzung', 'sprintende', 'pruefen', 'doku']);
+    expect(sichtbareSchritte('vdi').map(s => s.nr)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(schrittIm('pruefen', 'vdi').nr).toBe(5);
+    expect(schrittIm('pruefen', 'forschen').name).toBe('Auswerten');
+    expect(schrittIm('umsetzung', 'kombiniert').name).toBe('Durchführung');
   });
-  it('Alt+Ziffer findet nur sichtbare Schritte', () => {
+  it('Alt+Ziffer findet den n-ten sichtbaren Schritt', () => {
     expect(schrittZurZiffer(3, 'vdi')).toBe('loesung');
-    expect(schrittZurZiffer(3, 'scrum')).toBeNull();
+    expect(schrittZurZiffer(3, 'scrum')).toBe('planen');
+    expect(schrittZurZiffer(4, 'vdi')).toBe('umsetzung');
     expect(schrittZurZiffer(7, 'vdi')).toBeNull();
+    expect(schrittZurZiffer(8, 'kombiniert')).toBe('doku');
   });
   it('ausgeblendeter Schritt weicht auf den davor aus', () => {
     expect(schrittNachWechsel('loesung', 'scrum')).toBe('anforderungen');
     expect(schrittNachWechsel('pruefen', 'scrum')).toBe('pruefen');
+    expect(schrittNachWechsel('sprintende', 'vdi')).toBe('umsetzung');
+    expect(schrittNachWechsel('planen', 'vdi')).toBe('loesung');
   });
 });
 
@@ -85,4 +100,21 @@ describe('Einstellungen', () => {
 
 describe('Maskieren', () => {
   it('maskiert HTML', () => { expect(esc(`<a href="x">'&'</a>`)).toBe('&lt;a href=&quot;x&quot;&gt;&#39;&amp;&#39;&lt;/a&gt;'); });
+});
+
+describe('Orte nach Phasen', () => {
+  it('Backlog unter Planen nur mit Sprints, Meilensteine springen an die passende Stelle', async () => {
+    const { backlogSchritt, schrittZurPruefung } = await import('../src/core/check');
+    const { schrittDerDatei } = await import('../src/core/abgleich');
+    const { leeresProjekt } = await import('../src/core/modell');
+    const p = leeresProjekt({ name: 'x', stufe: 'einstieg', vorgehen: 'kombiniert' });
+    expect(backlogSchritt(p)).toBe('planen');
+    expect(schrittZurPruefung(p, 'sprint-2')).toBe('sprintende');
+    expect(schrittZurPruefung(p, 'reflexion')).toBe('pruefen');
+    expect(schrittZurPruefung(p, undefined)).toBe('auftrag');
+    expect(backlogSchritt({ ...p, vorgehen: 'forschen' })).toBe('anforderungen');
+    expect(schrittDerDatei('backlog/B-01.json', true)).toBe('planen');
+    expect(schrittDerDatei('backlog/B-01.json', false)).toBe('anforderungen');
+    expect(schrittDerDatei('reflexion/P-01.md')).toBe('pruefen');
+  });
 });

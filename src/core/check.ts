@@ -21,7 +21,7 @@ export interface Befund {
   schritt: Schritt;
   /** Eintrag im Schritt (Anforderung, Funktion, Variante …) oder Feld im Steckbrief */
   ziel?: string;
-  /** Teil der Fläche: ② liste/backlog, ③ funktionen/kasten/bewertung, ⑤ testplan/review/retro/produkt */
+  /** Teil der Fläche, zum Beispiel Planen: sprint/backlog, Sprint-Ende: review/retro, Prüfen: testplan/produkt/reflexion */
   teil?: string;
 }
 
@@ -38,7 +38,7 @@ export function pruefen(p: Projekt, heute = ''): Befund[] {
   const scrum = mitSprints(p.vorgehen);
   const forschen = p.vorgehen === 'forschen';
 
-  /* ① Auftrag */
+  /* Auftrag */
   if (!sb.thema.trim()) add({ id: 'sb-thema', art: 'hinweis', titel: 'Das Thema fehlt im Steckbrief.', warum: 'Das Thema sagt in wenigen Wörtern, worum es in eurem Projekt geht.', schritt: 'auftrag', ziel: 'thema' });
   if (!sb.problem.trim()) add({ id: 'sb-problem', art: 'hinweis', titel: 'Die Problemstellung fehlt.', warum: 'Wer das Problem kennt, findet bessere Lösungen und kann am Ende sagen, ob es gelöst ist.', schritt: 'auftrag', ziel: 'problem' });
   if (!sb.ziel.trim()) add({ id: 'sb-ziel', art: 'hinweis', titel: 'Das Ziel in einem Satz fehlt.', warum: 'Ein klares Ziel hilft euch, Entscheidungen zu treffen und am Ende zu zeigen, was ihr erreicht habt.', schritt: 'auftrag', ziel: 'ziel' });
@@ -61,7 +61,7 @@ export function pruefen(p: Projekt, heute = ''): Befund[] {
 
   if (forschen) forschungPruefen(p, add);
 
-  /* ② Anforderungen */
+  /* Anforderungen */
   if (forschen) { /* keine Anforderungsliste: Frage und Plan prüft forschungPruefen */ }
   else if (!p.anforderungen.length) add({ id: 'anf-leer', art: 'hinweis', titel: 'Noch keine Anforderungen.', warum: 'Die Anforderungsliste sagt, was euer Produkt können muss. An ihr prüft ihr am Ende, ob es fertig ist.', schritt: 'anforderungen' });
   else if (!p.anforderungen.some(a => a.art === 'F')) add({ id: 'anf-keinef', art: 'hinweis', titel: 'Keine Anforderung ist eine Festforderung.', warum: 'Festforderungen muss das Produkt unbedingt erfüllen. Ohne sie ist unklar, wann es fertig ist.', schritt: 'anforderungen' });
@@ -72,7 +72,7 @@ export function pruefen(p: Projekt, heute = ''): Befund[] {
     if (offen(a.wert)) add({ id: 'anf-wert-' + a.id, art: 'hinweis', titel: `Bei Anforderung ${nr} ist der Wert noch offen (…).`, warum: 'Den Wert legt eure Lehrkraft fest oder ihr klärt ihn mit ihr, zum Beispiel die Länge der Teststrecke.', schritt: 'anforderungen', ziel: a.id });
   }
 
-  /* ③ Lösungsideen (nicht im reinen Scrum) */
+  /* Lösungsideen (nicht im reinen Scrum) */
   if (p.vorgehen !== 'scrum' && !forschen) {
     const l = p.loesung;
     if (!l.funktionen.length) add({ id: 'fu-leer', art: 'hinweis', titel: 'Noch keine Funktionen.', warum: 'Funktionen sagen, was euer Produkt tun muss, zum Beispiel „Energie wandeln“. Für jede sucht ihr dann Lösungen.', schritt: 'loesung', teil: 'funktionen' });
@@ -98,20 +98,20 @@ export function pruefen(p: Projekt, heute = ''): Befund[] {
     if (l.gewaehlt && !l.begruendung.trim()) add({ id: 'loe-begr', art: 'fehler', titel: 'Die Begründung für eure Lösung fehlt.', warum: 'Eure Wahl muss nachvollziehbar sein. Schreibt, warum ihr euch so entschieden habt.', schritt: 'loesung', teil: 'bewertung' });
   }
 
-  /* ② Backlog und ④ Umsetzung */
+  /* Backlog, Sprints und Durchführung */
   if (scrum || forschen) {
-    if ((forschen ? !!p.forschung.frage.trim() : p.anforderungen.length > 0) && !p.backlog.length && !p.karten.length) add({ id: 'bl-leer', art: 'hinweis', titel: 'Euer Backlog (Aufgabenliste) ist leer.', warum: 'Aus dem Backlog nehmt ihr die Arbeitspakete für jeden Sprint. Übernehmt Anforderungen oder schreibt Aufgaben hinein.', schritt: 'anforderungen', teil: 'backlog' });
+    if ((forschen ? !!p.forschung.frage.trim() : p.anforderungen.length > 0) && !p.backlog.length && !p.karten.length) add({ id: 'bl-leer', art: 'hinweis', titel: 'Euer Backlog (Aufgabenliste) ist leer.', warum: 'Aus dem Backlog nehmt ihr die Arbeitspakete für jeden Sprint. Übernehmt Anforderungen oder schreibt Aufgaben hinein.', schritt: backlogSchritt(p), teil: 'backlog' });
   }
   if (scrum) {
     for (const sp of p.sprints) {
       const name = `Sprint ${sp.id.replace(/^S-/, '')}`;
       if (sp.status === 'laeuft') {
         if (!sp.ziel.trim()) add({ id: 'sp-ziel-' + sp.id, art: 'hinweis', titel: `${name} hat kein Ziel.`, warum: 'Ein Ziel hilft euch, am Ende zu sagen, ob der Sprint geklappt hat.', schritt: 'umsetzung', ziel: 'sprintziel' });
-        if (heute && sp.ende && sp.ende < heute) add({ id: 'sp-ende-' + sp.id, art: 'hinweis', titel: `${name} ist seit ${datumKurz(sp.ende)} vorbei.`, warum: 'Schließt den Sprint ab, zeigt eure Ergebnisse und haltet den Rückblick, bevor ihr weitermacht.', schritt: 'umsetzung' });
+        if (heute && sp.ende && sp.ende < heute) add({ id: 'sp-ende-' + sp.id, art: 'hinweis', titel: `${name} ist seit ${datumKurz(sp.ende)} vorbei.`, warum: 'Schließt den Sprint ab, zeigt eure Ergebnisse und haltet den Rückblick, bevor ihr weitermacht.', schritt: 'sprintende' });
       }
       if (sp.status === 'fertig') {
-        if (!sp.gezeigt.trim()) add({ id: 'sp-review-' + sp.id, art: 'hinweis', titel: `Zu ${name} fehlt das Vorführen (Review).`, warum: 'Im Review zeigt ihr, was fertig ist, und bekommt Rückmeldung für die nächsten Schritte.', schritt: 'pruefen', teil: 'review', ziel: sp.id });
-        if (!sp.gut.length && !sp.schlecht.length && !sp.aendern.length) add({ id: 'sp-retro-' + sp.id, art: 'hinweis', titel: `Zu ${name} fehlt der Rückblick (Retro).`, warum: 'Im Rückblick überlegt ihr, was gut lief und was ihr ändert. So wird jeder Sprint besser.', schritt: 'pruefen', teil: 'retro', ziel: sp.id });
+        if (!sp.gezeigt.trim()) add({ id: 'sp-review-' + sp.id, art: 'hinweis', titel: `Zu ${name} fehlt das Vorführen (Review).`, warum: 'Im Review zeigt ihr, was fertig ist, und bekommt Rückmeldung für die nächsten Schritte.', schritt: 'sprintende', teil: 'review', ziel: sp.id });
+        if (!sp.gut.length && !sp.schlecht.length && !sp.aendern.length) add({ id: 'sp-retro-' + sp.id, art: 'hinweis', titel: `Zu ${name} fehlt der Rückblick (Retro).`, warum: 'Im Rückblick überlegt ihr, was gut lief und was ihr ändert. So wird jeder Sprint besser.', schritt: 'sprintende', teil: 'retro', ziel: sp.id });
       }
     }
   }
@@ -136,7 +136,7 @@ export function pruefen(p: Projekt, heute = ''): Befund[] {
     if (n > 2) add({ id: 'ka-viel-' + m.id, art: 'hinweis', titel: `${m.name || 'Eine Person'} hat ${n} Arbeitspakete gleichzeitig in Bearbeitung.`, warum: 'Wer an zu vielem gleichzeitig arbeitet, wird mit wenig fertig. Zwei sind eine gute Grenze.', schritt: 'umsetzung' });
   }
 
-  /* ⑤ Prüfen */
+  /* Prüfen */
   for (const t of p.tests) {
     const a = p.anforderungen.find(x => x.id === t.anforderung); if (!a) continue;
     const nr = nummer(a.id);
@@ -145,17 +145,16 @@ export function pruefen(p: Projekt, heute = ''): Befund[] {
     if (t.ergebnis && !t.ist.trim() && !t.belege.length && !t.messreihe?.werte.length) add({ id: 'test-beleg-' + a.id, art: 'hinweis', titel: `Beim Test von Anforderung ${nr} fehlen Ist-Wert und Beleg.`, warum: 'Ein Ergebnis ohne Beleg kann niemand nachprüfen. Tragt den gemessenen Wert ein oder hängt ein Foto an.', schritt: 'pruefen', teil: 'testplan', ziel: a.id });
   }
 
-  /* ⑥ Dokumentation */
+  /* Dokumentation */
   for (const k of kapitelListe(p)) if (k.pflicht && k.leer) add({ id: 'doku-pflicht-' + k.id, art: 'hinweis', titel: `Das Pflichtkapitel „${k.titel}“ ist noch leer.`, warum: 'Eure Lehrkraft erwartet dieses Kapitel in der Dokumentation. Ohne Inhalt könnt ihr nicht abgeben.', schritt: 'doku', teil: 'vorschau' });
   const abgabe = p.termine.find(t => t.art === 'abgabe' && t.datum)?.datum;
   const spaet = (forschen ? messstand(p.forschung).da > 0 && !!p.forschung.auswertung.trim() : p.tests.some(t => t.ergebnis)) || (!!heute && !!abgabe && tageDazu(heute, 14) >= abgabe);
   if (spaet) for (const m of p.team) {
     const r = p.reflexionen.find(x => x.person === m.id);
-    if (!r?.produkt.trim() || !r.prozess.trim()) add({ id: 'refl-' + m.id, art: 'hinweis', titel: `${m.name || 'Eine Person'} hat die Reflexion noch nicht geschrieben.`, warum: 'In der Reflexion schaut jede und jeder für sich zurück: Was ist am Produkt gelungen, was habe ich im Projekt gelernt?', schritt: 'doku', teil: 'reflexion', ziel: m.id });
+    if (!r?.produkt.trim() || !r.prozess.trim()) add({ id: 'refl-' + m.id, art: 'hinweis', titel: `${m.name || 'Eine Person'} hat die Reflexion noch nicht geschrieben.`, warum: 'In der Reflexion schaut jede und jeder für sich zurück: Was ist am Produkt gelungen, was habe ich im Projekt gelernt?', schritt: 'pruefen', teil: 'reflexion', ziel: m.id });
   }
   /* Meilensteine mit Freigabe und Termin */
-  const ZIEL: Record<string, Schritt> = { anforderungen: 'anforderungen', backlog: 'anforderungen', loesung: 'loesung', frage: 'anforderungen', plan: 'loesung', gemessen: 'pruefen', ausgewertet: 'pruefen', tests: 'pruefen', produkt: 'pruefen', reflexion: 'doku', abgabe: 'doku' };
-  const schrittZu = (pr?: string): Schritt => pr ? ZIEL[pr] ?? 'umsetzung' : 'auftrag';
+  const schrittZu = (pr?: string): Schritt => schrittZurPruefung(p, pr);
   const gebaut = p.karten.some(k => k.spalte !== 'zuTun') || p.sprints.some(sp => sp.status !== 'geplant');
   for (const m of meilensteine(p, heute)) {
     const t = m.termin; if (t.art !== 'meilenstein') continue;
@@ -197,6 +196,18 @@ function forschungPruefen(p: Projekt, add: (b: Befund) => void): void {
 }
 
 /** Abgabe-Sperre der Vorlage (Konzept 5.7): PDF und Abgabe erst, wenn der Projektcheck keine Fehler mehr zeigt. Grund oder null */
+/** Wo der Backlog liegt: mit Sprints unter „Planen“, sonst bei Anforderungen bzw. Frage */
+export const backlogSchritt = (p: Projekt): Schritt => mitSprints(p.vorgehen) ? 'planen' : 'anforderungen';
+
+/** Schritt, in dem man sieht, ob ein Meilenstein erreicht ist (Projektcheck, Vorlagenfenster) */
+export function schrittZurPruefung(p: Projekt, pr?: string): Schritt {
+  if (!pr) return 'auftrag';
+  if (pr === 'backlog') return backlogSchritt(p);
+  if (/^sprint-\d+$/.test(pr)) return mitSprints(p.vorgehen) ? 'sprintende' : 'umsetzung';
+  const ziel: Record<string, Schritt> = { anforderungen: 'anforderungen', loesung: 'loesung', frage: 'anforderungen', plan: 'loesung', gemessen: 'pruefen', ausgewertet: 'pruefen', tests: 'pruefen', produkt: 'pruefen', reflexion: 'pruefen', abgabe: 'doku' };
+  return ziel[pr] ?? 'umsetzung';
+}
+
 export function pdfGesperrt(p: Projekt, b: readonly Befund[], sperre = !!p.vorlage?.abgabeSperre): string | null {
   return sperre && b.some(x => x.art === 'fehler') ? 'Der Projektcheck zeigt noch Fehler. Eure Lehrkraft hat festgelegt: Erst wenn sie behoben sind, gibt es PDF und Abgabe.' : null;
 }

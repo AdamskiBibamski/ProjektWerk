@@ -138,7 +138,7 @@ export function forschungskreis(f: Forschung, abgegeben: boolean): KreisPunkt[] 
     { id: 'frage', name: 'Frage', schritt: 'anforderungen', fertig: voll(f.frage), tipp: 'Schreibt eure Forschungsfrage auf: Was wollt ihr herausfinden?' },
     { id: 'hypothese', name: 'Hypothese', schritt: 'anforderungen', fertig: frageFertig(f), tipp: nawi ? 'Stellt eine Hypothese auf und begründet sie mit eurem Fachwissen.' : 'Schreibt auf, was ihr erwartet.' },
     { id: 'planen', name: 'Planen', schritt: 'loesung', fertig: planFertig(f), tipp: 'Legt fest, was ihr verändert, was ihr messt und was gleich bleibt, und schreibt den Ablauf auf.' },
-    { id: 'messen', name: 'Messen', schritt: 'umsetzung', fertig: gemessen(f), tipp: m.geplant ? `Messt und tragt die Werte in ⑤ Auswerten ein: ${m.da} von ${m.geplant} sind da.` : 'Messt und tragt die Werte in ⑤ Auswerten ein.' },
+    { id: 'messen', name: 'Messen', schritt: 'umsetzung', fertig: gemessen(f), tipp: m.geplant ? `Messt und tragt die Werte unter Auswerten ein: ${m.da} von ${m.geplant} sind da.` : 'Messt und tragt die Werte in ⑤ Auswerten ein.' },
     { id: 'auswerten', name: 'Auswerten', schritt: 'pruefen', fertig: ausgewertet(f), tipp: nawi ? 'Deutet die Kennwerte, urteilt über die Hypothese und nennt mögliche Fehler.' : 'Vergleicht die Ergebnisse, entscheidet euch und nennt mögliche Fehler.' },
     { id: 'berichten', name: 'Berichten', schritt: 'doku', fertig: abgegeben, tipp: 'Schreibt Fazit und Ausblick und gebt den Forschungsbericht ab. Aus dem Ausblick kann eine neue Frage werden.' },
   ];

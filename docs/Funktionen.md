@@ -1,4 +1,4 @@
-# ProjektWerk: alle Funktionen (Stand 0.7.0, Etappe 6)
+# ProjektWerk: alle Funktionen (Stand 0.14.0)
 
 ProjektWerk begleitet Schülerprojekte im NIT-Unterricht (Klasse 8–11) nach **VDI 2222**, nach **Scrum** oder in einer Kombination aus beiden. Es läuft offline als Windows-App (Tauri) und braucht kein Konto. Die Oberfläche ist auf Deutsch, in du-Form, im Design „Ruhiger Messplatz“.
 
@@ -10,9 +10,9 @@ Die Projektdaten stehen nur im Projektordner bzw. im Paket des Teams. Eine Ausna
 
 | Bereich | Was es gibt |
 |---|---|
-| **Schrittleiste links** | ① Auftrag · ② Anforderungen · ③ Lösungsideen · ④ Umsetzung · ⑤ Prüfen · ⑥ Dokumentation. Wechsel mit `Alt+1…6`. Schritte, die zum Vorgehen nicht passen, sind ausgeblendet. |
-| **Fläche** | Arbeitsbereich des Schritts mit Teilreitern (z. B. ② Liste/Backlog, ③ Funktionen/Kasten/Bewertung). |
-| **Werkzeugleiste** | Aktionen des Schritts, teils mit Taste (A, F, V, N, T, R). |
+| **Schrittleiste links** | nach Phasen geordnet: **Start** (Auftrag · Anforderungen · Lösungsideen) · **Sprints** (Planen · Durchführung · Sprint-Ende) · **Abschluss** (Prüfen) · Dokumentation. Wechsel mit `Alt+1…8`. Schritte, die zum Vorgehen nicht passen, sind ausgeblendet; die Nummern zählen nur die sichtbaren Schritte. Ohne Sprints heißt die mittlere Phase „Umsetzung“ (VDI) bzw. „Forschen“ und hat nur die Durchführung. Bei wenig Fensterhöhe werden die Phasenköpfe zu feinen Strichen. |
+| **Fläche** | Arbeitsbereich des Schritts mit Teilreitern (z. B. Planen: Sprint/Backlog, Lösungsideen: Funktionen/Kasten/Bewertung). |
+| **Werkzeugleiste** | Aktionen des Schritts, teils mit Taste (A, F, V, N, T, P, R). |
 | **Rechte Leiste** | Reiter Eigenschaften (der gewählte Eintrag), Verlauf und Projektcheck. Klick auf den aktiven Schritt klappt die Leiste ein und aus. |
 | **Statuszeile** | Ampel des Projektchecks, wer gerade mitarbeitet, Speicherort und Speicherzustand, Anmeldename. |
 | **Hilfe (F1)** | Aufbau, Methodenerklärungen (Anforderungsliste, morphologischer Kasten, Board, Testplan, Bewertungsmatrix, Dokumentation) und Tastenkürzel. |
@@ -32,9 +32,16 @@ Die Projektdaten stehen nur im Projektordner bzw. im Paket des Teams. Eine Ausna
 
 ---
 
-## 2. Die sechs Schritte
+## 2. Die Schritte nach Phasen
 
-### ① Auftrag (VDI: Planen)
+| Phase | Schritte | Vorgehen |
+|---|---|---|
+| Start | Auftrag, Anforderungen, Lösungsideen | Lösungsideen nicht im reinen Scrum |
+| Sprints (VDI: Umsetzung) | Planen, Durchführung, Sprint-Ende | Planen und Sprint-Ende nur mit Sprints (Scrum, kombiniert) |
+| Abschluss | Prüfen (Testplan, Produktbewertung, Präsentation, Reflexion) | alle |
+| Dokumentation | Vorschau, Ergänzen | alle |
+
+### Start · Auftrag (VDI: Planen)
 
 - Steckbrief: Thema, Problemstellung, Ziel in einem Satz, „Für wen?“.
 - **„Ist das machbar?“** (BP 2.2 (1)): Zeit, Material und Können jeweils mit ja/unsicher/nein, dazu eine Notiz.
@@ -46,21 +53,17 @@ Die Projektdaten stehen nur im Projektordner bzw. im Paket des Teams. Eine Ausna
 - **Teamvertrag** mit 3–5 Regeln.
 - **Termine:** Beginn, Phasen, Meilensteine, Abgabe; dazu die Sprintlänge.
 - **Kasten „Auftrag von eurer Lehrkraft“** bei Projekten aus einer Vorlage.
-- **Rückmeldungen der Lehrkraft** stehen oben. Neue sind markiert, bis jemand auf „Gelesen“ klickt; in der Schrittleiste zeigt ① dann einen Punkt.
+- **Rückmeldungen der Lehrkraft** stehen oben. Neue sind markiert, bis jemand auf „Gelesen“ klickt; in der Schrittleiste zeigt der Auftrag dann einen Punkt.
 
-### ② Anforderungen (VDI: Planen)
+### Start · Anforderungen (VDI: Planen)
 
 - **Anforderungsliste:**
   - Fest- oder Wunschforderung, Text, Wert, Einheit, Prüfkriterium, Quelle
   - Änderungsvermerk; sortieren (Festforderungen zuerst)
 - Anforderungen aus einer Vorlage können gesperrt sein; dann ändert sie nur die Lehrkraft.
-- **Backlog** (bei Scrum, Begriff „Aufgabenliste“ in Einstieg):
-  - Aufgaben oder User Stories, verknüpft mit Anforderungen
-  - die Reihenfolge ist die Wichtigkeit; Schätzung ab Fortgeschritten
-  - Definition of Done ab Profi
-  - Anforderungen gehen mit einem Klick in den Backlog.
+- Anforderungen gehen mit einem Klick in den Backlog (unter Planen).
 
-### ③ Lösungsideen (VDI: Konzipieren; nicht im reinen Scrum)
+### Start · Lösungsideen (VDI: Konzipieren; nicht im reinen Scrum)
 
 - **Funktionen:** Gesamtfunktion und Teilfunktionen.
 - **Morphologischer Kasten:**
@@ -74,9 +77,22 @@ Die Projektdaten stehen nur im Projektordner bzw. im Paket des Teams. Eine Ausna
 - **Skizzen** (BP 2.2 (4)): Foto je Idee im Kasten (Stift-Symbol), Ideenskizze der gewählten Lösung im Dialog „Lösung festlegen“ und darunter weitere (bis 12).
 - **„Lösung festlegen“** mit Pflicht-Begründung; die Ideenskizze ist Pflicht, wenn die Vorlage es verlangt.
 
-### ④ Umsetzung (VDI: Entwerfen und Bauen)
+### Sprints · Planen (nur mit Sprints)
 
-- **Sprints** mit Ziel, Zeitraum und Phase: starten, abschließen, frühere Sprints ansehen.
+- Reiter **Sprint** und **Backlog**.
+- **Backlog** (Begriff „Aufgabenliste“ in Einstieg):
+  - Aufgaben oder User Stories, verknüpft mit Anforderungen
+  - die Reihenfolge ist die Wichtigkeit; Schätzung ab Fortgeschritten
+  - Definition of Done ab Profi
+  - Werkzeug „Neuer Eintrag“
+- **Sprint planen:** „Sprint N planen“ mit Schrittfolge: Vorführen und Rückblick des letzten Sprints (mit Häkchen, sobald festgehalten, Knopf „Zum Sprint-Ende“), Arbeitspakete im Backlog sammeln, dann **„Sprint N starten …“** mit Ziel, Zeitraum und Auswahl aus dem Backlog. Vor dem ersten Sprint zeigt eine Vorschau bis zu sechs Backlog-Einträge (Versuche mit Kolben-Symbol). Nach dem Start springt ProjektWerk in die Durchführung.
+- **Während ein Sprint läuft**, ist „Sprint starten“ gesperrt. Planen zeigt dann, welcher Sprint läuft und bis wann, mit Knöpfen „Zur Durchführung“ und „Zum Sprint-Ende“. Den Backlog könnt ihr jederzeit pflegen.
+
+### Sprints · Durchführung (VDI: Entwerfen und Bauen)
+
+- **Stundentakt** oben: Stundenbeginn (Stand-up, nur bei Scrum mit laufendem Sprint) → Arbeiten → Stundenabschluss („2 von 4 geschrieben“). Erledigtes trägt einen Haken, ein Klick öffnet den Dialog.
+- Reiter **Board** und **Tagebuch**; Werkzeuge Neues Arbeitspaket, Stundenbeginn, Stundenabschluss, Foto, Versuch, Datei.
+- **Sprints:** Sprintleiste mit Ziel, Zeitraum und Phase; frühere Sprints über die Sprint-Chips ansehen, „Ohne Sprint“ zeigt Arbeitspakete, die auf den nächsten Sprint warten.
 - **Board:**
   - **Burndown** des Sprints neben Ziel und Datum: offen je Tag gegen die Ideallinie (gestrichelt), in Story Points oder, ohne Schätzung, in Arbeitspaketen
   - Arbeitspakete in Zu tun · In Bearbeitung · (Prüfen) · Erledigt
@@ -92,13 +108,12 @@ Die Projektdaten stehen nur im Projektordner bzw. im Paket des Teams. Eine Ausna
   - Messreihe in jeder Stufe; Beispiele im Lernmodus, Satzanfänge sonst
   - Projektcheck: Frage fehlt, Hypothese oder Kriterium fehlt nach dem Messen, Planung fehlt, erledigt ohne Auswertung (Fehler)
   - „seit“-Datum: Zu lange in Bearbeitung wird gemeldet.
-- **Sprint abschließen** hält fest, welche Arbeitspakete im Sprint lagen und welche unfertig weiterwandern; der Burndown des alten Sprints bleibt dadurch richtig.
+- **Sprint abschließen** (unter Sprint-Ende) hält fest, welche Arbeitspakete im Sprint lagen und welche unfertig weiterwandern; der Burndown des alten Sprints bleibt dadurch richtig.
 - **Sprint bearbeiten …** (im Board neben Ziel, Beginn, Ende und Phase): Auch ein laufender oder abgeschlossener Sprint lässt sich noch ändern. Eine kurze Warnung sagt vorher, was sich mitändert (Burndown, Zeitleiste in der Doku). Beim laufenden Sprint holt ihr dort auch weitere Einträge aus dem Backlog dazu, wie beim Starten. Den zuletzt abgeschlossenen Sprint kann man **wieder öffnen**, solange kein anderer läuft; seine unfertigen Arbeitspakete kommen dann zurück.
 - **Abschluss zurücknehmen …** (bei jedem abgeschlossenen Sprint): Der Sprint läuft wieder, seine unfertigen Arbeitspakete von damals kommen zurück. Das geht, solange kein anderer Sprint läuft; sonst diesen erst abschließen oder löschen.
 - **Sprint löschen** (Papierkorb neben „Bearbeiten …“, auch im Dialog): mit Rückfrage; die Arbeitspakete bleiben und haben danach keinen Sprint, Vorführen und Rückblick des Sprints fallen weg. Rückgängig mit Strg+Z.
-- **Vor dem ersten Sprint** steht mitten im Board „Sprint 1 starten …“ mit einer Vorschau auf den Backlog (bis zu sechs Einträge, Versuche mit Kolben-Symbol). Leere Spalten erscheinen erst, wenn es Arbeitspakete gibt; bis dahin sagt ein kurzer Hinweis, dass die Arbeit aus dem Backlog kommt, und bietet „+ Arbeitspaket“ für Einzelnes an.
+- **Läuft kein Sprint**, sagt eine schmale Leiste über dem Board „Gerade läuft kein Sprint“ mit Knopf „Zu Planen“. Leere Spalten erscheinen erst, wenn es Arbeitspakete gibt.
 - **Sprintleiste:** Ziel, Beginn, Ende und Phase stehen links, Burndown und Fortschritt rechts daneben; erst bei schmalen Fenstern rutschen sie untereinander.
-- **Zwischen zwei Sprints** zeigt das Board „Sprint N planen“: Vorführen und Rückblick (mit Häkchen, sobald festgehalten), Arbeitspakete sammeln und den Knopf zum Starten. Darunter liegen die Arbeitspakete für den nächsten Sprint, auch neu angelegte.
 - **Stand-up ohne laufenden Sprint** fragt, ob ein Sprint gestartet werden soll; eingetragen wird ins Tagebuch, die Ansicht springt dorthin.
 - **Kapitel „Umsetzung“ in der Doku** (kompakt, meist zwei Seiten): Kennzahlen in einer Zeile · **Wer hat was gemacht?** (je Person erledigte Pakete, Punkte, Anteil als Balken, Nummern) · **Zeitleiste** aller Arbeitspakete (wartet, in Bearbeitung, erledigt, Sprints als Bänder, heute) · **Burndown je Sprint** (ohne Sprints: „Erledigt über die Zeit“) · je Sprint Ziel, Ergebnis, Review und Retro in kurz.
 - **Tagebuch je Person und Tag:**
@@ -106,18 +121,26 @@ Die Projektdaten stehen nur im Projektordner bzw. im Paket des Teams. Eine Ausna
   - Stundenabschluss mit Text und Foto
 - Bei „nur VDI 2222“ gibt es Arbeitspakete ohne Sprints.
 
-### ⑤ Prüfen (VDI: Ausarbeiten)
+### Sprints · Sprint-Ende (nur mit Sprints)
+
+- Reiter **Review** (Vorführen) und **Retro** (Rückblick: gut · schlecht · ändern wir) je Sprint, dazu die Frage, ob der Teamvertrag eingehalten wurde. „Ändern wir“ wird mit einem Klick ein Arbeitspaket, neue Ideen aus dem Review gehen in den Backlog.
+- Hauptaktion **„Sprint abschließen …“** solange ein Sprint läuft, danach **„Nächsten Sprint planen“** (springt zu Planen).
+
+### Abschluss · Prüfen (VDI: Ausarbeiten)
+
+- Reiter **Testplan**, **Produktbewertung**, **Präsentation** und **Reflexion** (beim Forschungsvorhaben: Auswerten, Präsentation, Reflexion).
 
 - **Testplan gegen die Anforderungen:**
   - Ist-Wert, Ergebnis (erfüllt/teilweise/nicht), Datum
   - **Belege:** jeder ein eigener Eintrag mit Text und/oder Foto (rechts unter Eigenschaften; in der Tabelle „2 Belege“ bzw. „+ Beleg“, das Kamera-Symbol macht aus jedem Foto einen Beleg). In der Doku stehen sie unter der Testtabelle je Anforderung: Texte als Liste, Fotos zu zweit mit ihrem Text als Unterschrift
   - ab Profi eine Messreihe mit Diagramm
 - **Messreihen** (Test und Versuch): erste Spalte und eine bis sechs Datenreihen, Diagramm mit Legende; Reihen unterscheiden sich in Farbe und Form der Marke
-- **Review** (Vorführen) und **Retro** (Rückblick: gut · schlecht · ändern wir) je Sprint, dazu die Frage, ob der Teamvertrag eingehalten wurde.
 - **Produktbewertung** nach BP 2.2 (13): Funktionalität, Materialeffizienz, Reparierbarkeit, ökologischer Fußabdruck; dazu Optimierungsansätze (BP 2.2 (12)).
-- „Nachbessern“ und „ändern wir“ werden mit einem Klick zu Arbeitspaketen.
+- „Nachbessern“ wird mit einem Klick ein Arbeitspaket.
+- **Präsentation:** Überblick und Knopf „Präsentation vorbereiten …“ (auch `P` oder `F5`), Einzelheiten unter Dokumentation.
+- **Reflexion je Person**, getrennt nach Produkt und Prozess. Ändern kann sie nur die Person selbst (am eigenen Anmeldenamen). Werkzeug mit `R`.
 
-### ⑥ Dokumentation
+### Dokumentation
 
 - **Vorschau Seite für Seite**, genau wie das PDF:
   - Deckblatt, Inhalt mit Seitenzahlen
@@ -130,13 +153,13 @@ Die Projektdaten stehen nur im Projektordner bzw. im Paket des Teams. Eine Ausna
   - Kapitel **„Versuche“**: je Versuch Frage, Hypothese oder Kriterium, Planung, Diagramm, Wertetabelle, Auswertung
   - Zeichnungen, Schaltpläne und Datenblätter als Foto
   - Programmcode (ab Fortgeschritten), Bedienungsanleitung
-- **Reflexion je Person**, getrennt nach Produkt und Prozess. Ändern kann sie nur die Person selbst (am eigenen Anmeldenamen).
+- Reiter **Vorschau** und **Ergänzen**; die Reflexionen schreibt ihr unter Prüfen, sie stehen im PDF.
 - **PDF:** offline mit jsPDF, IBM Plex ist eingebettet.
 - **Abgeben:**
   - Paket `Klasse_Projekt.pwz` mit dem ganzen Projekt, `abgabe.json` und `Dokumentation.pdf`
-  - wird im Tauschordner vorgeschlagen; danach steht in ⑥ „Abgegeben am …“
+  - wird im Tauschordner vorgeschlagen; danach steht in der Dokumentation „Abgegeben am …“
 - **Abgabe-Sperre** (Vorlage, Lehrkraft oder Prüfungsmodus): PDF und Abgabe erst ohne Fehler im Projektcheck.
-- **Präsentation** (BP 2.3 (11)), Werkzeug in ⑥, Datei-Menü oder `F5`:
+- **Präsentation** (BP 2.3 (11)), Werkzeug in Prüfen, Datei-Menü oder `F5`:
   - Folien entstehen aus dem Projekt: Titel mit Team und Titelfoto, Auftrag, Team, Anforderungen, Ideen, Bewertung der Varianten als Balken, gewählte Lösung, „Unsere Ideenskizze“, Umsetzung mit Kennzahlen, Fotos vom Bau und Pläne, je Versuch eine Folie mit Diagramm, Tests mit Ergebnis, Produktbewertung, Verbesserungen, Reflexion, „Danke“.
   - **Vorbereiten:** Folien an und aus, Notiz je Folie, „Ab hier“ starten; grobe Redezeit (etwa eine Minute je Folie).
   - **Vortrag im Vollbild**, immer hell und groß für den Beamer (16:9, Schrift ab 17 px auf 1280 × 720). Blättern mit Pfeiltasten, Leertaste, Bild auf/ab oder Klick (linkes Drittel zurück); `N` Notizen, `B` Bild schwarz, `F` Vollbild, `Esc` beenden. Die Steuerleiste mit Uhr erscheint nur bei Mausbewegung.
@@ -146,13 +169,13 @@ Die Projektdaten stehen nur im Projektordner bzw. im Paket des Teams. Eine Ausna
 
 ## 2a. Forschungsvorhaben (BP 3.2.1 (1)–(8))
 
-Ein Vorgehen für Projekte, die eine Frage untersuchen statt ein Produkt zu bauen. Die Schritte heißen dann ① Auftrag · ② Frage · ③ Versuchsplan · ④ Durchführung · ⑤ Auswerten · ⑥ Bericht. Es gibt **keine Sprints**: Den Takt gibt der Forschungskreis. ④ Durchführung hat ein Board mit Arbeitspaketen (ohne Sprintleiste, Burndown und Stand-up) und das Tagebuch; ⑤ Auswerten hat kein Vorführen und keinen Rückblick je Sprint. Der Backlog bleibt, ein Eintrag wird mit dem Board-Symbol ein Arbeitspaket. In ① entfällt die Sprintlänge, die Rolle heißt Projektleitung. Die Daten liegen im Ordner `forschung/` (`frage.json`, `plan.json`, `messreihe.json`, `auswertung.json`).
+Ein Vorgehen für Projekte, die eine Frage untersuchen statt ein Produkt zu bauen. Die Schritte heißen dann 1 Auftrag · 2 Frage · 3 Versuchsplan (Phase Start) · 4 Durchführung (Phase Forschen) · 5 Auswerten (Abschluss) · 6 Bericht. Es gibt **keine Sprints**: Den Takt gibt der Forschungskreis. Die Durchführung hat ein Board mit Arbeitspaketen (ohne Sprintleiste, Burndown und Stand-up) und das Tagebuch; Auswerten hat Reiter Auswerten, Präsentation und Reflexion, aber kein Vorführen und keinen Rückblick. Der Backlog bleibt, ein Eintrag wird mit dem Board-Symbol ein Arbeitspaket. Im Auftrag entfällt die Sprintlänge, die Rolle heißt Projektleitung. Die Daten liegen im Ordner `forschung/` (`frage.json`, `plan.json`, `messreihe.json`, `auswertung.json`).
 
-- **Forschungskreis** oben in ② bis ⑥: sechs Stationen auf einem Kreis (Frage, Hypothese, Planen, Messen, Auswerten, Berichten, gestrichelt zurück zur neuen Frage). Die aktuelle Station ist gefüllt, erledigte tragen einen Haken, die nächste offene ist gestrichelt umrandet. Daneben steht, was als Nächstes zu tun ist, mit Knopf „Weiter zu …“. Ein Klick auf eine Station springt in ihren Schritt. Mit dem Pfeil wird der Kreis zu einer Zeile (je PC gemerkt).
-- **② Frage:** Art der Frage (naturwissenschaftlich: verstehen, technisch: gestalten), Beobachtung, Forschungsfrage, Hypothese mit Begründung, Vorwissen, Quellen mit Fundstelle und „Wie verlässlich?“; daneben der Backlog
-- **③ Versuchsplan:** was ihr verändert (unabhängige Variable), was ihr messt (abhängige Variable) und womit, was gleich bleibt (Liste), Stufen (zum Beispiel „15, 20, 25, 30 °C“), Wiederholungen je Stufe (1 bis 6), daraus „4 Stufen × 3 Wiederholungen = 12 Messwerte“; Ablauf, Aufbau als Fotos oder Skizzen, Material, Sicherheit, Vorversuch. „Messreihe aus dem Plan anlegen“ legt die Tabelle an
-- **⑤ Auswerten:** Messwerttabelle (eine Zeile je Stufe, eine Spalte je Wiederholung), **Kennwerte je Stufe** (n, Mittelwert, Median, kleinster und größter Wert, Spannweite), Diagramm mit Einzelwerten, Mittelwert und Spannweite (bei naturwissenschaftlichen Fragen verbunden); in der Stufe Profi zusätzlich Kasten von Q1 bis Q3 mit Median. Dazu Deutung, Hypothese bestätigt, widerlegt oder unklar (technisch: Entscheidung), zufällige und systematische Fehler, Gütekriterien (objektiv, reliabel, valide), Fazit und Ausblick. Reiter Vorführen und Rückblick wie bei Scrum
-- **⑥ Bericht:** Forschungsbericht mit Einleitung, Material und Methode, Ergebnissen (Tabellen und Diagramm), Diskussion, Fazit und Ausblick, danach Backlog, Durchführung, Tagebuch, Reflexion und Quellen. Produktkapitel (Anforderungen, Lösungsfindung, Stückliste, Testplan, Produktbewertung, Bedienungsanleitung) entfallen
+- **Forschungskreis** oben in Frage bis Bericht: sechs Stationen auf einem Kreis (Frage, Hypothese, Planen, Messen, Auswerten, Berichten, gestrichelt zurück zur neuen Frage). Die aktuelle Station ist gefüllt, erledigte tragen einen Haken, die nächste offene ist gestrichelt umrandet. Daneben steht, was als Nächstes zu tun ist, mit Knopf „Weiter zu …“. Ein Klick auf eine Station springt in ihren Schritt. Mit dem Pfeil wird der Kreis zu einer Zeile (je PC gemerkt).
+- **Frage:** Art der Frage (naturwissenschaftlich: verstehen, technisch: gestalten), Beobachtung, Forschungsfrage, Hypothese mit Begründung, Vorwissen, Quellen mit Fundstelle und „Wie verlässlich?“; daneben der Backlog
+- **Versuchsplan:** was ihr verändert (unabhängige Variable), was ihr messt (abhängige Variable) und womit, was gleich bleibt (Liste), Stufen (zum Beispiel „15, 20, 25, 30 °C“), Wiederholungen je Stufe (1 bis 6), daraus „4 Stufen × 3 Wiederholungen = 12 Messwerte“; Ablauf, Aufbau als Fotos oder Skizzen, Material, Sicherheit, Vorversuch. „Messreihe aus dem Plan anlegen“ legt die Tabelle an
+- **Auswerten:** Messwerttabelle (eine Zeile je Stufe, eine Spalte je Wiederholung), **Kennwerte je Stufe** (n, Mittelwert, Median, kleinster und größter Wert, Spannweite), Diagramm mit Einzelwerten, Mittelwert und Spannweite (bei naturwissenschaftlichen Fragen verbunden); in der Stufe Profi zusätzlich Kasten von Q1 bis Q3 mit Median. Dazu Deutung, Hypothese bestätigt, widerlegt oder unklar (technisch: Entscheidung), zufällige und systematische Fehler, Gütekriterien (objektiv, reliabel, valide), Fazit und Ausblick.
+- **Bericht:** Forschungsbericht mit Einleitung, Material und Methode, Ergebnissen (Tabellen und Diagramm), Diskussion, Fazit und Ausblick, danach Backlog, Durchführung, Tagebuch, Reflexion und Quellen. Produktkapitel (Anforderungen, Lösungsfindung, Stückliste, Testplan, Produktbewertung, Bedienungsanleitung) entfallen
 - **Präsentation:** Folien zu Forschungsfrage, Messmethode, Versuchsaufbau, Ergebnissen (Diagramm und Kennwerte), Deutung und Antwort
 - **Projektcheck:** zum Beispiel „Die Hypothese hat keine Begründung“, „Es fehlt, was ihr gleich haltet“, „Ihr wiederholt jede Stufe nur einmal“, „Die Messreihe hat weniger Stufen als der Messplan“, „Die Fehlerbetrachtung fehlt“
 - **Meilensteine** mit den Bedingungen „Frage und begründete Hypothese“, „Versuchsplan vollständig“, „alle geplanten Messwerte eingetragen“, „Auswertung mit Fehlerbetrachtung“
@@ -294,7 +317,7 @@ Alles Folgende liegt hinter einer **PIN** (4–8 Ziffern). Nach der Eingabe blei
 
 ## 6. Werk-Familie: Maßwerk, RoboWerk, SimWerk
 
-- **Datei anhängen** an Arbeitspakete (Eigenschaften oder Büroklammer-Werkzeug in ④) und an Tests (Eigenschaften in ⑤):
+- **Datei anhängen** an Arbeitspakete (Eigenschaften oder Büroklammer-Werkzeug in Durchführung) und an Tests (Eigenschaften in Prüfen):
   - Maßwerk `.mwz`, `.mwteil`, `.mwfw` · RoboWerk `.rml`, `.rcode`, `.py` · SimWerk `.simwerk`, je bis 8 MB
   - Die Datei wird in den Projektordner kopiert; die Karte zeigt eine Büroklammer mit der Anzahl.
 - **Öffnen** startet die Datei im zuständigen Programm, das Windows kennt (im Browser: herunterladen). Ist sie noch nicht gespeichert, speichert ProjektWerk vorher.

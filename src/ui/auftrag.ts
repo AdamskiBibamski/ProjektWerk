@@ -138,7 +138,7 @@ export function auftragZeichnen(ziel: HTMLElement, k: Kontext): void {
     ${p.termine.length ? `<table class="tabelle"><thead><tr><th>Datum</th><th class="leer"></th><th>Termin</th><th>Art</th><th class="aktion"></th></tr></thead><tbody>${termineSortiert(p.termine).map(terminZeile).join('')}</tbody></table>` : '<p class="leer-text">Noch keine Termine.</p>'}
     <p class="zeilenknoepfe">${f.knopf('t-neu', `${symbolHtml('termin', 15)}Termin hinzufügen`, () => terminHinzufuegen(k))}</p>
     ${mitSprints(p.vorgehen) ? `<div class="feld"><span>${esc(begriff('sprint', p.stufe))}: Länge</span>${f.wahl('sprintlaenge', p.sprintlaenge, SPRINT, v => { if (v) k.aendern('Sprintlänge geändert', q => { q.sprintlaenge = v as Sprintlaenge; }); }, 'Sprintlänge')}</div>
-      <p class="erklaerung">Kurzbesprechung und Board gibt es jede Stunde, egal wie lang ein Sprint ist. Sprints plant ihr in Schritt 4.</p>` : ''}
+      <p class="erklaerung">Kurzbesprechung und Board gibt es jede Stunde, egal wie lang ein Sprint ist. Sprints plant ihr unter Planen.</p>` : ''}
   </section>`;
 
   ziel.innerHTML = `<div class="blatt">${rueckmeldungen}${vorlage}${steckbrief}${machbar}${team}${vertrag}${termine}</div>`;

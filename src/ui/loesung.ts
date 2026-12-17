@@ -50,7 +50,7 @@ export function kriterienAusWunsch(k: Kontext): void {
   const p = k.projekt(); const l = p.loesung;
   if (l.gewichteGesperrt || l.kriterienGesperrt) { k.meldung(GESPERRT); return; }
   const neu = p.anforderungen.filter(a => a.art === 'W' && a.text.trim() && !l.kriterien.some(c => c.anforderung === a.id));
-  if (!neu.length) { k.meldung(p.anforderungen.some(a => a.art === 'W') ? 'Alle Wunschforderungen sind schon Kriterien.' : 'Es gibt noch keine Wunschforderungen. Legt sie in Schritt 2 an.'); return; }
+  if (!neu.length) { k.meldung(p.anforderungen.some(a => a.art === 'W') ? 'Alle Wunschforderungen sind schon Kriterien.' : 'Es gibt noch keine Wunschforderungen. Legt sie unter Anforderungen an.'); return; }
   k.teilWaehlen('bewertung');
   k.aendern(`${neu.length} Kriterien aus Wunschforderungen`, q => {
     const leer = !q.loesung.kriterien.length;

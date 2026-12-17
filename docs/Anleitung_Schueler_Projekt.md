@@ -1,31 +1,37 @@
 # ProjektWerk: Anleitung für euer Projekt
 
-*Für Schülerinnen und Schüler · Stand: Version 0.13.8*
+*Für Schülerinnen und Schüler · Stand: Version 0.14.0*
 
 Diese Anleitung führt euch einmal durch ein ganzes Projekt, vom Start bis zur Abgabe. Sie gilt für Projekte, in denen ihr **ein Produkt entwickelt**: ein Fahrzeug, eine Windkraftanlage, einen Roboter. Für ein **Forschungsvorhaben** (ihr untersucht eine Frage, zum Beispiel „Wie hängt das Wachstum von Kresse von der Temperatur ab?“) gibt es eine eigene Anleitung: [Anleitung Forschungsvorhaben](Anleitung_Schueler_Forschungsvorhaben.md).
 
-> **Zum ersten Mal mit ProjektWerk?** Klickt im Startbild auf **Methode kennenlernen**. Der Rundgang mit dem Übungsprojekt „Papierturm“ zeigt euch in zehn Minuten alle sechs Schritte. Später findet ihr ihn unter **Menü → Rundgang**.
+> **Zum ersten Mal mit ProjektWerk?** Klickt im Startbild auf **Methode kennenlernen**. Der Rundgang mit dem Übungsprojekt „Papierturm“ zeigt euch in zehn Minuten alle Schritte. Später findet ihr ihn unter **Menü → Rundgang**.
 
 ---
 
 ## Auf einen Blick
 
-| Schritt | Frage | Was am Ende dasteht |
-|---|---|---|
-| ① **Auftrag** | Was wollen wir bauen, und wer macht mit? | Steckbrief, Team mit Rollen, Teamvertrag, Termine |
-| ② **Anforderungen** | Was muss unser Produkt können? | Anforderungsliste mit Prüfkriterien, bei Scrum der Backlog |
-| ③ **Lösungsideen** | Wie könnte es gehen, und welche Idee ist die beste? | Funktionen, morphologischer Kasten, Bewertung, festgelegte Lösung |
-| ④ **Umsetzung** | Wer baut was, und wie weit sind wir? | Arbeitspakete auf dem Board, Sprints, Tagebuch |
-| ⑤ **Prüfen** | Kann unser Produkt, was es können muss? | Testplan mit Belegen, Vorführen und Rückblick, Produktbewertung |
-| ⑥ **Dokumentation** | Was zeigen wir am Ende? | Dokumentation als PDF, Reflexion, Abgabe |
+Links stehen die Schritte, geordnet nach den **Phasen** eures Projekts. Ein Klick wechselt den Schritt, mit der Tastatur geht es mit `Alt` und der Ziffer.
+
+| Phase | Schritt | Frage | Was am Ende dasteht |
+|---|---|---|---|
+| **Start** | **Auftrag** | Was wollen wir bauen, und wer macht mit? | Steckbrief, Team mit Rollen, Teamvertrag, Termine |
+| | **Anforderungen** | Was muss unser Produkt können? | Anforderungsliste mit Prüfkriterien |
+| | **Lösungsideen** | Wie könnte es gehen, und welche Idee ist die beste? | Funktionen, morphologischer Kasten, Bewertung, festgelegte Lösung |
+| **Sprints** | **Planen** | Was nehmen wir uns als Nächstes vor? | Backlog, Sprintziel, Arbeitspakete auf dem Board |
+| | **Durchführung** | Wer baut was, und wie weit sind wir? | Board, Stand-ups und Stundenabschlüsse im Tagebuch |
+| | **Sprint-Ende** | Was ist fertig, und was machen wir besser? | Vorführen (Review) und Rückblick (Retro) |
+| **Abschluss** | **Prüfen** | Kann unser Produkt, was es können muss? | Testplan mit Belegen, Produktbewertung, Präsentation, Reflexion |
+| | **Dokumentation** | Was geben wir ab? | Dokumentation als PDF, Abgabe |
+
+Die drei Schritte der Sprints wiederholt ihr: **Planen → Durchführung → Sprint-Ende → Planen …**, bis euer Produkt fertig ist.
 
 Je nach Vorgabe eurer Lehrkraft arbeitet ihr mit einem von drei **Vorgehen**. Es steht oben unter dem Projektnamen:
 
-- **VDI 2222 mit Scrum** (am häufigsten): alle sechs Schritte, gebaut wird in Sprints.
-- **Nur VDI 2222**: alle sechs Schritte, ohne Sprints und ohne Backlog. Ihr legt Arbeitspakete direkt auf dem Board an.
-- **Nur Scrum**: ohne ③ Lösungsideen. Ihr arbeitet mit Backlog und Sprints.
+- **VDI 2222 mit Scrum** (am häufigsten): alle acht Schritte, gebaut wird in Sprints.
+- **Nur VDI 2222**: ohne Sprints und ohne Backlog. Statt „Sprints“ steht links „Umsetzung“ mit nur einem Schritt, der **Durchführung**. Ihr legt Arbeitspakete direkt auf dem Board an.
+- **Nur Scrum**: ohne Lösungsideen. Ihr arbeitet mit Backlog und Sprints.
 
-Steht in dieser Anleitung „bei Scrum“, gilt das für die beiden Vorgehen mit Sprints.
+Die Nummern vor den Schritten zählen die Schritte, die ihr seht. Deshalb nennt diese Anleitung die Schritte beim Namen. Steht hier „bei Scrum“, gilt das für die beiden Vorgehen mit Sprints.
 
 ---
 
@@ -53,7 +59,7 @@ Ihr müsst kaum etwas tun: Im Projektordner **speichert ProjektWerk von selbst**
 
 ---
 
-## ① Auftrag
+## Start: Auftrag
 
 Hier legt ihr fest, worum es geht und wer mitmacht.
 
@@ -65,11 +71,11 @@ Hier legt ihr fest, worum es geht und wer mitmacht.
 4. **Teamvertrag:** mindestens drei Regeln, an die ihr euch halten wollt. Im Rückblick prüft ihr später, ob es geklappt hat.
 5. **Termine:** Der Abgabetermin und die Meilensteine kommen aus der Vorlage. Eigene Termine fügt ihr mit **Termin hinzufügen** dazu.
 
-Bei Scrum wählt ihr hier auch die **Sprintlänge**. Rückmeldungen eurer Lehrkraft erscheinen ebenfalls in ①; ein Punkt an ① zeigt neue an.
+Bei Scrum wählt ihr hier auch die **Sprintlänge**. Rückmeldungen eurer Lehrkraft erscheinen ebenfalls im Auftrag; ein Punkt am Auftrag zeigt neue an.
 
 ---
 
-## ② Anforderungen
+## Start: Anforderungen
 
 **Was muss euer Produkt können?** Eine Anforderung legt ihr mit **Neue Anforderung** (oder Taste `A`) an.
 
@@ -85,18 +91,11 @@ Bei Scrum wählt ihr hier auch die **Sprintlänge**. Rückmeldungen eurer Lehrkr
 - Steht beim Wert „…“, legt ihn eure Lehrkraft fest oder ihr klärt ihn mit ihr.
 - Mit **Sortieren: Festforderungen zuerst** bringt ihr Ordnung in die Liste.
 
-### Backlog (bei Scrum)
-
-Der **Backlog** ist eure Aufgabenliste. Oben steht das Wichtigste.
-
-1. Mit **Anforderungen übernehmen** wird aus jeder Anforderung ein Eintrag. Mit **Neuer Eintrag** schreibt ihr weitere Aufgaben dazu, zum Beispiel „Rahmen aus Holzleisten zusägen“.
-2. Mit den Pfeilen sortiert ihr: Was zuerst gebaut werden muss, kommt nach oben.
-3. Ab Klasse 9 schätzt ihr jeden Eintrag in **Story Points** (1, 2, 3, 5, 8, 13), sonst als klein, mittel oder groß.
-4. Versuche aus der Vorlage (Kolben-Symbol) liegen auch hier und kommen mit dem Sprint aufs Board.
+Bei Scrum übernehmt ihr eure Anforderungen mit **In den Backlog übernehmen** (Werkzeug oben) in den Backlog. Ihn pflegt ihr unter **Planen**.
 
 ---
 
-## ③ Lösungsideen
+## Start: Lösungsideen
 
 *Nicht bei „Nur Scrum“.* Hier sucht ihr erst viele Ideen und wählt dann begründet die beste.
 
@@ -110,7 +109,34 @@ Der Knopf „Lösung festlegen“ geht erst, wenn alles dafür da ist. Die Zeile
 
 ---
 
-## ④ Umsetzung
+## Sprints: Planen
+
+*Bei Scrum.* Hier bereitet ihr jeden Sprint vor. Ein **Sprint** ist ein Arbeitsabschnitt von etwa zwei Wochen mit einem Ziel.
+
+### Backlog
+
+Der **Backlog** (Reiter oben) ist eure Aufgabenliste. Oben steht das Wichtigste.
+
+1. Mit **Neuer Eintrag** schreibt ihr Aufgaben dazu, zum Beispiel „Rahmen aus Holzleisten zusägen“. Anforderungen holt ihr unter Anforderungen mit **In den Backlog übernehmen** hierher.
+2. Mit den Pfeilen sortiert ihr: Was zuerst gebaut werden muss, kommt nach oben.
+3. Ab Klasse 9 schätzt ihr jeden Eintrag in **Story Points** (1, 2, 3, 5, 8, 13), sonst als klein, mittel oder groß.
+4. Versuche aus der Vorlage (Kolben-Symbol) liegen auch hier und kommen mit dem Sprint aufs Board.
+
+Den Backlog könnt ihr jederzeit pflegen, auch während ein Sprint läuft.
+
+### Sprint planen und starten
+
+Unter **Sprint planen** zeigt euch ProjektWerk, was vor dem nächsten Sprint zu tun ist: Nach einem Sprint erst Vorführen und Rückblick (unter Sprint-Ende), dann neue Arbeit aus dem Backlog aussuchen. Oben auf **Sprint starten …**:
+
+- Schreibt ein **Ziel** in einem Satz, zum Beispiel „Das Fahrgestell rollt.“
+- Prüft **Beginn**, **Ende** und **Phase**.
+- Kreuzt die Backlog-Einträge an, die ihr in diesem Sprint schaffen wollt. Sie kommen als Arbeitspakete aufs Board.
+
+Danach springt ProjektWerk in die Durchführung. Solange ein Sprint läuft, könnt ihr keinen neuen starten.
+
+---
+
+## Sprints: Durchführung
 
 Jetzt wird gebaut. Jede Aufgabe ist ein **Arbeitspaket**, also eine Karte auf dem **Board**:
 
@@ -120,30 +146,21 @@ Jetzt wird gebaut. Jede Aufgabe ist ein **Arbeitspaket**, also eine Karte auf de
 - Klickt ihr eine Karte an, stehen rechts ihre **Eigenschaften**: wer verantwortlich ist, Größe, Notiz, Haken, Fotos, Rechnungen, angehängte Dateien.
 - **Jedes Arbeitspaket, das jemand bearbeitet, braucht eine verantwortliche Person.**
 
-### So läuft ein Sprint (bei Scrum)
+Über dem Board stehen Ziel, Zeitraum und Phase des Sprints. Rechts daneben zeigt der **Burndown**, wie viel noch offen ist: Liegt eure Linie über der gestrichelten, seid ihr hinter dem Plan.
 
-Ein **Sprint** ist ein Arbeitsabschnitt von etwa zwei Wochen mit einem Ziel.
+### Jede Stunde: der Stundentakt
 
-**1. Sprint starten**
-Vor dem ersten Sprint steht mitten im Board der Knopf **Sprint 1 starten …**. Darunter seht ihr, was im Backlog wartet.
-- Schreibt ein **Ziel** in einem Satz, zum Beispiel „Das Fahrgestell rollt.“
-- Prüft **Beginn**, **Ende** und **Phase**.
-- Kreuzt die Backlog-Einträge an, die ihr in diesem Sprint schaffen wollt. Sie kommen als Arbeitspakete aufs Board.
+Oben in der Durchführung führt ein Streifen durch die Stunde:
 
-Über dem Board stehen dann Ziel, Zeitraum und Phase. Rechts daneben zeigt der **Burndown**, wie viel noch offen ist: Liegt eure Linie über der gestrichelten, seid ihr hinter dem Plan.
-
-**2. Jede Stunde**
-1. **Zu Beginn: Stand-up** (Kurzbesprechung, Werkzeug in ④ oder im Tagebuch). Jede Person beantwortet drei Fragen:
+1. **Stundenbeginn: Stand-up** (Kurzbesprechung). Ein Klick öffnet sie. Jede Person beantwortet drei Fragen:
    - Was habe ich seit dem letzten Mal gemacht?
    - Was mache ich jetzt?
    - Was hält mich auf?
+   Ist der Stand-up eingetragen, bekommt das Feld einen Haken.
 2. **Arbeiten** und dabei die Karten weiterschieben.
-3. **Am Ende: Stundenabschluss** (unten rechts). Zwei Sätze, was du heute gemacht hast, gern mit Foto.
+3. **Stundenabschluss:** Zwei Sätze, was du heute gemacht hast, gern mit Foto. Das Feld zeigt, wie viele im Team ihn schon geschrieben haben, zum Beispiel „2 von 3“. Der Knopf unten rechts in der Statusleiste geht auch.
 
 Aus Stand-ups und Stundenabschlüssen entsteht euer **Tagebuch** (Reiter neben dem Board). Es kommt in die Dokumentation.
-
-**3. Sprint abschließen**
-Am Ende des Sprints: oben **Sprint abschließen …**. Unfertige Arbeitspakete wandern in den nächsten Sprint. Danach haltet ihr in ⑤ **Vorführen** und **Rückblick** und startet den nächsten Sprint.
 
 **Etwas falsch eingetragen?**
 - **Bearbeiten …** neben dem Sprint ändert Ziel, Zeitraum und Phase. Beim laufenden Sprint holt ihr dort auch weitere Einträge aus dem Backlog dazu.
@@ -154,36 +171,40 @@ ProjektWerk warnt euch vorher kurz, weil sich dadurch Burndown und Zeitleiste in
 
 ### Ohne Sprints („Nur VDI 2222“)
 
-Ihr legt Arbeitspakete direkt mit **Neues Arbeitspaket** (`N`) an und schiebt sie über das Board. Das Tagebuch füllt ihr mit dem **Stundenabschluss** am Ende jeder Stunde.
+Ihr legt Arbeitspakete direkt mit **Neues Arbeitspaket** (`N`) an und schiebt sie über das Board. Der Stundentakt hat dann keinen Stand-up: Am Ende jeder Stunde schreibt jede und jeder den **Stundenabschluss**.
 
 ### Was noch an ein Arbeitspaket gehört
 
 - **Fotos:** in den Eigenschaften **Foto hinzufügen**, am Tablet direkt mit der Kamera.
 - **Rechnungen:** **Rechnung hinzufügen**, zum Beispiel ein Foto aus dem Arbeitsheft. Sie erscheinen in der Doku unter „Berechnungen“.
-- **Dateien aus Maßwerk, RoboWerk oder SimWerk:** **Datei anhängen** (oder die Büroklammer in ④). Die Datei wird in den Projektordner kopiert, damit alle sie haben. Ändert ihr sie später, hängt die neue Fassung wieder an. Bei Maßwerk-Dateien übernimmt **Teile …** → **In die Stückliste übernehmen** die Teile in die Stückliste.
+- **Dateien aus Maßwerk, RoboWerk oder SimWerk:** **Datei anhängen** (oder die Büroklammer oben in der Durchführung). Die Datei wird in den Projektordner kopiert, damit alle sie haben. Ändert ihr sie später, hängt die neue Fassung wieder an. Bei Maßwerk-Dateien übernimmt **Teile …** → **In die Stückliste übernehmen** die Teile in die Stückliste.
 - **Versuche:** Mit **Neuer Versuch** (Kolben) oder am Arbeitspaket mit **Als Versuch planen**. Ihr geht durch Frage, Hypothese, Planung, Messen und Auswerten. **Schreibt die Hypothese auf, bevor ihr messt**, und verändert immer nur eine Größe.
 
 ---
 
-## ⑤ Prüfen
+## Sprints: Sprint-Ende
+
+*Bei Scrum.* Ist die Zeit des Sprints um, geht ihr hierher.
+
+1. Oben **Sprint abschließen …**. Unfertige Arbeitspakete wandern in den nächsten Sprint.
+2. **Vorführen (Review):** Was habt ihr gezeigt? Welche Rückmeldung gab es von eurer Lehrkraft? Daraus können neue Backlog-Einträge werden.
+3. **Rückblick (Retro):** Das lief gut · Das lief schlecht · Das ändern wir. Dazu die Frage: **Haben wir uns an unseren Teamvertrag gehalten?** Was ihr ändern wollt, wird mit dem Board-Symbol ein Arbeitspaket.
+
+Oben wählt ihr, zu welchem Sprint ihr schreibt. Danach geht es mit **Nächsten Sprint planen** wieder zu Planen.
+
+---
+
+## Abschluss: Prüfen
 
 ### Testplan
 
-Für jede Anforderung aus ② gibt es eine Zeile. Mit **Test eintragen** (`T`) springt ihr zum nächsten offenen Test.
+Für jede Anforderung gibt es eine Zeile. Mit **Test eintragen** (`T`) springt ihr zum nächsten offenen Test.
 
 1. **Ist:** Was kam beim Test heraus? Zum Beispiel „3 m in 17 s“.
 2. **Ergebnis:** erfüllt, teilweise oder nicht erfüllt.
 3. **Belege:** Jeder Beleg ist ein eigener Eintrag: ein Messwert, eine Beobachtung oder ein Foto mit einem Satz dazu (**+ Beleg**, **Foto als Beleg**).
 
-Ist etwas nicht oder nur teilweise erfüllt, macht ihr daraus mit einem Klick ein neues Arbeitspaket zum Nachbessern.
-
-### Vorführen und Rückblick (bei Scrum)
-
-Nach jedem Sprint wählt ihr oben den Sprint und füllt aus:
-- **Vorführen (Review):** Was habt ihr gezeigt? Welche Rückmeldung gab es?
-- **Rückblick (Retro):** Das lief gut · Das lief schlecht · Das ändern wir. Dazu die Frage: **Haben wir uns an unseren Teamvertrag gehalten?**
-
-Was ihr ändern wollt, wird mit dem Board-Symbol ein Arbeitspaket.
+Ist etwas nicht oder nur teilweise erfüllt, macht ihr daraus mit einem Klick ein neues Arbeitspaket zum Nachbessern. Getestet werden darf auch schon während der Sprints, zum Beispiel nach der ersten Probefahrt.
 
 ### Produktbewertung
 
@@ -191,20 +212,25 @@ Am Ende bewertet ihr euer fertiges Produkt nach festen Kriterien (Funktion, Mate
 
 ---
 
-## ⑥ Dokumentation und Abgabe
+### Präsentation
+
+Unter **Präsentation** (oder `P`, oder `F5`) baut ProjektWerk Folien aus eurem Projekt. Oben **Präsentation vorbereiten …**: Schaltet aus, was ihr nicht zeigen wollt, und schreibt zu jeder Folie eine Notiz: Was sagst du, wer spricht? **Handzettel drucken …** hilft beim Üben, **Präsentation starten** zeigt die Folien im Vollbild. Mit `→` geht es weiter, mit `B` wird das Bild schwarz, mit `Esc` ist Schluss.
+
+### Reflexion
+
+**Jede und jeder schreibt die eigene** (`R`). Was hast du über das Produkt gelernt, was über die Zusammenarbeit? Nur du selbst kannst deine Reflexion ändern. Sie kommt in die Dokumentation.
+
+---
+
+## Dokumentation und Abgabe
 
 **Was ihr in den Schritten eingetragen habt, ist schon eure Dokumentation.** Hier ergänzt ihr nur noch, was fehlt.
 
 1. **Vorschau:** zeigt euer PDF Seite für Seite. Kapitel mit „fehlt noch“ brauchen noch Inhalt. Rechts unter Eigenschaften schaltet ihr Kapitel an oder aus; Pflichtkapitel der Lehrkraft bleiben an.
 2. **Ergänzen:** Deckblatt, Stückliste (ab Stufe Fortgeschritten mit „Warum dieses Material?“), Zeichnungen und Pläne, Programmcode, Bedienungsanleitung.
-3. **Reflexion** (`R`): **Jede und jeder schreibt die eigene.** Was hast du über das Produkt gelernt, was über die Zusammenarbeit? Nur du selbst kannst deine Reflexion ändern.
-4. **Abgeben …** (oben, oder **Datei → Abgeben …**): legt euer Projekt als Paket mit der Dokumentation als PDF in den Abgabeordner eurer Lehrkraft. Ohne Vorlage heißt der Knopf **PDF speichern …**.
+3. **Abgeben …** (oben, oder **Datei → Abgeben …**): legt euer Projekt als Paket mit der Dokumentation als PDF in den Abgabeordner eurer Lehrkraft. Ohne Vorlage heißt der Knopf **PDF speichern …**.
 
 Ist die Abgabe noch gesperrt, sagt die Zeile unter den Werkzeugen, was fehlt.
-
-### Präsentation
-
-**Datei → Präsentation …** (oder `P` in ⑥) baut Folien aus eurem Projekt. Schaltet aus, was ihr nicht zeigen wollt, und schreibt zu jeder Folie eine Notiz: Was sagst du, wer spricht? **Handzettel drucken …** hilft beim Üben, **Präsentation starten** zeigt die Folien im Vollbild. Mit `→` geht es weiter, mit `B` wird das Bild schwarz, mit `Esc` ist Schluss.
 
 ---
 
@@ -236,12 +262,13 @@ Schaut am Ende jeder Stunde kurz drauf.
 |---|---|
 | `Strg`+`S` | Speichern |
 | `Strg`+`Z` / `Strg`+`Y` | Rückgängig / Wiederholen |
-| `Alt`+`1` … `Alt`+`6` | In einen Schritt springen |
-| `A` | Neue Anforderung (in ②) |
-| `F` / `V` | Neue Funktion / Variante (in ③) |
-| `N` | Neues Arbeitspaket (in ④) |
-| `T` | Nächster Test (in ⑤) |
-| `R` | Reflexion schreiben (in ⑥) |
+| `Alt`+`1` … `Alt`+`8` | In den ersten, zweiten … Schritt der Leiste springen |
+| `A` | Neue Anforderung (Anforderungen) |
+| `F` / `V` | Neue Funktion / Variante (Lösungsideen) |
+| `N` | Neues Arbeitspaket (Durchführung) |
+| `T` | Nächster Test (Prüfen) |
+| `P` / `R` | Präsentation / Reflexion schreiben (Prüfen) |
+| `F5` | Präsentation vorbereiten und zeigen |
 | `Esc` | Auswahl aufheben, Menü schließen |
 | `F1` | Hilfe zum aktuellen Schritt |
 

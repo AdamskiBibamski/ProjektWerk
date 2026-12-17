@@ -76,7 +76,7 @@ async function teileZeigen(k: Kontext, datei: string): Promise<void> {
     titel: `Teile in ${name}`, abbruch: 'zu', breite: 640,
     inhalt: teile.length ? `<table class="tabelle wd-teile"><thead><tr><th>Teil</th><th class="zahl">Anzahl</th><th>Werkstoff</th><th class="zahl">Dicke (mm)</th><th>Fertigung</th><th>Maß (mm)</th></tr></thead><tbody>
       ${teile.map(t => `<tr><td class="text">${esc(t.name)}</td><td class="zahl">${t.anzahl}</td><td class="text">${esc(t.werkstoff || '–')}</td><td class="zahl">${esc(t.dicke || '–')}</td><td class="text">${esc(t.fertigung || '–')}</td><td class="text">${esc(t.mass || '–')}</td></tr>`).join('')}</tbody></table>
-      <p class="erklaerung">${neu ? `${neu === teile.length ? 'Alle Teile können' : `${neu} von ${teile.length} Teilen können`} in die Stückliste der Doku (Schritt 6). Kosten und Bezugsquelle ergänzt ihr dort.` : 'Alle Teile stehen schon in der Stückliste der Doku.'}</p>`
+      <p class="erklaerung">${neu ? `${neu === teile.length ? 'Alle Teile können' : `${neu} von ${teile.length} Teilen können`} in die Stückliste der Dokumentation. Kosten und Bezugsquelle ergänzt ihr dort.` : 'Alle Teile stehen schon in der Stückliste der Doku.'}</p>`
       : '<p>In dieser Datei stehen keine Teile (zum Beispiel ein Fachwerk).</p>',
     knoepfe: [{ wert: 'zu', text: 'Schließen' }, ...(neu ? [{ wert: 'ok', text: 'In die Stückliste übernehmen', art: 'primaer' as const }] : [])],
   });
@@ -85,5 +85,5 @@ async function teileZeigen(k: Kontext, datei: string): Promise<void> {
     const zeilen = inStueckliste(q.doku.stueckliste, teile, datei, () => '');
     for (const z of zeilen) { z.id = naechsteId('ST', q.doku.stueckliste, 2); q.doku.stueckliste.push(z); }
   });
-  k.meldung(`${neu} ${neu === 1 ? 'Teil steht' : 'Teile stehen'} jetzt in der Stückliste (Schritt 6, Ergänzen).`);
+  k.meldung(`${neu} ${neu === 1 ? 'Teil steht' : 'Teile stehen'} jetzt in der Stückliste (Dokumentation, Ergänzen).`);
 }

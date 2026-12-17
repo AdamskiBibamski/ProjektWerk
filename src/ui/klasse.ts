@@ -181,7 +181,7 @@ export function klassenuebersicht(start: KlassenDaten, a: KlassenAktionen): Prom
       const alt = [...p.rueckmeldungen].sort((a, b) => b.zeit.localeCompare(a.zeit)).map(r => `<li><span class="kl-rm-kopf">${esc(datumLesbar(r.zeit.slice(0, 10)))} · ${esc(zielName(r.ziel))}</span><p>${esc(r.text)}</p></li>`).join('');
       return `<div class="kl-rm">
         <section class="kl-karte"><h3>Neue Rückmeldung an das Team</h3>
-          <p class="kl-still">Das Team sieht sie in ① Auftrag mit einem Punkt, bis es sie gelesen hat. Sie kann nicht geändert werden.</p>
+          <p class="kl-still">Das Team sieht sie im Auftrag mit einem Punkt, bis es sie gelesen hat. Sie kann nicht geändert werden.</p>
           <label class="feld"><span>Bezieht sich auf</span><select id="klRmZiel">${ziele.map(([id, n]) => `<option value="${esc(id)}">${esc(n)}</option>`).join('')}</select></label>
           <label class="feld"><span>Rückmeldung</span><textarea id="klRmText" rows="5" maxlength="2000" placeholder="Was gelingt, was fehlt, was als Nächstes?"></textarea></label>
           <div class="kl-aktionen"><button type="button" class="knopf primaer" data-kl="senden">${symbolHtml('abgeben', 14)}In den Projektordner schreiben</button></div>

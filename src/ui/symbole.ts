@@ -8,11 +8,13 @@ import {
   MessagesSquare, PanelRightClose, PanelRightOpen, Paperclip, PenLine, Plus, Presentation, RotateCcw, Save, Scale,
   SlidersHorizontal, SquareKanban, Target, User, UserPlus, Workflow, X, Undo2, Redo2, ArrowUp, ArrowDown, Trash, Package, Route, Wand, RotateCw, Ruler, Award, NotebookPen, Hammer, Users, Send, FileDown,
   School, MessageSquareText, FileSpreadsheet, RefreshCw, ArrowLeft, Hand, Compass, ChevronLeft, ChevronRight, StickyNote, Maximize, MonitorPlay, NotebookText, PencilRuler, Calculator, FlaskConical,
+  ClipboardList, Flag, Sunrise, Sunset,
   type IconNode,
 } from 'lucide';
 
 const REGISTER = {
-  beleg: BadgeCheck, auftrag: Target, anforderungen: ListChecks, loesung: Lightbulb, umsetzung: SquareKanban, pruefen: ClipboardCheck, doku: FileText,
+  beleg: BadgeCheck, auftrag: Target, anforderungen: ListChecks, loesung: Lightbulb, planen: ClipboardList, umsetzung: SquareKanban, sprintende: Flag, pruefen: ClipboardCheck, doku: FileText,
+  stundenbeginn: Sunrise, stundenende: Sunset,
   vorlage: FileBadge, hilfe: CircleQuestionMark, pfeilRunter: ChevronDown, menue: Menu, einklappen: PanelRightClose, ausklappen: PanelRightOpen,
   auswahl: SlidersHorizontal, verlauf: FileClock, check: CircleCheck, schliessen: X, ordner: HardDrive, person: User, team: Users,
   personNeu: UserPlus, termin: CalendarPlus, plus: Plus, sortieren: ArrowUpDown, backlog: ListPlus, funktion: Workflow,

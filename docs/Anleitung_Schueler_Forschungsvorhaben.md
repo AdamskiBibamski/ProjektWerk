@@ -1,6 +1,6 @@
 # ProjektWerk: Anleitung für euer Forschungsvorhaben
 
-*Für Schülerinnen und Schüler · Stand: Version 0.13.8*
+*Für Schülerinnen und Schüler · Stand: Version 0.14.0*
 
 In einem **Forschungsvorhaben** baut ihr kein Produkt, sondern **untersucht eine Frage**. Zum Beispiel: „Wie hängt das Wachstum von Kresse von der Temperatur ab?“ Ihr arbeitet wie echte Forscherinnen und Forscher: Ihr stellt eine Frage, vermutet eine Antwort, plant einen fairen Versuch, messt, wertet aus und schreibt einen Forschungsbericht.
 
@@ -9,6 +9,19 @@ Baut ihr dagegen ein Produkt, gilt die [Anleitung für euer Projekt](Anleitung_S
 > **Wie sieht ein fertiges Vorhaben aus?** Öffnet über **Team-Projekt öffnen** die Datei `Musterprojekt_Kresse.pwz` (eure Lehrkraft sagt euch, wo sie liegt). Alle Messwerte darin sind ausgedachte Beispielwerte.
 
 ---
+
+## Die Leiste links
+
+Die Schritte sind nach **Phasen** geordnet:
+
+| Phase | Schritte |
+|---|---|
+| **Start** | ① Auftrag · ② Frage · ③ Versuchsplan |
+| **Forschen** | ④ Durchführung |
+| **Abschluss** | ⑤ Auswerten (mit Präsentation und Reflexion) |
+| | ⑥ Bericht |
+
+Sprints gibt es im Forschungsvorhaben nicht: Der Forschungskreis gibt den Takt vor.
 
 ## Der Forschungskreis
 
@@ -123,7 +136,7 @@ Ganz unten legt **Messreihe aus dem Plan anlegen** die Messtabelle an: eine Zeil
 
 ## ④ Durchführung
 
-Jetzt wird gemessen. Hier gibt es zwei Reiter: **Arbeitspakete** und **Tagebuch**.
+Jetzt wird gemessen. Oben führt ein Streifen durch die Stunde: **Arbeiten** → **Stundenabschluss**. Darunter gibt es zwei Reiter: **Arbeitspakete** und **Tagebuch**.
 
 ### Arbeitspakete
 
@@ -134,7 +147,7 @@ Jede Aufgabe ist eine Karte: **Zu tun → In Bearbeitung → Prüfen → Erledig
 
 ### Tagebuch
 
-Am **Ende jeder Stunde** schreibt jede und jeder einen **Stundenabschluss** (unten rechts): zwei Sätze, was du heute gemacht hast, gern mit Foto. Notiert auch Auffälligkeiten, etwa „Bei 30 °C war die Watte fast trocken“. So etwas braucht ihr später in der Fehlerbetrachtung.
+Am **Ende jeder Stunde** schreibt jede und jeder einen **Stundenabschluss** (im Streifen oben oder unten rechts). Der Streifen zeigt, wie viele im Team ihn schon geschrieben haben: zwei Sätze, was du heute gemacht hast, gern mit Foto. Notiert auch Auffälligkeiten, etwa „Bei 30 °C war die Watte fast trocken“. So etwas braucht ihr später in der Fehlerbetrachtung.
 
 ### Messwerte eintragen
 
@@ -178,6 +191,13 @@ Dazu zeichnet ProjektWerk ein **Diagramm**. Kennwerte und Diagramm erscheinen, s
 - **Antwort auf die Forschungsfrage:** in zwei, drei Sätzen.
 - **Ausblick:** Was würdet ihr als Nächstes untersuchen oder besser machen? Daraus kann eine neue Forschungsfrage werden, und der Kreis beginnt von vorn.
 
+### Präsentation und Reflexion
+
+Neben **Auswerten** liegen in ⑤ zwei weitere Reiter:
+
+- **Präsentation:** **Präsentation vorbereiten …** baut Folien aus eurem Vorhaben. Ihr schaltet Folien an oder aus, schreibt Notizen und startet den Vortrag im Vollbild (oder `F5`).
+- **Reflexion** (`R`): **Jede und jeder schreibt die eigene.** Was habt ihr über die Sache gelernt, was über die Zusammenarbeit? Sie kommt in den Bericht.
+
 ---
 
 ## ⑥ Bericht
@@ -188,8 +208,7 @@ Aus allem, was ihr eingetragen habt, entsteht der **Forschungsbericht** als PDF:
 
 1. **Vorschau:** Seite für Seite prüfen. Kapitel mit „fehlt noch“ brauchen noch Inhalt.
 2. **Ergänzen:** Deckblatt, weitere Zeichnungen oder Pläne.
-3. **Reflexion** (`R`): **Jede und jeder schreibt die eigene.** Was habt ihr über die Sache gelernt, was über die Zusammenarbeit?
-4. **Abgeben …** (oben): legt euer Projekt mit dem Bericht als PDF in den Abgabeordner eurer Lehrkraft.
+3. **Abgeben …** (oben): legt euer Projekt mit dem Bericht als PDF in den Abgabeordner eurer Lehrkraft.
 
 Was die Abgabe noch sperrt, steht in der Zeile unter den Werkzeugen. Danach bekommt im Forschungskreis auch **Berichten** seinen Haken.
 
@@ -223,7 +242,8 @@ Unten links zeigt eine **Ampel**, ob noch etwas fehlt (grün, gelb, rot). Ein Kl
 | `Strg`+`Z` / `Strg`+`Y` | Rückgängig / Wiederholen |
 | `Alt`+`1` … `Alt`+`6` | In einen Schritt springen |
 | `N` | Neues Arbeitspaket (in ④) |
-| `R` | Reflexion schreiben (in ⑥) |
+| `P` / `R` | Präsentation / Reflexion schreiben (in ⑤) |
+| `F5` | Präsentation vorbereiten und zeigen |
 | `F1` | Hilfe zum aktuellen Schritt |
 
 Arbeiten im Team an mehreren PCs, Fotos, Passwortschutz und was bei Problemen hilft, steht in der [Anleitung für euer Projekt](Anleitung_Schueler_Projekt.md). Das gilt dort genauso für Forschungsvorhaben.
