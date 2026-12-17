@@ -564,6 +564,7 @@ Jede Etappe endet wie in Maßwerk mit einer lauffähigen Windows-EXE (GitHub-Lau
 - [x] 0.13.7: Einlesen und Umbenennen auf dem Netzlaufwerk im Hintergrund, damit das Tippen nicht stockt
 - [x] 0.13.8: Forschungsvorhaben ohne Sprints (Board und Tagebuch, der Forschungskreis gibt den Takt); Forschungskreis größer, Haken sichtbar
 - [x] 0.13.9: Zeitleiste im PDF übersichtlicher (Sprint-Bänder, Datumsmarken, Kürzel), PDF-Durchsicht (Quellen-Tabelle, Backlog ohne leere Spalte, Zeitleiste bei heute außerhalb)
+- [x] 0.14.0: Leiste nach Phasen (Start, Sprints mit Planen, Durchführung und Sprint-Ende, Abschluss, Dokumentation), Stundentakt in der Durchführung, Präsentation und Reflexion unter Prüfen
 
 ### Version 1.0
 
