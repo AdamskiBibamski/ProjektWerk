@@ -59,7 +59,7 @@ Ob die Teams Kriterien und Gewichte der Bewertungsmatrix selbst festlegen, besti
 
 ProjektWerk deckt vor allem die prozessbezogenen Kompetenzen **2.2 Produkte entwickeln** und **2.3 Projekte organisieren** ab, dazu **2.1 Forschung gestalten** über Versuche:
 
-- **2.1 Forschung gestalten:** Versuche an Arbeitspaketen, naturwissenschaftlich (verstehen) oder technisch (gestalten), mit Forschungsfrage, Hypothese, Planung, Messreihe und Auswertung (Durchführung). Ganze Forschungsprojekte (3.2.1 (1)–(8)) laufen im Vorgehen **Forschungsvorhaben**: Frage und begründete Hypothese mit Quellen, Versuchsplan mit Variablen und Wiederholungen, Messen in Sprints, Kennwerte je Stufe (Mittelwert, Median, Spannweite, Quartile), Fehlerbetrachtung und Gütekriterien, Forschungsbericht
+- **2.1 Forschung gestalten:** Versuche an Arbeitspaketen, naturwissenschaftlich (verstehen) oder technisch (gestalten), mit Forschungsfrage, Hypothese, Planung, Messreihe und Auswertung (Durchführung). Ganze Forschungsprojekte (3.2.1 (1)–(8)) laufen im Vorgehen **Forschungsvorhaben**: Frage und begründete Hypothese mit Quellen, Versuchsplan mit Variablen und Wiederholungen, Messen in der Durchführung (ohne Sprints), Kennwerte je Stufe (Mittelwert, Median, Spannweite, Quartile), Fehlerbetrachtung und Gütekriterien, Forschungsbericht
 
 - **2.2 (1)–(4) planen:** Machbarkeit, Anforderungen und Funktionen, Teillösungen kombinieren und bewerten, Lösung auswählen, Ideenskizze als Foto (Start: Auftrag bis Lösungsideen)
 - **2.2 (5)–(9) entwerfen und fertigen:** Arbeitspakete mit Rechnungen, Anhänge aus Maßwerk und RoboWerk, Stückliste mit „Warum dieses Material?“, Fotos vom Prototyp (Durchführung, Dokumentation)
