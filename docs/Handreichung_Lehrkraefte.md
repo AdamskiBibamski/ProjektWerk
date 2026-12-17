@@ -20,7 +20,7 @@ Bezug zum Bildungsplan: [`Bildungsplan_NIT.md`](Bildungsplan_NIT.md). Alle Funkt
 
 Für die erste Begegnung mit der Methode gibt es das Übungsprojekt **Papierturm**: aus 10 Blatt Papier und 1 m Klebeband einen Turm bauen, der möglichst hoch ist und einen Tennisball trägt.
 
-- **Startbild → Methode kennenlernen** (oder **Menü → Rundgang**) legt das Übungsprojekt an und startet einen **Mitmach-Rundgang** durch alle sechs Schritte. An fünf Stellen machen die Schülerinnen und Schüler selbst etwas: Namen eintragen, eine Anforderung anlegen, eine Idee in den morphologischen Kasten schreiben, ein Arbeitspaket anlegen, ein Testergebnis eintragen. Der Rundgang sieht selbst, wann es geschafft ist. Er dauert etwa zehn Minuten.
+- **Startbild → Methode kennenlernen** (oder **Menü → Rundgang**) legt das Übungsprojekt an und startet einen **Mitmach-Rundgang** durch alle Schritte der Leiste. An fünf Stellen machen die Schülerinnen und Schüler selbst etwas: Namen eintragen, eine Anforderung anlegen, eine Idee in den morphologischen Kasten schreiben, ein Arbeitspaket anlegen, ein Testergebnis eintragen. Der Rundgang sieht selbst, wann es geschafft ist. Er dauert etwa zehn Minuten.
 - Danach arbeiten die Teams mit der Vorlage **Methode kennenlernen: Papierturm** weiter (Datei → Projektvorlage starten). Sie ist auf „nur VDI 2222“ und die Stufe Einstieg eingestellt, hat vier Anforderungen, drei Funktionen mit je einer Beispiel-Idee und zwei Meilensteine.
 
 **Vorschlag für den Ablauf:**
@@ -45,9 +45,9 @@ Mit einer Vorlage geben Sie Thema und Rahmen vor; die Teams starten daraus ihr P
 - vorgegebene Anforderungen, auf Wunsch gesperrt
 - Funktionen mit Beispiel-Ideen, Bewertungskriterien mit oder ohne Gewichte
 - Pflichtkapitel der Doku, Abgabe-Sperre, abgeschaltete Prüfungen
-- Abschnitt **Versuche**: Forschungsfragen (BP 2.1) mit Art (naturwissenschaftlich oder technisch) und Heftseite. Jedes Team findet sie zuerst im Backlog; beim Start eines Sprints holt es sie als Arbeitspakete mit Versuch aufs Board (bei „nur VDI 2222“ liegen sie gleich auf dem Board). Solarfahrzeug und Windkraftanlage bringen je einen naturwissenschaftlichen und einen technischen Versuch mit.
+- Abschnitt **Versuche**: Forschungsfragen (BP 2.1) mit Art (naturwissenschaftlich oder technisch) und Heftseite. Jedes Team findet sie zuerst im Backlog (unter **Planen**); beim Start eines Sprints holt es sie als Arbeitspakete mit Versuch aufs Board (bei „nur VDI 2222“ liegen sie gleich auf dem Board). Solarfahrzeug und Windkraftanlage bringen je einen naturwissenschaftlichen und einen technischen Versuch mit.
 - **Ideenskizze ist Pflicht** (Abschnitt Lösungsideen): Die Teams legen ihre Lösung erst fest, wenn ein Foto ihrer Skizze dabei ist.
-- Abschnitt **Arbeitsheft**: Titel Ihres Hefts und je Schritt die passenden Seiten, dazu in der Meilenstein-Tabelle die Spalte **im Heft**. Die Teams sehen die Verweise oben im Schritt und im Vorlagenfenster; im Prüfungsmodus sind sie ausgeblendet.
+- Abschnitt **Arbeitsheft**: Titel Ihres Hefts und je sichtbarem Schritt die passenden Seiten (mit Sprints auch für **Planen** und **Sprint-Ende**), dazu in der Meilenstein-Tabelle die Spalte **im Heft**. Die Teams sehen die Verweise oben im Schritt und im Vorlagenfenster; im Prüfungsmodus sind sie ausgeblendet.
 
 Speichern Sie Vorlagen als `.pwvorlage` in den Tauschordner der Klasse oder in dessen Unterordner `vorlagen`. ProjektWerk bietet sie dann beim Start eines Projekts an. Ein Doppelklick auf eine `.pwvorlage` startet ebenfalls ein Projekt daraus.
 
@@ -65,6 +65,17 @@ Im Projekt zeigt das **Vorlagenfenster** (links „Vorlage“) den Auftrag, „F
 
 Das Vorgehen (**VDI 2222 mit Scrum**, **nur VDI 2222**, **nur Scrum**) blendet Schritte und Kapitel ein und aus. Ein Wechsel verliert keine Daten.
 
+Die Leiste links gliedert die Schritte nach Phasen. Die Nummern zählen nur die sichtbaren Schritte, `Alt`+Ziffer wählt den entsprechenden Schritt. In Arbeitsaufträgen nennen Sie die Schritte daher am besten beim Namen.
+
+| Phase | VDI 2222 mit Scrum | nur Scrum | nur VDI 2222 |
+|---|---|---|---|
+| Start | Auftrag, Anforderungen, Lösungsideen | Auftrag, Anforderungen | Auftrag, Anforderungen, Lösungsideen |
+| Sprints (ohne Sprints: Umsetzung) | Planen, Durchführung, Sprint-Ende | Planen, Durchführung, Sprint-Ende | Durchführung |
+| Abschluss | Prüfen (Testplan, Produktbewertung, Präsentation, Reflexion) | Prüfen | Prüfen |
+| für sich | Dokumentation (Vorschau, Ergänzen) | Dokumentation | Dokumentation |
+
+Die **Durchführung** zeigt oben den Stundentakt: Stundenbeginn mit Stand-up, Arbeit am Board, Stundenabschluss mit dem Stand „x von n geschrieben“. Ohne Sprints entfällt das Stand-up. Vorführen (Review) und Rückblick (Retro) halten die Teams unter **Sprint-Ende** fest.
+
 ## 5. Während des Projekts
 
 ### Klassenübersicht
@@ -75,7 +86,7 @@ Ein Klick auf ein Team öffnet das Detail:
 
 - **Überblick:** Steckbrief, Meilensteine mit **Freigeben** und Zurücknehmen, Belege je Person (Tage mit Tagebuch, erledigte Arbeitspakete, Reflexion), Projektcheck
 - **Tagebuch je Person:** alle Stand-ups und Stundenabschlüsse
-- **Rückmeldung:** an das ganze Team oder zu einem Meilenstein, einer Anforderung oder einem Arbeitspaket. Das Team sieht sie in ① mit einem Punkt, bis es sie als gelesen markiert.
+- **Rückmeldung:** an das ganze Team oder zu einem Meilenstein, einer Anforderung oder einem Arbeitspaket. Das Team sieht sie unter **Auftrag** mit einem Punkt, bis es sie als gelesen markiert.
 - **Bewertungsraster** (Abschnitt 6)
 
 Die Klassenübersicht schreibt nur bei Freigabe und Rückmeldung in den Ordner eines Teams und löscht nie etwas. Ihre Besuche zählen nicht als Aktivität des Teams.
@@ -141,7 +152,7 @@ Ohne diesen Schlüssel können Teams ihr Projekt nicht schützen. Für mehrere K
 
 ## 8. Präsentation
 
-Für die Abschlusspräsentation (BP 2.3 (11)) machen die Teams aus ihrem Projekt Folien: **Datei → Präsentation …** oder `F5`.
+Für die Abschlusspräsentation (BP 2.3 (11)) machen die Teams aus ihrem Projekt Folien: **Datei → Präsentation …**, `F5` oder im Abschluss unter **Prüfen → Präsentation**.
 
 - Die Folien entstehen aus dem Projekt: Auftrag, Team, Anforderungen, Ideen und Bewertung, Lösung, Umsetzung, Fotos, Tests, Produktbewertung, Verbesserungen und Reflexion. Was leer ist, bleibt aus.
 - Die Teams schalten Folien an und aus, schreiben Notizen und drucken Handzettel zum Üben.

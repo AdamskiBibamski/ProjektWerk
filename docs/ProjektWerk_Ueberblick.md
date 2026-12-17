@@ -23,21 +23,26 @@ ProjektWerk will drei typische Probleme von Schülerprojekten lösen:
 
 Leitfrage für die Lernenden in jedem Schritt: *Was soll es können? Wie lösen wir es? Hat es geklappt?*
 
-## 3. Die sechs Schritte und ihr Platz im Unterricht
+## 3. Die Schritte und ihr Platz im Unterricht
 
-| Schritt | Was die Teams tun | Typischer Zeitanteil |
-|---|---|---|
-| **① Auftrag** | Steckbrief (Thema, Problem, Ziel, für wen), „Ist das machbar?“, Team mit Rollen und Stärken, Teamvertrag, Termine | ca. 15 % (Planen) |
-| **② Anforderungen** | Anforderungsliste mit Fest- und Wunschforderungen, Wert und Prüfkriterium; bei Scrum daraus das Backlog | |
-| **③ Lösungsideen** | Funktionen, morphologischer Kasten, Bewertungsmatrix, „Lösung festlegen“ mit Begründung und Foto der Ideenskizze | ca. 25 % (Konzipieren) |
-| **④ Umsetzung** | Sprints mit Ziel, Board (Zu tun · In Bearbeitung · Erledigt), Arbeitspakete mit Verantwortlichen, Fotos und Rechnungen, **Versuche** mit Forschungsfrage, Hypothese, Messreihe und Auswertung, Kurzbesprechung und Stundenabschluss im Tagebuch | ca. 45 % (Entwerfen, Bauen) |
-| **⑤ Prüfen** | Testplan gegen die Anforderungen, Vorführen und Rückblick je Sprint, Produktbewertung (Funktion, Material, Reparierbarkeit, ökologischer Fußabdruck), Verbesserungen werden zu neuen Arbeitspaketen | ca. 15 % (Ausarbeiten, Präsentieren) |
-| **⑥ Dokumentation** | Vorschau und PDF der Doku, Ergänzungen (Stückliste mit Begründung der Werkstoffwahl, Zeichnungen, Programmcode, Bedienungsanleitung), Reflexion je Person (Produkt und Prozess), Abgabe | |
-| **Präsentation** | Folien entstehen aus dem Projekt, mit Notizen und Handzetteln, Vollbild am Beamer | Abschluss |
+Die Leiste links ist nach Phasen gegliedert. Welche Schritte sichtbar sind, hängt vom Vorgehen ab; die Nummern zählen nur die sichtbaren Schritte.
+
+| Phase | Schritt | Was die Teams tun | Typischer Zeitanteil |
+|---|---|---|---|
+| **Start** | **Auftrag** | Steckbrief (Thema, Problem, Ziel, für wen), „Ist das machbar?“, Team mit Rollen und Stärken, Teamvertrag, Termine | ca. 15 % (Planen) |
+| | **Anforderungen** | Anforderungsliste mit Fest- und Wunschforderungen, Wert und Prüfkriterium | |
+| | **Lösungsideen** | Funktionen, morphologischer Kasten, Bewertungsmatrix, „Lösung festlegen“ mit Begründung und Foto der Ideenskizze | ca. 25 % (Konzipieren) |
+| **Sprints** | **Planen** | Backlog aus den Anforderungen, Sprint mit Ziel planen und starten | ca. 45 % (Entwerfen, Bauen) |
+| | **Durchführung** | Stundentakt mit Kurzbesprechung zu Beginn und Stundenabschluss, Board (Zu tun · In Bearbeitung · Erledigt), Arbeitspakete mit Verantwortlichen, Fotos und Rechnungen, **Versuche** mit Forschungsfrage, Hypothese, Messreihe und Auswertung, Tagebuch | |
+| | **Sprint-Ende** | Sprint abschließen, Vorführen und Rückblick je Sprint | |
+| **Abschluss** | **Prüfen** | Testplan gegen die Anforderungen, Produktbewertung (Funktion, Material, Reparierbarkeit, ökologischer Fußabdruck), Verbesserungen werden zu neuen Arbeitspaketen; Präsentation (Folien entstehen aus dem Projekt, mit Notizen und Handzetteln, Vollbild am Beamer); Reflexion je Person (Produkt und Prozess) | ca. 15 % (Ausarbeiten, Präsentieren) |
+| für sich | **Dokumentation** | Vorschau und PDF der Doku, Ergänzungen (Stückliste mit Begründung der Werkstoffwahl, Zeichnungen, Programmcode, Bedienungsanleitung), Abgabe | |
+
+Bei „Nur Scrum“ fehlen die Lösungsideen. Bei „Nur VDI 2222“ gibt es keine Sprints: Die mittlere Gruppe heißt dann **Umsetzung** und enthält nur die Durchführung, ohne Kurzbesprechung. Im **Forschungsvorhaben** heißen die Schritte Auftrag, Frage, Versuchsplan, Durchführung (Gruppe **Forschen**), Auswerten und Bericht.
 
 Die Zeitanteile sind Vorschläge von ProjektWerk; Ihre Vorlage legt die tatsächlichen Phasen fest.
 
-**Rhythmus einer Doppelstunde (Vorschlag):** Kurzbesprechung zu Beginn (drei Fragen, eine Minute je Person) → Arbeit am Board → Stundenabschluss im Tagebuch. Der kurze Takt kommt aus der Kurzbesprechung, nicht aus der Sprintlänge.
+**Rhythmus einer Doppelstunde (Vorschlag):** Kurzbesprechung zu Beginn (drei Fragen, eine Minute je Person) → Arbeit am Board → Stundenabschluss im Tagebuch. Der kurze Takt kommt aus der Kurzbesprechung, nicht aus der Sprintlänge. Die Durchführung zeigt diesen Takt oben als Streifen **Stundentakt**.
 
 ## 4. Drei Stufen für verschiedene Klassen
 
@@ -45,7 +50,7 @@ Die Zeitanteile sind Vorschläge von ProjektWerk; Ihre Vorlage legt die tatsäch
 |---|---|---|---|
 | Vorgehen | VDI 2222 mit Scrum-Grundzügen | kombiniert oder Forschungsvorhaben | kombiniert, Scrum oder Forschungsvorhaben |
 | Board | 3 Spalten, Schätzung klein/mittel/groß, Burndown | 4 Spalten (+ Prüfen), Story Points | + Fortschrittsbalken |
-| Prüfen | Testplan, Vorführen, Rückblick | + neue Backlog-Einträge aus dem Review | + Messreihen als Beleg |
+| Prüfen und Sprint-Ende | Testplan, Vorführen, Rückblick | + neue Backlog-Einträge aus dem Review | + Messreihen als Beleg |
 | Sprache | einfache Sprache, Scrum-Begriffe mit deutschem Wort („Sprint (Arbeitsabschnitt)“) | Beispiele aufklappbar | Fachbegriffe |
 
 Ob die Teams Kriterien und Gewichte der Bewertungsmatrix selbst festlegen, bestimmt die Vorlage (sperrbar), nicht die Stufe. Was eine Stufe nicht braucht, ist ausgeblendet. Ein Wechsel der Stufe verliert keine Daten.
@@ -54,11 +59,11 @@ Ob die Teams Kriterien und Gewichte der Bewertungsmatrix selbst festlegen, besti
 
 ProjektWerk deckt vor allem die prozessbezogenen Kompetenzen **2.2 Produkte entwickeln** und **2.3 Projekte organisieren** ab, dazu **2.1 Forschung gestalten** über Versuche:
 
-- **2.1 Forschung gestalten:** Versuche an Arbeitspaketen, naturwissenschaftlich (verstehen) oder technisch (gestalten), mit Forschungsfrage, Hypothese, Planung, Messreihe und Auswertung (④). Ganze Forschungsprojekte (3.2.1 (1)–(8)) laufen im Vorgehen **Forschungsvorhaben**: Frage und begründete Hypothese mit Quellen, Versuchsplan mit Variablen und Wiederholungen, Messen in Sprints, Kennwerte je Stufe (Mittelwert, Median, Spannweite, Quartile), Fehlerbetrachtung und Gütekriterien, Forschungsbericht
+- **2.1 Forschung gestalten:** Versuche an Arbeitspaketen, naturwissenschaftlich (verstehen) oder technisch (gestalten), mit Forschungsfrage, Hypothese, Planung, Messreihe und Auswertung (Durchführung). Ganze Forschungsprojekte (3.2.1 (1)–(8)) laufen im Vorgehen **Forschungsvorhaben**: Frage und begründete Hypothese mit Quellen, Versuchsplan mit Variablen und Wiederholungen, Messen in Sprints, Kennwerte je Stufe (Mittelwert, Median, Spannweite, Quartile), Fehlerbetrachtung und Gütekriterien, Forschungsbericht
 
-- **2.2 (1)–(4) planen:** Machbarkeit, Anforderungen und Funktionen, Teillösungen kombinieren und bewerten, Lösung auswählen, Ideenskizze als Foto (① bis ③)
-- **2.2 (5)–(9) entwerfen und fertigen:** Arbeitspakete mit Rechnungen, Anhänge aus Maßwerk und RoboWerk, Stückliste mit „Warum dieses Material?“, Fotos vom Prototyp (④, ⑥)
-- **2.2 (11)–(13):** Dokumentation mit Zeichnungen, Stückliste, Programmcode und Bedienungsanleitung; Optimierungsansätze; Produktbewertung nach den vier Kriterien des Plans (⑤, ⑥)
+- **2.2 (1)–(4) planen:** Machbarkeit, Anforderungen und Funktionen, Teillösungen kombinieren und bewerten, Lösung auswählen, Ideenskizze als Foto (Start: Auftrag bis Lösungsideen)
+- **2.2 (5)–(9) entwerfen und fertigen:** Arbeitspakete mit Rechnungen, Anhänge aus Maßwerk und RoboWerk, Stückliste mit „Warum dieses Material?“, Fotos vom Prototyp (Durchführung, Dokumentation)
+- **2.2 (11)–(13):** Dokumentation mit Zeichnungen, Stückliste, Programmcode und Bedienungsanleitung; Optimierungsansätze; Produktbewertung nach den vier Kriterien des Plans (Prüfen, Dokumentation)
 - **2.3 (1)–(4):** Arbeitspakete priorisieren (Board), iterativ in Sprints, Zwischenstände und Nachsteuerung, Zeitplanung
 - **2.3 (5)–(8):** Rollen und Verantwortung, Stärken, Teamvertrag, Rückblick und Rückmeldung der Lehrkraft
 - **2.3 (9)–(11):** laufende Dokumentation, Reflexion getrennt nach Produkt und Prozess, Präsentation
@@ -86,7 +91,7 @@ VDI 2222, Scrum und der morphologische Kasten stehen nicht wörtlich im Plan. De
 1. Schul-IT: ProjektWerk installieren, Tauschordner der Klasse festlegen (Schüler: Lesen und Schreiben in ihren Projektordnern). Details: [Schul-IT.md](Schul-IT.md).
 2. PIN für die Lehrkraft setzen, bei Bedarf Lehrkraft-Schlüssel für geschützte Projekte anlegen.
 3. Vorlage auswählen oder anpassen: Werte wie Abmessungen, Strecke, Kosten eintragen; Meilensteine und Pflichtkapitel festlegen.
-4. Erste Stunde: Papierturm mit Rundgang (2 Doppelstunden), damit alle die sechs Schritte einmal erlebt haben.
+4. Erste Stunde: Papierturm mit Rundgang (2 Doppelstunden), damit alle die Schritte der Leiste einmal erlebt haben.
 5. Teams bilden (nach Stärken), Projekt aus der Vorlage anlegen, Teamvertrag schreiben lassen.
 6. Termine für Meilensteine, Vorführen am Sprintende und Präsentation in den Plan der Einheit übernehmen.
 

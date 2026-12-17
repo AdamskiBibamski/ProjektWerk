@@ -8,7 +8,7 @@ Musterprojekt `beispiele/Musterprojekt_Kresse.pwz`.*
 | | |
 |---|---|
 | Stufe | Fortgeschritten (Klasse 9–10) |
-| Vorgehen | Forschungsvorhaben (② Frage · ③ Versuchsplan · ④ Durchführung (Board und Tagebuch, ohne Sprints) · ⑤ Auswerten · ⑥ Bericht) |
+| Vorgehen | Forschungsvorhaben (Auftrag · Frage · Versuchsplan · Durchführung (Gruppe „Forschen“: Board und Tagebuch, ohne Sprints) · Auswerten · Bericht) |
 | Dauer | 6 Wochen |
 | Bildungsplan | 2.1 Forschung gestalten, 3.2.1 (1)–(8); Querbezug Biologie: Enzyme und Temperatur, Keimung |
 | Abgabe-Sperre | aus (Pflichtkapitel müssen trotzdem gefüllt sein) |
@@ -39,7 +39,7 @@ Musterprojekt `beispiele/Musterprojekt_Kresse.pwz`.*
 
 ## Startwerte für das Team
 
-Die Teams bekommen diese Werte in ② und ③ eingetragen und können alles ändern. Die **Hypothese mit Begründung** schreiben sie
+Die Teams bekommen diese Werte unter Frage und Versuchsplan eingetragen und können alles ändern. Die **Hypothese mit Begründung** schreiben sie
 selbst.
 
 | | |
@@ -78,7 +78,7 @@ der Auswertung und bei den Namen im Team. Die Quellen sind Platzhalter („Biolo
 
 So setzen Sie es ein:
 
-- Am Beamer zeigen, wie ein guter Forschungsbericht aufgebaut ist (Schritt ⑥ Bericht oder Präsentation mit `P`).
+- Am Beamer zeigen, wie ein guter Forschungsbericht aufgebaut ist (Schritt Bericht oder Präsentation mit `P`).
 - Gemeinsam besprechen: Warum ist die Hypothese bestätigt? Wäre der Rückgang bei 30 °C auch bei überlappenden Spannweiten sicher?
 - Die Fehlerbetrachtung als Vorbild nutzen: Wassermangel bei 30 °C ist ein systematischer Fehler, das Ablesen am Lineal ein zufälliger.
 

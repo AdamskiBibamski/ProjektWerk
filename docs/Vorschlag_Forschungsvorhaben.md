@@ -2,6 +2,8 @@
 
 *Entwurf zur Abstimmung, Stand 08.12.2026. Noch nichts gebaut.*
 
+*Nachtrag: Umgesetzt in 0.13, mit einer Abweichung vom Entwurf: Die Durchführung läuft ohne Sprints, Stand-up, Vorführen und Rückblick. Die Leiste ist inzwischen nach Phasen gegliedert: **Start** (1 Auftrag, 2 Frage, 3 Versuchsplan), **Forschen** (4 Durchführung), **Abschluss** (5 Auswerten mit den Teilen Auswerten, Präsentation, Reflexion), für sich 6 Bericht. Der Backlog liegt als Reiter unter Frage. Die Tabelle unten zeigt den Stand des Entwurfs.*
+
 ## Ausgangslage
 
 - Bildungsplan 3.2.1 (4): „eigene Forschungsvorhaben planen (zum Beispiel Forschungskreis) und durchführen“; in der Planung

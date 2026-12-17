@@ -17,7 +17,7 @@ Ersatz einer Klassenarbeit) und die Aufgaben Labyrinth 1 bis 4.*
 ## Phasen und Meilensteine
 
 Die Tage zählen ab Projektbeginn (DS 1 = Tag 0, DS 2 = Tag 3, DS 3 = Tag 7 …). Fällt eine Doppelstunde anders, verschiebt ihr die
-Termine in Schritt 1.
+Termine unter Auftrag.
 
 | Phase | Wochen | Doppelstunden |
 |---|---|---|

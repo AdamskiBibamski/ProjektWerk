@@ -20,21 +20,21 @@ Leitsatz: „Konstruieren wird dabei als Prozess verstanden, welcher vom Analysi
 | Nr. | Wortlaut (gekürzt nur, wo „…“) | Ort in ProjektWerk |
 |---|---|---|
 | | **planen** | |
-| (1) | die Realisierbarkeit eines Vorhabens abschätzen | ① Auftrag: Feld „Ist das machbar?“ (Zeit, Material, Können) |
-| (2) | eine technische Aufgabe hinsichtlich Anforderung und Funktionen analysieren und lösbare Teilprobleme daraus ableiten | ② Anforderungsliste, ③ Funktionen |
-| (3) | Teillösungen aus verschiedenen Technikbereichen darstellen und durch deren Kombination Lösungskonzepte ableiten und bewerten | ③ morphologischer Kasten, Bewertungsmatrix |
-| (4) | ein Lösungskonzept auswählen und dieses durch Ideenskizzen darstellen | ③ „Lösung festlegen“ mit Pflicht-Ideenskizze (Foto oder Datei) |
+| (1) | die Realisierbarkeit eines Vorhabens abschätzen | Auftrag: Feld „Ist das machbar?“ (Zeit, Material, Können) |
+| (2) | eine technische Aufgabe hinsichtlich Anforderung und Funktionen analysieren und lösbare Teilprobleme daraus ableiten | Anforderungen: Anforderungsliste; Lösungsideen: Funktionen |
+| (3) | Teillösungen aus verschiedenen Technikbereichen darstellen und durch deren Kombination Lösungskonzepte ableiten und bewerten | Lösungsideen: morphologischer Kasten, Bewertungsmatrix |
+| (4) | ein Lösungskonzept auswählen und dieses durch Ideenskizzen darstellen | Lösungsideen: „Lösung festlegen“ mit Pflicht-Ideenskizze (Foto oder Datei) |
 | | **entwerfen** | |
-| (5) | die Lösung durch Anpassen, Auswahl und Dimensionieren entwickeln | ④ Arbeitspakete, Rechnungen als Anhang |
-| (6) | CAD-Modelle und normorientierte Zeichnungen, Programmablaufpläne und Schaltpläne erstellen | ④ Anhänge: Maßwerk, RoboWerk, Bilder von Schaltplan und PAP |
+| (5) | die Lösung durch Anpassen, Auswahl und Dimensionieren entwickeln | Durchführung: Arbeitspakete, Rechnungen als Anhang |
+| (6) | CAD-Modelle und normorientierte Zeichnungen, Programmablaufpläne und Schaltpläne erstellen | Durchführung: Anhänge aus Maßwerk, RoboWerk, Bilder von Schaltplan und PAP |
 | | **fertigen** | |
 | (7) | Werkstoffe fachgerecht auswählen | Material- und Stückliste mit Begründung |
 | (8) | Fertigungsdateien (zum Beispiel Dateien für 3D-Drucker und Lasercutter, normorientierte Zeichnungen für Handfertigung) erstellen | Maßwerk-Verknüpfung |
-| (9) | einen Prototyp … realisieren | ④ Fotos, Stundenabschluss |
+| (9) | einen Prototyp … realisieren | Durchführung: Fotos, Stundenabschluss |
 | (10) | Risiken beim praktischen Arbeiten bewerten und daraus Sicherheitsvorkehrungen ableiten | **neu:** Abschnitt „Sicherheit“ je Arbeitspaket mit Maschine (Laser, Lötkolben, Säge) |
-| (11) | eine Dokumentation der realisierten Lösung durch normorientierte Zeichnungen, Stücklisten, Schaltpläne, Datenblätter, Programmcodes und eine Bedienungsanleitung erstellen | ⑥ Doku-Kapitel genau in dieser Liste, **Bedienungsanleitung** als eigenes Kapitel |
-| (12) | Optimierungsansätze entwickeln | ⑤ Test → neue Arbeitspakete „Verbessern“ |
-| (13) | Qualität von Ergebnissen und Produkten bewerten, insbesondere unter den Aspekten Funktionalität, Materialeffizienz, Reparierbarkeit und ökologischer Fußabdruck | ⑤ Produktbewertung mit diesen vier Kriterien als Vorgabe |
+| (11) | eine Dokumentation der realisierten Lösung durch normorientierte Zeichnungen, Stücklisten, Schaltpläne, Datenblätter, Programmcodes und eine Bedienungsanleitung erstellen | Dokumentation: Doku-Kapitel genau in dieser Liste, **Bedienungsanleitung** als eigenes Kapitel |
+| (12) | Optimierungsansätze entwickeln | Prüfen: Test → neue Arbeitspakete „Verbessern“ |
+| (13) | Qualität von Ergebnissen und Produkten bewerten, insbesondere unter den Aspekten Funktionalität, Materialeffizienz, Reparierbarkeit und ökologischer Fußabdruck | Prüfen: Produktbewertung mit diesen vier Kriterien als Vorgabe |
 
 **Zuordnung zu VDI 2222:** Der Plan gliedert in *planen · entwerfen · fertigen*, VDI 2222 in *Planen · Konzipieren · Entwerfen · Ausarbeiten*. „planen“ (1)–(4) umfasst Planen und Konzipieren; „fertigen“ umfasst Ausarbeiten und den Bau des Prototyps. Die Schrittleiste nennt die VDI-Phasen; die Hilfe zeigt diese Zuordnung.
 
@@ -45,25 +45,25 @@ Leitsatz: „Die Schülerinnen und Schüler lernen Projekte **strukturiert und a
 | Nr. | Wortlaut | Ort in ProjektWerk |
 |---|---|---|
 | | **Projekte planen und strukturieren** | |
-| (1) | Projektziele in Arbeitspakete zerlegen und priorisieren (zum Beispiel Kanban-Board) | ② Backlog, ④ Board |
+| (1) | Projektziele in Arbeitspakete zerlegen und priorisieren (zum Beispiel Kanban-Board) | Planen: Backlog; Durchführung: Board |
 | (2) | eine iterative Entwicklung durch schrittweise Verfeinerung der Projektziele ableiten | Sprints mit Ziel |
-| (3) | Projektzwischenstände beschreiben, Probleme analysieren und notwendige Nachsteuerungen planen | Review, Stand-up („Was hindert uns?“), Projektcheck |
+| (3) | Projektzwischenstände beschreiben, Probleme analysieren und notwendige Nachsteuerungen planen | Sprint-Ende: Review; Stand-up („Was hindert uns?“) zu Stundenbeginn; Projektcheck |
 | (4) | durch Organisation Ressourcen effizient nutzen (zum Beispiel Material, Zeit, digitale Werkzeuge) | Zeitleiste, Materialliste |
 | | **im Team kooperieren** | |
 | (5) | beim Arbeiten im Team Verantwortung für den Gruppenerfolg übernehmen und Aufgaben gerecht verteilen | Rollen, Verantwortliche je Arbeitspaket |
 | (6) | Aufgaben unter Berücksichtigung eigener Stärken planen und ordnen sowie priorisiert durchführen | **neu:** Stärken je Person im Team-Steckbrief |
 | (7) | Absprachen planen und deren Einhaltung überprüfen | Teamvertrag, im Rückblick abgefragt (**von P2 auf P1**) |
-| (8) | konstruktives Feedback zur Verbesserung des Gruppenerfolgs nutzen | Rückblick (Retro), Rückmeldung der Lehrkraft |
+| (8) | konstruktives Feedback zur Verbesserung des Gruppenerfolgs nutzen | Sprint-Ende: Rückblick (Retro); Rückmeldung der Lehrkraft |
 | | **Produkte und Ergebnisse dokumentieren und reflektieren** | |
 | (9) | Zwischen- und Endergebnisse im laufenden Prozess dokumentieren | Tagebuch, Fotos, Sprintstände |
-| (10) | in einer Reflexion das abgeschlossene Projekt (Produkt und Prozess) analysieren und bewerten | ⑥ Reflexion, **getrennt nach Produkt und Prozess** |
-| (11) | Ergebnisse durch Präsentation darstellen (klare Struktur, Verständlichkeit, Visualisierung) | Präsentationsansicht (**von P3 auf P2**) |
+| (10) | in einer Reflexion das abgeschlossene Projekt (Produkt und Prozess) analysieren und bewerten | Prüfen: Reflexion, **getrennt nach Produkt und Prozess** |
+| (11) | Ergebnisse durch Präsentation darstellen (klare Struktur, Verständlichkeit, Visualisierung) | Prüfen: Präsentation, Präsentationsansicht (**von P3 auf P2**) |
 
 **Glossar Kanban-Board (S. 35):** „… Karten auf einem Brett mit definierten Spalten (z. B. ‚To Do‘, ‚In Bearbeitung‘, ‚Erledigt‘) … macht den aktuellen Stand eines Projekts für alle Beteiligten transparent.“
 
 Folge: Agiles Arbeiten mit Board ist **Teil des Plans ab Klasse 8**. Das stützt die Entscheidung „Scrum-Grundzüge ab Klasse 8“. ProjektWerk übernimmt die Begriffe des Plans: **Arbeitspaket** statt „Karte“, Spalten **Zu tun · In Bearbeitung · Erledigt** (Plan sagt „To Do“; in der deutschen Oberfläche „Zu tun“).
 
-**Operator „dokumentieren“ (S. 32):** „wesentliche Daten über Konfiguration, Organisation, Mitteleinsatz, Lösungswege, Ablauf und erreichte Ziele des Projektes zur Darstellung nutzen“. Das ist fast wörtlich die Kapitelliste der Doku in ⑥.
+**Operator „dokumentieren“ (S. 32):** „wesentliche Daten über Konfiguration, Organisation, Mitteleinsatz, Lösungswege, Ablauf und erreichte Ziele des Projektes zur Darstellung nutzen“. Das ist fast wörtlich die Kapitelliste der Doku unter Dokumentation.
 
 ## 3. Was aus den anderen Bereichen dazukommt
 
@@ -80,7 +80,7 @@ Folge: Agiles Arbeiten mit Board ist **Teil des Plans ab Klasse 8**. Das stützt
 **Solarfahrzeug (Klasse 8):** passt zu Klassen 8/9/10.
 - 3.2.2 Mechanik (7) „Getriebe zur Anpassung von Antrieben auswählen, dimensionieren und realisieren …“ (S. 22), (8) DC-Motor: Leerlaufdrehzahl, Stillstandsmoment und -strom (S. 22), (9) stabil konstruieren (S. 22), (2)/(3) CAD und computergestützt fertigen (S. 21).
 - 3.2.3 Elektrik (3) „elektrische Bauteile (zum Beispiel … Solarzelle, Akku) durch Aufnahme ihrer Kennlinie untersuchen“ (S. 23).
-- Folge: In ⑤ Prüfen kommen die Messungen **Kennlinie der Solarzelle** und **Motor im Leerlauf / im Stillstand** als vorgeschlagene Tests in die Vorlage.
+- Folge: Im Abschluss unter Prüfen kommen die Messungen **Kennlinie der Solarzelle** und **Motor im Leerlauf / im Stillstand** als vorgeschlagene Tests in die Vorlage.
 
 **Windkraftanlage:** Der Plan verortet sie in **Klasse 11**.
 - 3.3.5 Energie (6) „ein Funktionsmodell eines energietechnischen Systems (zum Beispiel Windenergieanlage, Energienetz, PV-Nachführung) entwickeln, konstruieren und fertigen“ (S. 30); (4) Leistungskennlinien „zum Beispiel Windrad“ erfassen und zur Dimensionierung nutzen; (5) Wirkungsgrad, Betzsches Gesetz; (3) P = 2·π·n·M, P = U·I (S. 29).
