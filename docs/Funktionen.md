@@ -10,7 +10,7 @@ Die Projektdaten stehen nur im Projektordner bzw. im Paket des Teams. Eine Ausna
 
 | Bereich | Was es gibt |
 |---|---|
-| **Schrittleiste links** | nach Phasen geordnet: **Start** (Auftrag · Anforderungen · Lösungsideen) · **Sprints** (Planen · Durchführung · Sprint-Ende) · **Abschluss** (Prüfen) · Dokumentation. Wechsel mit `Alt+1…8`. Schritte, die zum Vorgehen nicht passen, sind ausgeblendet; die Nummern zählen nur die sichtbaren Schritte. Ohne Sprints heißt die mittlere Phase „Umsetzung“ (VDI) bzw. „Forschen“ und hat nur die Durchführung. Bei wenig Fensterhöhe werden die Phasenköpfe zu feinen Strichen. |
+| **Schrittleiste links** | nach Phasen geordnet: **Start** (Auftrag · Anforderungen · Lösungsideen) · **Sprints** (Planen · Durchführung · Sprint-Ende) · **Abschluss** (Prüfen) · Dokumentation. Wechsel mit `Alt+1…8`. Schritte, die zum Vorgehen nicht passen, sind ausgeblendet; die Nummern zählen nur die sichtbaren Schritte. Ohne Sprints heißt die mittlere Phase „Umsetzung“ (VDI) bzw. „Forschen“ und hat nur die Durchführung. Jede Phase steht in einem eigenen Kasten mit Überschrift; bei wenig Fensterhöhe (1024 × 640) entfallen nur die Überschriften. Die Leiste hat eine feste Breite und keinen sichtbaren Rollbalken. |
 | **Fläche** | Arbeitsbereich des Schritts mit Teilreitern (z. B. Planen: Sprint/Backlog, Lösungsideen: Funktionen/Kasten/Bewertung). |
 | **Werkzeugleiste** | Aktionen des Schritts, teils mit Taste (A, F, V, N, T, P, R). |
 | **Rechte Leiste** | Reiter Eigenschaften (der gewählte Eintrag), Verlauf und Projektcheck. Klick auf den aktiven Schritt klappt die Leiste ein und aus. |

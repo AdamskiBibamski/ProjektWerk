@@ -350,21 +350,24 @@ function kopfZeichnen() {
 function schrittleisteAufbauen() {
   const nav = $('#schrittleiste');
   nav.innerHTML = '';
-  let phase = '';
+  let phase = ''; let gruppe: HTMLElement = nav;
   for (const s of SCHRITTE) {
-    // Überschrift der Phase (Start, Sprints, Abschluss); vor der Dokumentation nur ein Strich
+    // Jede Phase ist ein eigener Kasten mit kleiner Überschrift (Start, Sprints, Abschluss); die Dokumentation ohne Überschrift
     if (s.phase !== phase) {
       phase = s.phase;
+      gruppe = document.createElement('div');
+      gruppe.className = 'phase'; gruppe.dataset.phase = s.phase;
       const kopf = document.createElement('div');
-      kopf.className = 'phasekopf'; kopf.dataset.phase = s.phase; kopf.setAttribute('aria-hidden', 'true');
-      nav.appendChild(kopf);
+      kopf.className = 'phasekopf'; kopf.setAttribute('aria-hidden', 'true');
+      gruppe.appendChild(kopf);
+      nav.appendChild(gruppe);
     }
     const b = document.createElement('button');
     b.className = 'schritt'; b.dataset.schritt = s.id; b.title = `${s.titel} (Alt+${s.nr})`;
     b.innerHTML = `<span class="schrittnr" aria-hidden="true">${s.nr}</span>${symbolHtml(s.id as SymbolName, 20)}<span class="schrittname">${trennbar(s.name)}</span>`;
     b.setAttribute('aria-label', `${s.nr} ${s.name}`);
     b.onclick = () => schrittWaehlen(s.id, true);
-    nav.appendChild(b);
+    gruppe.appendChild(b);
   }
   nav.appendChild(document.createElement('hr'));
   const vorlage = document.createElement('button');
@@ -392,7 +395,8 @@ function schrittleisteZeichnen() {
   const rm = ungelesen();
   document.querySelectorAll<HTMLElement>('#schrittleiste [data-phase]').forEach(el => {
     const ph = el.dataset.phase as Phase; const name = phaseName(ph, vorgehen());
-    el.textContent = name ?? ''; el.classList.toggle('strich', !name);
+    const kopf = el.querySelector('.phasekopf'); if (kopf) kopf.textContent = name ?? '';
+    el.classList.toggle('ohne-kopf', !name);
     el.hidden = !SCHRITTE.some(x => x.phase === ph && schrittSichtbar(x.id, vorgehen()));
   });
   document.querySelectorAll<HTMLButtonElement>('#schrittleiste [data-schritt]').forEach(b => {

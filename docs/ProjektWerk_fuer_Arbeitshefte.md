@@ -30,7 +30,7 @@
 
 ### Schrittleiste
 
-Die Leiste links ordnet die Schritte nach Phasen: **Start**, **Sprints**, **Abschluss**, dann für sich die **Dokumentation**. Ohne Sprints heißt die mittlere Gruppe **Umsetzung** (nur VDI 2222) bzw. **Forschen** (Forschungsvorhaben). In niedrigen Fenstern (1024×640) stehen statt der Gruppenüberschriften nur Trennstriche.
+Die Leiste links ordnet die Schritte nach Phasen: **Start**, **Sprints**, **Abschluss**, dann für sich die **Dokumentation**. Ohne Sprints heißt die mittlere Gruppe **Umsetzung** (nur VDI 2222) bzw. **Forschen** (Forschungsvorhaben). Jede Gruppe steht in einem eigenen Kasten; in niedrigen Fenstern (1024×640) entfallen nur die Überschriften.
 
 | Gruppe | VDI 2222 mit Scrum | nur Scrum | nur VDI 2222 | Forschungsvorhaben |
 |---|---|---|---|---|

@@ -27,7 +27,7 @@
   --schleier: rgba(0,0,0,.3);
   --canvas-dot: rgba(255,255,255,.07);
   /* Maße */
-  --kopf-h: 46px; --leiste-h: 40px; --status-h: 28px; --rail-b: 76px; --seite-b: 300px; --streifen-b: 48px;
+  --kopf-h: 46px; --leiste-h: 40px; --status-h: 28px; --rail-b: 96px; --seite-b: 300px; --streifen-b: 48px;
   --fokus-b: 2px;
   --zoom: 1;
   /* Varianten im morphologischen Kasten (Okabe-Ito, immer mit Nummer) */
@@ -149,27 +149,30 @@ kbd { font-family: var(--mono); font-size: var(--fs-1); color: var(--text3); }
 
 .koerper { display: grid; grid-template-columns: var(--rail-b) minmax(0, 1fr) auto; min-height: 0; }
 
-/* Schrittleiste (Dock) */
-.schrittleiste { display: flex; flex-direction: column; gap: 3px; padding: 8px 6px; background: var(--rail-bg);
-  border-right: 1px solid var(--border); overflow-y: auto; }
-.schritt { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 2px 7px;
-  border: 0; border-radius: var(--radius-lg); background: none; color: var(--text2); font-size: var(--fs-1); line-height: 1.2;
+/* Schrittleiste (Dock). Die Breite bleibt fest: kein sichtbarer Rollbalken (Mausrad und Tastatur rollen trotzdem),
+   und der gewählte Schritt wird nicht fett, damit kein Name neu umbricht. */
+.schrittleiste { display: flex; flex-direction: column; gap: 6px; padding: 6px 4px; background: var(--rail-bg);
+  border-right: 1px solid var(--border); overflow-y: auto; overflow-x: hidden; scrollbar-width: none; }
+.schrittleiste::-webkit-scrollbar { display: none; }
+.schritt { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 7px 2px 6px;
+  border: 0; border-radius: var(--radius-md); background: none; color: var(--text2); font-size: var(--fs-1); line-height: 1.2;
   text-align: center; cursor: pointer; min-width: 0; hyphens: manual; overflow-wrap: break-word; }
 .schritt:hover:not(:disabled) { background: var(--surf2); color: var(--text); }
-.schritt[aria-pressed="true"] { background: var(--accent-bg); color: var(--accent-text); font-weight: 600; }
+.schritt[aria-pressed="true"] { background: var(--accent-bg); color: var(--accent-text); box-shadow: inset 3px 0 0 var(--accent); }
 .schritt:disabled { opacity: .5; cursor: not-allowed; }
-.schrittnr { position: absolute; top: 4px; left: 6px; font-family: var(--mono); font-size: var(--fs-1); color: var(--text3); }
+.schrittnr { position: absolute; top: 4px; left: 7px; font-family: var(--mono); font-size: var(--fs-1); color: var(--text3); }
 .schritt[aria-pressed="true"] .schrittnr { color: var(--accent-text); }
-.schrittleiste hr { border: 0; border-top: 1px solid var(--border); margin: 6px 8px; }
-/* Phasen der Leiste: kleine Überschrift (Start, Sprints, Abschluss), vor der Dokumentation nur ein Strich */
-.phasekopf { flex: none; padding: 8px 0 1px; font: 600 10px var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--text3);
-  text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.phasekopf:first-child { padding-top: 0; }
-.phasekopf.strich { height: 0; padding: 0; margin: 7px 8px 4px; border-top: 1px solid var(--border); }
-.phasekopf[hidden] { display: none; }
-@media (max-height: 760px) { .schritt { padding: 5px 2px 4px; gap: 2px; } .phasekopf { padding-top: 4px; } .schrittleiste { gap: 2px; padding-top: 6px; } }
-/* niedrige Fenster (1024 × 640): Phasen nur als Strich, damit alle Schritte ohne Scrollen passen */
-@media (max-height: 700px) { .phasekopf { font-size: 0; height: 0; padding: 0; margin: 4px 8px 3px; border-top: 1px solid var(--border); } .phasekopf:first-child { display: none; } }
+.schrittleiste hr { border: 0; border-top: 1px solid var(--border); margin: 4px 8px; }
+/* Phasen der Leiste: je ein Kasten mit kleiner Überschrift (Start, Sprints, Abschluss), die Dokumentation ohne */
+.phase { flex: none; display: flex; flex-direction: column; gap: 2px; padding: 2px; border: 1px solid var(--border);
+  border-radius: var(--radius-lg); background: var(--surf); }
+.phase[hidden] { display: none; }
+.phasekopf { padding: 5px 0 3px; font: 600 10px var(--sans); letter-spacing: .05em; text-transform: uppercase; color: var(--text2);
+  text-align: center; white-space: nowrap; overflow: hidden; text-overflow: clip; border-bottom: 1px solid var(--border); margin: 0 4px 2px; }
+.phase.ohne-kopf .phasekopf { display: none; }
+@media (max-height: 760px) { .schritt { padding: 5px 2px 4px; gap: 2px; } .schrittleiste { gap: 4px; } .phasekopf { padding: 3px 0 2px; } }
+/* niedrige Fenster (1024 × 640): nur die Kästen trennen die Phasen, damit alle Schritte ohne Rollen passen */
+@media (max-height: 700px) { .phasekopf { display: none; } .schrittleiste { padding-top: 4px; } }
 .schrittleiste hr + .schritt { margin-top: auto; }
 
 /* Fläche */
