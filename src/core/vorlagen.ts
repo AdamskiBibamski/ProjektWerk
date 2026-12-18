@@ -158,7 +158,7 @@ export const WINDKRAFTANLAGE: Vorlage = {
 /** eingebaute Vorlagen */
 /** Einstiegsprojekt (Konzept Etappe 6): die Methode in zwei Doppelstunden kennenlernen, mit Mitmach-Rundgang */
 export const METHODE: Vorlage = {
-  id: 'methode-papierturm', name: 'Methode kennenlernen: Papierturm', klasse: 'ab Klasse 8', stufe: 'einstieg', vorgehen: 'vdi', sprintlaenge: 'fest', dauer: '2 Doppelstunden',
+  id: 'methode-papierturm', name: 'Papierturm (Methode kennenlernen)', klasse: 'ab Klasse 8', stufe: 'einstieg', vorgehen: 'vdi', sprintlaenge: 'fest', dauer: '2 Doppelstunden',
   auftrag: 'Baut aus 10 Blatt Papier und 1 m Klebeband einen Turm, der möglichst hoch ist und einen Tennisball trägt. Ihr lernt dabei die sechs Schritte eines Projekts kennen.',
   thema: 'Papierturm',
   phasen: [{ name: 'Planen und Ideen finden', wochen: 1 }, { name: 'Bauen, Testen, Dokumentieren', wochen: 1 }],

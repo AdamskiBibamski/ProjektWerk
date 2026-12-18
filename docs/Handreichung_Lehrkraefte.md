@@ -21,7 +21,7 @@ Bezug zum Bildungsplan: [`Bildungsplan_NIT.md`](Bildungsplan_NIT.md). Alle Funkt
 Für die erste Begegnung mit der Methode gibt es das Übungsprojekt **Papierturm**: aus 10 Blatt Papier und 1 m Klebeband einen Turm bauen, der möglichst hoch ist und einen Tennisball trägt.
 
 - **Startbild → Methode kennenlernen** (oder **Menü → Rundgang**) legt das Übungsprojekt an und startet einen **Mitmach-Rundgang** durch alle Schritte der Leiste. An fünf Stellen machen die Schülerinnen und Schüler selbst etwas: Namen eintragen, eine Anforderung anlegen, eine Idee in den morphologischen Kasten schreiben, ein Arbeitspaket anlegen, ein Testergebnis eintragen. Der Rundgang sieht selbst, wann es geschafft ist. Er dauert etwa zehn Minuten.
-- Danach arbeiten die Teams mit der Vorlage **Methode kennenlernen: Papierturm** weiter (Datei → Projektvorlage starten). Sie ist auf „nur VDI 2222“ und die Stufe Einstieg eingestellt, hat vier Anforderungen, drei Funktionen mit je einer Beispiel-Idee und zwei Meilensteine.
+- Danach arbeiten die Teams mit der Vorlage **Papierturm (Methode kennenlernen)** weiter (Datei → Projektvorlage starten). Sie ist auf „nur VDI 2222“ und die Stufe Einstieg eingestellt, hat vier Anforderungen, drei Funktionen mit je einer Beispiel-Idee und zwei Meilensteine.
 
 **Vorschlag für den Ablauf:**
 

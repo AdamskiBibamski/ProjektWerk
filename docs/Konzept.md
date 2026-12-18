@@ -565,7 +565,7 @@ Jede Etappe endet wie in Maßwerk mit einer lauffähigen Windows-EXE (GitHub-Lau
 - [x] 0.13.8: Forschungsvorhaben ohne Sprints (Board und Tagebuch, der Forschungskreis gibt den Takt); Forschungskreis größer, Haken sichtbar
 - [x] 0.13.9: Zeitleiste im PDF übersichtlicher (Sprint-Bänder, Datumsmarken, Kürzel), PDF-Durchsicht (Quellen-Tabelle, Backlog ohne leere Spalte, Zeitleiste bei heute außerhalb)
 - [x] 0.14.0: Leiste nach Phasen (Start, Sprints mit Planen, Durchführung und Sprint-Ende, Abschluss, Dokumentation), Stundentakt in der Durchführung, Präsentation und Reflexion unter Prüfen
-- [x] 0.14.1: Leiste mit Phasen als Kästen, feste Breite ohne Rollbalken, Namen in einer Zeile, gewählter Schritt mit Petrol-Kante statt fett
+- [x] 0.14.1: Leiste mit Phasen als Kästen, feste Breite ohne Rollbalken, Namen in einer Zeile, gewählter Schritt mit Petrol-Kante statt fett; Namensvorschlag aus Vorlagen ohne Doppelpunkt (Papierturm)
 
 ### Version 1.0
 

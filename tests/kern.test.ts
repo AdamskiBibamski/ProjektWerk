@@ -118,3 +118,12 @@ describe('Orte nach Phasen', () => {
     expect(schrittDerDatei('reflexion/P-01.md')).toBe('pruefen');
   });
 });
+
+describe('Namensvorschlag aus Vorlagen', () => {
+  it('geht immer durch die Namensprüfung', async () => {
+    const { nameVorschlag, neuesProjekt } = await import('../src/core/projekt');
+    const { VORLAGEN: EINGEBAUTE_VORLAGEN } = await import('../src/core/vorlagen');
+    expect(nameVorschlag('Methode kennenlernen: Papierturm')).toBe('Methode kennenlernen – Papierturm Team ');
+    for (const v of EINGEBAUTE_VORLAGEN) expect(neuesProjekt({ name: nameVorschlag(v.name) + 'Blau', stufe: v.stufe, vorgehen: v.vorgehen }).ok).toBe(true);
+  });
+});

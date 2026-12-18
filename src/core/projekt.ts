@@ -24,6 +24,10 @@ export function neuesProjekt(e: { name: string; stufe: string; vorgehen: string 
   return { ok: true, projekt: { name, stufe, vorgehen } };
 }
 
+/** Namensvorschlag aus dem Namen einer Vorlage: ohne Zeichen, die im Projektnamen nicht gehen (z. B. der Doppelpunkt) */
+export const nameVorschlag = (vorlage: string): string =>
+  `${vorlage.replace(/\s*[\\/:*?"<>|]+\s*/g, ' – ').replace(/\s+/g, ' ').trim().slice(0, NAME_MAX - 6)} Team `;
+
 /** Unterzeile im Kopf: „Stufe Einstieg · VDI 2222 mit Scrum“ */
 export function unterzeile(p: ProjektKopf): string {
   return `Stufe ${STUFEN.find(s => s.id === p.stufe)!.name} · ${VORGEHEN.find(v => v.id === p.vorgehen)!.kurz}`;

@@ -358,7 +358,7 @@ Alles Folgende liegt hinter einer **PIN** (4–8 Ziffern). Nach der Eingabe blei
 - Ein Kasten erklärt jeden Schritt, ein Rahmen zeigt die Stelle. Die App bleibt bedienbar.
 - Fünf Aufgaben macht man selbst: Namen ins Team, eigene Anforderung, Idee im morphologischen Kasten, Arbeitspaket, Testergebnis. Der Rundgang erkennt am Projekt, wann sie geschafft sind; überspringen geht immer.
 - Bis zum ersten Start ist die Kachel im Startbild mit „Neu hier?“ hervorgehoben.
-- Die Vorlage „Methode kennenlernen: Papierturm“ (2 Doppelstunden) steht auch in der Vorlagenauswahl.
+- Die Vorlage „Papierturm (Methode kennenlernen)“ (2 Doppelstunden) steht auch in der Vorlagenauswahl.
 
 ---
 

@@ -17,7 +17,7 @@ import { begriff } from './core/begriffe';
 import { bilderImProjekt, nummer, ergebnis, besteVarianten, laufenderSprint, leeresProjekt, tageDazu, varianteVollstaendig, type Projekt } from './core/modell';
 import { abgleichen, dateienEinsetzen, dateiName, istProjektdatei, kennungUmbenennen, konfliktLoesen, ohneMeta, parse, schrittDerDatei, type Konflikt } from './core/abgleich';
 import { ANHAENGE, dateienZuProjekt, ordnerName, schreibplan, type Dateien } from './core/ordner';
-import { neuesProjekt, unterzeile, NAME_MAX } from './core/projekt';
+import { neuesProjekt, nameVorschlag, unterzeile, NAME_MAX } from './core/projekt';
 import { SCHRITTE, STUFEN, VORGEHEN, mitProdukt, mitSprints, phaseName, schrittIm, schrittInfo, schrittNachWechsel, schrittSichtbar, schrittZurZiffer, type Phase, type Schritt, type Stufe, type Vorgehen } from './core/schritte';
 import { BREIT_AB, REITER_NAME, REITER_TITEL, merkLesen, reiterImSchritt, zustandBeimBetreten, zustandMerken, type LeistenMerk, type ReiterId } from './core/seitenleiste';
 import { fingerabdruck as schluesselFp, LEHR_DATEI } from './core/schutz';
@@ -1673,7 +1673,7 @@ async function vorlageDialog(vorgabe?: VorlageEintrag): Promise<void> {
     const v = liste[0].v;
     const inhalt = `
       <fieldset class="wahlgruppe vorlagenwahl"><legend>Vorlage</legend>${radios('vlId', liste.map(vorlageZeile), '0')}</fieldset>
-      <label class="feld"><span>Name des Projekts</span><input id="vlName" type="text" maxlength="${NAME_MAX}" value="${esc(v.name)} Team " autocomplete="off"></label>
+      <label class="feld"><span>Name des Projekts</span><input id="vlName" type="text" maxlength="${NAME_MAX}" value="${esc(nameVorschlag(v.name))}" autocomplete="off"></label>
       <label class="feld"><span>Projektbeginn</span><input id="vlBeginn" type="date" value="${naechsterMontag()}"></label>
       <p class="leer-text klein">Aus dem Beginn ergeben sich Phasen, Meilensteine und Abgabe. Ihr könnt sie später ändern.</p>
       <p class="fehlertext" id="vlFehler" role="alert" hidden></p>`;
@@ -1696,7 +1696,7 @@ async function vorlageDialog(vorgabe?: VorlageEintrag): Promise<void> {
     const d = document.querySelector<HTMLDialogElement>('dialog.vorlagestart')!;
     const name = d.querySelector<HTMLInputElement>('#vlName')!; let selbst = false;
     name.addEventListener('input', () => { selbst = true; });
-    d.querySelectorAll<HTMLInputElement>('input[name="vlId"]').forEach(r => r.addEventListener('change', () => { if (!selbst) name.value = `${liste[Number(r.value)].v.name} Team `; }));
+    d.querySelectorAll<HTMLInputElement>('input[name="vlId"]').forEach(r => r.addEventListener('change', () => { if (!selbst) name.value = nameVorschlag(liste[Number(r.value)].v.name); }));
     const w = await p;
     if (w === 'datei') {
       try {
