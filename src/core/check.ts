@@ -119,7 +119,7 @@ export function pruefen(p: Projekt, heute = ''): Befund[] {
   for (const k of p.karten) {
     const nr = nummer(k.id);
     if (!k.titel.trim()) add({ id: 'ka-titel-' + k.id, art: 'hinweis', titel: `Arbeitspaket ${nr} hat keinen Titel.`, warum: 'Ein kurzer Titel sagt allen im Team, worum es geht.', schritt: 'umsetzung', ziel: k.id });
-    if ((k.spalte === 'inArbeit' || k.spalte === 'pruefen') && !k.verantwortlich.length) add({ id: 'ka-wer-' + k.id, art: 'hinweis', titel: `Bei Arbeitspaket ${nr} steht niemand als verantwortlich.`, warum: 'Wenn jemand dafür verantwortlich ist, wird es auch fertig.', schritt: 'umsetzung', ziel: k.id });
+    if (k.spalte !== 'zuTun' && !k.verantwortlich.length) add({ id: 'ka-wer-' + k.id, art: 'hinweis', titel: `Bei Arbeitspaket ${nr} steht niemand als verantwortlich.`, warum: k.spalte === 'erledigt' ? 'Tragt ein, wer es gemacht hat. Sonst fehlt es in der Doku bei „Wer hat was gemacht?“.' : 'Wenn jemand dafür verantwortlich ist, wird es auch fertig.', schritt: 'umsetzung', ziel: k.id });
     const v = k.versuch;
     if (v) {
       const nawi = v.art === 'nawi'; const gemessen = hatWerte(v.messreihe);
@@ -145,10 +145,10 @@ export function pruefen(p: Projekt, heute = ''): Befund[] {
     if (t.ergebnis && !t.ist.trim() && !t.belege.length && !t.messreihe?.werte.length) add({ id: 'test-beleg-' + a.id, art: 'hinweis', titel: `Beim Test von Anforderung ${nr} fehlen Ist-Wert und Beleg.`, warum: 'Ein Ergebnis ohne Beleg kann niemand nachprüfen. Tragt den gemessenen Wert ein oder hängt ein Foto an.', schritt: 'pruefen', teil: 'testplan', ziel: a.id });
   }
 
-  /* Dokumentation */
-  for (const k of kapitelListe(p)) if (k.pflicht && k.leer) add({ id: 'doku-pflicht-' + k.id, art: 'hinweis', titel: `Das Pflichtkapitel „${k.titel}“ ist noch leer.`, warum: 'Eure Lehrkraft erwartet dieses Kapitel in der Dokumentation. Ohne Inhalt könnt ihr nicht abgeben.', schritt: 'doku', teil: 'vorschau' });
+  /* Dokumentation und Reflexion: erst, wenn sie dran sind (getestet oder zwei Wochen vor der Abgabe) */
   const abgabe = p.termine.find(t => t.art === 'abgabe' && t.datum)?.datum;
   const spaet = (forschen ? messstand(p.forschung).da > 0 && !!p.forschung.auswertung.trim() : p.tests.some(t => t.ergebnis)) || (!!heute && !!abgabe && tageDazu(heute, 14) >= abgabe);
+  if (spaet) for (const k of kapitelListe(p)) if (k.pflicht && k.leer) add({ id: 'doku-pflicht-' + k.id, art: 'hinweis', titel: `Das Pflichtkapitel „${k.titel}“ ist noch leer.`, warum: 'Eure Lehrkraft erwartet dieses Kapitel in der Dokumentation. Ohne Inhalt könnt ihr nicht abgeben.', schritt: 'doku', teil: 'vorschau' });
   if (spaet) for (const m of p.team) {
     const r = p.reflexionen.find(x => x.person === m.id);
     if (!r?.produkt.trim() || !r.prozess.trim()) add({ id: 'refl-' + m.id, art: 'hinweis', titel: `${m.name || 'Eine Person'} hat die Reflexion noch nicht geschrieben.`, warum: 'In der Reflexion schaut jede und jeder für sich zurück: Was ist am Produkt gelungen, was habe ich im Projekt gelernt?', schritt: 'pruefen', teil: 'reflexion', ziel: m.id });
@@ -164,6 +164,29 @@ export function pruefen(p: Projekt, heute = ''): Befund[] {
     if (m.ueberfaellig && m.erreicht === false) add({ id: 'ms-spaet-' + t.id, art: 'hinweis', titel: `Der Meilenstein „${name}“ war am ${datumKurz(t.datum)} fällig.`, warum: 'Plant mit eurer Lehrkraft, wie ihr den Rückstand aufholt, zum Beispiel mit kleineren Arbeitspaketen.', schritt: schrittZu(t.pruefung as MeilensteinPruefung | undefined), ziel: t.id });
   }
   return b;
+}
+
+/** Gleiche Hinweise zu mehreren Einträgen: `vor` ist der Anfang der Kennung, `text` die gemeinsame Zeile */
+const BUENDEL: readonly { vor: string; text: (n: number, wer: string) => string }[] = [
+  { vor: 'anf-pruef-', text: (n, wer) => `${n} Anforderungen haben kein Prüfkriterium: ${wer}.` },
+  { vor: 'anf-wert-', text: (n, wer) => `Bei ${n} Anforderungen ist der Wert noch offen (…): ${wer}.` },
+  { vor: 'ka-wer-', text: (n, wer) => `Bei ${n} Arbeitspaketen steht niemand als verantwortlich: ${wer}.` },
+  { vor: 'fu-tl-', text: n => `Für ${n} Funktionen habt ihr noch keine zwei Ideen.` },
+  { vor: 'termin-datum-', text: n => `${n} Termine haben kein Datum.` },
+  { vor: 'doku-pflicht-', text: n => `${n} Pflichtkapitel sind noch leer.` },
+];
+
+/** Viele gleiche Hinweise zu einem zusammenfassen (Sprungziel: der erste); Fehler bleiben einzeln */
+export function befundeBuendeln(b: readonly Befund[]): Befund[] {
+  const aus: Befund[] = [];
+  for (const x of b) {
+    const g = x.art === 'hinweis' ? BUENDEL.find(q => x.id.startsWith(q.vor)) : undefined;
+    const alle = g ? b.filter(y => y.art === 'hinweis' && y.id.startsWith(g.vor)) : [];
+    if (!g || alle.length < 2) { aus.push(x); continue; }
+    if (alle[0] !== x) continue;
+    aus.push({ ...x, id: g.vor + 'mehrere', titel: g.text(alle.length, alle.map(y => nummer(y.id.slice(g.vor.length))).join(', ')) });
+  }
+  return aus;
 }
 
 /** Forschungsvorhaben: Frage, Plan, Messung, Auswertung (BP 3.2.1) */
@@ -204,7 +227,7 @@ export function schrittZurPruefung(p: Projekt, pr?: string): Schritt {
   if (!pr) return 'auftrag';
   if (pr === 'backlog') return backlogSchritt(p);
   if (/^sprint-\d+$/.test(pr)) return mitSprints(p.vorgehen) ? 'sprintende' : 'umsetzung';
-  const ziel: Record<string, Schritt> = { anforderungen: 'anforderungen', loesung: 'loesung', frage: 'anforderungen', plan: 'loesung', gemessen: 'pruefen', ausgewertet: 'pruefen', tests: 'pruefen', produkt: 'pruefen', reflexion: 'pruefen', abgabe: 'doku' };
+  const ziel: Record<string, Schritt> = { anforderungen: 'anforderungen', loesung: 'loesung', frage: 'anforderungen', plan: 'loesung', gemessen: 'pruefen', ausgewertet: 'pruefen', tests: 'pruefen', probe: 'pruefen', produkt: 'pruefen', reflexion: 'pruefen', abgabe: 'doku' };
   return ziel[pr] ?? 'umsetzung';
 }
 

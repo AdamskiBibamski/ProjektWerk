@@ -28,14 +28,16 @@ Musterprojekt `beispiele/Musterprojekt_Kresse.pwz`.*
 | Messen | 2 |
 | Auswerten und Berichten | 2 |
 
+Beginnt das Projekt an einem Montag, liegen die Meilensteine auf einem Freitag, der Vorversuch auf einem Mittwoch.
+
 | Tag | Meilenstein | Häkchen, wenn … |
 |---|---|---|
-| 6 | Frage und Hypothese | Frage und begründete Hypothese stehen da |
-| 13 | Versuchsplan **(Freigabe)** | Versuchsplan vollständig; Sie geben ihn mit Ihrer PIN frei |
+| 4 | Frage und Hypothese | Frage und begründete Hypothese stehen da |
+| 11 | Versuchsplan **(Freigabe)** | Versuchsplan vollständig; Sie geben ihn mit Ihrer PIN frei |
 | 16 | Vorversuch | (nur Datum) |
-| 27 | Messung abgeschlossen | alle geplanten Messwerte eingetragen |
-| 34 | Auswertung | Auswertung mit Urteil und Fehlerbetrachtung |
-| 41 | **Abgabe** des Forschungsberichts | |
+| 25 | Messung abgeschlossen | alle geplanten Messwerte eingetragen |
+| 32 | Auswertung | Auswertung mit Urteil und Fehlerbetrachtung |
+| 39 | **Abgabe** des Forschungsberichts | |
 
 ## Startwerte für das Team
 

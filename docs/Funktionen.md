@@ -49,7 +49,7 @@ Die Projektdaten stehen nur im Projektordner bzw. im Paket des Teams. Eine Ausna
   - Namen, Klasse und Anmeldename
   - Rolle (Teamleitung/Scrum Master), **mehrere Aufgaben im Team** zum Antippen (Zeitwächter, Materialwart, Protokoll, Fotos, Präsentation) und eigene dazu, damit auch im Zweierteam alles verteilt ist
   - Stärken (BP 2.3 (6))
-  - „Mich eintragen“ übernimmt den Anmeldenamen.
+  - „Mich eintragen“ übernimmt den Anmeldenamen; steht man schon im Team, verbindet „Das bin ich“ die Zeile mit dem Anmeldenamen.
 - **Teamvertrag** mit 3–5 Regeln.
 - **Termine:** Beginn, Phasen, Meilensteine, Abgabe; dazu die Sprintlänge.
 - **Kasten „Auftrag von eurer Lehrkraft“** bei Projekten aus einer Vorlage.
@@ -195,6 +195,7 @@ Ein Vorgehen für Projekte, die eine Frage untersuchen statt ein Produkt zu baue
   - Tests ohne Ergebnis, leere Pflichtkapitel, fehlende Reflexion
   - Meilensteine: wartet auf Freigabe, gebaut vor der Freigabe der Lösung, überfällig
 - Jeder Befund ist **Fehler** oder **Hinweis** und erklärt, warum er wichtig ist. Ein Klick springt zur Stelle.
+- Die Hinweise sind nach Schritten gruppiert, gleiche sind zusammengefasst. Leere Pflichtkapitel und fehlende Reflexionen meldet der Check erst ab dem ersten Test oder zwei Wochen vor der Abgabe.
 - Die Ampel in der Statuszeile und am Reiter zeigt die Anzahl.
 - Die Lehrkraft kann ganze Prüfgruppen abschalten, ebenso die Vorlage.
 
@@ -205,7 +206,7 @@ Ein Vorgehen für Projekte, die eine Frage untersuchen statt ein Produkt zu baue
 - **Projektordner** auf dem Tauschlaufwerk mit einer Datei je Eintrag. Geschrieben wird erst als temporäre Datei, dann umbenannt, sodass nie eine halbe Datei entsteht.
 - **Paket `.pwz`** zum Mitnehmen oder Abgeben.
 - **Rückgängig und Wiederholen** (`Strg+Z` / `Strg+Y`).
-- **Notfall-Sicherung** im Browser-Speicher (abschaltbar).
+- **Notfall-Sicherung** im Browser-Speicher (abschaltbar). Nicht gespeicherte Arbeit aus früheren Sitzungen bleibt auf dem Startbild, bis sie wiederhergestellt oder verworfen wird (bis zu fünf Projekte).
 - **Mehrere PCs an einem Projekt:**
   - Beim Öffnen eines Projekts zeigt ein Ladebildschirm „… wird geöffnet“, bis alle Dateien und Fotos eingelesen sind (auf Netzlaufwerken kann das ein paar Sekunden dauern).
   - Der Ordner wird jede Minute eingelesen, außerdem vor jedem Speichern und wenn das Fenster den Fokus bekommt; 1,5 s nach jeder Änderung speichert ProjektWerk von selbst. Einlesen und Speichern laufen im Hintergrund; auch auf einem langsamen Netzlaufwerk stockt das Tippen dabei nicht.
@@ -276,7 +277,7 @@ Alles Folgende liegt hinter einer **PIN** (4–8 Ziffern). Nach der Eingabe blei
 - **Vorlagenfenster** im Projekt (links „Vorlage“):
   - schwebt über der Fläche, ist einklappbar und lässt sich am Kopf an eine freie Stelle ziehen (Tastatur: `Alt`+Pfeile auf dem Titel); die Lage bleibt gemerkt, „Zurück an den Rand“ stellt sie zurück
   - zeigt den Auftrag, „Fertig, wenn …“ (mit automatischen Punkten wie „Festforderungen erfüllt 2 von 3“) und die Meilensteine mit Häkchen, dazu die Heftverweise (nicht im Prüfungsmodus)
-  - Meilensteine mit Freigabe gibt die Lehrkraft mit der PIN frei.
+  - Meilensteine mit Freigabe gibt die Lehrkraft mit der PIN frei. Ist auf dem PC keine PIN eingerichtet, geht es nur in der Klassenübersicht.
 - **Meilenstein-Bedingungen:**
   - Anforderungsliste vollständig, Backlog angelegt, Lösung festgelegt
   - erstes Arbeitspaket erledigt, Sprint 1–4 abgeschlossen
@@ -331,7 +332,7 @@ Alles Folgende liegt hinter einer **PIN** (4–8 Ziffern). Nach der Eingabe blei
 
 - Farbschemata **Dunkel**, **Hell**, **Hoher Kontrast (Beamer)** und **Farbenblind (Okabe-Ito)**: Bedeutungen in Blaugrün, Zinnoberrot, Gelb und Himmelblau, Akzent Blau. Zustände stehen immer zusätzlich als Text oder Symbol da.
 - Alle Farbschemata erfüllen WCAG 2.2 AA (Text 4,5 : 1, Bedienelemente 3 : 1), gemessen mit `npm run kontrast` → [`Kontrast.md`](Kontrast.md).
-- Ausgelegt und geprüft für 1024 × 640 und den Beamer; dort startet das Vorlagenfenster zugeklappt.
+- Ausgelegt und geprüft für 1024 × 640 und den Beamer. Unter 1500 px Breite und bei großer Schrift startet das Vorlagenfenster zugeklappt.
 - Größe 90–150 %, „Bewegung reduzieren“.
 - Alles ist mit der Tastatur bedienbar:
 

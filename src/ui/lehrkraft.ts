@@ -16,14 +16,24 @@ export const lehrkraftSperren = (): void => { offenBis = 0; };
 export const lehrkraftOffen = (): boolean => Date.now() < offenBis;
 
 /**
- * PIN abfragen (oder beim ersten Mal festlegen). `merken` speichert eine neu festgelegte PIN am PC.
+ * PIN abfragen (oder beim ersten Mal festlegen). `merken` speichert eine neu festgelegte PIN am PC; `null`: Hier darf
+ * keine PIN festgelegt werden (am PC eines Teams), dann erklärt ein Dialog, wie die Lehrkraft weiterkommt.
  * Ergebnis: true, wenn die Lehrkraft sich ausgewiesen hat.
  */
-export async function pinFragen(w: Wirksam, zweck: string, merken: (hash: string) => void): Promise<boolean> {
+export async function pinFragen(w: Wirksam, zweck: string, merken: ((hash: string) => void) | null): Promise<boolean> {
   if (lehrkraftOffen()) { offenBis = Date.now() + OFFEN_MS; return true; }
   if (!w.e.pinHash) {
     if (w.festgelegt || w.ausDatei.has('pinHash')) {
       await dialog({ titel: 'Keine PIN', abbruch: 'ok', breite: 420, inhalt: '<p>Die Einstellungsdatei der Schul-IT legt alles fest, aber keine PIN. Bitte die Schul-IT, in der Datei einen <span class="mono">pinHash</span> einzutragen.</p>', knoepfe: [{ wert: 'ok', text: 'Verstanden', art: 'primaer' }] });
+      return false;
+    }
+    if (!merken) {
+      await dialog({
+        titel: 'Das macht eure Lehrkraft', abbruch: 'ok', breite: 460,
+        inhalt: `<p>${esc(zweck)} Das geht nur mit der PIN der Lehrkraft, und auf diesem PC ist noch keine eingerichtet.</p>
+          <p class="leer-text">Für die Lehrkraft: Gib den Meilenstein an deinem PC in der Klassenübersicht frei. Damit es auch hier geht, trägt die Schul-IT deine PIN in die Einstellungsdatei ein.</p>`,
+        knoepfe: [{ wert: 'ok', text: 'Verstanden', art: 'primaer' }],
+      });
       return false;
     }
     const w1 = await dialog({

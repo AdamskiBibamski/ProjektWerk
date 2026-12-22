@@ -137,12 +137,14 @@ export function klassenuebersicht(start: KlassenDaten, a: KlassenAktionen): Prom
           <td class="zahl">${m.tage}</td><td class="zahl">${m.eintraege}</td><td class="zahl">${m.erledigt}</td>
           <td class="text">${aktivHtml(m.aktiv)}</td><td class="text">${m.reflexion ? `<span class="kl-ja">${symbolHtml('haken', 12)}geschrieben</span>` : '<span class="kl-nein">fehlt</span>'}</td>
         </tr>`).join('');
+      /** Freigegeben mit dem Anmeldenamen eines Teammitglieds: dann am PC des Teams, nicht hier */
+      const amTeamPc = (von?: string) => von ? p.team.find(m => m.konto && m.konto.toLowerCase() === von.toLowerCase())?.name || '' : '';
       const ms = t.meilensteine.map(m => {
         const x = m.termin;
         const unter = [x.datum ? datumLesbar(x.datum) : 'ohne Datum', x.pruefung ? PRUEFUNG_NAME[x.pruefung as MeilensteinPruefung] ?? '' : x.art === 'abgabe' ? 'Abgabe' : ''].filter(Boolean).join(' · ');
         const zustand = m.erreicht === null ? '' : m.erreicht ? '<span class="kl-ja">Bedingung erfüllt</span>' : '<span class="kl-nein">Bedingung noch nicht erfüllt</span>';
         const frei = x.freigabe ? (m.freigegeben
-          ? `<span class="kl-ja">freigegeben${x.freigegeben?.am ? ' am ' + esc(datumLesbar(x.freigegeben.am.slice(0, 10))) : ''}</span><button type="button" class="still klein" data-kl="zurueckn" data-id="${esc(x.id)}">zurücknehmen</button>`
+          ? `<span class="kl-ja">freigegeben${x.freigegeben?.am ? ' am ' + esc(datumLesbar(x.freigegeben.am.slice(0, 10))) : ''}</span>${amTeamPc(x.freigegeben?.von) ? `<span class="kl-team-pc" title="Mit der PIN an einem PC des Teams freigegeben, nicht in der Klassenübersicht. Warst du das nicht, nimm die Freigabe zurück.">am PC von ${esc(amTeamPc(x.freigegeben?.von))}</span>` : ''}<button type="button" class="still klein" data-kl="zurueckn" data-id="${esc(x.id)}">zurücknehmen</button>`
           : `<button type="button" class="knopf klein${m.erreicht !== false ? ' primaer' : ''}" data-kl="frei" data-id="${esc(x.id)}">${symbolHtml('schloss', 12)}Freigeben</button>`) : '';
         return `<li>${msZeichen(m)}<span class="kl-ms-text"><b>${esc(x.titel)}</b><small>${esc(unter)}</small></span><span class="kl-ms-stand">${zustand}${frei}</span></li>`;
       }).join('');

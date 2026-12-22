@@ -258,7 +258,7 @@ const KAPITEL_SATZ: Record<KapitelId, KapitelSatz> = {
     const sb = p.steckbrief;
     if (p.vorlage?.auftrag) { s.ueberschrift('Auftrag', 2); s.text(p.vorlage.auftrag); }
     s.ueberschrift('Steckbrief', 2);
-    s.felder([['Thema', sb.thema], ['Problemstellung', sb.problem], ['Ziel', sb.ziel], ['Für wen', sb.fuerWen]]);
+    s.felder([['Thema', sb.thema], ['Problemstellung', sb.problem], ['Ziel', sb.ziel], ...(p.vorgehen !== 'forschen' || sb.fuerWen.trim() ? [['Für wen', sb.fuerWen] as [string, string]] : [])]);
     s.ueberschrift('Ist das machbar?', 3);
     s.felder([['Zeit', MACHBAR[sb.machbarZeit]], ['Material, Werkzeug', MACHBAR[sb.machbarMaterial]], ['Können', MACHBAR[sb.machbarKoennen]], ...(sb.machbarNotiz ? [['Notiz', sb.machbarNotiz] as [string, string]] : [])]);
     if (p.team.length) {

@@ -269,6 +269,14 @@ export function feldName(pfad: string): string {
   return [...new Set(namen)].join(': ') || 'Inhalt';
 }
 
+/** Wert ganz als Text, für die Rückfrage bei zwei Fassungen: Hier darf nichts fehlen, sonst geht es verloren */
+export function wertGanz(v: unknown): string {
+  if (v === undefined || v === null || v === '') return '(leer)';
+  if (Array.isArray(v)) return v.length ? v.map(x => istObj(x) ? wertGanz(x) : String(x)).join('\n') : '(leer)';
+  if (istObj(v)) return typeof (v.text ?? v.name ?? v.titel) === 'string' ? String(v.text ?? v.name ?? v.titel) : JSON.stringify(v);
+  return String(v);
+}
+
 /** Wert kurz als Text */
 export function wertKurz(v: unknown): string {
   if (v === undefined || v === null || v === '') return '(leer)';

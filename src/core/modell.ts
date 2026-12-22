@@ -302,6 +302,8 @@ export interface VorlageInfo {
   heft?: HeftVerweise;
   /** „Lösung festlegen“ braucht eine Ideenskizze */
   skizzePflicht?: boolean;
+  /** Texte, die die Vorlage mitgebracht hat (fürs Bewertungsraster: kein Beleg für die Arbeit des Teams) */
+  vorgegeben?: string[];
 }
 /** Arbeitsheft zur Vorlage: Name und je Schritt, wo es im Heft steht (zum Beispiel „S. 12–15: Prüfkriterien“) */
 export interface HeftVerweise { titel: string; schritte: Partial<Record<Schritt, string>> }

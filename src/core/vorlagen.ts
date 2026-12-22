@@ -83,7 +83,7 @@ export const SOLARFAHRZEUG: Vorlage = {
   meilensteine: [
     { titel: 'Anforderungsliste fertig', tag: 7, pruefung: 'anforderungen' },
     { titel: 'Lösung festgelegt (Freigabe durch die Lehrkraft)', tag: 21, pruefung: 'loesung', freigabe: true },
-    { titel: 'Erste Probefahrt', tag: 35, pruefung: 'umsetzung' },
+    { titel: 'Erste Probefahrt', tag: 35, pruefung: 'probe' },
     { titel: 'Wettfahrt', tag: 49, pruefung: 'tests' },
   ],
   abgabe: { titel: 'Dokumentation abgeben', tag: 56 },
@@ -200,7 +200,7 @@ export const LABYRINTH: Vorlage = {
     { titel: 'Strategie festgelegt, Backlog angelegt', tag: 3, pruefung: 'loesung', heft: 'Labyrinth DS 1: Ablaufplan' },
     { titel: 'Sprint 1: Drehen und Umschauen', tag: 9, pruefung: 'sprint-1', heft: 'RoboWerk: Labyrinth 1 und 2' },
     { titel: 'Sprint 2: Entscheiden und Ziel erkennen', tag: 16, pruefung: 'sprint-2', heft: 'RoboWerk: Labyrinth 3 und 4' },
-    { titel: 'Sprint 3: Erprobt und nachjustiert', tag: 20, pruefung: 'sprint-3', heft: 'Labyrinth DS 6: Fehlerprotokoll' },
+    { titel: 'Sprint 3: Erprobt und nachjustiert', tag: 18, pruefung: 'sprint-3', heft: 'Labyrinth DS 6: Fehlerprotokoll' },
     { titel: 'Dokumentation abgabefertig', tag: 21, pruefung: 'reflexion', heft: 'Labyrinth DS 7' },
     { titel: 'Prüfungsfahrt', tag: 24, pruefung: 'tests', heft: 'Labyrinth DS 8: Regeln und Bewertungsraster' },
   ],
@@ -259,13 +259,13 @@ export const KRESSE: Vorlage = {
   thema: 'Kresse und Temperatur',
   phasen: [{ name: 'Fragen', wochen: 1 }, { name: 'Planen', wochen: 1 }, { name: 'Messen', wochen: 2 }, { name: 'Auswerten und Berichten', wochen: 2 }],
   meilensteine: [
-    { titel: 'Frage und Hypothese', tag: 6, pruefung: 'frage' },
-    { titel: 'Versuchsplan (Freigabe)', tag: 13, pruefung: 'plan', freigabe: true },
+    { titel: 'Frage und Hypothese', tag: 4, pruefung: 'frage' },
+    { titel: 'Versuchsplan (Freigabe)', tag: 11, pruefung: 'plan', freigabe: true },
     { titel: 'Vorversuch', tag: 16 },
-    { titel: 'Messung abgeschlossen', tag: 27, pruefung: 'gemessen' },
-    { titel: 'Auswertung', tag: 34, pruefung: 'ausgewertet' },
+    { titel: 'Messung abgeschlossen', tag: 25, pruefung: 'gemessen' },
+    { titel: 'Auswertung', tag: 32, pruefung: 'ausgewertet' },
   ],
-  abgabe: { titel: 'Forschungsbericht abgeben', tag: 41 },
+  abgabe: { titel: 'Forschungsbericht abgeben', tag: 39 },
   anforderungen: [], gesamtfunktion: '', funktionen: [], kriterien: [], gewichteGesperrt: false, kriterienGesperrt: false,
   pflichtkapitel: ['einleitung', 'methode', 'ergebnisse', 'diskussion', 'fazit', 'quellen', 'reflexion'],
   abgabeSperre: false, pruefungenAus: [],
@@ -354,7 +354,24 @@ export function ausVorlage(vorlage: string | Vorlage, name: string, beginn: stri
     const f = v.forschung;
     p.forschung = { ...leereForschung(f.art), frage: f.frage, aendern: f.aendern, messen: f.messen, messgeraet: f.messgeraet, gleich: [...f.gleich], stufen: f.stufen, wiederholungen: f.wiederholungen, material: f.material, sicherheit: f.sicherheit };
   }
+  p.vorlage.vorgegeben = [...new Set([
+    ...p.anforderungen.map(a => a.text), ...l.funktionen.map(x => x.text), ...l.teilloesungen.map(x => x.text), ...l.kriterien.map(x => x.text),
+    ...p.backlog.map(x => x.text), ...p.karten.map(x => x.titel), ...p.termine.map(x => x.titel),
+  ])].filter(Boolean);
   return p;
+}
+
+/**
+ * Texte, die aus der Vorlage stammen (Anforderungen, Funktionen, Ideen …): Sie sind keine Leistung des Teams. Projekte
+ * aus älteren Versionen haben die Liste nicht; bei eingebauten Vorlagen lässt sie sich nachschlagen, sonst hilft die Quelle.
+ */
+export function vorgegebeneTexte(p: Projekt): Set<string> {
+  if (!p.vorlage) return new Set();
+  const eingebaut = p.vorlage.vorgegeben ? undefined : VORLAGEN.find(v => v.id === p.vorlage!.id);
+  return new Set([
+    ...(p.vorlage.vorgegeben ?? (eingebaut ? ausVorlage(eingebaut, 'x', '').vorlage!.vorgegeben! : [])),
+    ...(p.vorlage.vorgegeben || eingebaut ? [] : p.anforderungen.filter(a => a.quelle === 'Vorlage der Lehrkraft').map(a => a.text)),
+  ]);
 }
 
 /* ───────── Datei `.pwvorlage` ───────── */

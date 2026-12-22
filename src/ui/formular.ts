@@ -13,6 +13,8 @@ export interface FeldOpt {
   /** nur lesen (zum Beispiel aus der Vorlage gesperrt) */
   gesperrt?: string;
   label?: string;
+  /** Hinweis beim Darüberfahren */
+  titel?: string;
   typ?: 'text' | 'date' | 'number';
   klasse?: string;
   liste?: string;
@@ -27,7 +29,7 @@ export class Formular {
 
   private attr(k: string, o: FeldOpt) {
     return `data-k="${esc(k)}"${o.ph ? ` placeholder="${esc(o.ph)}"` : ''}${o.max ? ` maxlength="${o.max}"` : ''}`
-      + `${o.label ? ` aria-label="${esc(o.label)}"` : ''}${o.gesperrt ? ` readonly title="${esc(o.gesperrt)}"` : ''}`
+      + `${o.label ? ` aria-label="${esc(o.label)}"` : ''}${o.gesperrt ? ` readonly title="${esc(o.gesperrt)}"` : o.titel ? ` title="${esc(o.titel)}"` : ''}`
       + `${o.klasse ? ` class="${o.klasse}"` : ''}${o.liste ? ` list="${o.liste}"` : ''}`;
   }
 

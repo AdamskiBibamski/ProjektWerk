@@ -91,7 +91,7 @@ describe('Dokumentation', () => {
     const v = ausVorlage('solarfahrzeug', 'Team Blau', '2027-01-11');
     v.team = [{ id: 'P-01', name: 'Mia', klasse: '9b', konto: 'mia', rolle: 'mitglied', aufgabe: '', staerken: '' }];
     let b = pruefen(v, '2026-12-04');
-    expect(b.some(x => x.id === 'doku-pflicht-bedienung')).toBe(true);
+    expect(b.some(x => x.id === 'doku-pflicht-bedienung')).toBe(false); // erst, wenn die Abgabe näher kommt
     expect(b.some(x => x.id.startsWith('refl-'))).toBe(false);
     expect(abgabeGesperrt(v, b)).toMatch(/Pflichtkapitel/);
     expect(pdfGesperrt(v, b)).toBeNull();

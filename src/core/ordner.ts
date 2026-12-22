@@ -292,6 +292,7 @@ export function dateienZuProjekt(d: Dateien): Gelesen {
       ...(s(vorlage.klasse) ? { klasse: s(vorlage.klasse, 60) } : {}),
       ...(heftLesen(vorlage.heft) ? { heft: heftLesen(vorlage.heft)! } : {}),
       ...(vorlage.skizzePflicht === true ? { skizzePflicht: true } : {}),
+      ...(Array.isArray(vorlage.vorgegeben) ? { vorgegeben: liste(vorlage.vorgegeben).map(x => s(x, 500)).filter(Boolean) } : {}),
     } : null,
     doku, reflexionen, rueckmeldungen, forschung: forschungLesen(json),
   };
