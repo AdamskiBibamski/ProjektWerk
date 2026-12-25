@@ -355,6 +355,8 @@ Beide Vorlagen sind **Entwürfe zum Anpassen**. Werte stehen als „…“ da, w
 
 Der Bildungsplan verortet das Funktionsmodell einer Windenergieanlage in **Klasse 11** (BP 3.3.5 (6), dazu Kennlinien (4), Wirkungsgrad und Betzsches Gesetz (5)). Für Klasse 8–10 enthält der Bereich Energie in der Anhörungsfassung keine inhaltsbezogenen Kompetenzen. **Entschieden: Klasse 11** wie im Bildungsplan.
 
+> Erster Entwurf. Seit dem 25.12.2026 folgt die Vorlage dem Heft 11A (Schulwindkanal, vier Sprints); es gilt `src/core/vorlagenHefte.ts`.
+
 
 | | |
 |---|---|
@@ -570,6 +572,7 @@ Jede Etappe endet wie in Maßwerk mit einer lauffähigen Windows-EXE (GitHub-Lau
 - [x] Nach 0.14.1 (25.12.2026, Auftrag aus den Heften, P1, P3, P4): Stückliste aus Maßwerk fasst gleiche Teile zusammen, Hüllmaß auch bei freien Umrissen, neue Fassungen aktualisieren nach Vorschau nur die Anzahl (`datei` am Stücklisten-Teil merkt die Herkunft); Urteil „gestützt / nicht gestützt / unklar“ (Kennungen unverändert); SteckWerk-Dateien (`.swz`) an Arbeitspaketen und Tests
 - [x] Nach 0.14.1 (25.12.2026, P2): CSV einlesen (`core/csv.ts`, `ui/csv.ts`) an Messreihe (Versuch, Test) und Stückliste mit Spaltenwahl und Vorschau; Wiederholungen aus Maßwerk nebeneinander, Kipplast in N → g mit 9,81 N/kg; nicht im Forschungsvorhaben, dort entsteht die Tabelle aus dem Versuchsplan
 - [x] Nach 0.14.1 (25.12.2026, P6, P7): Vorlagen bringen Arbeitspakete mit (`arbeitspakete` mit Titel, Phase, Heftseite), Versuche können einer Phase zugeordnet werden; „Sprint starten“ kreuzt an, was zur Phase gehört. Heftseiten je Phase (`phasen[].heft`), am Sprint, am Arbeitspaket und im Backlog (`core/heft.ts`), im Prüfungsmodus ausgeblendet. Kran und Solarfahrzeug aus den Heften 8A und 8B liegen damit in `vorlagen/`
+- [x] Nach 0.14.1 (25.12.2026, P9, P11, P12): Vorlagen „Klimabox“ (10A) und „Energiemonitor“ (11B) neu, „Windkraftanlage“ an Heft 11A angepasst (Schulwindkanal, vier Sprints, „Blattwinkel“ statt „Anstellwinkel“); `core/vorlagenHefte.ts`. Im Backlog stehen je Phase erst die Arbeitspakete, dann die Versuche. Wochen je Sprint, Funktionen, Bewertungskriterien und Pflichtkapitel sind Vorschläge
 
 ### Version 1.0
 

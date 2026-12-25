@@ -1,11 +1,12 @@
 /**
  * Projektvorlagen der Lehrkraft (Konzept 5.8, 5.11, 6.2): Thema, Auftrag, Phasen, Meilensteine (auch mit Freigabe),
- * vorgegebene Anforderungen, Funktionen und Kriterien, Pflichtkapitel, Abgabe-Sperre. Vier Vorlagen sind eingebaut;
+ * vorgegebene Anforderungen, Funktionen und Kriterien, Pflichtkapitel, Abgabe-Sperre. Eingebaute Vorlagen stehen hier und in `vorlagenHefte.ts`;
  * eigene Vorlagen schreibt der Vorlagen-Editor als `.pwvorlage` (JSON). Werte, die von Material, Bausatz und Raum
  * abhängen, stehen als „…“ da: Erfunden ist nichts außer dem Aufbau. Rein, damit testbar.
  */
 import { leereKarte, leererVersuch, leeresProjekt, tageDazu, type Anforderung, type Art, type BacklogEintrag, type Karte, type Phasenplan, type VersuchArt, type HeftVerweise, type Kriterium, type Projekt, type Sprintlaenge, type Termin } from './modell';
 import { heftLesen } from './ordner';
+import { ENERGIEMONITOR, KLIMABOX, WINDKRAFTANLAGE } from './vorlagenHefte';
 import { leereForschung, WIEDERHOLUNGEN_MAX } from './forschung';
 import { MEILENSTEIN_PRUEFUNGEN, type MeilensteinPruefung } from './meilensteine';
 import { mitSprints, STUFEN, VORGEHEN, type Stufe, type Vorgehen } from './schritte';
@@ -120,45 +121,6 @@ export const SOLARFAHRZEUG: Vorlage = {
   ],
 };
 
-export const WINDKRAFTANLAGE: Vorlage = {
-  id: 'windkraftanlage', name: 'Windkraftanlage', klasse: 'Klasse 11', stufe: 'profi', vorgehen: 'kombiniert', sprintlaenge: 'fest', dauer: '10 Wochen',
-  auftrag: 'Entwickelt eine kleine Windkraftanlage, die bei einem Gebläse im Klassenzimmer möglichst viel elektrische Leistung abgibt.',
-  thema: 'Windkraftanlage',
-  phasen: [{ name: 'Planen', wochen: 1 }, { name: 'Konzipieren', wochen: 2 }, { name: 'Entwerfen, Bauen, Messen', wochen: 6 }, { name: 'Ausarbeiten und Präsentieren', wochen: 1 }],
-  meilensteine: [
-    { titel: 'Anforderungsliste und Backlog', tag: 7, pruefung: 'backlog' },
-    { titel: 'Konzept abgenommen (Freigabe durch die Lehrkraft)', tag: 21, pruefung: 'loesung', freigabe: true },
-    { titel: 'Sprint 1: Rotor drehbar', tag: 35, pruefung: 'sprint-1' },
-    { titel: 'Sprint 2: Leistung gemessen', tag: 49, pruefung: 'sprint-2' },
-    { titel: 'Sprint 3: verbessert', tag: 63, pruefung: 'sprint-3' },
-    { titel: 'Präsentation', tag: 70, pruefung: 'produkt' },
-  ],
-  abgabe: { titel: 'Dokumentation abgeben', tag: 70 },
-  anforderungen: [
-    { art: 'F', text: 'Rotordurchmesser höchstens', wert: '…', einheit: 'mm', pruefkriterium: '', gesperrt: true },
-    { art: 'F', text: 'Arbeitet mit dem Gebläse im festen Abstand', wert: '…', einheit: 'm', pruefkriterium: '', gesperrt: true },
-    { art: 'F', text: 'Generator aus dem Bestand der Schule', wert: '', einheit: '', pruefkriterium: '', gesperrt: true },
-    { art: 'F', text: 'Steht sicher, Rotor gegen Berühren geschützt', wert: '', einheit: '', pruefkriterium: '', gesperrt: true },
-    { art: 'W', text: 'Elektrische Leistung möglichst hoch (gemessen mit Last …)', wert: '…', einheit: 'W', pruefkriterium: '', gesperrt: true },
-    { art: 'W', text: 'Läuft bei wenig Wind an', wert: '', einheit: '', pruefkriterium: '', gesperrt: true },
-    { art: 'W', text: 'Leise', wert: '', einheit: '', pruefkriterium: '', gesperrt: true },
-  ],
-  gesamtfunktion: 'Windenergie in elektrische Energie wandeln',
-  funktionen: [
-    { text: 'Windenergie aufnehmen (Rotor)', ideen: [] }, { text: 'Drehzahl anpassen', ideen: [] }, { text: 'Energie wandeln (Generator)', ideen: [] },
-    { text: 'Anlage tragen', ideen: [] }, { text: 'Anlage zum Wind ausrichten', ideen: [] },
-  ],
-  // Kriterien aus den Wunschforderungen vorgegeben, Gewichte legt das Team selbst fest und begründet sie
-  kriterien: [{ text: 'Elektrische Leistung', gewicht: 0, anforderung: 5 }, { text: 'Anlaufen bei wenig Wind', gewicht: 0, anforderung: 6 }, { text: 'Geräusch', gewicht: 0, anforderung: 7 }],
-  gewichteGesperrt: false, kriterienGesperrt: true,
-  pflichtkapitel: ['auftrag', 'anforderungen', 'loesung', 'umsetzung', 'tagebuch', 'stueckliste', 'tests', 'produkt', 'bedienung', 'fotos', 'reflexion'],
-  abgabeSperre: true, pruefungenAus: [],
-  fertigWenn: ['Die Leistungskennlinie ist gemessen und mit dem Betz-Wert verglichen.', 'Alle Festforderungen sind im Test erfüllt.', 'Die Dokumentation ist abgegeben und die Präsentation gehalten.'],
-  versuche: [
-    { titel: 'Leistung im Wind', art: 'nawi', frage: 'Mit welcher Potenz der Windgeschwindigkeit wächst die elektrische Leistung der Anlage?' },
-    { titel: 'Anstellwinkel und Flügelform', art: 'technik', frage: 'Welcher Anstellwinkel und welche Flügelform liefern im Windkanal die größte Leistung?' },
-  ],
-};
 
 /** eingebaute Vorlagen */
 /** Einstiegsprojekt (Konzept Etappe 6): die Methode in zwei Doppelstunden kennenlernen, mit Mitmach-Rundgang */
@@ -291,7 +253,8 @@ export const KRESSE: Vorlage = {
   },
 };
 
-export const VORLAGEN: readonly Vorlage[] = [SOLARFAHRZEUG, WINDKRAFTANLAGE, LABYRINTH, KRESSE, METHODE];
+export const VORLAGEN: readonly Vorlage[] = [SOLARFAHRZEUG, LABYRINTH, KLIMABOX, KRESSE, WINDKRAFTANLAGE, ENERGIEMONITOR, METHODE];
+export { ENERGIEMONITOR, KLIMABOX, WINDKRAFTANLAGE };
 
 /** leere Vorlage als Anfang im Editor */
 export function leereVorlage(): Vorlage {
@@ -351,12 +314,12 @@ export function ausVorlage(vorlage: string | Vorlage, name: string, beginn: stri
   }));
   if (v.gewichteGesperrt) l.gewichteGesperrt = true;
   if (v.kriterienGesperrt) l.kriterienGesperrt = true;
-  // Versuche und Arbeitspakete der Vorlage, nach Phasen geordnet: mit Sprints warten sie im Backlog und kommen mit „Sprint starten“ aufs Board, ohne Sprints liegen sie gleich dort
+  // Versuche und Arbeitspakete der Vorlage, nach Phasen geordnet, je Phase erst bauen, dann untersuchen: mit Sprints warten sie im Backlog und kommen mit „Sprint starten“ aufs Board, ohne Sprints liegen sie gleich dort
   const versuch = (x: VorlageVersuch) => ({ ...leererVersuch(x.art, x.frage), ...(x.heft ? { heft: x.heft } : {}) });
   const phase = (nr: number | undefined) => nr && v.phasen[nr - 1] ? { phase: v.phasen[nr - 1].name } : {};
   const pakete = [
-    ...(v.versuche ?? []).map(x => ({ nr: x.phase, titel: x.titel, dazu: { versuch: versuch(x), ...phase(x.phase) } })),
     ...(v.arbeitspakete ?? []).map(x => ({ nr: x.phase, titel: x.titel, dazu: { ...phase(x.phase), ...(x.heft ? { heft: x.heft } : {}) } })),
+    ...(v.versuche ?? []).map(x => ({ nr: x.phase, titel: x.titel, dazu: { versuch: versuch(x), ...phase(x.phase) } })),
   ].sort((a, b) => (a.nr || 99) - (b.nr || 99));
   if (!mitSprints(v.vorgehen)) p.karten = pakete.map((x, i): Karte => ({ ...leereKarte(`K-${nr3(i)}`, x.titel), seit: beginn, ...x.dazu }));
   else p.backlog = pakete.map((x, i): BacklogEintrag => ({ id: `B-${nr3(i)}`, text: x.titel, anforderungen: [], punkte: 0, ...x.dazu }));

@@ -172,7 +172,7 @@ Ein **Versuch** ist ein Arbeitspaket mit Forschungsteil. Er liegt auf dem Board 
 | 8 | Stromstärke der Solarzelle bei verschiedener Beleuchtungsstärke und verschiedenem Einfallswinkel | Übersetzung am Solarfahrzeug; Kippen des Krans, Simulation gegen Messung | Kurzschlussstrom messen, nicht die Spannung; zwei Größen nacheinander verändern. Simulation und Messung als zwei Datenreihen |
 | 9 | Schallgeschwindigkeit und Temperatur am Ultraschallsensor | Streuung und Kalibrieren von zehn Sensoren | Effekt klein (etwa 0,6 m/s je K): ganze Messstrecke temperieren (Box, Kühlschrank), nach dem Kalibrieren messen |
 | 10 | Wachstum von Kresse bei verschiedenen Temperaturen (Querbezug Biologie) | Dämmung der Klimabox | 5–7 Tage, mehrere Ansätze je Temperatur; die Klimabox liefert die konstanten Temperaturen |
-| 11 | Leistung im Wind mit der dritten Potenz der Geschwindigkeit; Verbrauch gegen Außentemperatur | Anstellwinkel und Flügelform im Windkanal | Frage offen stellen („Mit welcher Potenz …?“), der Exponent liegt oft unter 3. Beim Verbrauch die Datenquelle nennen |
+| 11 | Leistung im Wind mit der dritten Potenz der Geschwindigkeit; Verbrauch gegen Außentemperatur | Blattwinkel und Flügelform im Windkanal | Frage offen stellen („Mit welcher Potenz …?“), der Exponent liegt oft unter 3. Beim Verbrauch die Datenquelle nennen |
 
 ### Prüfen (Abschluss; VDI: Ausarbeiten)
 
@@ -300,4 +300,4 @@ Die Lehrkraft legt mit dem **Vorlagen-Editor** fest, was die App vorgibt. Heft u
 | Pflichtkapitel der Doku | Checkliste am Ende des Hefts |
 | abgeschaltete Prüfungen des Projektchecks | Teile, die das Heft bewusst weglässt |
 
-Mitgelieferte Vorlagen: **Papierturm** (Übung), **Solarfahrzeug** (Klasse 8, Einstieg, 6–8 Wochen), **Windkraftanlage** (Klasse 11, Profi, 8–12 Wochen). Ihre Werte stehen als „…“ da und werden im Vorlagen-Editor ergänzt.
+Mitgelieferte Vorlagen: **Papierturm** (Übung), **Solarfahrzeug** (Klasse 8, Einstieg, 6–8 Wochen), **Klimabox** (Klasse 10, Fortgeschritten, Heft 10A), **Windkraftanlage** (Klasse 11, Profi, Heft 11A), **Energiemonitor** (Klasse 11, Profi, Heft 11B), dazu mBot im Labyrinth und Kresse und Temperatur. Beim Solarfahrzeug stehen einige Werte als „…“ da und werden im Vorlagen-Editor ergänzt. Die drei Vorlagen zu den Heften haben die Werte von S. 4, die Arbeitspakete und die Seiten je Sprint schon; die Namen nennt das Heft, sie bleiben so.

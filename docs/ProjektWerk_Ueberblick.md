@@ -75,7 +75,9 @@ VDI 2222, Scrum und der morphologische Kasten stehen nicht wörtlich im Plan. De
 - **Vorlagen:** Sie geben Thema, Auftrag, „Fertig, wenn …“, Phasen, Meilensteine, gesperrte Anforderungen, Bewertungskriterien und Pflichtkapitel der Doku vor (Vorlagen-Editor, Datei `.pwvorlage`). Mitgeliefert:
   - **Papierturm**: Übungsprojekt für 2 Doppelstunden mit Mitmach-Rundgang, ideal zum Kennenlernen der Methode
   - **Solarfahrzeug**: Klasse 8, Stufe Einstieg, 6–8 Wochen
-  - **Windkraftanlage**: Klasse 11, Stufe Profi, 8–12 Wochen
+  - **Klimabox**: Klasse 10, Stufe Fortgeschritten, vier Sprints zu Heft 10A
+  - **Windkraftanlage**: Klasse 11, Stufe Profi, vier Sprints zu Heft 11A, gemessen im Schulwindkanal
+  - **Energiemonitor**: Klasse 11, Stufe Profi, vier Sprints zu Heft 11B; misst einen Gebäudeteil, keine einzelnen Räume oder Personen
   - **mBot im Labyrinth**: Klasse 9, Stufe Fortgeschritten, 8 Doppelstunden; Abschlussprojekt des RoboWerk-Kurses „Gesteuert und geregelt am mBot“ (Labyrinth 1–4)
   - **Kresse und Temperatur**: Klasse 10, Forschungsvorhaben, 6 Wochen; dazu ein fertiges Musterprojekt mit ausgedachten Beispielwerten, damit die Teams sehen, wie ein guter Forschungsbericht aussieht
 - **Meilensteine mit Freigabe:** zum Beispiel „Lösung festgelegt“. So baut kein Team los, bevor die Lösungswahl begründet ist.

@@ -25,9 +25,9 @@ describe('Vorlagen mit Arbeitspaketen (P6)', () => {
     const p = neu(SOLAR);
     expect(p.karten).toEqual([]);
     const s2 = p.backlog.filter(b => b.phase === 'Sprint 2: Antrieb');
-    expect(s2.map(b => b.text)).toEqual(['Den Motor vermessen', 'Übersetzung berechnen', 'Zahnräder in Maßwerk erzeugen und lasern', 'Getriebe auf dem Prüfbrett testen']);
+    expect(s2.map(b => b.text)).toEqual(['Übersetzung berechnen', 'Zahnräder in Maßwerk erzeugen und lasern', 'Getriebe auf dem Prüfbrett testen', 'Den Motor vermessen']);
     const tafel = p.backlog.find(b => b.text.startsWith('Tafel'))!;
-    ausBacklog(p, 'S-1', [tafel.id, s2[0].id], '2027-01-12');
+    ausBacklog(p, 'S-1', [tafel.id, s2[3].id], '2027-01-12');
     const g = rund(p);
     expect(g.karten[0]).toMatchObject({ heft: 'S. 60', phase: 'Sprint 4: Testen und Optimieren', backlog: tafel.id });
     expect(g.karten[1].versuch?.frage).toContain('Motor');
