@@ -1329,3 +1329,13 @@ dialog.pv .dlg-inhalt { max-height: min(68vh, 640px); }
 @keyframes lade-dreh { to { transform: rotate(360deg); } }
 @keyframes lade-ein { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .ladekreis { animation-duration: 2.4s; } }
+
+/* ───────── CSV einlesen: Spalten wählen und Vorschau (ui/csv.ts) ───────── */
+.csv-wahl { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; align-items: start; }
+.csv-wahl fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.csv-wahl legend { padding: 0; margin-bottom: 6px; font-size: var(--fs-1); font-weight: 600; color: var(--text2); }
+.csv-wahl fieldset .check + .check { margin-top: 6px; }
+dialog.csv [data-csv-vorschau] { display: flex; flex-direction: column; gap: 8px; }
+dialog.csv .csv-tab { overflow-x: auto; }
+dialog.csv .csv-tab th { white-space: normal; vertical-align: bottom; }
+dialog.csv [hidden] { display: none; }

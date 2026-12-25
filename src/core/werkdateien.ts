@@ -47,7 +47,9 @@ export function programmVon(datei: string): Programm | null {
 
 /* ───────── Teile aus Maßwerk ───────── */
 
-export interface MasswerkTeil { name: string; anzahl: number; werkstoff: string; dicke: string; fertigung: string; mass: string }
+/** Teil für die Stückliste; `anzahl` ist Text, wenn eine CSV-Datei keine ganze Zahl nennt („2 m“) */
+export interface StueckTeil { name: string; anzahl: number | string; werkstoff: string; dicke: string; quelle?: string; kosten?: string }
+export interface MasswerkTeil extends StueckTeil { anzahl: number; fertigung: string; mass: string }
 
 const FERTIGUNG: Record<string, string> = { laser: 'Laser', druck: '3D-Druck', '3d': '3D-Druck', hand: 'Handfertigung', cnc: 'CNC' };
 const zahl = (v: unknown): string => typeof v === 'number' && isFinite(v) ? String(Math.round(v * 10) / 10).replace('.', ',') : typeof v === 'string' ? v.trim() : '';
@@ -144,8 +146,8 @@ export function masswerkTeile(text: string): MasswerkTeil[] {
  * zusammenfassen), `gleich` = nichts, `pruefen` = steht mehrfach da und mehrere Zeilen haben eigene Angaben des Teams,
  * bleibt deshalb unberührt.
  */
-export interface Abgleich {
-  teil: MasswerkTeil; art: 'neu' | 'anders' | 'gleich' | 'pruefen';
+export interface Abgleich<T extends StueckTeil = StueckTeil> {
+  teil: T; art: 'neu' | 'anders' | 'gleich' | 'pruefen';
   /** Zeile, die bleibt und die Anzahl bekommt */
   id: string;
   /** Anzahl bisher (Summe der Zeilen), leer bei `neu` */
@@ -156,13 +158,14 @@ export interface Abgleich {
   material?: string;
 }
 
-const materialText = (t: MasswerkTeil): string => [t.werkstoff, t.dicke ? `${t.dicke} mm` : ''].filter(Boolean).join(', ');
-const quelleText = (datei: string): string => `Maßwerk: ${anzeigeName(datei)}`;
+const materialText = (t: StueckTeil): string => [t.werkstoff, t.dicke ? `${t.dicke} mm` : ''].filter(Boolean).join(', ');
+const quelleText = (datei: string, programm = 'Maßwerk'): string => `${programm}: ${anzeigeName(datei)}`.slice(0, 120);
+const herkunft = (datei: string): string => anzeigeName(datei).slice(0, 120);
 /** Zeilen aus dieser Datei; `datei` bleibt auch, wenn das Team die Bezugsquelle ändert (ältere Projekte: nur die Quelle) */
-const ausDatei = (t: Teil, datei: string): boolean => t.datei ? t.datei === anzeigeName(datei) : t.quelle === quelleText(datei);
+const ausDatei = (t: Teil, datei: string): boolean => t.datei ? t.datei === herkunft(datei) : t.quelle === quelleText(datei);
 
-/** Vergleicht die Teile einer Maßwerk-Datei mit den Zeilen, die schon aus derselben Datei (gleicher Name) stammen */
-export function stuecklisteAbgleichen(vorhanden: readonly Teil[], teile: readonly MasswerkTeil[], datei: string): { zeilen: Abgleich[]; /** aus dieser Datei übernommen, aber nicht mehr darin */ fehlt: Teil[] } {
+/** Vergleicht die Teile einer Datei mit den Zeilen, die schon aus derselben Datei (gleicher Name) stammen */
+export function stuecklisteAbgleichen<T extends StueckTeil>(vorhanden: readonly Teil[], teile: readonly T[], datei: string): { zeilen: Abgleich<T>[]; /** aus dieser Datei übernommen, aber nicht mehr darin */ fehlt: Teil[] } {
   const offen = new Set(vorhanden.filter(t => ausDatei(t, datei)));
   const funde = teile.map(t => [...offen].filter(z => z.benennung === t.name && z.material === materialText(t)));
   for (const f of funde) for (const z of f) offen.delete(z);
@@ -172,7 +175,7 @@ export function stuecklisteAbgleichen(vorhanden: readonly Teil[], teile: readonl
     funde[i] = [...offen].filter(z => z.benennung === t.name);
     for (const z of funde[i]) offen.delete(z);
   });
-  const zeilen = teile.map((teil, i): Abgleich => {
+  const zeilen = teile.map((teil, i): Abgleich<T> => {
     const f = funde[i]; if (!f.length) return { teil, art: 'neu', id: '', alt: '', weg: [] };
     const mengen = f.map(z => /^\d+$/.test(z.anzahl.trim()) ? Number(z.anzahl) : null);
     const alt = mengen.includes(null) ? f.map(z => z.anzahl.trim() || '–').join(' + ') : String(mengen.reduce<number>((a, x) => a + (x ?? 0), 0));
@@ -185,13 +188,13 @@ export function stuecklisteAbgleichen(vorhanden: readonly Teil[], teile: readonl
 }
 
 /** Stückliste nach der Übernahme. Bei vorhandenen Zeilen ändert sich nur die Anzahl; Kosten, „Warum“, Material und Quelle bleiben. */
-export function inStueckliste(vorhanden: readonly Teil[], teile: readonly MasswerkTeil[], datei: string, neueId: (liste: readonly Teil[]) => string): Teil[] {
+export function inStueckliste(vorhanden: readonly Teil[], teile: readonly StueckTeil[], datei: string, neueId: (liste: readonly Teil[]) => string, programm = 'Maßwerk'): Teil[] {
   const { zeilen } = stuecklisteAbgleichen(vorhanden, teile, datei);
   const weg = new Set(zeilen.flatMap(z => z.weg));
   const menge = new Map(zeilen.filter(z => z.art === 'anders').map(z => [z.id, String(z.teil.anzahl)]));
   const r = vorhanden.filter(t => !weg.has(t.id)).map(t => menge.has(t.id) ? { ...t, anzahl: menge.get(t.id)! } : t);
   for (const { teil, art } of zeilen) {
-    if (art === 'neu') r.push({ id: neueId(r), benennung: teil.name, anzahl: String(teil.anzahl), material: materialText(teil), quelle: quelleText(datei), kosten: '', datei: anzeigeName(datei) });
+    if (art === 'neu') r.push({ id: neueId(r), benennung: teil.name, anzahl: String(teil.anzahl), material: materialText(teil), quelle: teil.quelle || quelleText(datei, programm), kosten: teil.kosten ?? '', datei: herkunft(datei) });
   }
   return r;
 }

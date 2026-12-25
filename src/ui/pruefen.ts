@@ -17,6 +17,7 @@ import { Formular } from './formular';
 import { teilreiter, type Kontext } from './kontext';
 import { werkdateienAbschnitt } from './werkdateien';
 import { symbolHtml } from './symbole';
+import { messreiheAusDatei } from './csv';
 import { messreiheAbschnitt } from './messreihe';
 import { sprintName } from './umsetzung';
 import { auswertenZeichnen } from './forschung';
@@ -154,6 +155,7 @@ export function testEigenschaften(ziel: HTMLElement, k: Kontext, aid: string): b
   const messreihe = !profi ? '' : messreiheAbschnitt(f, `et-${aid}`, m ?? null, {
     aendern: (was, fn, fokus) => k.aendern(was, q => { const x = tz(q, aid); if (x.messreihe) fn(x.messreihe); }, fokus),
     setzen: (was, neu, fokus) => k.aendern(was, q => { tz(q, aid).messreihe = neu; }, fokus),
+    ausDatei: () => void messreiheAusDatei(k, m ?? null, (was, neu) => k.aendern(was, q => { tz(q, aid).messreihe = neu; })),
     beispiel: k.lern() ? { x: 'z. B. Windstufe', y: 'z. B. Spannung in V' } : undefined,
   });
   ziel.innerHTML = `<div class="eigenschaften">

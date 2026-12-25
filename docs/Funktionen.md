@@ -135,6 +135,8 @@ Die Projektdaten stehen nur im Projektordner bzw. im Paket des Teams. Eine Ausna
   - **Belege:** jeder ein eigener Eintrag mit Text und/oder Foto (rechts unter Eigenschaften; in der Tabelle „2 Belege“ bzw. „+ Beleg“, das Kamera-Symbol macht aus jedem Foto einen Beleg). In der Doku stehen sie unter der Testtabelle je Anforderung: Texte als Liste, Fotos zu zweit mit ihrem Text als Unterschrift
   - ab Profi eine Messreihe mit Diagramm
 - **Messreihen** (Test und Versuch): erste Spalte und eine bis sechs Datenreihen, Diagramm mit Legende; Reihen unterscheiden sich in Farbe und Form der Marke
+  - **Aus Datei …** liest eine CSV-Datei (Maßwerk, SteckWerk, Tabellenkalkulation): Spalten wählen, Vorschau ansehen, übernehmen. Steht wie in Maßwerk jede Messung in einer eigenen Zeile („Messung Nr.“), kommen die Wiederholungen nebeneinander. Die Kipplast in N wird auf Wunsch (voreingestellt) als Masse in g übernommen, geteilt durch 9,81 N/kg und auf ganze g gerundet.
+  - Grenzen: 6 Datenreihen, 200 Zeilen. Hat die Datei mehr, sagt die Vorschau, was mitkommt.
 - **Produktbewertung** nach BP 2.2 (13): Funktionalität, Materialeffizienz, Reparierbarkeit, ökologischer Fußabdruck; dazu Optimierungsansätze (BP 2.2 (12)).
 - „Nachbessern“ wird mit einem Klick ein Arbeitspaket.
 - **Präsentation:** Überblick und Knopf „Präsentation vorbereiten …“ (auch `P` oder `F5`), Einzelheiten unter Dokumentation.
@@ -322,6 +324,7 @@ Alles Folgende liegt hinter einer **PIN** (4–8 Ziffern). Nach der Eingabe blei
   - Die Datei wird in den Projektordner kopiert; die Karte zeigt eine Büroklammer mit der Anzahl.
 - **Öffnen** startet die Datei im zuständigen Programm, das Windows kennt (im Browser: herunterladen). Ist sie noch nicht gespeichert, speichert ProjektWerk vorher.
 - **Teile …** (Maßwerk): Tabelle mit Teil, Anzahl, Werkstoff, Dicke, Fertigung und Maß (Hüllmaß, auch bei freien Umrissen). Teile mit gleichem Namen, Werkstoff und gleicher Dicke stehen in einer Zeile, die Anzahlen zählen zusammen. **In die Stückliste übernehmen** trägt die Teile in die Stückliste der Doku ein, mit Quelle „Maßwerk: Datei“. Kommt dieselbe Datei in neuer Fassung, zeigt die Spalte „Stückliste“ vorher, was sich ändert („neu“, „Anzahl 10 → 12“, „unverändert“); **Stückliste aktualisieren** ändert nur die Anzahl, Kosten, Bezugsquelle und „Warum“ bleiben. Teile, die nicht mehr in der Datei stehen, werden genannt und bleiben in der Stückliste.
+- **Stückliste aus CSV:** In Dokumentation → Ergänzen übernimmt **Aus Datei …** Teile aus einer CSV-Datei, zum Beispiel der Stückliste aus SteckWerk (Wert → Material). Die Vorschau zeigt wie bei Maßwerk, was neu ist und welche Anzahl sich ändert.
 - In der **Doku** listet das Kapitel „Zeichnungen und Pläne“ alle angehängten Dateien mit Programm und Zuordnung.
 - ProjektWerk ändert die Dateien nie. Neue Fassung aus Maßwerk = neu anhängen.
 

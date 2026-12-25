@@ -12,6 +12,8 @@ export interface MessreiheOpt {
   aendern: (was: string, fn: (m: Messreihe) => void, fokus?: string) => void;
   /** Messreihe anlegen bzw. ganz entfernen */
   setzen: (was: string, m: Messreihe | null, fokus?: string) => void;
+  /** „Aus Datei …“: Messwerte aus einer CSV-Datei; ohne Angabe kein Knopf */
+  ausDatei?: () => void;
   /** Beispiele in den Feldern (Lernmodus) */
   beispiel?: { x: string; y: string };
   titel?: string;
@@ -25,7 +27,8 @@ export interface MessreiheOpt {
 
 export function messreiheAbschnitt(f: Formular, k: string, m: Messreihe | null, o: MessreiheOpt): string {
   const titel = o.titel ?? 'Messreihe';
-  if (!m) return `<p class="zeilenknoepfe">${f.knopf(`${k}-mneu`, `${symbolHtml('messen', 15)}${esc(titel)} anlegen`, () => o.setzen(`${titel} angelegt`, leereMessreihe(), `${k}-mx`))}</p>`;
+  const csv = !o.ausDatei ? '' : f.knopf(`${k}-mcsv`, `${symbolHtml('oeffnen', 15)}Aus Datei …`, o.ausDatei, { titel: 'Messwerte aus einer CSV-Datei übernehmen, zum Beispiel aus Maßwerk oder SteckWerk' });
+  if (!m) return `<p class="zeilenknoepfe">${f.knopf(`${k}-mneu`, `${symbolHtml('messen', 15)}${esc(titel)} anlegen`, () => o.setzen(`${titel} angelegt`, leereMessreihe(), `${k}-mx`))}${csv}</p>`;
   const n = m.reihen.length; const name = (i: number) => m.reihen[i] || (n > 1 ? `Reihe ${i + 1}` : 'y');
   const kopf = `<tr><th class="zahl">${esc(m.x || 'x')}</th>${m.reihen.map((_, i) => `<th class="zahl"><span class="rmarke r${i}" aria-hidden="true"></span>${esc(name(i))}</th>`).join('')}<th class="aktion"></th></tr>`;
   const zeilen = m.werte.map((w, z) => `<tr>${w.map((v, j) => `<td class="zahl">${f.inp(`${k}-w${z}c${j}`, v, x => o.aendern('Messwert geändert', q => { q.werte[z][j] = x.trim(); }), { max: 20, label: `${j === 0 ? (m.x || 'x') : name(j - 1)}, Zeile ${z + 1}`, klasse: 'mess' })}</td>`).join('')}
@@ -39,7 +42,7 @@ export function messreiheAbschnitt(f: Formular, k: string, m: Messreihe | null, 
     ${o.diagramm ?? diagrammSvg(m)}
     <p class="zeilenknoepfe">${f.knopf(`${k}-wneu`, `${symbolHtml('plus', 15)}${esc(o.zeile ?? 'Messwert')}`, () => { const z = m.werte.length; o.aendern('Messwert hinzugefügt', q => zeileDazu(q), `${k}-w${z}c0`); }, { aus: m.werte.length >= ZEILEN_MAX ? `Höchstens ${ZEILEN_MAX} Zeilen` : false })}
       ${f.knopf(`${k}-rneu`, `${symbolHtml('plus', 15)}${esc(o.reihe ?? 'Datenreihe')}`, () => o.aendern(`${o.reihe ?? 'Datenreihe'} hinzugefügt`, q => { reiheDazu(q); if (o.reihe) q.reihen[q.reihen.length - 1] = `${o.reihe} ${q.reihen.length}`; }, o.reihe ? `${k}-w0c${n + 1}` : `${k}-r${n}`), { aus: n >= REIHEN_MAX ? `Höchstens ${REIHEN_MAX} Datenreihen` : false, titel: 'Weitere Spalte, zum Beispiel eine zweite Messung, eine Simulation oder eine andere Bauform' })}
-      ${f.sym(`${k}-mweg`, 'loeschen', `${titel} löschen`, () => o.setzen(`${titel} gelöscht`, null))}</p></div>`;
+      ${csv}${f.sym(`${k}-mweg`, 'loeschen', `${titel} löschen`, () => o.setzen(`${titel} gelöscht`, null))}</p></div>`;
 }
 
 /** Liniendiagramm aller Datenreihen; leer, solange keine Reihe zwei Zahlenpaare hat */

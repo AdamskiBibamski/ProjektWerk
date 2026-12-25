@@ -310,7 +310,7 @@ export interface HeftVerweise { titel: string; schritte: Partial<Record<Schritt,
 /* ───────── Dokumentation (⑥, Etappe 4) ───────── */
 
 /** Zeile der Stückliste (BP 2.2 (11)) */
-export interface Teil { id: string; benennung: string; anzahl: string; material: string; quelle: string; kosten: string; /** Warum dieses Material? (BP 2.2 (7)) */ warum?: string; /** Maßwerk-Datei, aus der die Zeile stammt; bleibt, wenn das Team die Bezugsquelle ändert */ datei?: string }
+export interface Teil { id: string; benennung: string; anzahl: string; material: string; quelle: string; kosten: string; /** Warum dieses Material? (BP 2.2 (7)) */ warum?: string; /** Datei (Maßwerk oder CSV), aus der die Zeile stammt; bleibt, wenn das Team die Bezugsquelle ändert */ datei?: string }
 export type PlanArt = 'zeichnung' | 'schaltplan' | 'datenblatt' | 'sonstiges';
 /** Zeichnung, Schaltplan oder Datenblatt als Foto oder Bildschirmfoto */
 export interface Plan { id: string; titel: string; art: PlanArt; foto: string }

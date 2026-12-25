@@ -156,7 +156,7 @@ Ein **Versuch** ist ein Arbeitspaket mit Forschungsteil. Er liegt auf dem Board 
 | **1 Frage** | **Forschungsfrage** | **Forschungsfrage** |
 | **2** | **Hypothese: Was vermutet ihr, und warum?** | **Was heißt „am besten“?** und **Was erwartet ihr, und warum?** |
 | **3 Planung** | **Das verändern wir** · **Das messen wir** · **Das bleibt gleich** | ebenso |
-| **4 Messen** | **Messreihe anlegen**: erste Spalte und eine oder mehrere **Datenreihen** (Knopf **Datenreihe**, bis 6), Diagramm mit Legende | ebenso, z. B. „Messung“ und „Simulation“ oder „Flügel A“ und „Flügel B“ |
+| **4 Messen** | **Messreihe anlegen** oder **Aus Datei …** (CSV aus Maßwerk oder SteckWerk): erste Spalte und eine oder mehrere **Datenreihen** (Knopf **Datenreihe**, bis 6), Diagramm mit Legende | ebenso, z. B. „Messung“ und „Simulation“ oder „Flügel A“ und „Flügel B“ |
 | **5 Auswerten** | **Was zeigen die Messwerte?** · **Hypothese**: gestützt / nicht gestützt / unklar | **Was zeigen die Messwerte?** · **Entscheidung für unser Produkt**, daraus mit einem Klick **Arbeitspaket daraus** |
 
 - Die Messreihe übernimmt beim Anlegen „Das verändern wir“ und „Das messen wir“ als Spaltennamen. Im **Lernmodus** (Einstieg) stehen Beispiele in den Feldern, sonst nur Satzanfänge („Wie hängt … von … ab?“), im Prüfungsmodus auch kein Heftverweis.

@@ -67,7 +67,7 @@ export async function werkdateiAn(k: Kontext, was: string, finde: (q: Projekt) =
 }
 
 /** Spalte „Stückliste“ der Vorschau: was die Übernahme mit dieser Zeile macht */
-function abgleichText(a: Abgleich): string {
+export function abgleichText(a: Abgleich): string {
   const material = a.material === undefined ? '' : `<br><small>Material dort: ${esc(a.material || 'leer')}, bleibt so</small>`;
   switch (a.art) {
     case 'neu': return '<b>neu</b>';
@@ -77,29 +77,37 @@ function abgleichText(a: Abgleich): string {
   }
 }
 
-/** Teile einer Maßwerk-Datei zeigen, mit Vorschau, was sich in der Stückliste der Doku ändert; übernommen wird auf Knopfdruck */
-async function teileZeigen(k: Kontext, datei: string): Promise<void> {
-  let teile: ReturnType<typeof masswerkTeile>;
-  try { teile = masswerkTeile(await k.dateiText(datei)); } catch (e) { k.meldung(e instanceof Error ? e.message : String(e)); return; }
-  const name = anzeigeName(datei);
-  const { zeilen, fehlt } = stuecklisteAbgleichen(k.projekt().doku.stueckliste, teile, datei);
+/** was sich ändert, steht oben */
+export function abgleichSortiert<A extends Abgleich>(zeilen: readonly A[]): A[] {
+  const rang: Record<Abgleich['art'], number> = { anders: 0, pruefen: 1, neu: 2, gleich: 3 };
+  return [...zeilen].sort((a, b) => rang[a.art] - rang[b.art]);
+}
+
+/** Zusammenfassung über der Vorschau (HTML); `was` ist leer, wenn es nichts zu übernehmen gibt */
+export function abgleichSaetze({ zeilen, fehlt }: ReturnType<typeof stuecklisteAbgleichen>): { was: string; anders: number; text: string } {
   const zaehle = (art: Abgleich['art']) => zeilen.filter(z => z.art === art).length;
   const neu = zaehle('neu'), anders = zaehle('anders'), pruefen = zaehle('pruefen');
   const was = [neu ? `${neu} ${neu === 1 ? 'Teil kommt' : 'Teile kommen'} dazu` : '', anders ? `${anders} ${anders === 1 ? 'Zeile wird' : 'Zeilen werden'} aktualisiert` : ''].filter(Boolean).join(', ');
-  const saetze = [
+  const text = [
     was ? `Stückliste der Dokumentation: ${was}.` : pruefen ? '' : 'Alle Teile stehen schon in der Stückliste der Doku.',
     anders ? 'Kosten, Bezugsquelle und „Warum“ bleiben erhalten.' : neu ? 'Kosten und Bezugsquelle ergänzt ihr dort.' : '',
     pruefen ? `${pruefen} ${pruefen === 1 ? 'Teil steht' : 'Teile stehen'} mehrfach in der Stückliste, mit eigenen Angaben in mehreren Zeilen. Fasst sie dort selbst zusammen.` : '',
     fehlt.length ? `Nicht mehr in der Datei, bleibt in der Stückliste: ${[...new Set(fehlt.map(t => t.benennung))].map(esc).join(', ')}.` : '',
   ].filter(Boolean).join(' ');
-  // was sich ändert, steht oben
-  const rang: Record<Abgleich['art'], number> = { anders: 0, pruefen: 1, neu: 2, gleich: 3 };
-  const sortiert = [...zeilen].sort((a, b) => rang[a.art] - rang[b.art]);
+  return { was, anders, text };
+}
+
+/** Teile einer Maßwerk-Datei zeigen, mit Vorschau, was sich in der Stückliste der Doku ändert; übernommen wird auf Knopfdruck */
+async function teileZeigen(k: Kontext, datei: string): Promise<void> {
+  let teile: ReturnType<typeof masswerkTeile>;
+  try { teile = masswerkTeile(await k.dateiText(datei)); } catch (e) { k.meldung(e instanceof Error ? e.message : String(e)); return; }
+  const name = anzeigeName(datei);
+  const ab = stuecklisteAbgleichen(k.projekt().doku.stueckliste, teile, datei); const { was, anders, text } = abgleichSaetze(ab);
   const w = await dialog({
     titel: `Teile in ${name}`, abbruch: 'zu', breite: 760,
-    inhalt: teile.length ? `<p class="erklaerung">${saetze}</p>
+    inhalt: teile.length ? `<p class="erklaerung">${text}</p>
       <table class="tabelle wd-teile"><thead><tr><th>Teil</th><th class="zahl">Anzahl</th><th>Werkstoff</th><th class="zahl">Dicke (mm)</th><th>Fertigung</th><th>Maß (mm)</th><th>Stückliste</th></tr></thead><tbody>
-      ${sortiert.map(a => { const t = a.teil; return `<tr><td class="text">${esc(t.name)}</td><td class="zahl">${t.anzahl}</td><td class="text">${esc(t.werkstoff || '–')}</td><td class="zahl">${esc(t.dicke || '–')}</td><td class="text">${esc(t.fertigung || '–')}</td><td class="text">${esc(t.mass || '–')}</td><td class="text">${abgleichText(a)}</td></tr>`; }).join('')}</tbody></table>`
+      ${abgleichSortiert(ab.zeilen).map(a => { const t = a.teil; return `<tr><td class="text">${esc(t.name)}</td><td class="zahl">${t.anzahl}</td><td class="text">${esc(t.werkstoff || '–')}</td><td class="zahl">${esc(t.dicke || '–')}</td><td class="text">${esc(t.fertigung || '–')}</td><td class="text">${esc(t.mass || '–')}</td><td class="text">${abgleichText(a)}</td></tr>`; }).join('')}</tbody></table>`
       : '<p>In dieser Datei stehen keine Teile (zum Beispiel ein Fachwerk).</p>',
     knoepfe: [{ wert: 'zu', text: 'Schließen' }, ...(was ? [{ wert: 'ok', text: anders ? 'Stückliste aktualisieren' : 'In die Stückliste übernehmen', art: 'primaer' as const }] : [])],
   });

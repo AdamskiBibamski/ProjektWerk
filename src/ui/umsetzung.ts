@@ -24,6 +24,7 @@ import { werkdateienAbschnitt } from './werkdateien';
 import { backlogZeichnen, schaetzOptionen } from './backlog';
 import { angelegt, ausBacklog, burndown, schaetzKurz, schaetzName, schaetzWert, zugMerken } from '../core/arbeitsfluss';
 import { symbolHtml } from './symbole';
+import { messreiheAusDatei } from './csv';
 import { messreiheAbschnitt } from './messreihe';
 
 const ka = (q: Projekt, id: string) => q.karten.find(x => x.id === id)!;
@@ -752,6 +753,7 @@ function versuchAbschnitt(k: Kontext, f: Formular, c: Karte, v: Versuch): string
         const x = ka(q, id).versuch; if (!x) return;
         x.messreihe = neu ? { ...neu, x: neu.x || x.aendern, reihen: neu.reihen.map((r, i) => r || (i === 0 ? x.messen : '')) } : null;
       }, fokus),
+      ausDatei: () => void messreiheAusDatei(k, m, (was, neu) => k.aendern(was, q => { const x = ka(q, id).versuch; if (x) x.messreihe = neu; })),
       beispiel: lern ? { x: BEISPIEL[v.art].aendern, y: BEISPIEL[v.art].messen } : undefined,
     })}
     <p class="vs-schritt">5 Auswerten</p>
