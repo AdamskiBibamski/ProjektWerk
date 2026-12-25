@@ -199,7 +199,7 @@ export function dateienZuProjekt(d: Dateien): Gelesen {
     .slice(-200).map(x => ({ am: s(x.am, 10), nach: x.nach as Spalte, ...(s(x.wer) ? { wer: s(x.wer, 40) } : {}) }));
   const notizen = (v: unknown): Notiz[] => liste(v).map(obj).filter(x => s(x.id)).map(x => ({ id: s(x.id, 40), text: s(x.text, 500), ...(s(x.karte) ? { karte: s(x.karte, 40) } : {}) }));
   const backlog = sortiert<BacklogEintrag>('backlog', o => s(o.id) ? { id: s(o.id, 40), text: s(o.text, 500), anforderungen: ids(o.anforderungen), punkte: schaetzung(o),
-    ...(o.versuch && typeof o.versuch === 'object' ? { versuch: versuchLesen(o.versuch) } : {}) } : null);
+    ...(o.versuch && typeof o.versuch === 'object' ? { versuch: versuchLesen(o.versuch) } : {}), ...(s(o.phase) ? { phase: s(o.phase, 80) } : {}), ...(s(o.heft) ? { heft: s(o.heft, 120) } : {}) } : null);
   const karten = sortiert<Karte>('karten', o => s(o.id) ? {
     ...leereKarte(s(o.id, 40), s(o.titel, 200)), spalte: eins(o.spalte, SPALTEN, 'zuTun'),
     sprint: s(o.sprint, 40), verantwortlich: ids(o.verantwortlich), anforderungen: ids(o.anforderungen), backlog: s(o.backlog, 40),
@@ -208,6 +208,7 @@ export function dateienZuProjekt(d: Dateien): Gelesen {
     ...(fotos(o.rechnungen).length ? { rechnungen: fotos(o.rechnungen) } : {}),
     ...(verlauf(o.verlauf).length ? { verlauf: verlauf(o.verlauf) } : {}),
     ...(o.versuch && typeof o.versuch === 'object' ? { versuch: versuchLesen(o.versuch) } : {}),
+    ...(s(o.phase) ? { phase: s(o.phase, 80) } : {}), ...(s(o.heft) ? { heft: s(o.heft, 120) } : {}),
   } : null);
   const EINH: readonly Einhaltung[] = ['', 'ja', 'teilweise', 'nein'];
   const sprints = sortiert<Sprint>('sprints', o => s(o.id) ? {
@@ -284,7 +285,7 @@ export function dateienZuProjekt(d: Dateien): Gelesen {
     loesung, backlog, dod: liste(kopf.dod).map(x => s(x, 200)).filter(Boolean), karten, sprints, tagebuch, tests, produkt,
     vorlage: s(vorlage.id) ? {
       id: s(vorlage.id, 40), name: s(vorlage.name, 120), auftrag: s(vorlage.auftrag),
-      phasen: liste(vorlage.phasen).map(obj).map(ph => ({ name: s(ph.name, 80), wochen: n(ph.wochen, 1) })).filter(ph => ph.name),
+      phasen: liste(vorlage.phasen).map(obj).map(ph => ({ name: s(ph.name, 80), wochen: n(ph.wochen, 1), ...(s(ph.heft).trim() ? { heft: s(ph.heft, 120).trim() } : {}) })).filter(ph => ph.name),
       ...(Array.isArray(vorlage.pflichtkapitel) ? { pflichtkapitel: liste(vorlage.pflichtkapitel).map(x => s(x, 40)).filter(Boolean) } : {}),
       ...(vorlage.abgabeSperre === true ? { abgabeSperre: true } : {}),
       ...(Array.isArray(vorlage.pruefungenAus) ? { pruefungenAus: liste(vorlage.pruefungenAus).map(x => s(x, 40)).filter(Boolean) } : {}),

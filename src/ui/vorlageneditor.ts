@@ -13,7 +13,7 @@ import type { Vorlage } from '../core/vorlagen';
 import { dialog } from './dialog';
 import { symbolHtml } from './symbole';
 
-type Liste = 'phasen' | 'meilensteine' | 'anforderungen' | 'funktionen' | 'kriterien' | 'versuche';
+type Liste = 'phasen' | 'meilensteine' | 'anforderungen' | 'funktionen' | 'kriterien' | 'versuche' | 'arbeitspakete';
 const NEU: Record<Liste, () => unknown> = {
   phasen: () => ({ name: '', wochen: 1 }),
   meilensteine: () => ({ titel: '', tag: 7 }),
@@ -21,6 +21,7 @@ const NEU: Record<Liste, () => unknown> = {
   funktionen: () => ({ text: '', ideen: [] }),
   kriterien: () => ({ text: '', gewicht: 0, anforderung: 0 }),
   versuche: () => ({ titel: '', art: 'nawi', frage: '' }),
+  arbeitspakete: () => ({ titel: '' }),
 };
 
 const opt = (liste: readonly (readonly [string, string])[], wert: string) => liste.map(([v, n]) => `<option value="${esc(v)}"${v === wert ? ' selected' : ''}>${esc(n)}</option>`).join('');
@@ -35,19 +36,26 @@ const knopfe = (liste: Liste, i: number, n: number) => `<td class="aktion">
 const plus = (liste: Liste, text: string) => `<p class="zeilenknoepfe"><button type="button" class="knopf" data-a="plus:${liste}">${symbolHtml('plus', 15)}${text}</button></p>`;
 
 function html(v: Vorlage): string {
-  const phasen = v.phasen.map((ph, i) => `<tr><td>${inp(`phasen.${i}.name`, ph.name, { max: 80, label: 'Name der Phase' })}</td><td class="schmal">${inp(`phasen.${i}.wochen`, ph.wochen, { typ: 'number', label: 'Wochen', klasse: 'mitte' })}</td>${knopfe('phasen', i, v.phasen.length)}</tr>`).join('');
+  const phasen = v.phasen.map((ph, i) => `<tr><td>${inp(`phasen.${i}.name`, ph.name, { max: 80, label: 'Name der Phase' })}</td><td class="schmal">${inp(`phasen.${i}.wochen`, ph.wochen, { typ: 'number', label: 'Wochen', klasse: 'mitte' })}</td><td class="heftspalte">${inp(`phasen.${i}.heft`, ph.heft ?? '', { max: 120, label: 'Im Arbeitsheft', ph: 'z. B. S. 24–36' })}</td>${knopfe('phasen', i, v.phasen.length)}</tr>`).join('');
+  const phasenWahl = [['0', '–'], ...v.phasen.map((ph, i) => [String(i + 1), ph.name || `Phase ${i + 1}`] as const)] as const;
+  const phase = (pfad: string, nr: number | undefined) => `<select data-p="${pfad}" data-zahl="1" aria-label="gehört zu Phase">${opt(phasenWahl, String(nr ?? 0))}</select>`;
+  const ap = (v.arbeitspakete ?? []).map((x, i) => `<tr>
+    <td>${inp(`arbeitspakete.${i}.titel`, x.titel, { max: 200, label: 'Titel des Arbeitspakets', ph: 'z. B. Übersetzung berechnen' })}</td>
+    <td class="phasenspalte">${phase(`arbeitspakete.${i}.phase`, x.phase)}</td>
+    <td class="heftspalte">${inp(`arbeitspakete.${i}.heft`, x.heft ?? '', { max: 120, label: 'Im Arbeitsheft', ph: 'z. B. S. 30' })}</td>${knopfe('arbeitspakete', i, (v.arbeitspakete ?? []).length)}</tr>`).join('');
   const vs = (v.versuche ?? []).map((x, i) => `<tr>
     <td>${inp(`versuche.${i}.titel`, x.titel, { max: 200, label: 'Titel des Versuchs', ph: 'z. B. Solarzelle untersuchen' })}</td>
     <td class="schmal"><select data-p="versuche.${i}.art" aria-label="Art des Versuchs">${opt(VERSUCHARTEN.map(a => [a.id, a.name] as const), x.art)}</select></td>
     <td>${inp(`versuche.${i}.frage`, x.frage, { max: 300, label: 'Forschungsfrage', ph: x.art === 'nawi' ? 'Wie hängt … von … ab?' : 'Welche/r … ist am besten?' })}</td>
-    <td class="schmal">${inp(`versuche.${i}.heft`, x.heft ?? '', { max: 120, label: 'Im Arbeitsheft', ph: 'z. B. S. 30' })}</td>${knopfe('versuche', i, (v.versuche ?? []).length)}</tr>`).join('');
+    <td class="phasenspalte">${phase(`versuche.${i}.phase`, x.phase)}</td>
+    <td class="heftspalte">${inp(`versuche.${i}.heft`, x.heft ?? '', { max: 120, label: 'Im Arbeitsheft', ph: 'z. B. S. 30' })}</td>${knopfe('versuche', i, (v.versuche ?? []).length)}</tr>`).join('');
   const bed = [['', 'nur Datum'], ...MEILENSTEIN_PRUEFUNGEN.map(x => [x, PRUEFUNG_NAME[x]] as const)] as const;
   const ms = v.meilensteine.map((m, i) => `<tr>
     <td>${inp(`meilensteine.${i}.titel`, m.titel, { max: 120, label: 'Meilenstein' })}</td>
     <td class="schmal">${inp(`meilensteine.${i}.tag`, m.tag, { typ: 'number', label: 'Tag ab Beginn', klasse: 'mitte' })}</td>
     <td><select data-p="meilensteine.${i}.pruefung" aria-label="Erreicht, wenn">${opt(bed, m.pruefung ?? '')}</select></td>
     <td class="zahl"><input type="checkbox" data-p="meilensteine.${i}.freigabe"${m.freigabe ? ' checked' : ''} aria-label="Freigabe durch die Lehrkraft"></td>
-    <td class="schmal">${inp(`meilensteine.${i}.heft`, m.heft ?? '', { max: 120, label: 'Im Arbeitsheft', ph: 'z. B. S. 12' })}</td>${knopfe('meilensteine', i, v.meilensteine.length)}</tr>`).join('');
+    <td class="heftspalte">${inp(`meilensteine.${i}.heft`, m.heft ?? '', { max: 120, label: 'Im Arbeitsheft', ph: 'z. B. S. 12' })}</td>${knopfe('meilensteine', i, v.meilensteine.length)}</tr>`).join('');
   const anf = v.anforderungen.map((a, i) => `<tr>
     <td class="zahl nr">${i + 1}</td>
     <td class="schmal"><select data-p="anforderungen.${i}.art" aria-label="Fest- oder Wunschforderung">${opt([['F', 'F'], ['W', 'W']], a.art)}</select></td>
@@ -77,12 +85,12 @@ function html(v: Vorlage): string {
     ${feld('Fertig, wenn … (eine Zeile je Punkt)', `<textarea data-p="fertigWenn" data-zeilen="1" rows="3">${esc(v.fertigWenn.join('\n'))}</textarea>`)}
   </section>
   <section class="abschnitt"><h2>Phasen</h2>
-    <table class="tabelle"><thead><tr><th>Phase</th><th class="zahl schmal">Wochen</th><th class="aktion"></th></tr></thead><tbody>${phasen}</tbody></table>
+    <table class="tabelle"><thead><tr><th>Phase</th><th class="zahl schmal">Wochen</th><th class="heftspalte">im Heft</th><th class="aktion"></th></tr></thead><tbody>${phasen}</tbody></table>
     ${plus('phasen', 'Phase hinzufügen')}
   </section>
   <section class="abschnitt"><h2>Meilensteine</h2>
     <p class="erklaerung">Der Tag zählt ab Projektbeginn (7 = nach einer Woche). Mit Bedingung bekommt der Meilenstein im Vorlagenfenster ein Häkchen, sobald das Team so weit ist. Mit Freigabe gibst du ihn mit deiner PIN frei.</p>
-    <table class="tabelle"><thead><tr><th>Meilenstein</th><th class="zahl schmal">Tag</th><th>Erreicht, wenn</th><th class="zahl">Freigabe</th><th class="schmal">im Heft</th><th class="aktion"></th></tr></thead><tbody>${ms}</tbody></table>
+    <table class="tabelle"><thead><tr><th>Meilenstein</th><th class="zahl schmal">Tag</th><th>Erreicht, wenn</th><th class="zahl">Freigabe</th><th class="heftspalte">im Heft</th><th class="aktion"></th></tr></thead><tbody>${ms}</tbody></table>
     ${plus('meilensteine', 'Meilenstein hinzufügen')}
     <div class="raster3">${feld('Abgabe', inp('abgabe.titel', v.abgabe.titel, { max: 120 }))}${feld('am Tag', inp('abgabe.tag', v.abgabe.tag, { typ: 'number', klasse: 'mitte' }))}</div>
   </section>
@@ -112,11 +120,16 @@ function html(v: Vorlage): string {
   </section>` : ''}
   <section class="abschnitt"><h2>Versuche</h2>
     <p class="erklaerung">Forschungsfragen, die jedes Team untersucht (BP 2.1). Jedes Team bekommt dazu ein Arbeitspaket mit Versuch: Frage, Vermutung, Planung, Messreihe, Auswertung. <b>Naturwissenschaftlich</b> heißt verstehen („Wie hängt … von … ab?“), <b>technisch</b> heißt gestalten („Was ist für unser Produkt am besten?“).</p>
-    ${vs.length ? `<table class="tabelle"><thead><tr><th>Titel</th><th class="schmal">Art</th><th>Forschungsfrage</th><th class="schmal">im Heft</th><th class="aktion"></th></tr></thead><tbody>${vs}</tbody></table>` : '<p class="leer-text">Keine vorgegebenen Versuche. Die Teams können selbst welche anlegen.</p>'}
+    ${vs.length ? `<table class="tabelle"><thead><tr><th>Titel</th><th class="schmal">Art</th><th>Forschungsfrage</th><th class="phasenspalte">Phase</th><th class="heftspalte">im Heft</th><th class="aktion"></th></tr></thead><tbody>${vs}</tbody></table>` : '<p class="leer-text">Keine vorgegebenen Versuche. Die Teams können selbst welche anlegen.</p>'}
     ${plus('versuche', 'Versuch hinzufügen')}
   </section>
+  <section class="abschnitt"><h2>Arbeitspakete</h2>
+    <p class="erklaerung">Aufgaben, mit denen jedes Team startet. ${mitSprints(v.vorgehen) ? 'Sie liegen im Backlog. Startet das Team einen Sprint, sind die Arbeitspakete seiner Phase schon angekreuzt.' : 'Sie liegen von Anfang an auf dem Board unter „Zu tun“.'} Das Team kann sie ändern, löschen und ergänzen. Was schon als Versuch vorgegeben ist, brauchst du hier nicht noch einmal.</p>
+    ${ap.length ? `<table class="tabelle"><thead><tr><th>Titel</th><th class="phasenspalte">Phase</th><th class="heftspalte">im Heft</th><th class="aktion"></th></tr></thead><tbody>${ap}</tbody></table>` : '<p class="leer-text">Keine vorgegebenen Arbeitspakete. Die Teams schreiben ihre selbst.</p>'}
+    ${plus('arbeitspakete', 'Arbeitspaket hinzufügen')}
+  </section>
   <section class="abschnitt"><h2>Arbeitsheft</h2>
-    <p class="erklaerung">Arbeiten die Teams mit einem Arbeitsheft, steht hier, wo es im Heft weitergeht. ProjektWerk zeigt den Hinweis im jeweiligen Schritt und bei den Meilensteinen, im Prüfungsmodus nicht. Leer lassen, was nicht gebraucht wird.</p>
+    <p class="erklaerung">Arbeiten die Teams mit einem Arbeitsheft, steht hier, wo es im Heft weitergeht. ProjektWerk zeigt den Hinweis im jeweiligen Schritt, im Prüfungsmodus nicht. Genauer geht es oben in der Spalte „im Heft“: je Phase (steht dann am Sprint), Meilenstein, Versuch und Arbeitspaket. Leer lassen, was nicht gebraucht wird.</p>
     ${feld('Titel des Hefts', inp('heft.titel', v.heft?.titel ?? '', { max: 120, ph: 'z. B. Arbeitsheft Solarfahrzeug' }))}
     <div class="raster2">${sichtbareSchritte(v.vorgehen).map(x => feld(`${x.nr} ${esc(x.name)}`, inp(`heft.schritte.${x.id}`, v.heft?.schritte[x.id] ?? '', { max: 120, ph: x.id === 'anforderungen' ? 'z. B. S. 12–15: Prüfkriterien formulieren' : '' }))).join('')}</div>
   </section>
@@ -151,7 +164,7 @@ function setzen(v: Vorlage, el: HTMLInputElement | HTMLSelectElement | HTMLTextA
 export async function vorlageBearbeiten(start: Vorlage): Promise<Vorlage | null> {
   const v: Vorlage = structuredClone(start);
   v.heft ??= { titel: '', schritte: {} };
-  v.versuche ??= [];
+  v.versuche ??= []; v.arbeitspakete ??= [];
   const p = dialog({
     titel: `Vorlagen-Editor: ${start.name}`, abbruch: 'nein', breite: 980, klasse: 'vorlageneditor',
     inhalt: '<div id="veInhalt"></div><p class="fehlertext" id="veFehler" role="alert" hidden></p>',
@@ -170,7 +183,7 @@ export async function vorlageBearbeiten(start: Vorlage): Promise<Vorlage | null>
     const el = (e.target as HTMLElement).closest<HTMLInputElement>('[data-p]'); if (!el) return;
     setzen(v, el);
     if (v.vorgehen === 'forschen') v.forschung ??= { art: 'nawi', frage: '', aendern: '', messen: '', messgeraet: '', gleich: [], stufen: '', wiederholungen: 3, material: '', sicherheit: '' };
-    if (el.dataset.neu || el.dataset.p?.startsWith('versuche.') || el.dataset.p?.startsWith('kriterien.') || el.dataset.p?.startsWith('anforderungen.')) zeichnen();
+    if (el.dataset.neu || el.dataset.p?.startsWith('versuche.') || el.dataset.p?.startsWith('kriterien.') || /^phasen\.\d+\.name$/.test(el.dataset.p ?? '') || el.dataset.p?.startsWith('anforderungen.')) zeichnen();
   });
   // Enter in einem Feld speichert hier nicht (der Editor hat viele Felder)
   box.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.target as HTMLElement).tagName === 'INPUT') e.stopPropagation(); });
@@ -181,12 +194,16 @@ export async function vorlageBearbeiten(start: Vorlage): Promise<Vorlage | null>
     if (was === 'plus') l.push(NEU[liste]());
     else if (was === 'weg') {
       l.splice(i, 1);
-      // Verweise der Kriterien auf Anforderungen nachziehen
-      if (liste === 'anforderungen') for (const k of v.kriterien) k.anforderung = k.anforderung === i + 1 ? 0 : k.anforderung > i + 1 ? k.anforderung - 1 : k.anforderung;
+      // Nummern nachziehen: Kriterien → Anforderungen, Versuche und Arbeitspakete → Phasen
+      const ohne = (nr: number) => nr === i + 1 ? 0 : nr > i + 1 ? nr - 1 : nr;
+      if (liste === 'anforderungen') for (const k of v.kriterien) k.anforderung = ohne(k.anforderung);
+      if (liste === 'phasen') for (const x of [...v.versuche!, ...v.arbeitspakete!]) x.phase = ohne(x.phase ?? 0);
     } else {
       const j = was === 'hoch' ? i - 1 : i + 1; if (j < 0 || j >= l.length) return;
       [l[i], l[j]] = [l[j], l[i]];
-      if (liste === 'anforderungen') for (const k of v.kriterien) k.anforderung = k.anforderung === i + 1 ? j + 1 : k.anforderung === j + 1 ? i + 1 : k.anforderung;
+      const getauscht = (nr: number) => nr === i + 1 ? j + 1 : nr === j + 1 ? i + 1 : nr;
+      if (liste === 'anforderungen') for (const k of v.kriterien) k.anforderung = getauscht(k.anforderung);
+      if (liste === 'phasen') for (const x of [...v.versuche!, ...v.arbeitspakete!]) x.phase = getauscht(x.phase ?? 0);
     }
     zeichnen();
     if (was === 'plus') box.querySelector<HTMLElement>(`[data-p^="${liste}.${l.length - 1}."]`)?.focus();
@@ -202,11 +219,13 @@ function aufraeumen(v: Vorlage): Vorlage {
     for (const [k, t] of Object.entries(h.schritte)) { const x = (t ?? '').trim(); if (x) h.schritte[k as keyof typeof h.schritte] = x; else delete h.schritte[k as keyof typeof h.schritte]; }
     if (!h.titel && !Object.keys(h.schritte).length) delete v.heft;
   }
-  for (const m of v.meilensteine) { const x = (m.heft ?? '').trim(); if (x) m.heft = x; else delete m.heft; }
+  for (const m of [...v.meilensteine, ...v.phasen, ...(v.versuche ?? []), ...(v.arbeitspakete ?? [])]) { const x = (m.heft ?? '').trim(); if (x) m.heft = x; else delete m.heft; }
+  for (const x of [...(v.versuche ?? []), ...(v.arbeitspakete ?? [])]) if (!x.phase) delete x.phase;
   if (!v.skizzePflicht) delete v.skizzePflicht;
-  v.versuche = (v.versuche ?? []).map(x => ({ ...x, titel: x.titel.trim(), frage: x.frage.trim(), heft: (x.heft ?? '').trim() }))
-    .filter(x => x.titel || x.frage).map(({ heft, ...x }) => (heft ? { ...x, heft } : x));
+  v.versuche = (v.versuche ?? []).map(x => ({ ...x, titel: x.titel.trim(), frage: x.frage.trim() })).filter(x => x.titel || x.frage);
   if (!v.versuche.length) delete v.versuche;
+  v.arbeitspakete = (v.arbeitspakete ?? []).map(x => ({ ...x, titel: x.titel.trim() })).filter(x => x.titel);
+  if (!v.arbeitspakete.length) delete v.arbeitspakete;
   if (v.vorgehen !== 'forschen') delete v.forschung;
   else if (v.forschung) v.forschung.wiederholungen = Math.max(1, Math.min(6, v.forschung.wiederholungen || 3));
   return v;

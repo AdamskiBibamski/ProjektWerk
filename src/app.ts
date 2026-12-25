@@ -15,6 +15,7 @@ import { packen } from './core/paket';
 import { einstellungenLesen, FARBSCHEMATA, GROESSEN, type Einstellungen } from './core/einstellungen';
 import { begriff } from './core/begriffe';
 import { bilderImProjekt, nummer, ergebnis, besteVarianten, laufenderSprint, leeresProjekt, tageDazu, varianteVollstaendig, type Projekt } from './core/modell';
+import { phasenHeft, sprintHeft } from './core/heft';
 import { abgleichen, dateienEinsetzen, dateiName, istProjektdatei, kennungUmbenennen, konfliktLoesen, ohneMeta, parse, schrittDerDatei, type Konflikt } from './core/abgleich';
 import { ANHAENGE, dateienZuProjekt, ordnerName, schreibplan, type Dateien } from './core/ordner';
 import { neuesProjekt, nameVorschlag, unterzeile, NAME_MAX } from './core/projekt';
@@ -634,8 +635,18 @@ function optionenZeichnen() {
 
 /** Verweis ins Arbeitsheft für diesen Schritt (Vorlage der Lehrkraft); im Prüfungsmodus keiner */
 function heftHinweis(p: Projekt, schritt: Schritt): { text: string; titel: string } | null {
-  const h = p.vorlage?.heft; const t = h?.schritte[schritt];
-  if (!h || !t || lehr().modus === 'pruefen') return null;
+  if (lehr().modus === 'pruefen') return null;
+  const h = p.vorlage?.heft; const titel = h?.titel || 'Arbeitsheft';
+  if (schritt === 'umsetzung') { // genauer als der Schritt: die Seiten des Sprints bzw. der Phase, die gerade dran ist
+    if (mitSprints(p.vorgehen)) {
+      const s = p.sprints.find(x => x.id === kontext.sprintAnsicht()) ?? laufenderSprint(p); const seiten = s ? sprintHeft(p, s) : '';
+      if (s && seiten) return z.teile.umsetzung === 'tagebuch' ? { text: `${titel}, ${sprintName(s)}: ${seiten}`, titel: `${sprintName(s)} im ${titel}: ${seiten}` } : null; // am Board steht der Hinweis neben dem Sprint
+    } else {
+      const { phase, heft } = phasenHeft(p, heute());
+      if (heft) return { text: `${titel}, ${phase}: ${heft}`, titel: `Phase ${phase} im ${titel}: ${heft}` };
+    }
+  }
+  const t = h?.schritte[schritt]; if (!h || !t) return null;
   return { text: `${h.titel || 'Arbeitsheft'}: ${t}`, titel: `Im ${h.titel || 'Arbeitsheft'} geht es hier weiter: ${t}` };
 }
 

@@ -1,0 +1,247 @@
+{
+  "format": "projektwerk-vorlage",
+  "version": 1,
+  "vorlage": {
+    "id": "nit8-kran-vdi",
+    "name": "Der Kran (Heft NIT 8A)",
+    "klasse": "Klasse 8",
+    "stufe": "einstieg",
+    "vorgehen": "vdi",
+    "sprintlaenge": "phase",
+    "dauer": "8 Wochen",
+    "auftrag": "Baut im Team einen Kran aus 3-mm-Sperrholz mit Handkurbel. Er hebt 200 g bei 250 mm Ausladung um 250 mm an und steht mit und ohne Last sicher. Bestimmt seine Lastkurve: gerechnet und gemessen. Ihr stellt den Kran am Tag der offenen Tür im Februar mit einer Tafel aus.",
+    "thema": "Kran",
+    "phasen": [
+      {
+        "name": "Planen",
+        "wochen": 1,
+        "heft": "S. 1–9"
+      },
+      {
+        "name": "Konzipieren",
+        "wochen": 2,
+        "heft": "S. 10–18"
+      },
+      {
+        "name": "Entwerfen",
+        "wochen": 3,
+        "heft": "S. 19–39"
+      },
+      {
+        "name": "Ausarbeiten",
+        "wochen": 2,
+        "heft": "S. 40–49"
+      }
+    ],
+    "meilensteine": [
+      {
+        "titel": "Anforderungsliste fertig",
+        "tag": 7,
+        "pruefung": "anforderungen",
+        "heft": "S. 9"
+      },
+      {
+        "titel": "Lösung festgelegt (Freigabe durch die Lehrkraft)",
+        "tag": 21,
+        "pruefung": "loesung",
+        "freigabe": true,
+        "heft": "S. 16–18"
+      },
+      {
+        "titel": "Entwurf fertig: Gegengewicht und Winde berechnet, Teile gezeichnet",
+        "tag": 42,
+        "pruefung": "umsetzung",
+        "heft": "S. 19–39"
+      },
+      {
+        "titel": "Kran gebaut, Kippversuch ausgewertet",
+        "tag": 56,
+        "pruefung": "tests",
+        "heft": "S. 40–47"
+      }
+    ],
+    "abgabe": {
+      "titel": "Tafel und Dokumentation abgeben",
+      "tag": 56
+    },
+    "anforderungen": [
+      {
+        "art": "F",
+        "text": "Hebt eine Last bei 250 mm Ausladung um 250 mm an",
+        "wert": "200",
+        "einheit": "g",
+        "pruefkriterium": "200 g bei 250 mm einhängen, 250 mm hochkurbeln; der Kran kippt nicht",
+        "gesperrt": true
+      },
+      {
+        "art": "F",
+        "text": "Steht mit Last und ohne Last sicher",
+        "wert": "2",
+        "einheit": "",
+        "pruefkriterium": "Standsicherheit S ≥ 2 in beiden Fällen gerechnet (Maßwerk: beide Ampeln grün); Kipplast gemessen ≥ 400 g bei 250 mm",
+        "gesperrt": true
+      },
+      {
+        "art": "F",
+        "text": "Hält die Last, wenn man die Kurbel loslässt",
+        "wert": "30",
+        "einheit": "s",
+        "pruefkriterium": "Kurbel loslassen, Stoppuhr; erfüllt, wenn die Last 30 s nicht sinkt",
+        "gesperrt": true
+      },
+      {
+        "art": "F",
+        "text": "Kraft an der Kurbel",
+        "wert": "2",
+        "einheit": "N",
+        "pruefkriterium": "Mit dem Federkraftmesser am Kurbelgriff messen; erfüllt bis 2 N",
+        "gesperrt": true
+      },
+      {
+        "art": "F",
+        "text": "Grundfläche höchstens 200 mm × 200 mm",
+        "wert": "200",
+        "einheit": "mm",
+        "pruefkriterium": "Fuß mit dem Lineal messen",
+        "gesperrt": true
+      },
+      {
+        "art": "F",
+        "text": "Werkstoff: Sperrholz 3 mm; Schrauben, Achsen und Schnecke aus dem 3D-Drucker",
+        "wert": "3",
+        "einheit": "mm",
+        "pruefkriterium": "Dicke mit dem Messschieber messen; Stückliste prüfen",
+        "gesperrt": true
+      },
+      {
+        "art": "F",
+        "text": "Löcher im Raster 12,5 mm, verschraubt und wieder zerlegbar",
+        "wert": "12,5",
+        "einheit": "mm",
+        "pruefkriterium": "Lochabstand über zehn Löcher messen (112,5 mm); Ausleger mit der Hand abschrauben",
+        "gesperrt": true
+      }
+    ],
+    "gesamtfunktion": "Eine Last heben, ohne umzukippen",
+    "funktionen": [
+      {
+        "text": "Last tragen",
+        "ideen": [
+          "Fester Haken",
+          "Lose Rolle"
+        ]
+      },
+      {
+        "text": "Seil führen",
+        "ideen": [
+          "Rolle an der Auslegerspitze"
+        ]
+      },
+      {
+        "text": "Kraft verstärken",
+        "ideen": [
+          "Kurbel mit Seiltrommel",
+          "Schnecke"
+        ]
+      },
+      {
+        "text": "Last halten",
+        "ideen": [
+          "Selbsthemmende Schnecke",
+          "Sperrklinke"
+        ]
+      },
+      {
+        "text": "Kippen verhindern",
+        "ideen": [
+          "Gegengewicht",
+          "Breiter Fuß"
+        ]
+      }
+    ],
+    "kriterien": [
+      {
+        "text": "Standsicherheit",
+        "gewicht": 40,
+        "anforderung": 2
+      },
+      {
+        "text": "Last halten",
+        "gewicht": 30,
+        "anforderung": 3
+      },
+      {
+        "text": "Kleine Kurbelkraft",
+        "gewicht": 20,
+        "anforderung": 4
+      },
+      {
+        "text": "Gut zu bauen",
+        "gewicht": 10,
+        "anforderung": 0
+      }
+    ],
+    "gewichteGesperrt": false,
+    "kriterienGesperrt": false,
+    "pflichtkapitel": [
+      "auftrag",
+      "anforderungen",
+      "loesung",
+      "rechnungen",
+      "plaene",
+      "tests",
+      "reflexion"
+    ],
+    "abgabeSperre": false,
+    "pruefungenAus": [],
+    "fertigWenn": [
+      "Jede Festforderung ist im Testplan mit einem gemessenen Wert geprüft.",
+      "Die Rechnungen für Gegengewicht und Winde hängen als Foto an ihrem Arbeitspaket.",
+      "Die Lastkurve ist gerechnet und gemessen.",
+      "Die Stückliste nennt auch Schrauben, Muttern, Achsen und Hülsen mit Länge und Anzahl."
+    ],
+    "heft": {
+      "titel": "NIT 8A Der Kran",
+      "schritte": {
+        "auftrag": "S. 1: Ein Kran, der nicht umkippt",
+        "anforderungen": "S. 9: Anforderungen an unseren Kran",
+        "loesung": "S. 10–18: Konzipieren, morphologischer Kasten, Bewertung, Review",
+        "umsetzung": "S. 19–41: Entwerfen (Lochraster, Kippen, Gegengewicht, Winde) und Bauen",
+        "pruefen": "S. 44–47: Kippversuch und Hypothese",
+        "doku": "S. 49: Tafel und Doku"
+      }
+    },
+    "skizzePflicht": true,
+    "versuche": [
+      {
+        "titel": "Kippversuch",
+        "art": "technik",
+        "frage": "Bei welcher Last kippt unser Kran bei 200, 250 und 300 mm Ausladung – und stimmt die Vorhersage?",
+        "phase": 4,
+        "heft": "S. 44–47"
+      }
+    ],
+    "arbeitspakete": [
+      {
+        "titel": "Gegengewicht berechnen (mit und ohne Last)",
+        "phase": 3
+      },
+      {
+        "titel": "Winde: Kurbel, Trommel, Schnecke auslegen",
+        "phase": 3
+      },
+      {
+        "titel": "Fuß und Turm in Maßwerk zeichnen",
+        "phase": 3
+      },
+      {
+        "titel": "Ausleger und Gegenausleger in Maßwerk zeichnen",
+        "phase": 3
+      },
+      {
+        "titel": "Stückliste mit Schrauben und Laserdatei prüfen",
+        "phase": 3
+      }
+    ]
+  }
+}

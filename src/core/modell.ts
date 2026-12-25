@@ -125,6 +125,10 @@ export interface BacklogEintrag {
   punkte: number;
   /** Versuch aus der Vorlage: wird zum Versuch am Arbeitspaket, sobald der Eintrag aufs Board kommt */
   versuch?: Versuch;
+  /** Phase aus der Vorlage (Name): „Sprint starten“ kreuzt den Eintrag vor, wenn der Sprint zu dieser Phase gehört */
+  phase?: string;
+  /** Seiten im Arbeitsheft (aus der Vorlage) */
+  heft?: string;
 }
 /** Story Points zur Auswahl (Fibonacci wie im Planning Poker); 0 = nicht geschätzt */
 export const PUNKTE = [0, 1, 2, 3, 5, 8, 13] as const;
@@ -166,6 +170,10 @@ export interface Karte {
   verlauf?: Spaltenwechsel[];
   /** Arbeitspaket ist ein Versuch (BP 2.1); fehlt = normales Arbeitspaket */
   versuch?: Versuch;
+  /** Phase aus der Vorlage (Name); fehlt = keine */
+  phase?: string;
+  /** Seiten im Arbeitsheft (aus der Vorlage); bei Versuchen steht der Verweis am Versuch */
+  heft?: string;
 }
 
 /** Art des Versuchs: naturwissenschaftlich (verstehen: Wie hängt … ab?) oder technisch (gestalten: Was ist für unser Produkt am besten?) */
@@ -288,7 +296,7 @@ export interface VorlageInfo {
   /** Auftragstext der Lehrkraft, steht in ① über dem Steckbrief */
   auftrag: string;
   /** Wochen je Phase (Planen, Konzipieren, Entwerfen und Bauen, Ausarbeiten) */
-  phasen: { name: string; wochen: number }[];
+  phasen: Phasenplan[];
   /** Kapitel der Dokumentation, die nicht fehlen dürfen (Kennungen aus `doku.ts`) */
   pflichtkapitel?: string[];
   /** Abgabe-Sperre (Konzept 5.7): PDF und Abgabe erst, wenn der Projektcheck keine roten Befunde mehr hat */
@@ -304,6 +312,8 @@ export interface VorlageInfo {
   /** „Lösung festlegen“ braucht eine Ideenskizze */
   skizzePflicht?: boolean;
 }
+/** Phase der Vorlage; `heft`: Seiten im Arbeitsheft für diese Phase bzw. ihren Sprint */
+export interface Phasenplan { name: string; wochen: number; heft?: string }
 /** Arbeitsheft zur Vorlage: Name und je Schritt, wo es im Heft steht (zum Beispiel „S. 12–15: Prüfkriterien“) */
 export interface HeftVerweise { titel: string; schritte: Partial<Record<Schritt, string>> }
 

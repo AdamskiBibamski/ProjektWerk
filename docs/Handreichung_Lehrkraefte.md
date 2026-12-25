@@ -41,13 +41,14 @@ Mit einer Vorlage geben Sie Thema und Rahmen vor; die Teams starten daraus ihr P
 
 - Thema, Auftrag, Klasse, **Stufe** (Einstieg, Fortgeschritten, Profi), **Vorgehen**, Sprintlänge
 - „Fertig, wenn …“: so sehen die Teams, woran ihr Projekt gemessen wird
-- Phasen mit Wochen; Meilensteine mit **Bedingung** (zum Beispiel „Anforderungsliste vollständig“, „Sprint 2 abgeschlossen“) und optional **Freigabe durch Sie**
+- Phasen mit Wochen und Heftseiten; Meilensteine mit **Bedingung** (zum Beispiel „Anforderungsliste vollständig“, „Sprint 2 abgeschlossen“) und optional **Freigabe durch Sie**
 - vorgegebene Anforderungen, auf Wunsch gesperrt
 - Funktionen mit Beispiel-Ideen, Bewertungskriterien mit oder ohne Gewichte
 - Pflichtkapitel der Doku, Abgabe-Sperre, abgeschaltete Prüfungen
 - Abschnitt **Versuche**: Forschungsfragen (BP 2.1) mit Art (naturwissenschaftlich oder technisch) und Heftseite. Jedes Team findet sie zuerst im Backlog (unter **Planen**); beim Start eines Sprints holt es sie als Arbeitspakete mit Versuch aufs Board (bei „nur VDI 2222“ liegen sie gleich auf dem Board). Solarfahrzeug und Windkraftanlage bringen je einen naturwissenschaftlichen und einen technischen Versuch mit.
+- Abschnitt **Arbeitspakete**: gewöhnliche Aufgaben, mit denen jedes Team startet, mit Phase und Heftseite. Sie liegen im Backlog (bei „nur VDI 2222“ auf dem Board). Beim Start eines Sprints sind die Arbeitspakete seiner Phase schon angekreuzt. Heißt eine Phase „Sprint 2: …“, gehört sie zu Sprint 2, sonst entscheidet der Terminplan. Was Sie schon als Versuch vorgeben, tragen Sie hier nicht noch einmal ein.
 - **Ideenskizze ist Pflicht** (Abschnitt Lösungsideen): Die Teams legen ihre Lösung erst fest, wenn ein Foto ihrer Skizze dabei ist.
-- Abschnitt **Arbeitsheft**: Titel Ihres Hefts und je sichtbarem Schritt die passenden Seiten (mit Sprints auch für **Planen** und **Sprint-Ende**), dazu in der Meilenstein-Tabelle die Spalte **im Heft**. Die Teams sehen die Verweise oben im Schritt und im Vorlagenfenster; im Prüfungsmodus sind sie ausgeblendet.
+- Abschnitt **Arbeitsheft**: Titel Ihres Hefts und je sichtbarem Schritt die passenden Seiten (mit Sprints auch für **Planen** und **Sprint-Ende**), dazu bei Phasen, Meilensteinen, Versuchen und Arbeitspaketen die Spalte **im Heft**. Die Teams sehen die Verweise oben im Schritt, im Vorlagenfenster, am Sprint und am Arbeitspaket; im Prüfungsmodus sind sie ausgeblendet.
 
 Speichern Sie Vorlagen als `.pwvorlage` in den Tauschordner der Klasse oder in dessen Unterordner `vorlagen`. ProjektWerk bietet sie dann beim Start eines Projekts an. Ein Doppelklick auf eine `.pwvorlage` startet ebenfalls ein Projekt daraus.
 

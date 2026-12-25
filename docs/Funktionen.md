@@ -85,14 +85,14 @@ Die Projektdaten stehen nur im Projektordner bzw. im Paket des Teams. Eine Ausna
   - die Reihenfolge ist die Wichtigkeit; Schätzung ab Fortgeschritten
   - Definition of Done ab Profi
   - Werkzeug „Neuer Eintrag“
-- **Sprint planen:** „Sprint N planen“ mit Schrittfolge: Vorführen und Rückblick des letzten Sprints (mit Häkchen, sobald festgehalten, Knopf „Zum Sprint-Ende“), Arbeitspakete im Backlog sammeln, dann **„Sprint N starten …“** mit Ziel, Zeitraum und Auswahl aus dem Backlog. Vor dem ersten Sprint zeigt eine Vorschau bis zu sechs Backlog-Einträge (Versuche mit Kolben-Symbol). Nach dem Start springt ProjektWerk in die Durchführung.
+- **Sprint planen:** „Sprint N planen“ mit Schrittfolge: Vorführen und Rückblick des letzten Sprints (mit Häkchen, sobald festgehalten, Knopf „Zum Sprint-Ende“), Arbeitspakete im Backlog sammeln, dann **„Sprint N starten …“** mit Ziel, Zeitraum und Auswahl aus dem Backlog. Hat die Vorlage Arbeitspakete einer Phase zugeordnet, stehen die passenden oben und sind angekreuzt, sonst die ersten fünf; bei einer anderen Phase wechselt die Auswahl mit. Vor dem ersten Sprint zeigt eine Vorschau bis zu sechs Backlog-Einträge (Versuche mit Kolben-Symbol). Nach dem Start springt ProjektWerk in die Durchführung.
 - **Während ein Sprint läuft**, ist „Sprint starten“ gesperrt. Planen zeigt dann, welcher Sprint läuft und bis wann, mit Knöpfen „Zur Durchführung“ und „Zum Sprint-Ende“. Den Backlog könnt ihr jederzeit pflegen.
 
 ### Sprints · Durchführung (VDI: Entwerfen und Bauen)
 
 - **Stundentakt** oben: Stundenbeginn (Stand-up, nur bei Scrum mit laufendem Sprint) → Arbeiten → Stundenabschluss („2 von 4 geschrieben“). Erledigtes trägt einen Haken, ein Klick öffnet den Dialog.
 - Reiter **Board** und **Tagebuch**; Werkzeuge Neues Arbeitspaket, Stundenbeginn, Stundenabschluss, Foto, Versuch, Datei.
-- **Sprints:** Sprintleiste mit Ziel, Zeitraum und Phase; frühere Sprints über die Sprint-Chips ansehen, „Ohne Sprint“ zeigt Arbeitspakete, die auf den nächsten Sprint warten.
+- **Sprints:** Sprintleiste mit Ziel, Zeitraum, Phase und den Seiten im Arbeitsheft („Heft S. 24–36“, aus der Phase der Vorlage oder dem Meilenstein „Sprint N abgeschlossen“; nicht im Prüfungsmodus); frühere Sprints über die Sprint-Chips ansehen, „Ohne Sprint“ zeigt Arbeitspakete, die auf den nächsten Sprint warten.
 - **Board:**
   - **Burndown** des Sprints neben Ziel und Datum: offen je Tag gegen die Ideallinie (gestrichelt), in Story Points oder, ohne Schätzung, in Arbeitspaketen
   - Arbeitspakete in Zu tun · In Bearbeitung · (Prüfen) · Erledigt
@@ -101,6 +101,7 @@ Die Projektdaten stehen nur im Projektordner bzw. im Paket des Teams. Eine Ausna
   - Verantwortliche, verknüpfte Anforderungen, Schätzung (Einstieg: klein/mittel/groß, sonst Story Points), Notiz
   - **Verlauf:** jeder Spaltenwechsel mit Datum (und wer gezogen hat); daraus Burndown, Zeitleiste und „Wer hat was gemacht?“
   - Teilschritte zum Abhaken, Fotos
+  - Seiten im Arbeitsheft, wenn die Vorlage sie nennt (auf der Karte, in den Eigenschaften und im Backlog)
   - **Rechnungen und Skizzen** (BP 2.2 (5)): Fotos von Rechnungen aus dem Heft, mit Zähler auf der Karte
 - **Versuche** (BP 2.1, Forschungskreis): Werkzeug „Neuer Versuch“ oder „Als Versuch planen“ am Arbeitspaket
   - Art: naturwissenschaftlich (verstehen) oder technisch (gestalten); Karte mit Kolben und NW oder T
@@ -265,15 +266,16 @@ Alles Folgende liegt hinter einer **PIN** (4–8 Ziffern). Nach der Eingabe blei
 - **Vorlagen-Editor:** eigene Vorlagen als `.pwvorlage`. Eine Vorlage enthält:
   - Thema, Auftrag, Klasse, Stufe, Vorgehen, Sprintlänge
   - „Fertig, wenn …“
-  - Phasen mit Wochen
+  - Phasen mit Wochen und Seiten im Heft
   - Meilensteine mit Bedingung und Freigabe, dazu die Abgabe
   - vorgegebene und sperrbare Anforderungen
   - Lösungsideen und Kriterien
   - Pflichtkapitel, Abgabe-Sperre, abgeschaltete Prüfungen
   - „Ideenskizze ist Pflicht“
   - **Versuche:** Titel, Art, Forschungsfrage, im Heft; jedes Team bekommt sie in den Backlog; mit „Sprint starten“ kommen sie als Arbeitspakete mit Versuch aufs Board (ohne Sprints, also bei „nur VDI 2222“ und im Forschungsvorhaben, gleich aufs Board)
+  - **Arbeitspakete:** Titel, Phase und Seiten im Heft; das Projekt startet mit gefülltem Backlog (ohne Sprints mit gefülltem Board). Was schon als Versuch dabei ist, braucht hier keinen zweiten Eintrag
   - **Forschungsvorhaben** (bei diesem Vorgehen statt Anforderungen und Lösungsideen): Startwerte für Art, Frage, Variablen, Messgerät, was gleich bleibt, Stufen, Wiederholungen, Material und Sicherheit; das Team kann alles ändern und schreibt die Hypothese selbst
-  - **Arbeitsheft:** Titel des Hefts, Seiten je Schritt und je Meilenstein (Spalte „im Heft“)
+  - **Arbeitsheft:** Titel des Hefts, Seiten je Schritt; dazu die Spalte „im Heft“ bei Phasen, Meilensteinen, Versuchen und Arbeitspaketen
 - **„Projekt aus Vorlage …“** findet Vorlagen im Tauschordner und im Unterordner `vorlagen`.
 - **Vorlagenfenster** im Projekt (links „Vorlage“):
   - schwebt über der Fläche, ist einklappbar und lässt sich am Kopf an eine freie Stelle ziehen (Tastatur: `Alt`+Pfeile auf dem Titel); die Lage bleibt gemerkt, „Zurück an den Rand“ stellt sie zurück

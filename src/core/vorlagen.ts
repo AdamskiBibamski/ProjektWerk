@@ -4,7 +4,7 @@
  * eigene Vorlagen schreibt der Vorlagen-Editor als `.pwvorlage` (JSON). Werte, die von Material, Bausatz und Raum
  * abhängen, stehen als „…“ da: Erfunden ist nichts außer dem Aufbau. Rein, damit testbar.
  */
-import { leereKarte, leererVersuch, leeresProjekt, tageDazu, type Anforderung, type Art, type BacklogEintrag, type Karte, type VersuchArt, type HeftVerweise, type Kriterium, type Projekt, type Sprintlaenge, type Termin } from './modell';
+import { leereKarte, leererVersuch, leeresProjekt, tageDazu, type Anforderung, type Art, type BacklogEintrag, type Karte, type Phasenplan, type VersuchArt, type HeftVerweise, type Kriterium, type Projekt, type Sprintlaenge, type Termin } from './modell';
 import { heftLesen } from './ordner';
 import { leereForschung, WIEDERHOLUNGEN_MAX } from './forschung';
 import { MEILENSTEIN_PRUEFUNGEN, type MeilensteinPruefung } from './meilensteine';
@@ -37,7 +37,8 @@ export interface Vorlage {
   dauer: string;
   auftrag: string;
   thema: string;
-  phasen: { name: string; wochen: number }[];
+  /** `heft`: Seiten im Arbeitsheft für diese Phase bzw. ihren Sprint */
+  phasen: Phasenplan[];
   meilensteine: VorlageMeilenstein[];
   abgabe: { titel: string; tag: number };
   anforderungen: VorlageAnforderung[];
@@ -61,6 +62,8 @@ export interface Vorlage {
   skizzePflicht?: boolean;
   /** vorgegebene Versuche (BP 2.1): jedes Team bekommt dazu ein Arbeitspaket mit Versuch; fehlt = keine */
   versuche?: VorlageVersuch[];
+  /** vorgegebene Arbeitspakete: mit Sprints im Backlog, sonst auf dem Board; fehlt = keine */
+  arbeitspakete?: VorlageArbeitspaket[];
   /** Forschungsvorhaben: Startwerte für Frage und Versuchsplan; das Team kann alles ändern und schreibt die Hypothese selbst */
   forschung?: VorlageForschung;
 }
@@ -70,7 +73,9 @@ export interface VorlageForschung {
   material: string; sicherheit: string;
 }
 
-export interface VorlageVersuch { titel: string; art: VersuchArt; frage: string; heft?: string }
+export interface VorlageVersuch { titel: string; art: VersuchArt; frage: string; phase?: number; heft?: string }
+/** `phase`: Nummer (1, 2 …) der Phase in der Liste, zu der das Arbeitspaket gehört; fehlt = keine */
+export interface VorlageArbeitspaket { titel: string; phase?: number; heft?: string }
 
 const nr3 = (i: number) => String(i + 1).padStart(3, '0');
 const nr2 = (i: number) => String(i + 1).padStart(2, '0');
@@ -346,10 +351,15 @@ export function ausVorlage(vorlage: string | Vorlage, name: string, beginn: stri
   }));
   if (v.gewichteGesperrt) l.gewichteGesperrt = true;
   if (v.kriterienGesperrt) l.kriterienGesperrt = true;
-  // Versuche der Vorlage: mit Sprints warten sie im Backlog und kommen mit „Sprint starten“ aufs Board, ohne Sprints liegen sie gleich dort
+  // Versuche und Arbeitspakete der Vorlage, nach Phasen geordnet: mit Sprints warten sie im Backlog und kommen mit „Sprint starten“ aufs Board, ohne Sprints liegen sie gleich dort
   const versuch = (x: VorlageVersuch) => ({ ...leererVersuch(x.art, x.frage), ...(x.heft ? { heft: x.heft } : {}) });
-  if (!mitSprints(v.vorgehen)) p.karten = (v.versuche ?? []).map((x, i): Karte => ({ ...leereKarte(`K-${nr3(i)}`, x.titel), seit: beginn, versuch: versuch(x) }));
-  else p.backlog = (v.versuche ?? []).map((x, i): BacklogEintrag => ({ id: `B-${nr3(i)}`, text: x.titel, anforderungen: [], punkte: 0, versuch: versuch(x) }));
+  const phase = (nr: number | undefined) => nr && v.phasen[nr - 1] ? { phase: v.phasen[nr - 1].name } : {};
+  const pakete = [
+    ...(v.versuche ?? []).map(x => ({ nr: x.phase, titel: x.titel, dazu: { versuch: versuch(x), ...phase(x.phase) } })),
+    ...(v.arbeitspakete ?? []).map(x => ({ nr: x.phase, titel: x.titel, dazu: { ...phase(x.phase), ...(x.heft ? { heft: x.heft } : {}) } })),
+  ].sort((a, b) => (a.nr || 99) - (b.nr || 99));
+  if (!mitSprints(v.vorgehen)) p.karten = pakete.map((x, i): Karte => ({ ...leereKarte(`K-${nr3(i)}`, x.titel), seit: beginn, ...x.dazu }));
+  else p.backlog = pakete.map((x, i): BacklogEintrag => ({ id: `B-${nr3(i)}`, text: x.titel, anforderungen: [], punkte: 0, ...x.dazu }));
   if (v.forschung) {
     const f = v.forschung;
     p.forschung = { ...leereForschung(f.art), frage: f.frage, aendern: f.aendern, messen: f.messen, messgeraet: f.messgeraet, gleich: [...f.gleich], stufen: f.stufen, wiederholungen: f.wiederholungen, material: f.material, sicherheit: f.sicherheit };
@@ -372,8 +382,13 @@ export function vorlageLesen(text: string): Vorlage {
   const name = s(v.name, 120);
   if (!name) throw new Error('Der Vorlage fehlt ein Name.');
   const art = (x: unknown): Art => x === 'W' ? 'W' : 'F';
+  const phasen = liste(v.phasen).map(obj).map((x): Phasenplan => ({ name: s(x.name, 80), wochen: zahl(x.wochen, 1, 52, 1), ...(s(x.heft, 120).trim() ? { heft: s(x.heft, 120).trim() } : {}) })).filter(x => x.name).slice(0, 12);
+  /** Nummer der Phase; was es in der Liste nicht gibt, fällt weg */
+  const phase = (x: unknown): { phase?: number } => { const n = zahl(x, 0, 99, 0); return n > 0 && n <= phasen.length ? { phase: n } : {}; };
+  const arbeitspakete = liste(v.arbeitspakete).map(obj).map((x): VorlageArbeitspaket => ({ titel: s(x.titel, 200).trim(), ...phase(x.phase), ...(s(x.heft, 120).trim() ? { heft: s(x.heft, 120).trim() } : {}) }))
+    .filter(x => x.titel).slice(0, 60);
   const versuche = liste(v.versuche).map(obj).map((x): VorlageVersuch => ({
-    titel: s(x.titel, 200).trim(), art: eins<VersuchArt>(x.art, ['nawi', 'technik'], 'nawi'), frage: s(x.frage, 300).trim(), ...(s(x.heft, 120).trim() ? { heft: s(x.heft, 120).trim() } : {}),
+    titel: s(x.titel, 200).trim(), art: eins<VersuchArt>(x.art, ['nawi', 'technik'], 'nawi'), frage: s(x.frage, 300).trim(), ...phase(x.phase), ...(s(x.heft, 120).trim() ? { heft: s(x.heft, 120).trim() } : {}),
   })).filter(x => x.titel || x.frage).slice(0, 20);
   return {
     id: s(v.id, 40).replace(/[^\p{L}\p{N}_-]+/gu, '') || l.id, name, klasse: s(v.klasse, 60),
@@ -381,7 +396,7 @@ export function vorlageLesen(text: string): Vorlage {
     vorgehen: eins<Vorgehen>(v.vorgehen, VORGEHEN.map(x => x.id), 'kombiniert'),
     sprintlaenge: eins<Sprintlaenge>(v.sprintlaenge, ['fest', 'phase', 'frei'], 'fest'),
     dauer: s(v.dauer, 40), auftrag: s(v.auftrag, 4000), thema: s(v.thema, 120),
-    phasen: liste(v.phasen).map(obj).map(x => ({ name: s(x.name, 80), wochen: zahl(x.wochen, 1, 52, 1) })).filter(x => x.name).slice(0, 12),
+    phasen,
     meilensteine: liste(v.meilensteine).map(obj).map((x): VorlageMeilenstein => {
       const pr = s(x.pruefung, 30) as MeilensteinPruefung;
       return { titel: s(x.titel, 120), tag: zahl(x.tag, 0, 400, 0), ...((MEILENSTEIN_PRUEFUNGEN as readonly string[]).includes(pr) ? { pruefung: pr } : {}), ...(x.freigabe === true ? { freigabe: true } : {}), ...(s(x.heft, 120).trim() ? { heft: s(x.heft, 120).trim() } : {}) };
@@ -400,6 +415,7 @@ export function vorlageLesen(text: string): Vorlage {
     ...(heftLesen(v.heft) ? { heft: heftLesen(v.heft)! } : {}),
     ...(v.skizzePflicht === true ? { skizzePflicht: true } : {}),
     ...(versuche.length ? { versuche } : {}),
+    ...(arbeitspakete.length ? { arbeitspakete } : {}),
     ...(v.forschung && typeof v.forschung === 'object' ? { forschung: forschungLesenV(obj(v.forschung)) } : {}),
   };
 }

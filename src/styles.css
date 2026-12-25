@@ -189,6 +189,18 @@ kbd { font-family: var(--mono); font-size: var(--fs-1); color: var(--text3); }
   border: 1px solid var(--border); border-radius: 999px; background: var(--surf); color: var(--text2); font-size: var(--fs-1); }
 .heftchip svg { color: var(--accent); flex: none; }
 .heftchip span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sprintkopf { display: flex; align-items: center; gap: 12px; width: 100%; }
+.sprintkopf .sprintchips { width: auto; flex: 1; }
+.planzeile { display: flex; align-items: center; gap: 12px; }
+.planzeile .heftchip, .ssheft .heftchip { margin-left: 0; }
+.ssheft:empty { display: none; }
+.hol .heftchip { max-width: 38%; }
+.hol .holtext { flex: 1; min-width: 0; }
+.hol .holtext small { display: block; color: var(--text2); font-size: var(--fs-1); }
+.kmarke.heft { max-width: 100%; min-width: 0; }
+.kmarke.heft span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vorlageneditor .heftspalte { width: 112px; }
+.vorlageneditor .phasenspalte { width: 176px; }
 .vf-heft { display: flex; align-items: center; gap: 4px; color: var(--text2); font-size: var(--fs-1); margin-top: 2px; }
 .vf-heft svg { color: var(--accent); flex: none; }
 .oschritt { display: inline-flex; align-items: center; gap: 4px; color: var(--text3); background: none; border: 0; }
@@ -645,7 +657,6 @@ button.haken[aria-pressed="true"] { background: var(--accent-flaeche); border-co
 .hol:last-child { border-bottom: 0; }
 .hol input { accent-color: var(--accent); }
 .hol .mono { color: var(--text3); font-size: var(--fs-1); width: 18px; text-align: right; }
-.hol span:nth-child(3) { flex: 1; }
 
 /* ⑤ Testplan */
 .testplan { background: var(--surf); border: 1px solid var(--border); border-radius: var(--radius-lg); }
@@ -1301,7 +1312,7 @@ dialog.pv .dlg-inhalt { max-height: min(68vh, 640px); }
 
 /* Sprintleiste als Raster: Felder links über die ganze Breite, Burndown und Fortschritt rechts */
 .sprintleiste:not(.planung) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 10px 24px; }
-.sprintleiste:not(.planung) > .sprintchips, .sprintleiste:not(.planung) > .sprintzu { grid-column: 1 / -1; }
+.sprintleiste:not(.planung) > .sprintchips, .sprintleiste:not(.planung) > .sprintkopf, .sprintleiste:not(.planung) > .sprintzu { grid-column: 1 / -1; }
 .sprintleiste .sprintzu { margin: 0; }
 .sprintstand { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
 .sprintstand .fortschritt { height: auto; }

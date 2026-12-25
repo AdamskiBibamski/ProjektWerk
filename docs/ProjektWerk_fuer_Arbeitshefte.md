@@ -292,7 +292,8 @@ Die Lehrkraft legt mit dem **Vorlagen-Editor** fest, was die App vorgibt. Heft u
 | Spalte **im Heft** bei jedem Meilenstein | Seite, auf der das Etappenziel steht |
 | **Ideenskizze ist Pflicht** (bei den Lösungsideen) | Skizzierseite im Heft vor „Lösung festlegen“ |
 | Abschnitt **Versuche**: Titel, Art, Forschungsfrage, im Heft | Forschungsseiten im Heft; jedes Team bekommt die Versuche in den Backlog und holt sie unter **Planen** mit „Sprint starten …“ aufs Board |
-| Phasen mit Wochen, Sprintlänge | Gliederung der Einheit |
+| Abschnitt **Arbeitspakete**: Titel, Phase, im Heft | vorgeschlagene Arbeitspakete im Heft; sie liegen schon im Backlog (bei „nur VDI 2222“ auf dem Board), abtippen ist nicht nötig. Beim Start eines Sprints sind die seiner Phase angekreuzt |
+| Phasen mit Wochen, Sprintlänge; Spalte **im Heft** je Phase | Gliederung der Einheit; am Sprint steht dann zum Beispiel „Heft S. 24–36“ |
 | Meilensteine (mit Freigabe) | Etappenziele, Kapitelenden |
 | gesperrte Anforderungen | Kundentext oder Lastenheft im Heft |
 | Kriterien und Gewichte der Bewertung | Herleitung im Heft, wenn vorgegeben; Begründungsaufgabe, wenn frei |
