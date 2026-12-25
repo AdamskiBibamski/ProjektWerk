@@ -576,6 +576,7 @@ Jede Etappe endet wie in Maßwerk mit einer lauffähigen Windows-EXE (GitHub-Lau
 - [x] Nach 0.14.1 (25.12.2026, P8): Papierturm (Heft 8.0), Kran (8A, 3-mm-Sperrholz) und Solarfahrzeug (8B) eingebaut (`core/vorlagenKlasse8.ts`), aus den `.pwvorlage`-Dateien in `vorlagen/`; das allgemeine Solarfahrzeug bleibt daneben
 - [x] Nach 0.14.1 (25.12.2026, P5): Histogramm als Diagrammart der Messreihe (`core/histogramm.ts`), Klassen [von, bis) mit einstellbarer Breite, Reihen nebeneinander, Mittelwert und Median ohne Quartile; in App, PDF und Präsentation. Dateifelder `diagramm` und `klassenbreite` nur, wenn gewählt
 - [x] Nach 0.14.1 (25.12.2026, P10): „Kresse und Temperatur“ mit 20, 25, 30 °C statt ab 15 °C (die Klimabox kann nur heizen), als Klassenversuch „ein Team, eine Temperatur“; Musterprojekt mit neun Werten aus drei Teams, die verschiedenen Boxen stehen als systematischer Fehler darin
+- [x] 0.15.0: P1 bis P12 aus den Heften und die Funde aus der Prüfung aus Nutzersicht (Notfall-Sicherungen früherer Sitzungen, „Speichern“ im Dialog, Schutz vor Esc, Freigabe am Team-PC ohne neue PIN, gebündelte Hinweise, Vorgaben der Vorlage zählen im Raster nicht als Beleg, mehr Platz auf kleinen Bildschirmen)
 
 ### Version 1.0
 

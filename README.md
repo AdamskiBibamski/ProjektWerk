@@ -7,7 +7,7 @@ Werkzeug zur Verwaltung und Dokumentation von Schülerprojekten nach **VDI 2222*
 - Alle Funktionen im Überblick: [`docs/Funktionen.md`](docs/Funktionen.md)
 - Anleitungen: [Anleitung für Schüler: Projekt](docs/Anleitung_Schueler_Projekt.md) · [Anleitung für Schüler: Forschungsvorhaben](docs/Anleitung_Schueler_Forschungsvorhaben.md) · [Kurzanleitung für Schüler](docs/Kurzanleitung_Schueler.md) · [Handreichung für Lehrkräfte](docs/Handreichung_Lehrkraefte.md) · [Hinweise für die Schul-IT](docs/Schul-IT.md)
 
-## Stand: Etappe 10 (0.14.1)
+## Stand: Etappe 10 (0.15.0)
 
 - **Schrittleiste nach Phasen:** Start (Auftrag, Anforderungen, Lösungsideen) · Sprints (Planen, Durchführung, Sprint-Ende) · Abschluss (Prüfen) · Dokumentation; ohne Sprints heißt die mittlere Phase Umsetzung, beim Forschungsvorhaben Forschen
 - **Auftrag:** Steckbrief, „Ist das machbar?“, Team mit Rollen, Aufgaben und Stärken, Teamvertrag, Termine, Sprintlänge
