@@ -8,26 +8,29 @@
  * Vorschau, PDF, Reflexion und Abgabe in den Tauschordner (mit Abgabe-Sperre).
  */
 import { befehlsliste } from './core/befehle';
-import { abgabeGesperrt, ampel, ampelText, loesungFestlegbar, pdfGesperrt, pruefen, schrittZurPruefung, type Befund } from './core/check';
+import { abgabeGesperrt, ampel, ampelText, befundeBuendeln, loesungFestlegbar, pdfGesperrt, pruefen, schrittZurPruefung, type Befund } from './core/check';
 import { abgabeName, pdfName } from './core/doku';
+import { meilensteinStand, PRUEFUNG_NAME, type MeilensteinPruefung } from './core/meilensteine';
 import { befundeFiltern, lehrLesen, sperreAktiv, wirksam, type LehrEinstellungen, type Wirksam } from './core/lehrkraft';
 import { packen } from './core/paket';
 import { einstellungenLesen, FARBSCHEMATA, GROESSEN, type Einstellungen } from './core/einstellungen';
 import { begriff } from './core/begriffe';
-import { bilderImProjekt, nummer, ergebnis, besteVarianten, laufenderSprint, leeresProjekt, tageDazu, varianteVollstaendig, type Projekt } from './core/modell';
+import { bilderImProjekt, nummer, ergebnis, besteVarianten, laufenderSprint, leeresProjekt, tageDazu, varianteVollstaendig, type Projekt, type Termin } from './core/modell';
 import { phasenHeft, sprintHeft } from './core/heft';
 import { abgleichen, dateienEinsetzen, dateiName, istProjektdatei, kennungUmbenennen, konfliktLoesen, ohneMeta, parse, schrittDerDatei, type Konflikt } from './core/abgleich';
 import { ANHAENGE, dateienZuProjekt, ordnerName, schreibplan, type Dateien } from './core/ordner';
-import { neuesProjekt, nameVorschlag, unterzeile, NAME_MAX } from './core/projekt';
-import { SCHRITTE, STUFEN, VORGEHEN, mitProdukt, mitSprints, phaseName, schrittIm, schrittInfo, schrittNachWechsel, schrittSichtbar, schrittZurZiffer, type Phase, type Schritt, type Stufe, type Vorgehen } from './core/schritte';
+import { neuesProjekt, nameVorschlag, teamnameFehlt, unterzeile, NAME_MAX } from './core/projekt';
+import { SCHRITTE, STUFEN, VORGEHEN, mitProdukt, mitSprints, phaseName, schrittIm, schrittInfo, schrittNachWechsel, schrittSichtbar, schrittZurZiffer, sichtbareSchritte, type Phase, type Schritt, type Stufe, type Vorgehen } from './core/schritte';
 import { BREIT_AB, REITER_NAME, REITER_TITEL, merkLesen, reiterImSchritt, zustandBeimBetreten, zustandMerken, type LeistenMerk, type ReiterId } from './core/seitenleiste';
 import { fingerabdruck as schluesselFp, LEHR_DATEI } from './core/schutz';
 import { betroffen, fingerabdruck, nameZuKonto, verlaufAnhaengen, verlaufDatei, verlaufLesen, werArbeitet, zielDerDatei, type VerlaufEintrag } from './core/teamverlauf';
 import { esc } from './core/text';
 import { verlauf as neuerVerlauf } from './core/verlauf';
+import { notfaelleLesen, notfallDazu, notfallPruefen, type Notfall } from './core/notfall';
 import { METHODE, VORLAGEN, ausVorlage, leereVorlage, vorlageDateiname, vorlageLesen, vorlageText, type Vorlage } from './core/vorlagen';
 import { bewertungCsv, bewertungDateiname, bewertungenLesen, bewertungSetzen, neueBewertung, type Bewertung } from './core/bewertung';
 import { LEHRKRAFT, rueckmeldungId, teamStand, type TeamStand } from './core/klasse';
+import { version } from '../package.json';
 import { anmeldename, beiDateiVonAussen, isTauri, schulDatei, startDatei } from './platform';
 import {
   bilderEnt, bilderVer, dateienEnt, dateienVer, EINSTIEG, lehrSchluesselAnlegen, lehrSchluesselLesen, lehrSchluesselOeffnen, mitLehrkraft, mitPasswort,
@@ -72,7 +75,7 @@ import { werkzeugeImSchritt, type WerkzeugId } from './ui/werkzeuge';
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector(sel) as T;
 
 /* ───────── Speicher am PC (Einstellungen, gemerkte Leiste, Notfall-Sicherung) ───────── */
-const SPEICHER = { einstellungen: 'projektwerk-einstellungen-v1', leiste: 'projektwerk-seitenleiste-v1', notfall: 'projektwerk-notfall-v1', lehrkraft: 'projektwerk-lehrkraft-v1', vorlagenfenster: 'projektwerk-vorlagenfenster-v1', bewertung: 'projektwerk-bewertung-v1', gelesen: 'projektwerk-gelesen-v1', klassenordner: 'projektwerk-klassenordner-v1', rundgang: 'projektwerk-rundgang-v1', lehrschluessel: 'projektwerk-lehrschluessel-v1' };
+const SPEICHER = { einstellungen: 'projektwerk-einstellungen-v1', leiste: 'projektwerk-seitenleiste-v1', notfall: 'projektwerk-notfall-v1', notfallAlt: 'projektwerk-notfall-alt-v1', lehrkraft: 'projektwerk-lehrkraft-v1', vorlagenfenster: 'projektwerk-vorlagenfenster-v1', bewertung: 'projektwerk-bewertung-v1', gelesen: 'projektwerk-gelesen-v1', klassenordner: 'projektwerk-klassenordner-v1', rundgang: 'projektwerk-rundgang-v1', lehrschluessel: 'projektwerk-lehrschluessel-v1' };
 const lsLesen = (k: string): string | null => { try { return localStorage.getItem(k); } catch { return null; } };
 const lsSchreiben = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* voller oder gesperrter Speicher: nur nicht merken */ } };
 const lsLoeschen = (k: string) => { try { localStorage.removeItem(k); } catch { /* egal */ } };
@@ -105,6 +108,8 @@ interface Zustand {
   sprintAnsicht: string | null;
   variante: string | null;
   befunde: Befund[];
+  /** im Projektcheck von Hand auf- oder zugeklappte Schritte */
+  checkAuf: Partial<Record<Schritt, boolean>>;
   /* Projektordner im Team (Etappe 3) */
   /** Dateitexte (Projekt und Verlauf), wie dieser PC sie zuletzt auf dem Laufwerk gelesen oder geschrieben hat */
   platte: Dateien;
@@ -139,7 +144,7 @@ const z: Zustand = {
   merk: merkLesen(lsLesen(SPEICHER.leiste)), einstellungen: einstellungenLesen(lsLesen(SPEICHER.einstellungen)), person: '',
   lehrPc: lehrLesen(lsLesen(SPEICHER.lehrkraft)), lehr: wirksam(lehrLesen(lsLesen(SPEICHER.lehrkraft)), null),
   vf: (() => { try { const v = JSON.parse(lsLesen(SPEICHER.vorlagenfenster) || '{}'); return { offen: v.offen !== false, zu: v.zu === true, lage: v.lage && Number.isFinite(v.lage.x) && Number.isFinite(v.lage.y) ? { x: +v.lage.x, y: +v.lage.y } : null }; } catch { return { offen: true, zu: false }; } })(),
-  auswahl: null, teile: teileAnfang(), sprintAnsicht: null, variante: null, befunde: [],
+  auswahl: null, teile: teileAnfang(), sprintAnsicht: null, variante: null, befunde: [], checkAuf: {},
   platte: {}, stand: {}, verbunden: true, konflikte: [], neu: new Set(), offen: [], team: [], speichert: false, zaehler: 0, gespeichertBei: 0,
   schutz: null, schutzLehrkraft: false, schutzWartet: false, schulText: null,
 };
@@ -297,16 +302,28 @@ let notfallTimer = 0;
 function notfallPlanen() {
   clearTimeout(notfallTimer);
   notfallTimer = window.setTimeout(() => {
-    if (!z.projekt || !z.geaendert || !lehr().notfallSicherung) return;
-    lsSchreiben(SPEICHER.notfall, JSON.stringify({ zeit: new Date().toISOString(), projekt: z.projekt, ort: z.ort, alt: z.alt }));
+    if (z.geaendert && lehr().notfallSicherung) notfallSchreiben();
   }, 800);
 }
-interface Notfall { zeit: string; projekt: Projekt; ort: Ort | null; alt: Dateien }
-function notfallLesen(): Notfall | null {
-  try {
-    const n = JSON.parse(lsLesen(SPEICHER.notfall) || 'null') as Notfall | null;
-    return n && n.projekt && typeof n.projekt.name === 'string' && Array.isArray(n.projekt.anforderungen) ? n : null;
-  } catch { return null; }
+function notfallSchreiben() {
+  if (z.projekt) lsSchreiben(SPEICHER.notfall, JSON.stringify({ zeit: jetzt(), projekt: z.projekt, ort: z.ort, alt: z.alt }));
+}
+/**
+ * Beim Start: Was vom letzten Mal übrig ist, kommt in die Ablage. Dort bleibt es, bis jemand es wiederherstellt oder
+ * verwirft, auch wenn inzwischen an einem anderen Projekt gearbeitet und gespeichert wird (gemeinsam genutzte PCs).
+ */
+function notfallAblegen() {
+  const n = notfallPruefen(lsLesen(SPEICHER.notfall)); if (!n) return;
+  if (ablageSchreiben(notfallDazu(notfaelle(), n))) lsLoeschen(SPEICHER.notfall);
+}
+const notfaelle = (): Notfall[] => notfaelleLesen(lsLesen(SPEICHER.notfallAlt));
+function ablageSchreiben(liste: Notfall[]): boolean {
+  if (!liste.length) { lsLoeschen(SPEICHER.notfallAlt); return true; }
+  // wird der Speicher zu voll, fallen die ältesten Sicherungen weg, nie die neueste
+  for (let n = liste.length; n > 0; n--) {
+    try { localStorage.setItem(SPEICHER.notfallAlt, JSON.stringify(liste.slice(0, n))); return true; } catch { /* mit einer weniger */ }
+  }
+  return false;
 }
 
 /* ───────── Einstellungen anwenden ───────── */
@@ -443,10 +460,18 @@ function vfZeichnen() {
   schrittleisteZeichnen();
 }
 
+/** Ist die Bedingung des Meilensteins noch nicht erfüllt, vor der Freigabe nachfragen; true = freigeben */
+async function trotzdemFreigeben(p: Projekt, t: Termin): Promise<boolean> {
+  if (meilensteinStand(p, t, heute()).erreicht !== false) return true;
+  return frage('Noch nicht erreicht', `„${t.titel}“ ist noch nicht erreicht. Die Bedingung dafür ist: ${PRUEFUNG_NAME[t.pruefung as MeilensteinPruefung] ?? 'Abgabe'}. Trotzdem freigeben?`, 'Trotzdem freigeben');
+}
+
 /** Meilenstein freigeben oder die Freigabe zurücknehmen: nur mit der PIN der Lehrkraft */
 async function meilensteinFreigeben(id: string, frei: boolean): Promise<void> {
   const t = z.projekt?.termine.find(x => x.id === id); if (!t) return;
-  if (!(await lehrkraftAusweisen(frei ? `Meilenstein „${t.titel}“ freigeben.` : `Freigabe von „${t.titel}“ zurücknehmen.`))) return;
+  // Hier sitzen die Teams: Eine PIN lässt sich an dieser Stelle nicht neu festlegen, sonst gäbe sich das Team selbst frei
+  if (!(await pinFragen(z.lehr, frei ? `Meilenstein „${t.titel}“ freigeben.` : `Freigabe von „${t.titel}“ zurücknehmen.`, null))) return;
+  if (frei && !(await trotzdemFreigeben(z.projekt!, t))) return;
   aendern(frei ? `Meilenstein freigegeben: ${t.titel}` : `Freigabe zurückgenommen: ${t.titel}`, q => {
     const x = q.termine.find(y => y.id === id); if (!x) return;
     if (frei) x.freigegeben = { von: z.person || 'Lehrkraft', am: jetzt() }; else delete x.freigegeben;
@@ -611,6 +636,7 @@ function optionenZeichnen() {
     }
     case 'planen': text = z.teile.planen === 'backlog' ? 'Oben steht das Wichtigste: Mit den Pfeilen sortiert ihr. Das Board-Symbol legt einen Eintrag als Arbeitspaket aufs Board.'
       : laufenderSprint(p) ? 'Ein Sprint läuft. Gearbeitet wird in der Durchführung, abgeschlossen unter Sprint-Ende.'
+      : !p.sprints.length ? 'Euer erster Sprint: Mit „Sprint starten …“ legt ihr Ziel und Zeitraum fest und holt Arbeit aufs Board.'
       : 'Erst zurückschauen, dann neue Arbeit aussuchen. Mit „Sprint starten …“ legt ihr Ziel und Zeitraum fest.'; break;
     case 'sprintende': text = laufenderSprint(p) ? 'Ist die Zeit um, schließt ihr den Sprint oben ab. Danach haltet ihr Vorführen und Rückblick fest.'
       : 'Oben wählt ihr den Sprint. Was ihr ändern wollt, wird mit dem Board-Symbol ein Arbeitspaket.'; break;
@@ -773,11 +799,20 @@ function checkZeichnen(ziel: HTMLElement) {
     ziel.innerHTML = '<div class="befund ok"><span class="befund-zeichen" aria-hidden="true">✓</span><div><p class="befund-titel">Alles erfüllt</p><p class="befund-text">Der Projektcheck findet nichts, was fehlt oder nicht passt.</p></div></div>';
     return;
   }
-  const sortiert = [...b].sort((x, y) => (x.art === 'fehler' ? 0 : 1) - (y.art === 'fehler' ? 0 : 1));
-  ziel.innerHTML = `<div class="befunde">${sortiert.map((x, i) => `<button class="befund ${x.art}" data-i="${i}">
+  // Fehler stehen immer oben und offen; die Hinweise liegen nach Schritt sortiert in Gruppen, der aktuelle Schritt ist aufgeklappt
+  const fehler = b.filter(x => x.art === 'fehler'); const hinweise = b.filter(x => x.art !== 'fehler');
+  const schritte = sichtbareSchritte(vorgehen()).map(s => s.id).filter(s => hinweise.some(x => x.schritt === s));
+  const sortiert = [...fehler, ...schritte.flatMap(s => hinweise.filter(x => x.schritt === s))];
+  const zeile = (x: Befund) => `<button class="befund ${x.art}" data-i="${sortiert.indexOf(x)}">
       <span class="befund-zeichen" aria-hidden="true">${x.art === 'fehler' ? '✕' : '!'}</span>
       <span><span class="befund-titel">${esc(x.titel)}</span><span class="befund-text">${esc(x.warum)}</span><span class="befund-ort">${schrittIm(x.schritt, vorgehen()).nr} ${esc(schrittIm(x.schritt, vorgehen()).name)}${x.teil ? ' · ' + esc(teilName(x.teil)) : ''}</span></span>
-    </button>`).join('')}</div>`;
+    </button>`;
+  const offen = schritte.includes(z.schritt) ? z.schritt : fehler.length ? null : schritte[0];
+  ziel.innerHTML = `${fehler.length ? `<div class="befunde">${fehler.map(zeile).join('')}</div>` : ''}${schritte.map(s => {
+    const liste = hinweise.filter(x => x.schritt === s); const auf = z.checkAuf[s] ?? s === offen;
+    return `<details class="befundgruppe" data-schrittgruppe="${s}"${auf ? ' open' : ''}><summary><span>${schrittIm(s, vorgehen()).nr} ${esc(schrittIm(s, vorgehen()).name)}</span><span class="zaehler gelb">${liste.length}</span></summary><div class="befunde">${liste.map(zeile).join('')}</div></details>`;
+  }).join('')}`;
+  ziel.querySelectorAll<HTMLDetailsElement>('[data-schrittgruppe]').forEach(g => { g.querySelector('summary')!.onclick = () => { z.checkAuf[g.dataset.schrittgruppe as Schritt] = !g.open; }; });
   ziel.onclick = e => {
     const el = (e.target as HTMLElement).closest<HTMLElement>('[data-i]'); if (!el) return;
     springen(sortiert[Number(el.dataset.i)]);
@@ -892,7 +927,7 @@ function statusZeichnen() {
 }
 
 function allesZeichnen() {
-  z.befunde = z.projekt ? befundeFiltern(pruefen(z.projekt, heute()), [...lehr().pruefungenAus, ...(z.projekt.vorlage?.pruefungenAus ?? [])]) : [];
+  z.befunde = z.projekt ? befundeBuendeln(befundeFiltern(pruefen(z.projekt, heute()), [...lehr().pruefungenAus, ...(z.projekt.vorlage?.pruefungenAus ?? [])])) : [];
   if (z.projekt && z.sprintAnsicht && !z.projekt.sprints.some(s => s.id === z.sprintAnsicht)) z.sprintAnsicht = null;
   if (z.projekt && z.auswahl && z.schritt === 'umsetzung' && !z.projekt.karten.some(c => c.id === z.auswahl)) z.auswahl = null;
   if (z.projekt && z.variante && !z.projekt.loesung.varianten.some(v => v.id === z.variante)) z.variante = null;
@@ -917,7 +952,14 @@ function projektSetzen(p: Projekt, ort: Ort | null, alt: Dateien, geaendert: boo
 /** Vor dem Verwerfen ungespeicherter Arbeit fragen; true = weiter */
 async function ungespeichertOk(was: string): Promise<boolean> {
   if (!z.projekt || !z.geaendert) return true;
-  return frage('Nicht gespeicherte Änderungen', `„${z.projekt.name}“ hat Änderungen, die noch nicht gespeichert sind. ${was}, ohne zu speichern?`, 'Verwerfen', true);
+  const w = await dialog({
+    titel: 'Nicht gespeicherte Änderungen', abbruch: 'abbrechen', breite: 460,
+    inhalt: `<p>„${esc(z.projekt.name)}“ hat Änderungen, die noch nicht gespeichert sind.</p><p>${esc(was)}: Was soll mit den Änderungen passieren?</p>`,
+    knoepfe: [{ wert: 'verwerfen', text: 'Nicht speichern', art: 'gefahr' }, { wert: 'abbrechen', text: 'Abbrechen' }, { wert: 'speichern', text: 'Speichern', art: 'primaer' }],
+  });
+  if (w === 'speichern') return (await speichern()) && !z.konflikte.length;
+  if (w === 'verwerfen') { clearTimeout(notfallTimer); lsLoeschen(SPEICHER.notfall); return true; }
+  return false;
 }
 
 const jetzt = () => new Date().toISOString();
@@ -1103,6 +1145,8 @@ function ordnerSpeichern(still: boolean): Promise<boolean> {
           ({ projekt: p, basis } = konfliktLoesen(p, basis, k, a));
           z.offen.push({ zeit: jetzt(), wer: z.person, was: `${a === 'mein' ? 'eigene Fassung behalten' : `Fassung von ${name} übernommen`}: ${dateiName(k.datei, p)}`, ziele: [zielDerDatei(k.datei)] });
         }
+        // der Stand vor der Antwort bleibt erreichbar: Strg+Z holt die eigene Fassung zurück
+        if (bleiben.length < offen.length) verlauf.merken(z.projekt!, 'Rückfrage zu zwei Fassungen beantwortet');
         z.projekt = p; z.alt = basis; z.konflikte = bleiben;
       }
       const p = z.projekt!;
@@ -1136,7 +1180,7 @@ function ordnerSpeichern(still: boolean): Promise<boolean> {
     } catch (e) {
       if (e instanceof SchutzFehler) { schutzNeuBemerkt(); return false; }
       z.verbunden = false;
-      if (z.projekt) lsSchreiben(SPEICHER.notfall, JSON.stringify({ zeit: jetzt(), projekt: z.projekt, ort: z.ort, alt: z.alt }));
+      notfallSchreiben();
       if (!still) meldung(`Das Laufwerk ist nicht erreichbar (${e instanceof Error ? e.message : String(e)}). Deine Änderungen warten und werden gespeichert, sobald es wieder da ist.`);
       return false;
     } finally {
@@ -1553,7 +1597,7 @@ async function speicherFehler(e: unknown) {
     inhalt: `<p>ProjektWerk konnte nicht speichern. Ist das Laufwerk erreichbar?</p><p class="leer-text mono">${esc(grund)}</p><p>Eure Arbeit ist nicht verloren: Sie liegt in der Notfall-Sicherung dieses PCs und wird beim nächsten Start angeboten.</p>`,
     knoepfe: [{ wert: 'ok', text: 'Verstanden', art: 'primaer' }],
   });
-  if (z.projekt) lsSchreiben(SPEICHER.notfall, JSON.stringify({ zeit: jetzt(), projekt: z.projekt, ort: z.ort, alt: z.alt }));
+  notfallSchreiben();
 }
 
 async function oeffnen(): Promise<void> {
@@ -1666,6 +1710,8 @@ async function neuesProjektDialog(): Promise<void> {
   meldung(`Projekt „${neu.name}“ angelegt. Speichern mit Strg+S.`);
 }
 
+const cursorAnsEnde = (el: HTMLInputElement) => { el.focus(); el.setSelectionRange(el.value.length, el.value.length); };
+
 /** Vorlagen zur Auswahl: eingebaut, im Tauschordner der Klasse und eine gerade geöffnete Datei */
 interface VorlageEintrag { v: Vorlage; quelle: string }
 async function vorlagenSammeln(extra: VorlageEintrag[] = []): Promise<VorlageEintrag[]> {
@@ -1699,6 +1745,10 @@ async function vorlageDialog(vorgabe?: VorlageEintrag): Promise<void> {
         const x = liste[Number(d.querySelector<HTMLInputElement>('input[name="vlId"]:checked')?.value || 0)];
         const r = neuesProjekt({ name: d.querySelector<HTMLInputElement>('#vlName')!.value, stufe: x.v.stufe, vorgehen: x.v.vorgehen });
         const beginn = d.querySelector<HTMLInputElement>('#vlBeginn')!.value;
+        if (teamnameFehlt(d.querySelector<HTMLInputElement>('#vlName')!.value, x.v.name)) {
+          f.textContent = 'Schreibt hinter „Team“ noch euren Teamnamen, damit die Lehrkraft eure Projekte unterscheiden kann.'; f.hidden = false;
+          cursorAnsEnde(d.querySelector<HTMLInputElement>('#vlName')!); return false;
+        }
         if (!r.ok) { f.textContent = r.fehler; f.hidden = false; return false; }
         if (!/^\d{4}-\d{2}-\d{2}$/.test(beginn)) { f.textContent = 'Wähle den Projektbeginn.'; f.hidden = false; return false; }
         ergebnis = ausVorlage(x.v, r.projekt.name, beginn); return true;
@@ -1707,6 +1757,7 @@ async function vorlageDialog(vorgabe?: VorlageEintrag): Promise<void> {
     // Name folgt der gewählten Vorlage, solange niemand ihn geändert hat
     const d = document.querySelector<HTMLDialogElement>('dialog.vorlagestart')!;
     const name = d.querySelector<HTMLInputElement>('#vlName')!; let selbst = false;
+    cursorAnsEnde(name);
     name.addEventListener('input', () => { selbst = true; });
     d.querySelectorAll<HTMLInputElement>('input[name="vlId"]').forEach(r => r.addEventListener('change', () => { if (!selbst) name.value = nameVorschlag(liste[Number(r.value)].v.name); }));
     const w = await p;
@@ -1720,8 +1771,8 @@ async function vorlageDialog(vorgabe?: VorlageEintrag): Promise<void> {
     const neu = ergebnis;
     if (w !== 'starten' || !neu) return;
     bilderSetzen({}, true);
-    // auf schmalen Bildschirmen (1024 px, Beamer) zugeklappt, damit es nichts verdeckt
-    z.vf = { offen: true, zu: innerWidth < 1100 }; vfMerken();
+    // auf Schul-Laptops, Beamern und bei großer Schrift zugeklappt, damit Tabellen und Board den Platz haben
+    z.vf = { offen: true, zu: innerWidth / (z.einstellungen.groesse / 100) < 1500 }; vfMerken();
     projektSetzen(neu, null, {}, true);
     meldung(`„${neu.name}“ aus der Vorlage angelegt. Speichern mit Strg+S.`);
     return;
@@ -1798,11 +1849,11 @@ async function loesungFestlegenDialog(): Promise<void> {
 }
 
 async function startbild(): Promise<void> {
-  const notfall = notfallLesen();
-  const zeit = notfall ? new Date(notfall.zeit) : null;
+  const reste = notfaelle();
+  const wann = (n: Notfall) => { const d = new Date(n.zeit); return isNaN(+d) ? '' : `, zuletzt am ${d.toLocaleDateString('de-DE')} um ${uhrzeit(n.zeit)}`; };
   const inhalt = `
     <div class="start-marke"><b>Projekt<span>Werk</span></b><small>Projekte planen, umsetzen und dokumentieren</small></div>
-    ${notfall ? `<div class="notfall"><p><b>Nicht gespeicherte Arbeit gefunden:</b> „${esc(notfall.projekt.name)}“${zeit && !isNaN(+zeit) ? `, zuletzt am ${zeit.toLocaleDateString('de-DE')} um ${uhrzeit(notfall.zeit)}` : ''}.</p><button class="knopf" id="sbNotfall">${symbolHtml('rueck', 15)}Wiederherstellen</button></div>` : ''}
+    ${reste.map((n, i) => `<div class="notfall"><p><b>Nicht gespeicherte Arbeit gefunden:</b> „${esc(n.projekt.name)}“${wann(n)}.</p><button class="knopf still" data-notfall-weg="${i}">Verwerfen</button><button class="knopf" data-notfall="${i}">${symbolHtml('rueck', 15)}Wiederherstellen</button></div>`).join('')}
     <p class="start-frage">Woran arbeitet ihr heute?</p>
     <div class="kacheln">
       <button class="kachel" id="sbOeffnen">${symbolHtml('oeffnen', 20)}<b>Team-Projekt öffnen</b><small>${isTauri() ? 'projekt.pw im Tauschordner eurer Klasse oder ein Paket' : 'ein Paket (.pwz)'}</small></button>
@@ -1819,12 +1870,24 @@ async function startbild(): Promise<void> {
   d.querySelector<HTMLButtonElement>('#sbOeffnen')!.onclick = () => schliessen('oeffnen');
   d.querySelector<HTMLButtonElement>('#sbVorlage')!.onclick = () => schliessen('vorlage');
   d.querySelector<HTMLButtonElement>('#sbRundgang')!.onclick = () => schliessen('rundgang');
-  const nb = d.querySelector<HTMLButtonElement>('#sbNotfall'); if (nb) nb.onclick = () => schliessen('notfall');
+  let welcher = -1;
+  d.querySelectorAll<HTMLButtonElement>('[data-notfall]').forEach(b => { b.onclick = () => { welcher = Number(b.dataset.notfall); schliessen('notfall'); }; });
+  d.querySelectorAll<HTMLButtonElement>('[data-notfall-weg]').forEach(b => { b.onclick = () => { welcher = Number(b.dataset.notfallWeg); schliessen('notfallWeg'); }; });
   const w = await p;
   if (aktion === 'oeffnen') await oeffnen();
   else if (aktion === 'vorlage') await vorlageDialog();
   else if (aktion === 'rundgang') await rundgangStarten();
-  else if (aktion === 'notfall' && notfall) { bilderSetzen({}, true); projektSetzen(notfall.projekt, notfall.ort, notfall.alt || {}, true); meldung(`„${notfall.projekt.name}“ wiederhergestellt. Speichert jetzt mit Strg+S.`); }
+  else if (aktion === 'notfallWeg') {
+    const n = reste[welcher];
+    if (await frage('Sicherung verwerfen?', `Die nicht gespeicherte Arbeit an „${n.projekt.name}“ ist danach weg.`, 'Verwerfen', true)) ablageSchreiben(reste.filter(x => x !== n));
+    await startbild();
+  } else if (aktion === 'notfall') {
+    const n = reste[welcher];
+    if (!(await ungespeichertOk('Die Sicherung wiederherstellen'))) return;
+    bilderSetzen({}, true); projektSetzen(n.projekt, n.ort, n.alt || {}, true);
+    notfallSchreiben(); ablageSchreiben(reste.filter(x => x !== n)); // erst neu sichern, dann aus der Ablage nehmen
+    meldung(`„${n.projekt.name}“ wiederhergestellt. Speichert jetzt mit Strg+S.`);
+  }
   else if (w === 'neu') await neuesProjektDialog();
 }
 
@@ -1858,7 +1921,7 @@ async function rundgangStarten(): Promise<void> {
 
 async function ueberDialog(): Promise<void> {
   const inhalt = `
-    <p><b>ProjektWerk 0.8</b>. Schülerprojekte nach VDI 2222 und Scrum planen, umsetzen und dokumentieren. Teil der Werk-Familie mit ${programmNamen('und')}: deren Dateien hängt ihr an Arbeitspakete und Tests.</p>
+    <p><b>ProjektWerk ${esc(version)}</b>. Schülerprojekte nach VDI 2222 und Scrum planen, umsetzen und dokumentieren. Teil der Werk-Familie mit ${programmNamen('und')}: deren Dateien hängt ihr an Arbeitspakete und Tests.</p>
     <p>Freie Software unter der GNU General Public License, Version 3 oder später. Läuft offline, ohne Konto und ohne Cloud.</p>
     <p class="hkopf">Verwendete Bibliotheken</p>
     <div id="biblListe" class="bibl"><p class="leer-text">Wird geladen …</p></div>`;
@@ -1877,7 +1940,7 @@ function lehrAnwenden() {
   chip.classList.toggle('pruefung', pruef);
   chip.title = pruef ? 'Prüfungsmodus: keine Beispiele, die Abgabe-Sperre gilt. Den Modus stellt die Lehrkraft ein (Menü › Einstellungen für die Lehrkraft).'
     : 'Lernmodus: Hilfen und Beispiele sind sichtbar. Den Modus stellt die Lehrkraft ein (Menü › Einstellungen für die Lehrkraft).';
-  if (!e.notfallSicherung) lsLoeschen(SPEICHER.notfall);
+  if (!e.notfallSicherung) { lsLoeschen(SPEICHER.notfall); lsLoeschen(SPEICHER.notfallAlt); }
   allesZeichnen();
 }
 function lehrPcMerken(pc: LehrEinstellungen) {
@@ -1997,6 +2060,7 @@ async function klassenuebersichtOeffnen(): Promise<void> {
     freigeben: async (t, id, frei) => {
       const x = t.projekt.termine.find(y => y.id === id); if (!x) return null;
       if (!frei && !(await frage('Freigabe zurücknehmen?', `„${x.titel}“ von ${t.projekt.name} gilt dann wieder als nicht freigegeben.`, 'Zurücknehmen'))) return null;
+      if (frei && !(await trotzdemFreigeben(t.projekt, x))) return null;
       const neu = await teamSchreiben(t.ordner, frei ? `Meilenstein freigegeben: ${x.titel}` : `Freigabe zurückgenommen: ${x.titel}`, p => {
         const y = p.termine.find(q => q.id === id); if (!y) return;
         if (frei) y.freigegeben = { von: z.person || LEHRKRAFT, am: jetzt() }; else delete y.freigegeben;
@@ -2142,6 +2206,7 @@ async function schliessenAnmelden() {
 
 /* ───────── Start ───────── */
 export async function appStarten(): Promise<void> {
+  notfallAblegen();
   menusAufbauen();
   schrittleisteAufbauen();
   einstellungenAnwenden();

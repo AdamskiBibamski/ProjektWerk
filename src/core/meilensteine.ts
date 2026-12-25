@@ -7,12 +7,12 @@ import { ausgewertet, frageFertig, gemessen, planFertig } from './forschung';
 import type { Projekt, Termin } from './modell';
 
 /** Woran ein Meilenstein als erreicht gilt; `sprint-N`: der N-te Sprint ist abgeschlossen */
-export const MEILENSTEIN_PRUEFUNGEN = ['anforderungen', 'backlog', 'loesung', 'umsetzung', 'sprint-1', 'sprint-2', 'sprint-3', 'sprint-4', 'tests', 'produkt', 'reflexion', 'abgabe', 'frage', 'plan', 'gemessen', 'ausgewertet'] as const;
+export const MEILENSTEIN_PRUEFUNGEN = ['anforderungen', 'backlog', 'loesung', 'umsetzung', 'probe', 'sprint-1', 'sprint-2', 'sprint-3', 'sprint-4', 'tests', 'produkt', 'reflexion', 'abgabe', 'frage', 'plan', 'gemessen', 'ausgewertet'] as const;
 export type MeilensteinPruefung = typeof MEILENSTEIN_PRUEFUNGEN[number];
 
 export const PRUEFUNG_NAME: Record<MeilensteinPruefung, string> = {
   anforderungen: 'Anforderungsliste vollständig', backlog: 'Anforderungen und Backlog angelegt', loesung: 'Lösung festgelegt',
-  umsetzung: 'erstes Arbeitspaket erledigt', 'sprint-1': 'Sprint 1 abgeschlossen', 'sprint-2': 'Sprint 2 abgeschlossen',
+  umsetzung: 'erstes Arbeitspaket erledigt', probe: 'erster Test mit Ergebnis', 'sprint-1': 'Sprint 1 abgeschlossen', 'sprint-2': 'Sprint 2 abgeschlossen',
   'sprint-3': 'Sprint 3 abgeschlossen', 'sprint-4': 'Sprint 4 abgeschlossen', tests: 'alle Festforderungen getestet',
   produkt: 'Produkt bewertet', reflexion: 'Reflexion von allen geschrieben', abgabe: 'Dokumentation abgegeben',
   frage: 'Frage und begründete Hypothese', plan: 'Versuchsplan vollständig', gemessen: 'alle geplanten Messwerte eingetragen', ausgewertet: 'Auswertung mit Fehlerbetrachtung',
@@ -28,6 +28,7 @@ export function pruefungErfuellt(p: Projekt, pr: MeilensteinPruefung): boolean {
     case 'backlog': return p.anforderungen.length > 0 && (p.vorgehen === 'vdi' ? p.karten.length > 0 : p.backlog.length >= 3);
     case 'loesung': return p.vorgehen === 'scrum' ? p.backlog.length > 0 : !!p.loesung.gewaehlt && !!p.loesung.begruendung.trim();
     case 'umsetzung': return p.karten.some(k => k.spalte === 'erledigt');
+    case 'probe': return p.tests.some(t => !!t.ergebnis && p.anforderungen.some(a => a.id === t.anforderung));
     case 'tests': return fest.length > 0 && fest.every(a => p.tests.some(t => t.anforderung === a.id && !!t.ergebnis));
     case 'produkt': return Object.keys(p.produkt.punkte).length > 0;
     case 'reflexion': return p.team.length > 0 && p.team.every(m => p.reflexionen.some(r => r.person === m.id && r.produkt.trim() && r.prozess.trim()));

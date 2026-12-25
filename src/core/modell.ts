@@ -311,6 +311,8 @@ export interface VorlageInfo {
   heft?: HeftVerweise;
   /** „Lösung festlegen“ braucht eine Ideenskizze */
   skizzePflicht?: boolean;
+  /** Texte, die die Vorlage mitgebracht hat (fürs Bewertungsraster: kein Beleg für die Arbeit des Teams) */
+  vorgegeben?: string[];
 }
 /** Phase der Vorlage; `heft`: Seiten im Arbeitsheft für diese Phase bzw. ihren Sprint */
 export interface Phasenplan { name: string; wochen: number; heft?: string }

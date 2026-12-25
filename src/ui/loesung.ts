@@ -78,7 +78,7 @@ function funktionen(k: Kontext, f: Formular): string {
   const zeilen = l.funktionen.map((x, i) => `<li data-ziel="${x.id}">
     <span class="nr mono">${i + 1}</span>
     ${f.inp(`f-${x.id}`, x.text, v => k.aendern('Funktion geändert', q => { fu(q, x.id).text = v.trim(); }), { max: 200, label: `Funktion ${i + 1}`, ph: lern ? 'z. B. Energie speichern' : '' })}
-    <span class="anzahl" title="Teillösungen im morphologischen Kasten">${l.teilloesungen.filter(t => t.funktion === x.id).length} Ideen</span>
+    <span class="anzahl" title="Teillösungen im morphologischen Kasten">${(n => `${n} ${n === 1 ? 'Idee' : 'Ideen'}`)(l.teilloesungen.filter(t => t.funktion === x.id).length)}</span>
     ${f.sym(`f-${x.id}-hoch`, 'hoch', 'Nach oben', () => k.aendern('Funktion verschoben', q => tausch(q.loesung.funktionen, i, i - 1)), { aus: i === 0 })}
     ${f.sym(`f-${x.id}-runter`, 'runter', 'Nach unten', () => k.aendern('Funktion verschoben', q => tausch(q.loesung.funktionen, i, i + 1)), { aus: i === l.funktionen.length - 1 })}
     ${f.sym(`f-${x.id}-weg`, 'loeschen', 'Funktion löschen (mit ihren Teillösungen)', () => k.aendern('Funktion gelöscht', q => {

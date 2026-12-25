@@ -3,7 +3,7 @@
  * Projektcheck, letzte Aktivität. Zeit nur grob („heute“, „diese Woche“, „älter“), keine Minuten (Konzept 1.4).
  * Rein, damit testbar.
  */
-import { ampel, pruefen, type Ampel, type Befund } from './check';
+import { ampel, befundeBuendeln, pruefen, type Ampel, type Befund } from './check';
 import { befundeFiltern } from './lehrkraft';
 import { aktuellePhase, meilensteine, type MeilensteinStand } from './meilensteine';
 import { datumLesbar, laufenderSprint, tageDazu, type Projekt } from './modell';
@@ -52,7 +52,7 @@ const juenger = (a: Aktivitaet, b: Aktivitaet): Aktivitaet => { const r: Aktivit
 /** Stand eines Teams aus den Dateien seines Projektordners. `aus`: abgeschaltete Prüfungen der Lehrkraft */
 export function teamStand(ordner: string, d: Dateien, heute: string, aus: readonly string[] = []): TeamStand {
   const p = dateienZuProjekt(d).projekt;
-  const befunde = befundeFiltern(pruefen(p, heute), [...aus, ...(p.vorlage?.pruefungenAus ?? [])]);
+  const befunde = befundeBuendeln(befundeFiltern(pruefen(p, heute), [...aus, ...(p.vorlage?.pruefungenAus ?? [])]));
   let aktiv: Aktivitaet = '';
   const kontoAktiv = new Map<string, Aktivitaet>();
   for (const [pfad, text] of Object.entries(d)) {

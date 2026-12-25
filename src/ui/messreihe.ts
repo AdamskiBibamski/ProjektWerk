@@ -2,7 +2,7 @@
  * Messreihe in den Eigenschaften (Test in ⑤, Versuch in ④): Spalte x, eine oder mehrere Datenreihen, Wertetabelle und
  * Diagramm (Linien oder Histogramm). Die Reihen unterscheiden sich in Farbe und Form der Marke (Kreis, Quadrat, Dreieck …).
  */
-import { bereich, datenreihen, leereMessreihe, reiheDazu, reiheWeg, REIHEN_MAX, zeileDazu, ZEILEN_MAX, type Messreihe } from '../core/messreihe';
+import { bereich, datenreihen, leereMessreihe, reiheDazu, reiheWeg, REIHEN_MAX, zeileDazu, ZEILEN_MAX, zahl, type Messreihe } from '../core/messreihe';
 import { achsenName, anzahlTicks, breiteVorschlag, grenzenSchritt, grenzeText, histogramm } from '../core/histogramm';
 import { zahlText } from '../core/forschung';
 import { esc } from '../core/text';
@@ -35,7 +35,10 @@ export function messreiheAbschnitt(f: Formular, k: string, m: Messreihe | null, 
   if (!m) return `<p class="zeilenknoepfe">${f.knopf(`${k}-mneu`, `${symbolHtml('messen', 15)}${esc(titel)} anlegen`, () => o.setzen(`${titel} angelegt`, leereMessreihe(), `${k}-mx`))}${csv}</p>`;
   const n = m.reihen.length; const name = (i: number) => m.reihen[i] || (n > 1 ? `Reihe ${i + 1}` : 'y');
   const kopf = `<tr><th class="zahl">${esc(m.x || 'x')}</th>${m.reihen.map((_, i) => `<th class="zahl"><span class="rmarke r${i}" aria-hidden="true"></span>${esc(name(i))}</th>`).join('')}<th class="aktion"></th></tr>`;
-  const zeilen = m.werte.map((w, z) => `<tr>${w.map((v, j) => `<td class="zahl">${f.inp(`${k}-w${z}c${j}`, v, x => o.aendern('Messwert geändert', q => { q.werte[z][j] = x.trim(); }), { max: 20, label: `${j === 0 ? (m.x || 'x') : name(j - 1)}, Zeile ${z + 1}`, klasse: 'mess' })}</td>`).join('')}
+  // Messwerte müssen Zahlen sein; in der Spalte x dürfen auch Namen stehen („Kork“), wenn ein eigenes Diagramm oder das Histogramm sie nicht als Zahl braucht
+  const falsch = (v: string, j: number) => !!v.trim() && zahl(v) === null && (j > 0 || (!o.diagramm && m.diagramm !== 'histogramm'));
+  const anzahlFalsch = m.werte.reduce((s, w) => s + w.filter((v, j) => j > 0 && falsch(v, j)).length, 0);
+  const zeilen = m.werte.map((w, z) => `<tr>${w.map((v, j) => `<td class="zahl">${f.inp(`${k}-w${z}c${j}`, v, x => o.aendern('Messwert geändert', q => { q.werte[z][j] = x.trim(); }), { max: 20, label: `${j === 0 ? (m.x || 'x') : name(j - 1)}, Zeile ${z + 1}`, klasse: 'mess' + (falsch(v, j) ? ' ungueltig' : ''), ...(falsch(v, j) ? { titel: 'Keine Zahl: zählt nicht mit' } : {}) })}</td>`).join('')}
     <td class="aktion">${f.sym(`${k}-ww${z}`, 'loeschen', 'Zeile löschen', () => o.aendern('Messwert gelöscht', q => { q.werte.splice(z, 1); }))}</td></tr>`).join('');
   const reihen = m.reihen.map((r, i) => `<span class="mreihe"><span class="rmarke r${i}" aria-hidden="true"></span>${f.inp(`${k}-r${i}`, r, x => o.aendern('Datenreihe umbenannt', q => { q.reihen[i] = x.trim(); }), { max: 40, label: `Name der Datenreihe ${i + 1}`, ph: i === 0 ? (o.beispiel?.y ?? 'Was misst ihr? mit Einheit') : 'z. B. Simulation' })}${n > 1 ? f.sym(`${k}-rw${i}`, 'loeschen', `Datenreihe „${name(i)}“ löschen`, () => o.aendern('Datenreihe gelöscht', q => reiheWeg(q, i))) : ''}</span>`).join('');
   const kopfFelder = o.reihe ? '' : `<label class="feld klein-feld"><span>Was verändert ihr? (erste Spalte)</span>${f.inp(`${k}-mx`, m.x, x => o.aendern('Messreihe: Spalte geändert', q => { q.x = x.trim(); }), { max: 40, label: 'Name der ersten Spalte', ph: o.beispiel?.x ?? 'mit Einheit' })}</label>
@@ -43,6 +46,7 @@ export function messreiheAbschnitt(f: Formular, k: string, m: Messreihe | null, 
   return `<div class="feld messfeld">${o.reihe ? '' : `<span>${esc(titel)}</span>`}
     ${kopfFelder}
     ${m.werte.length ? `<div class="mtab"><table class="tabelle messreihe"${n > 2 ? ` style="min-width:${(n + 1) * 62 + 30}px"` : ''}><thead>${kopf}</thead><tbody>${zeilen}</tbody></table></div>` : ''}
+    ${anzahlFalsch ? `<p class="fehlertext" role="status">${anzahlFalsch === 1 ? 'Ein Messwert ist keine Zahl und zählt' : `${anzahlFalsch} Messwerte sind keine Zahlen und zählen`} nicht mit. Tragt nur die Zahl ein, zum Beispiel 12,5.</p>` : ''}
     ${o.diagramm ?? `${artwahl(f, k, m, o)}${diagrammBild(m, o.groesse)}`}
     <p class="zeilenknoepfe">${f.knopf(`${k}-wneu`, `${symbolHtml('plus', 15)}${esc(o.zeile ?? 'Messwert')}`, () => { const z = m.werte.length; o.aendern('Messwert hinzugefügt', q => zeileDazu(q), `${k}-w${z}c0`); }, { aus: m.werte.length >= ZEILEN_MAX ? `Höchstens ${ZEILEN_MAX} Zeilen` : false })}
       ${f.knopf(`${k}-rneu`, `${symbolHtml('plus', 15)}${esc(o.reihe ?? 'Datenreihe')}`, () => o.aendern(`${o.reihe ?? 'Datenreihe'} hinzugefügt`, q => { reiheDazu(q); if (o.reihe) q.reihen[q.reihen.length - 1] = `${o.reihe} ${q.reihen.length}`; }, o.reihe ? `${k}-w0c${n + 1}` : `${k}-r${n}`), { aus: n >= REIHEN_MAX ? `Höchstens ${REIHEN_MAX} Datenreihen` : false, titel: 'Weitere Spalte, zum Beispiel eine zweite Messung, eine Simulation oder eine andere Bauform' })}

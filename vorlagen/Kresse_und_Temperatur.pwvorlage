@@ -32,12 +32,12 @@
     "meilensteine": [
       {
         "titel": "Frage und Hypothese",
-        "tag": 6,
+        "tag": 4,
         "pruefung": "frage"
       },
       {
         "titel": "Versuchsplan (Freigabe)",
-        "tag": 13,
+        "tag": 11,
         "pruefung": "plan",
         "freigabe": true
       },
@@ -47,18 +47,18 @@
       },
       {
         "titel": "Messung abgeschlossen",
-        "tag": 27,
+        "tag": 25,
         "pruefung": "gemessen"
       },
       {
         "titel": "Auswertung",
-        "tag": 34,
+        "tag": 32,
         "pruefung": "ausgewertet"
       }
     ],
     "abgabe": {
       "titel": "Forschungsbericht abgeben",
-      "tag": 41
+      "tag": 39
     },
     "anforderungen": [],
     "gesamtfunktion": "",

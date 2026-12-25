@@ -78,7 +78,7 @@ export function kresseMuster(beginn = '2027-02-01'): Projekt {
   p.karten = [
     k(1, 'Quellen zu Enzymen und Keimung lesen', 'erledigt', ['P-03'], 4),
     k(2, 'Hypothese mit Begründung schreiben', 'erledigt', ['P-01', 'P-03'], 6),
-    k(3, 'Versuchsplan und Vorversuch', 'erledigt', ['P-02'], 12, 'Wassermenge nach dem Vorversuch von 5 auf 10 ml erhöht.'),
+    k(3, 'Versuchsplan und Vorversuch', 'erledigt', ['P-02'], 10, 'Wassermenge nach dem Vorversuch von 5 auf 10 ml erhöht.'),
     k(4, 'Drei Schalen für 25 °C ansetzen', 'erledigt', ['P-02', 'P-01'], 15),
     k(5, 'Täglich gießen und Temperatur notieren', 'erledigt', ['P-01', 'P-02', 'P-03'], 21),
     k(6, 'Keimlinge messen, Daten der Klasse zusammenführen', 'erledigt', ['P-03', 'P-02'], 22),
@@ -88,13 +88,13 @@ export function kresseMuster(beginn = '2027-02-01'): Projekt {
   const tb = (person: string, n: number, text: string): Tagebuch => ({ id: `${tag(n)}_${person}`, person, datum: tag(n), eintraege: [{ zeit: `${tag(n)}T10:30:00`, art: 'abschluss', gestern: '', heute: '', hindernis: '', text, foto: '' }] });
   p.tagebuch = [
     tb('P-03', 4, 'Zwei Quellen zu Enzymen gelesen und notiert.'),
-    tb('P-02', 12, 'Vorversuch ausgewertet: 5 ml Wasser reichen nicht.'),
+    tb('P-02', 10, 'Vorversuch ausgewertet: 5 ml Wasser reichen nicht.'),
     tb('P-01', 15, 'Drei Schalen für 25 °C angesetzt und beschriftet.'),
     tb('P-03', 22, 'Unsere drei Schalen gemessen, je 10 Keimlinge. Die Werte für 20 °C und 30 °C haben wir von den anderen Teams.'),
   ];
   p.reflexionen = [
     { person: 'P-01', produkt: 'Unser Ergebnis ist klar, aber bei 30 °C wissen wir nicht sicher, ob es an der Wärme, am Wasser oder an der anderen Box lag.', prozess: 'Als Teamleitung habe ich gelernt, die Aufgaben früh zu verteilen. Der Vorversuch hat uns viel Ärger gespart.' },
   ];
-  for (const t of p.termine) if (t.titel === 'Versuchsplan (Freigabe)') t.freigegeben = { von: 'Lehrkraft (Beispiel)', am: tag(13) };
+  for (const t of p.termine) if (t.titel === 'Versuchsplan (Freigabe)') t.freigegeben = { von: 'Lehrkraft (Beispiel)', am: tag(11) };
   return p;
 }

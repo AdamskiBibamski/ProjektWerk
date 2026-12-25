@@ -107,7 +107,7 @@ describe('Versuch am Arbeitspaket', () => {
     expect(f.bloecke[0]).toMatchObject({ art: 'versuch', messreihe: { reihen: ['I in mA', 'I bei 45°'] } });
     expect(alleFolien(p).find(x => x.id === 'versuch-K-002')!.leer).toBe(false);
     const b = belege(p, '2.1-1');
-    expect(b[0]).toMatchObject({ da: true, text: '2 Versuche (1 naturwissenschaftlich, 1 technisch)' });
+    expect(b[0]).toMatchObject({ da: true, text: '2 Versuche (1 naturwissenschaftlich, 1 technisch), alle aus der Vorlage' });
     expect(b.find(x => /Messreihe/.test(x.text))!.da).toBe(true);
     expect(belege({ ...p, karten: [{ ...leereKarte('K-009', 'x') }] }, '2.1-1')[0].da).toBe(false);
   });

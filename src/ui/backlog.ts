@@ -64,7 +64,7 @@ export function backlogZeichnen(f: Formular, k: Kontext): string {
           ${karten.length ? `<span class="chip ok" title="Arbeitspakete auf dem Board">${symbolHtml('umsetzung', 12)}${karten.map(x => nummer(x.id)).join(', ')}</span>` : ''}
         </div>
       </div>
-      ${schaetzen ? `<span class="bl-groesse">${f.sel(`b-${b.id}-gr`, String(schaetzWert(b.punkte, p.stufe)), schaetzOptionen(p.stufe), v => k.aendern('Schätzung geändert', q => { be(q, b.id).punkte = Number(v) || 0; }), { label: schaetzName(p.stufe) })}</span>` : ''}
+      ${schaetzen ? `<span class="bl-groesse"><small aria-hidden="true">${esc(schaetzName(p.stufe))}</small>${f.sel(`b-${b.id}-gr`, String(schaetzWert(b.punkte, p.stufe)), schaetzOptionen(p.stufe), v => k.aendern('Schätzung geändert', q => { be(q, b.id).punkte = Number(v) || 0; }), { label: schaetzName(p.stufe) })}</span>` : ''}
       <span class="bl-aktion">
         ${f.sym(`b-${b.id}-board`, 'umsetzung', 'Als Arbeitspaket aufs Board', () => { const id = aufsBoard(k, b.id, k.sprintAnsicht() ?? ''); if (id) k.meldung(`Arbeitspaket ${nummer(id)} liegt jetzt in der Durchführung unter „Zu tun“.`); })}
         ${f.sym(`b-${b.id}-hoch`, 'hoch', 'Wichtiger (nach oben)', () => k.aendern('Backlog umsortiert', q => tausch(q.backlog, i, i - 1)), { aus: i === 0 })}

@@ -45,7 +45,7 @@ Die Nummern vor den Schritten zählen die Schritte, die ihr seht. Deshalb nennt 
 4. **Starten**.
 5. Gleich danach **speichern** (`Strg`+`S`). ProjektWerk fragt, wohin: Wählt den **Tauschordner eurer Klasse**. Dort legt ProjektWerk euren Projektordner an. Nur dort sieht ihn das ganze Team.
 
-Rechts erscheint das **Vorlagenfenster** mit dem Auftrag eurer Lehrkraft, den Meilensteinen und dem, was am Ende fertig sein muss. Ihr könnt es am Kopf verschieben oder mit einem Klick auf den Titel einklappen.
+Rechts erscheint das **Vorlagenfenster** mit dem Auftrag eurer Lehrkraft, den Meilensteinen und dem, was am Ende fertig sein muss. Auf kleineren Bildschirmen ist es zugeklappt; ein Klick auf den Titel öffnet es. Ihr könnt es am Kopf verschieben oder mit einem Klick auf den Titel einklappen.
 
 ### Jedes weitere Mal: weiterarbeiten
 
@@ -65,7 +65,7 @@ Hier legt ihr fest, worum es geht und wer mitmacht.
 
 1. **Steckbrief:** Thema, **Problemstellung** (welches Problem gibt es?), **Ziel in einem Satz** und **für wen** euer Produkt ist.
 2. **Ist das machbar?** Schätzt Zeit, Material und Können ehrlich ein. Steht irgendwo „nein“, sprecht mit eurer Lehrkraft.
-3. **Team:** Mit **Mich eintragen** trägt sich jede und jeder am eigenen PC ein. Wählt eine Rolle:
+3. **Team:** Mit **Mich eintragen** trägt sich jede und jeder am eigenen PC ein. Steht dein Name schon da, klicke in der Zeile auf **Das bin ich**. Wählt eine Rolle:
    - **Scrum Master** (bei „Nur VDI 2222“: **Projektleitung**). Eine Person achtet darauf, dass das Team gut arbeiten kann, und leitet die Kurzbesprechung.
    - **Teammitglied**. Dazu schreibt jede Person eine **Aufgabe im Team** (zum Beispiel Zeitwächter, Materialwart) und ihre **Stärken**.
 4. **Teamvertrag:** mindestens drei Regeln, an die ihr euch halten wollt. Im Rückblick prüft ihr später, ob es geklappt hat.
@@ -87,7 +87,7 @@ Bei Scrum wählt ihr hier auch die **Sprintlänge**. Rückmeldungen eurer Lehrkr
 | Prüfkriterium | **Wie testet ihr das?** | Auf der Teststrecke in der Sonne die Zeit stoppen |
 
 **Tipps**
-- Ohne Prüfkriterium könnt ihr am Ende nicht zeigen, dass eine Anforderung erfüllt ist. Der Projektcheck meldet das als Fehler.
+- Ohne Prüfkriterium könnt ihr am Ende nicht zeigen, dass eine Anforderung erfüllt ist. Der Projektcheck erinnert euch mit einem Hinweis daran.
 - Steht beim Wert „…“, legt ihn eure Lehrkraft fest oder ihr klärt ihn mit ihr.
 - Mit **Sortieren: Festforderungen zuerst** bringt ihr Ordnung in die Liste.
 
@@ -236,11 +236,11 @@ Ist die Abgabe noch gesperrt, sagt die Zeile unter den Werkzeugen, was fehlt.
 
 ## Projektcheck: Was fehlt noch?
 
-Unten links zeigt eine **Ampel**, ob noch etwas fehlt. Ein Klick öffnet rechts den **Projektcheck**. Jeder Hinweis sagt, warum er wichtig ist, und ein Klick bringt euch an die richtige Stelle.
+Unten links zeigt eine **Ampel**, ob noch etwas fehlt. Ein Klick öffnet rechts den **Projektcheck**. Die Hinweise sind nach Schritten sortiert. Jeder sagt, warum er wichtig ist, und ein Klick bringt euch an die richtige Stelle. Was erst am Ende dran ist (leere Pflichtkapitel, Reflexion), meldet er ab dem ersten Test oder zwei Wochen vor der Abgabe.
 
 - **Grün:** alles da.
 - **Gelb:** Hinweise, ihr könnt weiterarbeiten.
-- **Rot:** Fehler, zum Beispiel eine Festforderung ohne Prüfkriterium. Mit Fehlern lässt eure Lehrkraft die Abgabe vielleicht nicht zu.
+- **Rot:** Fehler, zum Beispiel eine Festforderung, die im Test nicht erfüllt ist. Mit Fehlern lässt eure Lehrkraft die Abgabe vielleicht nicht zu.
 
 Schaut am Ende jeder Stunde kurz drauf.
 

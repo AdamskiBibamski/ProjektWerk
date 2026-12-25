@@ -55,7 +55,7 @@ Alle Schlüssel sind freiwillig. Unbekannte Schlüssel und ungültige Werte werd
 |---|---|---|
 | `festgelegt` | `true` / `false` | `true`: Es gilt nur die Datei. Die Lehrkraft ändert am PC nichts mehr; was die Datei nicht nennt, steht auf dem Standard. |
 | `modus` | `"lernen"` / `"pruefen"` | Lernmodus mit Beispielen, oder Prüfungsmodus: keine Beispiele, PDF und Abgabe erst ohne Fehler im Projektcheck |
-| `pinHash` | 64 Hex-Zeichen | SHA-256 von `projektwerk:` + PIN (4–8 Ziffern). Damit setzen Sie auch eine vergessene PIN zurück. |
+| `pinHash` | 64 Hex-Zeichen | SHA-256 von `projektwerk:` + PIN (4–8 Ziffern). Damit setzen Sie auch eine vergessene PIN zurück. **Tragen Sie ihn auf allen Schüler-PCs ein:** Ohne ihn kann dort jeder als Erstes selbst eine PIN festlegen. |
 | `tauschordner` | Pfad | Tauschordner der Klasse für Projekte, Vorlagen, Klassenübersicht und Rückmeldungen. ProjektWerk darf ihn ohne Rückfrage lesen und schreiben. |
 | `vorgehen` | `"kombiniert"`, `"vdi"`, `"scrum"` | Vorgehen, das bei neuen Projekten vorgewählt ist |
 | `abgabeSperre` | `true` / `false` | PDF und Abgabe erst ohne Fehler im Projektcheck, auch ohne Vorlage |
@@ -147,7 +147,7 @@ Der **Anmeldename** von Windows (`USERNAME`) erscheint im Verlauf („wer hat wa
 - ProjektWerk baut **keine Verbindung ins Internet** auf: keine Updates, keine Telemetrie, keine Schriften aus dem Netz (IBM Plex ist eingebettet). Die Content Security Policy erlaubt nur lokale Inhalte.
 - Alle Daten liegen im Tauschordner der Schule und im Benutzerprofil am PC.
 - Personenbezogen sind: Namen im Team, Anmeldenamen im Verlauf, Tagebucheinträge, Fotos und die Bewertungen der Lehrkraft (nur an deren PC).
-- Löschen nach dem Schuljahr: Projektordner im Tauschordner entfernen. ProjektWerk hält keine weiteren Kopien außer der Notfall-Sicherung des zuletzt ungespeicherten Projekts im Benutzerprofil.
+- Löschen nach dem Schuljahr: Projektordner im Tauschordner entfernen. ProjektWerk hält keine weiteren Kopien außer den Notfall-Sicherungen nicht gespeicherter Projekte im Benutzerprofil (höchstens sechs; verwerfen lassen sie sich auf dem Startbild).
 
 ## 6. Fehlersuche
 

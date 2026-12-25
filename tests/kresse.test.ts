@@ -18,7 +18,7 @@ describe('Vorlage „Kresse und Temperatur“ (Klasse 10)', () => {
     expect(p.forschung.gleich).toHaveLength(6); expect(p.forschung.wiederholungen).toBe(3);
     expect(pruefungErfuellt(p, 'frage')).toBe(false);
     expect(p.termine.find(t => t.titel.startsWith('Versuchsplan'))?.freigabe).toBe(true);
-    expect(p.termine.find(t => t.art === 'abgabe')?.datum).toBe('2027-03-14');
+    expect(p.termine.find(t => t.art === 'abgabe')?.datum).toBe('2027-03-12');
   });
   it('übersteht Schreiben und Lesen als .pwvorlage, auch die Datei im Ordner vorlagen/', () => {
     expect(vorlageLesen(vorlageText(KRESSE))).toEqual(KRESSE);
