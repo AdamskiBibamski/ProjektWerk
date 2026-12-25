@@ -574,6 +574,7 @@ Jede Etappe endet wie in Maßwerk mit einer lauffähigen Windows-EXE (GitHub-Lau
 - [x] Nach 0.14.1 (25.12.2026, P6, P7): Vorlagen bringen Arbeitspakete mit (`arbeitspakete` mit Titel, Phase, Heftseite), Versuche können einer Phase zugeordnet werden; „Sprint starten“ kreuzt an, was zur Phase gehört. Heftseiten je Phase (`phasen[].heft`), am Sprint, am Arbeitspaket und im Backlog (`core/heft.ts`), im Prüfungsmodus ausgeblendet. Kran und Solarfahrzeug aus den Heften 8A und 8B liegen damit in `vorlagen/`
 - [x] Nach 0.14.1 (25.12.2026, P9, P11, P12): Vorlagen „Klimabox“ (10A) und „Energiemonitor“ (11B) neu, „Windkraftanlage“ an Heft 11A angepasst (Schulwindkanal, vier Sprints, „Blattwinkel“ statt „Anstellwinkel“); `core/vorlagenHefte.ts`. Im Backlog stehen je Phase erst die Arbeitspakete, dann die Versuche. Wochen je Sprint, Funktionen, Bewertungskriterien und Pflichtkapitel sind Vorschläge
 - [x] Nach 0.14.1 (25.12.2026, P8): Papierturm (Heft 8.0), Kran (8A, 3-mm-Sperrholz) und Solarfahrzeug (8B) eingebaut (`core/vorlagenKlasse8.ts`), aus den `.pwvorlage`-Dateien in `vorlagen/`; das allgemeine Solarfahrzeug bleibt daneben
+- [x] Nach 0.14.1 (25.12.2026, P5): Histogramm als Diagrammart der Messreihe (`core/histogramm.ts`), Klassen [von, bis) mit einstellbarer Breite, Reihen nebeneinander, Mittelwert und Median ohne Quartile; in App, PDF und Präsentation. Dateifelder `diagramm` und `klassenbreite` nur, wenn gewählt
 
 ### Version 1.0
 

@@ -136,6 +136,7 @@ Die Projektdaten stehen nur im Projektordner bzw. im Paket des Teams. Eine Ausna
   - **Belege:** jeder ein eigener Eintrag mit Text und/oder Foto (rechts unter Eigenschaften; in der Tabelle „2 Belege“ bzw. „+ Beleg“, das Kamera-Symbol macht aus jedem Foto einen Beleg). In der Doku stehen sie unter der Testtabelle je Anforderung: Texte als Liste, Fotos zu zweit mit ihrem Text als Unterschrift
   - ab Profi eine Messreihe mit Diagramm
 - **Messreihen** (Test und Versuch): erste Spalte und eine bis sechs Datenreihen, Diagramm mit Legende; Reihen unterscheiden sich in Farbe und Form der Marke
+- **Histogramm** als zweite Diagrammart (Test ab Profi, Versuch in jeder Stufe): zählt die Messwerte je Klasse, Klassenbreite einstellbar (leer: Vorschlag), mehrere Datenreihen nebeneinander, zum Beispiel vor und nach einer Änderung; dazu n, Mittelwert und Median. Quartile und Boxplot gibt es hier nicht. Auch in PDF und Präsentation
   - **Aus Datei …** liest eine CSV-Datei (Maßwerk, SteckWerk, Tabellenkalkulation): Spalten wählen, Vorschau ansehen, übernehmen. Steht wie in Maßwerk jede Messung in einer eigenen Zeile („Messung Nr.“), kommen die Wiederholungen nebeneinander. Die Kipplast in N wird auf Wunsch (voreingestellt) als Masse in g übernommen, geteilt durch 9,81 N/kg und auf ganze g gerundet.
   - Grenzen: 6 Datenreihen, 200 Zeilen. Hat die Datei mehr, sagt die Vorschau, was mitkommt.
 - **Produktbewertung** nach BP 2.2 (13): Funktionalität, Materialeffizienz, Reparierbarkeit, ökologischer Fußabdruck; dazu Optimierungsansätze (BP 2.2 (12)).

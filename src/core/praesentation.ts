@@ -6,7 +6,8 @@
 import { bauFotos } from './doku';
 import { mitSprints } from './schritte';
 import { kennwerte, stufenListe, zahlText, type Kennwerte } from './forschung';
-import { diagrammMoeglich, type Messreihe } from './messreihe';
+import { zeichenbar } from './histogramm';
+import type { Messreihe } from './messreihe';
 import {
   PRODUKTKRITERIEN, PUNKTE_MAX, URTEILE, datumLesbar, ergebnis, nummer, termineSortiert,
   type PraesentationEinstellungen, type Projekt,
@@ -23,7 +24,7 @@ export type Block =
   | { art: 'tabelle'; kopf: string[]; zeilen: { zellen: string[]; ton?: Ton; hervor?: boolean }[]; mitte?: number[]; rest?: string }
   | { art: 'balken'; zeilen: { name: string; wert: number; max: number; text: string; hervor?: boolean }[] }
   | { art: 'fotos'; fotos: { name: string; unterschrift: string }[] }
-  | { art: 'versuch'; felder: [string, string][]; messreihe: Messreihe | null }
+  | { art: 'versuch'; felder: [string, string][]; messreihe: Messreihe | null; /** gemessene Größe, für die Achse im Histogramm */ groesse?: string }
   | { art: 'streu'; x: string; y: string; kw: Kennwerte[]; verbinden: boolean; box: boolean }
   | { art: 'kennzahlen'; werte: { zahl: string; text: string; ton?: Ton }[] }
   | { art: 'ende'; text: string; unter: string };
@@ -162,8 +163,8 @@ export function alleFolien(p: Projekt): Folie[] {
     const felder = ([['Frage', v.frage], nawi ? ['Hypothese', v.vermutung] : ['Am besten heißt', v.kriterium],
       ['Ergebnis', [urteil, v.auswertung].filter(x => x.trim()).join(': ')], ...(nawi ? [] : [['Entscheidung', v.entscheidung]])] as [string, string][])
       .filter(([, t]) => t.trim()).map(([a, t]) => [a, kurz(t, 220)] as [string, string]);
-    const m = v.messreihe && diagrammMoeglich(v.messreihe) ? v.messreihe : null;
-    dazu(`versuch-${k.id}`, 'Versuche', kurz(k.titel || `Versuch ${nummer(k.id)}`, 70), felder.length || m ? [{ art: 'versuch', felder, messreihe: m }] : []);
+    const m = v.messreihe && zeichenbar(v.messreihe) ? v.messreihe : null;
+    dazu(`versuch-${k.id}`, 'Versuche', kurz(k.titel || `Versuch ${nummer(k.id)}`, 70), felder.length || m ? [{ art: 'versuch', felder, messreihe: m, ...(m?.diagramm ? { groesse: v.messen } : {}) }] : []);
   }
 
   // Tests (nicht im Forschungsvorhaben: dort gibt es kein Produkt)

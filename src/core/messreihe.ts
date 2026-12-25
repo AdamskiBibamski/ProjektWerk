@@ -4,6 +4,7 @@
  *
  * Datei: Mit einer Datenreihe bleibt das alte Format `{ x, y, werte: [[x, y], …] }`, damit Projekte aus 0.9 und älter
  * gleich bleiben und dort lesbar sind. Ab zwei Reihen: `{ x, reihen: [...], werte: [[x, y1, y2, …], …] }`.
+ * `diagramm` und `klassenbreite` stehen nur in der Datei, wenn sie gewählt sind.
  * Rein und ohne Oberfläche, damit testbar.
  */
 export interface Messreihe {
@@ -13,6 +14,10 @@ export interface Messreihe {
   reihen: string[];
   /** Zeilen: [x, y1, …, yn], immer so lang wie 1 + reihen.length */
   werte: string[][];
+  /** Diagrammart; fehlt = Linien */
+  diagramm?: 'histogramm';
+  /** Klassenbreite im Histogramm, wie eingetippt; fehlt = Vorschlag */
+  klassenbreite?: string;
 }
 
 export const REIHEN_MAX = 6;
@@ -35,13 +40,15 @@ export function messreiheLesen(v: unknown): Messreihe | null {
   const n = reihen.length;
   const werte = (Array.isArray(o.werte) ? o.werte : []).filter(Array.isArray).slice(0, ZEILEN_MAX)
     .map(w => Array.from({ length: n + 1 }, (_, i) => t((w as unknown[])[i], 30)));
-  return { x: t(o.x, 60), reihen, werte };
+  const breite = t(o.klassenbreite, 20).trim();
+  return { x: t(o.x, 60), reihen, werte, ...(o.diagramm === 'histogramm' ? { diagramm: 'histogramm' as const } : {}), ...(breite ? { klassenbreite: breite } : {}) };
 }
 
 /** so kommt die Messreihe in die Datei (siehe oben) */
 export function messreiheDatei(m: Messreihe): Record<string, unknown> {
-  if (m.reihen.length <= 1) return { x: m.x, y: m.reihen[0] ?? '', werte: m.werte.map(w => [w[0] ?? '', w[1] ?? '']) };
-  return { x: m.x, reihen: [...m.reihen], werte: m.werte.map(w => [...w]) };
+  const art = { ...(m.diagramm ? { diagramm: m.diagramm } : {}), ...(m.klassenbreite ? { klassenbreite: m.klassenbreite } : {}) };
+  if (m.reihen.length <= 1) return { x: m.x, y: m.reihen[0] ?? '', werte: m.werte.map(w => [w[0] ?? '', w[1] ?? '']), ...art };
+  return { x: m.x, reihen: [...m.reihen], werte: m.werte.map(w => [...w]), ...art };
 }
 
 /** Datenreihe anhängen (leere Spalte in jeder Zeile) */

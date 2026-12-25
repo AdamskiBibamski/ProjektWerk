@@ -153,6 +153,7 @@ export function testEigenschaften(ziel: HTMLElement, k: Kontext, aid: string): b
   const setze = (was: string, fn: (x: Test, v: string) => void) => (v: string) => k.aendern(was, q => fn(tz(q, aid), v));
   const m = t?.messreihe;
   const messreihe = !profi ? '' : messreiheAbschnitt(f, `et-${aid}`, m ?? null, {
+    groesse: a.einheit ? `Messwert in ${a.einheit}` : '',
     aendern: (was, fn, fokus) => k.aendern(was, q => { const x = tz(q, aid); if (x.messreihe) fn(x.messreihe); }, fokus),
     setzen: (was, neu, fokus) => k.aendern(was, q => { tz(q, aid).messreihe = neu; }, fokus),
     ausDatei: () => void messreiheAusDatei(k, m ?? null, (was, neu) => k.aendern(was, q => { tz(q, aid).messreihe = neu; })),

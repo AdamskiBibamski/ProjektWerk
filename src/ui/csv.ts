@@ -74,7 +74,7 @@ export async function messreiheAusDatei(k: Kontext, bisher: Messreihe | null, se
   };
   d.addEventListener('change', zeigen); zeigen();
   if (await offen !== 'ok') return;
-  setzen(`Messreihe aus ${name}`, m);
+  setzen(`Messreihe aus ${name}`, { ...m, ...(bisher?.diagramm ? { diagramm: bisher.diagramm } : {}), ...(bisher?.klassenbreite ? { klassenbreite: bisher.klassenbreite } : {}) });
   k.meldung(`${m.werte.length} ${m.werte.length === 1 ? 'Zeile' : 'Zeilen'} aus ${name} übernommen.`);
 }
 

@@ -235,7 +235,7 @@ const FELD: Record<string, string> = {
   beobachtung: 'Beobachtung', frage: 'Forschungsfrage', hypothese: 'Hypothese', vorwissen: 'Vorwissen', quellen: 'Quellen', messen: 'Gemessene Größe',
   messgeraet: 'Messgerät', stufen: 'Stufen', wiederholungen: 'Wiederholungen', ablauf: 'Ablauf', aufbau: 'Aufbau', material: 'Material', sicherheit: 'Sicherheit',
   vorversuch: 'Vorversuch', auswertung: 'Auswertung', urteil: 'Urteil', entscheidung: 'Entscheidung', fehlerZufall: 'Zufällige Fehler', fehlerSystem: 'Systematische Fehler',
-  guete: 'Gütekriterien', fazit: 'Fazit', ausblick: 'Ausblick', heft: 'Seiten im Arbeitsheft', werte: 'Messwerte', reihen: 'Datenreihen',
+  guete: 'Gütekriterien', fazit: 'Fazit', ausblick: 'Ausblick', heft: 'Seiten im Arbeitsheft', werte: 'Messwerte', reihen: 'Datenreihen', diagramm: 'Diagrammart', klassenbreite: 'Klassenbreite',
   machbarZeit: 'Machbar: Zeit', machbarMaterial: 'Machbar: Material', machbarKoennen: 'Machbar: Können', machbarNotiz: 'Machbar: Notiz',
 };
 

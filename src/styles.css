@@ -690,6 +690,14 @@ button.haken[aria-pressed="true"] { background: var(--accent-flaeche); border-co
 .rmarke.r2, .rmarke.r5 { border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
 .mdiagramm-rahmen { margin: 0; display: flex; flex-direction: column; gap: 4px; }
 .mlegende { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: var(--fs-1); color: var(--text2); }
+.mdiagramm .hilfslinie { stroke: var(--border); stroke-width: 1; }
+.mdiagramm .hbalken.hohl { fill: var(--surf2); stroke: var(--rf); stroke-width: 1.5; }
+.mhist { display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-1); color: var(--text2); }
+.mhist-x { text-align: center; }
+.mhist-reihe { display: flex; gap: 6px; align-items: baseline; }
+.mhist-reihe b { font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+.hmarke { width: 10px; height: 9px; flex: none; background: var(--rf); }
+.hmarke.hohl { background: none; border: 2px solid var(--rf); }
 .mreihen { display: flex; flex-direction: column; gap: 4px; }
 .mreihe { display: flex; align-items: center; gap: 4px; }
 .mreihe input { flex: 1; min-width: 0; }
@@ -1198,6 +1206,11 @@ dialog.pv .dlg-inhalt { max-height: min(68vh, 640px); }
 .pf-diagramm .mdiagramm .achse { stroke: var(--pf-grau); }
 .pf-diagramm .mdiagramm text { fill: var(--pf-grau); font-size: 8px; }
 .pf-diagramm .mlegende { font-size: 18px; color: var(--pf-text); gap: 6px 20px; }
+.pf-diagramm .mdiagramm .hilfslinie { stroke: var(--pf-linie); }
+.pf-diagramm .mdiagramm .hbalken.hohl { fill: #fff; }
+.pf-diagramm .mhist { font-size: 18px; color: var(--pf-text); gap: 6px; }
+.pf-diagramm .mhist-reihe b { color: var(--pf-text); }
+.pf-diagramm .hmarke { width: 16px; height: 14px; }
 .pf-diagramm .rmarke { width: 14px; height: 14px; }
 .pf .r0 { --rf: #1f8288; } .pf .r1 { --rf: #c25700; } .pf .r2 { --rf: #a8478b; } .pf .r3 { --rf: #0072b2; } .pf .r4 { --rf: #00805c; } .pf .r5 { --rf: #4d5260; }
 

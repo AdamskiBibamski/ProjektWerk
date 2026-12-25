@@ -772,6 +772,7 @@ function versuchAbschnitt(k: Kontext, f: Formular, c: Karte, v: Versuch): string
     ${feld('aendern', 'Das verändern wir')}${feld('messen', 'Das messen wir')}${feld('gleich', 'Das bleibt gleich')}
     <p class="vs-schritt">4 Messen</p>
     ${messreiheAbschnitt(f, `ek-${id}-vm`, m, {
+      groesse: v.messen,
       aendern: (was, fn, fokus) => k.aendern(was, q => { const x = ka(q, id).versuch; if (x?.messreihe) fn(x.messreihe); }, fokus),
       setzen: (was, neu, fokus) => k.aendern(was, q => {
         const x = ka(q, id).versuch; if (!x) return;
