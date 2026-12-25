@@ -492,6 +492,7 @@ const datumOk = (d: string) => /^\d{4}-\d{2}-\d{2}$/.test(d);
 /** Vorschlag für das Ende: feste Länge, sonst der nächste Termin nach Beginn (Ende der Phase), sonst zwei Wochen */
 function endeVorschlag(p: Projekt, beginn: string): string {
   const t = sprintTage(p); if (t) return tageDazu(beginn, t - 1);
+  if (p.termine.some(x => x.art === 'abgabe' && x.datum === beginn)) return beginn; // Projekt für eine Stunde, zum Beispiel der Papierturm
   const n = termineSortiert(p.termine).find(x => x.datum && x.datum > beginn && x.art !== 'beginn');
   return n ? n.datum : tageDazu(beginn, 13);
 }

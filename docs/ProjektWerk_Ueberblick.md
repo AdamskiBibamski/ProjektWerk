@@ -74,7 +74,8 @@ VDI 2222, Scrum und der morphologische Kasten stehen nicht wörtlich im Plan. De
 
 - **Vorlagen:** Sie geben Thema, Auftrag, „Fertig, wenn …“, Phasen, Meilensteine, gesperrte Anforderungen, Bewertungskriterien und Pflichtkapitel der Doku vor (Vorlagen-Editor, Datei `.pwvorlage`). Mitgeliefert:
   - **Papierturm**: Übungsprojekt für 2 Doppelstunden mit Mitmach-Rundgang, ideal zum Kennenlernen der Methode
-  - **Solarfahrzeug**: Klasse 8, Stufe Einstieg, 6–8 Wochen
+  - **Papierturm: ein Sprint**, **Der Kran** und **Das Solarfahrzeug**: Klasse 8, zu den Heften 8.0, 8A und 8B
+  - **Solarfahrzeug** (allgemein, ohne Heft): Klasse 8, Stufe Einstieg, 6–8 Wochen
   - **Klimabox**: Klasse 10, Stufe Fortgeschritten, vier Sprints zu Heft 10A
   - **Windkraftanlage**: Klasse 11, Stufe Profi, vier Sprints zu Heft 11A, gemessen im Schulwindkanal
   - **Energiemonitor**: Klasse 11, Stufe Profi, vier Sprints zu Heft 11B; misst einen Gebäudeteil, keine einzelnen Räume oder Personen

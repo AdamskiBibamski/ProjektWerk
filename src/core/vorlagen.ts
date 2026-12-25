@@ -1,12 +1,14 @@
 /**
  * Projektvorlagen der Lehrkraft (Konzept 5.8, 5.11, 6.2): Thema, Auftrag, Phasen, Meilensteine (auch mit Freigabe),
- * vorgegebene Anforderungen, Funktionen und Kriterien, Pflichtkapitel, Abgabe-Sperre. Eingebaute Vorlagen stehen hier und in `vorlagenHefte.ts`;
+ * vorgegebene Anforderungen, Funktionen und Kriterien, Pflichtkapitel, Abgabe-Sperre. Eingebaute Vorlagen stehen hier, in
+ * `vorlagenKlasse8.ts` und in `vorlagenHefte.ts`;
  * eigene Vorlagen schreibt der Vorlagen-Editor als `.pwvorlage` (JSON). Werte, die von Material, Bausatz und Raum
  * abhängen, stehen als „…“ da: Erfunden ist nichts außer dem Aufbau. Rein, damit testbar.
  */
 import { leereKarte, leererVersuch, leeresProjekt, tageDazu, type Anforderung, type Art, type BacklogEintrag, type Karte, type Phasenplan, type VersuchArt, type HeftVerweise, type Kriterium, type Projekt, type Sprintlaenge, type Termin } from './modell';
 import { heftLesen } from './ordner';
 import { ENERGIEMONITOR, KLIMABOX, WINDKRAFTANLAGE } from './vorlagenHefte';
+import { KRAN, PAPIERTURM_SPRINT, SOLARFAHRZEUG_HEFT } from './vorlagenKlasse8';
 import { leereForschung, WIEDERHOLUNGEN_MAX } from './forschung';
 import { MEILENSTEIN_PRUEFUNGEN, type MeilensteinPruefung } from './meilensteine';
 import { mitSprints, STUFEN, VORGEHEN, type Stufe, type Vorgehen } from './schritte';
@@ -253,8 +255,8 @@ export const KRESSE: Vorlage = {
   },
 };
 
-export const VORLAGEN: readonly Vorlage[] = [SOLARFAHRZEUG, LABYRINTH, KLIMABOX, KRESSE, WINDKRAFTANLAGE, ENERGIEMONITOR, METHODE];
-export { ENERGIEMONITOR, KLIMABOX, WINDKRAFTANLAGE };
+export const VORLAGEN: readonly Vorlage[] = [PAPIERTURM_SPRINT, KRAN, SOLARFAHRZEUG_HEFT, SOLARFAHRZEUG, LABYRINTH, KLIMABOX, KRESSE, WINDKRAFTANLAGE, ENERGIEMONITOR, METHODE];
+export { ENERGIEMONITOR, KLIMABOX, KRAN, PAPIERTURM_SPRINT, SOLARFAHRZEUG_HEFT, WINDKRAFTANLAGE };
 
 /** leere Vorlage als Anfang im Editor */
 export function leereVorlage(): Vorlage {

@@ -261,7 +261,7 @@ Alles Folgende liegt hinter einer **PIN** (4–8 Ziffern). Nach der Eingabe blei
 
 ### Projektvorlagen
 
-- **Eingebaut:** Solarfahrzeug (Klasse 8, Einstieg), Klimabox (Klasse 10, Fortgeschritten, Heft 10A), Windkraftanlage (Klasse 11, Profi, Heft 11A), Energiemonitor (Klasse 11, Profi, Heft 11B), mBot im Labyrinth (Klasse 9, Fortgeschritten, 8 Doppelstunden, siehe `Vorlage_mBot_Labyrinth.md`), Kresse und Temperatur (Klasse 10, Forschungsvorhaben, 6 Wochen, siehe `Vorlage_Kresse_Temperatur.md`) und das Übungsprojekt Papierturm (2 Doppelstunden).
+- **Eingebaut:** Papierturm als ein Sprint (Heft 8.0, 1 Doppelstunde), Der Kran (Heft 8A, nur VDI 2222, 8 Wochen), Das Solarfahrzeug (Heft 8B, 15 Wochen), Solarfahrzeug allgemein (Klasse 8, Einstieg), Klimabox (Klasse 10, Fortgeschritten, Heft 10A), Windkraftanlage (Klasse 11, Profi, Heft 11A), Energiemonitor (Klasse 11, Profi, Heft 11B), mBot im Labyrinth (Klasse 9, Fortgeschritten, 8 Doppelstunden, siehe `Vorlage_mBot_Labyrinth.md`), Kresse und Temperatur (Klasse 10, Forschungsvorhaben, 6 Wochen, siehe `Vorlage_Kresse_Temperatur.md`) und das Übungsprojekt Papierturm (2 Doppelstunden).
 - **Klimabox, Windkraftanlage und Energiemonitor** folgen den Heften: vier Sprints mit Heftseiten, Anforderungen von S. 4, Arbeitspakete im Backlog.
 - **Musterprojekt:** `beispiele/Musterprojekt_Kresse.pwz` ist ein fertig ausgefülltes Forschungsvorhaben aus der Vorlage Kresse und Temperatur. Alle Messwerte sind ausgedachte Beispielwerte; das steht im Namen, auf dem Deckblatt und in der Auswertung. Öffnen über „Team-Projekt öffnen“.
 - **Vorlagen-Editor:** eigene Vorlagen als `.pwvorlage`. Eine Vorlage enthält:

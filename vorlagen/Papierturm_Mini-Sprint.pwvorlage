@@ -1,0 +1,60 @@
+{
+  "format": "projektwerk-vorlage",
+  "version": 1,
+  "vorlage": {
+    "id": "nit8-papierturm-sprint",
+    "name": "Papierturm: ein Sprint (Heft NIT 8.0)",
+    "klasse": "Klasse 8",
+    "stufe": "einstieg",
+    "vorgehen": "kombiniert",
+    "sprintlaenge": "frei",
+    "dauer": "1 Doppelstunde",
+    "auftrag": "Baut aus höchstens 10 Blatt A4-Papier und 1 m Klebeband einen Turm, der möglichst hoch ist und frei steht. Er darf nicht am Tisch oder an der Wand befestigt sein. Ihr arbeitet in einem einzigen Sprint: Ziel festlegen, bauen, gegen die Anforderungen testen, Rückblick. Getestet wird am Ende vor der Klasse.",
+    "thema": "Papierturm",
+    "phasen": [
+      { "name": "Ein Sprint: planen, bauen, testen", "wochen": 1 }
+    ],
+    "meilensteine": [
+      { "titel": "Anforderungen übernommen, je mit Prüfkriterium", "tag": 0, "pruefung": "anforderungen", "heft": "S. 30–31" },
+      { "titel": "Sprint abgeschlossen", "tag": 0, "pruefung": "sprint-1", "heft": "S. 28–31" },
+      { "titel": "Turm getestet", "tag": 0, "pruefung": "tests", "heft": "S. 31" }
+    ],
+    "abgabe": { "titel": "Test und Rückblick zeigen", "tag": 0 },
+    "anforderungen": [
+      { "art": "F", "text": "Höhe", "wert": "50", "einheit": "cm", "pruefkriterium": "Mit dem Zollstock vom Boden bis zur Spitze messen; erfüllt ab 50 cm", "gesperrt": true },
+      { "art": "F", "text": "Steht frei, ohne Halt", "wert": "30", "einheit": "s", "pruefkriterium": "Hände weg, Stoppuhr; erfüllt, wenn der Turm 30 s steht", "gesperrt": true },
+      { "art": "F", "text": "Material: höchstens 10 Blatt A4 und 1 m Klebeband", "wert": "", "einheit": "", "pruefkriterium": "Blätter zählen, Klebeband vorher abmessen", "gesperrt": true },
+      { "art": "W", "text": "Höhe über 80 cm", "wert": "80", "einheit": "cm", "pruefkriterium": "Mit dem Zollstock messen", "gesperrt": true },
+      { "art": "W", "text": "Trägt oben einen Tennisball", "wert": "10", "einheit": "s", "pruefkriterium": "Ball auflegen, Stoppuhr; erfüllt, wenn er 10 s liegen bleibt", "gesperrt": true }
+    ],
+    "gesamtfunktion": "Turm aus Papier möglichst hoch frei stellen",
+    "funktionen": [
+      { "text": "Last tragen", "ideen": ["Gerollte Röhren"] },
+      { "text": "Standfestigkeit sichern", "ideen": ["Breiter Fuß"] },
+      { "text": "Teile verbinden", "ideen": ["Klebeband rundherum"] }
+    ],
+    "kriterien": [
+      { "text": "Höhe", "gewicht": 60, "anforderung": 4 },
+      { "text": "Standfestigkeit", "gewicht": 40, "anforderung": 2 }
+    ],
+    "gewichteGesperrt": false,
+    "kriterienGesperrt": false,
+    "pflichtkapitel": ["anforderungen", "umsetzung", "tests", "reflexion"],
+    "abgabeSperre": false,
+    "pruefungenAus": [],
+    "fertigWenn": [
+      "Das Sprintziel ist ein Satz, den man mit Ja oder Nein beantworten kann.",
+      "Jede Anforderung hat im Testplan einen gemessenen Ist-Wert.",
+      "Die Retro ist ausgefüllt, mit genau einer konkreten Maßnahme."
+    ],
+    "heft": {
+      "titel": "NIT 8.0 Werkstattstart",
+      "schritte": {
+        "auftrag": "S. 31: Der Papierturm",
+        "anforderungen": "S. 30: Anforderungen festlegen · S. 31: Liste",
+        "umsetzung": "S. 28–29: Sprint und Board",
+        "pruefen": "S. 28: Test und Retro · S. 31: Aufgabe"
+      }
+    }
+  }
+}

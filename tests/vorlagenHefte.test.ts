@@ -1,9 +1,10 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { kapitelInfo } from '../src/core/doku';
 import { phaseFuerSprint, sprintHeft } from '../src/core/heft';
 import { leererSprint, PRODUKTKRITERIEN } from '../src/core/modell';
 import { dateienZuProjekt, schreibplan } from '../src/core/ordner';
-import { ausVorlage, ENERGIEMONITOR, KLIMABOX, VORLAGEN, vorlageLesen, vorlageText, WINDKRAFTANLAGE } from '../src/core/vorlagen';
+import { ausVorlage, ENERGIEMONITOR, KLIMABOX, KRAN, PAPIERTURM_SPRINT, SOLARFAHRZEUG_HEFT, VORLAGEN, vorlageLesen, vorlageText, WINDKRAFTANLAGE } from '../src/core/vorlagen';
 
 const HEFTE = [KLIMABOX, WINDKRAFTANLAGE, ENERGIEMONITOR];
 /** Erste Seite je Sprint, wie im Auftrag aus den Heften */
@@ -46,5 +47,21 @@ describe('Vorlagen zu den Heften 10A, 11A, 11B (P9, P11, P12)', () => {
     expect(vorgaben).toMatch(/keine Daten, die einzelne Personen erkennbar machen/);
     expect(vorlageText(ENERGIEMONITOR)).not.toMatch(/Klassenzimmer|Raumnummer|je Raum|je Person/);
     expect(ENERGIEMONITOR.pflichtkapitel).not.toContain('tagebuch');
+  });
+});
+
+describe('Vorlagen zu den Heften der Klasse 8 (P8)', () => {
+  it.each([['Papierturm_Mini-Sprint', PAPIERTURM_SPRINT], ['Kran_VDI', KRAN], ['Solarfahrzeug_NIT8B', SOLARFAHRZEUG_HEFT]] as const)('%s ist eingebaut und gleicht der Datei in vorlagen/', (datei, v) => {
+    expect(VORLAGEN).toContain(v);
+    expect(vorlageLesen(readFileSync(`vorlagen/${datei}.pwvorlage`, 'utf8'))).toEqual(v);
+  });
+  it('Kran in der neuen Fassung: 3-mm-Sperrholz, 200 g, nicht der alte mit 4 mm', () => {
+    expect(vorlageText(KRAN)).toContain('3-mm-Sperrholz');
+    expect(vorlageText(KRAN)).not.toMatch(/4[- ]mm/);
+  });
+  it('Papierturm: genau ein Sprint, mit Heftseite; alle Termine am ersten Tag', () => {
+    const p = ausVorlage(PAPIERTURM_SPRINT, 'T', '2027-01-11'); const phase = phaseFuerSprint(p, 1, '2027-01-11');
+    expect(sprintHeft(p, { ...leererSprint('S-1'), phase })).toBe('S. 28–31');
+    expect(new Set(p.termine.map(t => t.datum))).toEqual(new Set(['2027-01-11']));
   });
 });

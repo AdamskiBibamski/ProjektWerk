@@ -35,7 +35,7 @@ Für die erste Begegnung mit der Methode gibt es das Übungsprojekt **Papierturm
 
 Mit einer Vorlage geben Sie Thema und Rahmen vor; die Teams starten daraus ihr Projekt.
 
-**Eingebaut:** Solarfahrzeug (Klasse 8, Einstieg, 8 Wochen), mBot im Labyrinth (Klasse 9, 8 Doppelstunden), Klimabox (Klasse 10, Heft 10A, 12 Wochen), Kresse und Temperatur (Klasse 10, Forschungsvorhaben, 6 Wochen), Windkraftanlage (Klasse 11, Heft 11A, 10 Wochen), Energiemonitor (Klasse 11, Heft 11B, 9 Wochen) und das Übungsprojekt Papierturm. Die Wochen sind Vorschläge; im Vorlagen-Editor passen Sie sie an.
+**Eingebaut:** Papierturm als ein Sprint (Heft 8.0, 1 Doppelstunde), Der Kran (Heft 8A, nur VDI 2222, 8 Wochen), Das Solarfahrzeug (Heft 8B, 15 Wochen), Solarfahrzeug allgemein (Klasse 8, Einstieg, 8 Wochen, Werte zum Ergänzen), mBot im Labyrinth (Klasse 9, 8 Doppelstunden), Klimabox (Klasse 10, Heft 10A, 12 Wochen), Kresse und Temperatur (Klasse 10, Forschungsvorhaben, 6 Wochen), Windkraftanlage (Klasse 11, Heft 11A, 10 Wochen), Energiemonitor (Klasse 11, Heft 11B, 9 Wochen) und das Übungsprojekt Papierturm. Die Wochen sind Vorschläge; im Vorlagen-Editor passen Sie sie an.
 
 **Eigene Vorlagen:** **Menü → Vorlagen-Editor …** Eine Vorlage enthält:
 
