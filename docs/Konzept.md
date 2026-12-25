@@ -575,6 +575,7 @@ Jede Etappe endet wie in Maßwerk mit einer lauffähigen Windows-EXE (GitHub-Lau
 - [x] Nach 0.14.1 (25.12.2026, P9, P11, P12): Vorlagen „Klimabox“ (10A) und „Energiemonitor“ (11B) neu, „Windkraftanlage“ an Heft 11A angepasst (Schulwindkanal, vier Sprints, „Blattwinkel“ statt „Anstellwinkel“); `core/vorlagenHefte.ts`. Im Backlog stehen je Phase erst die Arbeitspakete, dann die Versuche. Wochen je Sprint, Funktionen, Bewertungskriterien und Pflichtkapitel sind Vorschläge
 - [x] Nach 0.14.1 (25.12.2026, P8): Papierturm (Heft 8.0), Kran (8A, 3-mm-Sperrholz) und Solarfahrzeug (8B) eingebaut (`core/vorlagenKlasse8.ts`), aus den `.pwvorlage`-Dateien in `vorlagen/`; das allgemeine Solarfahrzeug bleibt daneben
 - [x] Nach 0.14.1 (25.12.2026, P5): Histogramm als Diagrammart der Messreihe (`core/histogramm.ts`), Klassen [von, bis) mit einstellbarer Breite, Reihen nebeneinander, Mittelwert und Median ohne Quartile; in App, PDF und Präsentation. Dateifelder `diagramm` und `klassenbreite` nur, wenn gewählt
+- [x] Nach 0.14.1 (25.12.2026, P10): „Kresse und Temperatur“ mit 20, 25, 30 °C statt ab 15 °C (die Klimabox kann nur heizen), als Klassenversuch „ein Team, eine Temperatur“; Musterprojekt mit neun Werten aus drei Teams, die verschiedenen Boxen stehen als systematischer Fehler darin
 
 ### Version 1.0
 

@@ -224,7 +224,7 @@ export const LABYRINTH: Vorlage = {
 
 export const KRESSE: Vorlage = {
   id: 'kresse-temperatur', name: 'Kresse und Temperatur', klasse: 'Klasse 10', stufe: 'fortgeschritten', vorgehen: 'forschen', sprintlaenge: 'fest', dauer: '6 Wochen',
-  auftrag: 'Untersucht in einem eigenen Forschungsvorhaben, wie die Temperatur das Wachstum von Kresse beeinflusst. Stellt eine begründete Hypothese auf, plant einen fairen Versuch mit der Klimabox, messt mit Wiederholungen und wertet mit Mittelwert, Median und Spannweite aus. Am Ende steht euer Forschungsbericht.',
+  auftrag: 'Untersucht in einem eigenen Forschungsvorhaben, wie die Temperatur das Wachstum von Kresse beeinflusst. Stellt eine begründete Hypothese auf, plant einen fairen Versuch mit der Klimabox, messt mit Wiederholungen und wertet mit Mittelwert, Median und Spannweite aus. Ein Team, eine Temperatur: Jedes Team stellt seine Klimabox auf eine der Stufen ein, danach führt ihr die Daten der Klasse zusammen. Am Ende steht euer Forschungsbericht.',
   thema: 'Kresse und Temperatur',
   phasen: [{ name: 'Fragen', wochen: 1 }, { name: 'Planen', wochen: 1 }, { name: 'Messen', wochen: 2 }, { name: 'Auswerten und Berichten', wochen: 2 }],
   meilensteine: [
@@ -240,8 +240,8 @@ export const KRESSE: Vorlage = {
   abgabeSperre: false, pruefungenAus: [],
   fertigWenn: [
     'Frage und Hypothese stehen da, die Hypothese ist mit Fachwissen begründet (Biologie: Enzyme, Keimung), mit mindestens zwei Quellen.',
-    'Der Versuchsplan ist freigegeben: Was ihr verändert, was ihr messt, was gleich bleibt, vier Temperaturen mit je drei Schalen.',
-    'Alle Messwerte stehen in der Tabelle; Kennwerte und Diagramm sind im Bericht.',
+    'Der Versuchsplan ist freigegeben: Was ihr verändert, was ihr messt, was gleich bleibt, drei Temperaturen mit je drei Schalen in der Klasse, eine davon bei euch.',
+    'Eure Messwerte und die der anderen Teams stehen in der Tabelle; Kennwerte und Diagramm sind im Bericht.',
     'Ihr bewertet die Hypothese mit Zahlen aus euren Messungen und nennt zufällige und systematische Fehler.',
     'Jede und jeder hat die eigene Reflexion geschrieben.',
   ],
@@ -249,8 +249,9 @@ export const KRESSE: Vorlage = {
     art: 'nawi', frage: 'Wie hängt das Wachstum von Kresse von der Temperatur ab?',
     aendern: 'Temperatur in °C', messen: 'Höhe der Keimlinge nach 7 Tagen in mm (Median aus 10 Keimlingen je Schale)', messgeraet: 'Lineal mit Millimeterteilung',
     gleich: ['Saatgut (Sorte, Packung)', 'Anzahl Samen: 30 je Schale', 'Untergrund: zwei Lagen Watte', 'Wassermenge: 10 ml am Tag', 'Licht: Dauer und Abstand zur Lampe', 'Schalengröße'],
-    stufen: '15, 20, 25, 30 °C', wiederholungen: 3,
-    material: 'Kressesamen, 12 Petrischalen, Watte, Messzylinder (25 ml), Klimabox mit Thermostat (oder Kühlschrank, Raum, Wärmeschrank), Thermometer, Lineal, Pinzette, Beschriftungsstift',
+    // Die Klimabox kann nur heizen: Stufen ab Raumtemperatur (Heft 10A S. 49, 63)
+    stufen: '20, 25, 30 °C', wiederholungen: 3,
+    material: 'Je Team: Kressesamen, 3 Petrischalen, Watte, Messzylinder (25 ml), Klimabox (heizt nur, also ab Raumtemperatur), Thermometer, Lineal, Pinzette, Beschriftungsstift',
     sicherheit: 'Netzteil der Klimabox trocken halten, Wasser nur außerhalb der Box nachfüllen. Saatgut kann gebeizt sein: nicht essen, danach Hände waschen.',
   },
 };

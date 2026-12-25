@@ -112,7 +112,7 @@ function html(v: Vorlage): string {
   </section>` : ''}
   ${forschen && fo ? `<section class="abschnitt"><h2>Forschungsvorhaben</h2>
     <p class="erklaerung">Startwerte für Frage und Versuchsplan. Das Team kann alles ändern; die Hypothese mit Begründung schreibt es selbst.</p>
-    <div class="raster3">${feld('Art der Frage', `<select data-p="forschung.art">${opt(VERSUCHARTEN.map(a => [a.id, a.name] as const), fo.art)}</select>`)}${feld('Stufen', inp('forschung.stufen', fo.stufen, { max: 200, ph: 'z. B. 15, 20, 25, 30 °C' }))}${feld('Wiederholungen je Stufe', inp('forschung.wiederholungen', fo.wiederholungen, { typ: 'number', klasse: 'mitte' }))}</div>
+    <div class="raster3">${feld('Art der Frage', `<select data-p="forschung.art">${opt(VERSUCHARTEN.map(a => [a.id, a.name] as const), fo.art)}</select>`)}${feld('Stufen', inp('forschung.stufen', fo.stufen, { max: 200, ph: 'z. B. 20, 25, 30 °C' }))}${feld('Wiederholungen je Stufe', inp('forschung.wiederholungen', fo.wiederholungen, { typ: 'number', klasse: 'mitte' }))}</div>
     ${feld('Forschungsfrage', inp('forschung.frage', fo.frage, { max: 300, ph: 'Wie hängt … von … ab?' }))}
     <div class="raster3">${feld('Das verändern sie', inp('forschung.aendern', fo.aendern, { max: 200 }))}${feld('Das messen sie', inp('forschung.messen', fo.messen, { max: 200 }))}${feld('Womit', inp('forschung.messgeraet', fo.messgeraet, { max: 200 }))}</div>
     ${feld('Das bleibt gleich (eine Zeile je Größe)', `<textarea data-p="forschung.gleich" data-zeilen="1" rows="3">${esc(fo.gleich.join('\n'))}</textarea>`)}
