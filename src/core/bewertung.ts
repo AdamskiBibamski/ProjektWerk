@@ -5,6 +5,7 @@
  *
  * Das Raster liegt nur am PC der Lehrkraft, nie im Projektordner des Teams. Rein, damit testbar.
  */
+import { vorgegebeneTexte } from './vorlagen';
 import { ausgewertet, frageFertig, gemessen, messstand, planFertig } from './forschung';
 import { beitraege, einheit, zahlText } from './arbeitsfluss';
 import { hatWerte } from './messreihe';
@@ -145,6 +146,12 @@ export function belege(p: Projekt, id: string, person?: string): Beleg[] {
     }
   }
   const s = p.steckbrief; const l = p.loesung; const d = p.doku;
+  // Was die Vorlage mitbringt, ist kein Beleg für die Arbeit des Teams: Es zählt nur Eigenes, der Rest steht dabei
+  const vorgabe = vorgegebeneTexte(p);
+  const eigen = (texte: readonly string[]) => texte.filter(t => !vorgabe.has(t)).length;
+  const dabei = (texte: readonly string[]) => { const n = texte.length - eigen(texte); return n ? n === texte.length ? ', alle aus der Vorlage' : `, davon ${n} aus der Vorlage` : ''; };
+  const anf = p.anforderungen.map(a => a.text); const fun = l.funktionen.map(x => x.text); const ideen = l.teilloesungen.map(x => x.text);
+  const krit = l.kriterien.map(x => x.text); const pakete = [...p.backlog.map(x => x.text), ...p.karten.map(x => x.titel)]; const termine = p.termine.filter(x => x.datum).map(x => x.titel);
   switch (id) {
     case '2.1-1': if (p.vorgehen === 'forschen') {
       const fo = p.forschung; const m = messstand(fo);
@@ -157,14 +164,14 @@ export function belege(p: Projekt, id: string, person?: string): Beleg[] {
       const plan = v.filter(x => voll(x.versuch!.frage) && (voll(x.versuch!.vermutung) || voll(x.versuch!.kriterium))).length;
       const gem = v.filter(x => hatWerte(x.versuch!.messreihe)).length;
       const aus = v.filter(x => voll(x.versuch!.auswertung) && (x.versuch!.art === 'nawi' ? !!x.versuch!.urteil : voll(x.versuch!.entscheidung))).length;
-      return [b(v.length > 0, v.length ? `${zahl(v.length, 'Versuch', 'Versuche')} (${nw} naturwissenschaftlich, ${v.length - nw} technisch)` : 'kein Versuch'),
+      return [b(v.some(x => !vorgabe.has(x.titel)) || plan + gem + aus > 0, v.length ? `${zahl(v.length, 'Versuch', 'Versuche')} (${nw} naturwissenschaftlich, ${v.length - nw} technisch)${dabei(v.map(x => x.titel))}` : 'kein Versuch'),
         b(plan > 0, `${plan} mit Frage und ${nw ? 'Hypothese' : 'Kriterium'}`), b(gem > 0, `${gem} mit Messreihe`), b(aus > 0, `${aus} ausgewertet`)];
     }
     case '2.2-1': { const n = [s.machbarZeit, s.machbarMaterial, s.machbarKoennen].filter(Boolean).length; return [b(n === 3, `„Ist das machbar?“: ${n} von 3 eingeschätzt`), b(voll(s.machbarNotiz), voll(s.machbarNotiz) ? 'mit Notiz' : 'ohne Notiz')]; }
-    case '2.2-2': return [b(p.anforderungen.length > 0, `${zahl(p.anforderungen.length, 'Anforderung', 'Anforderungen')} (${fest.length} Fest-, ${p.anforderungen.length - fest.length} Wunschforderungen)`), b(l.funktionen.length > 0, zahl(l.funktionen.length, 'Funktion', 'Funktionen'))];
-    case '2.2-3': return [b(l.teilloesungen.length > 0, `morphologischer Kasten: ${zahl(l.teilloesungen.length, 'Teillösung', 'Teillösungen')}, ${zahl(l.varianten.length, 'Variante', 'Varianten')}`), b(Object.keys(l.punkte).length > 0, `Bewertungsmatrix: ${zahl(l.kriterien.length, 'Kriterium', 'Kriterien')}`)];
+    case '2.2-2': return [b(eigen(anf) > 0, `${zahl(p.anforderungen.length, 'Anforderung', 'Anforderungen')} (${fest.length} Fest-, ${p.anforderungen.length - fest.length} Wunschforderungen)${dabei(anf)}`), b(eigen(fun) > 0, zahl(l.funktionen.length, 'Funktion', 'Funktionen') + dabei(fun))];
+    case '2.2-3': return [b(eigen(ideen) > 0 || l.varianten.length > 0, `morphologischer Kasten: ${zahl(l.teilloesungen.length, 'Teillösung', 'Teillösungen')}${dabei(ideen)}, ${zahl(l.varianten.length, 'Variante', 'Varianten')}`), b(Object.keys(l.punkte).length > 0, `Bewertungsmatrix: ${zahl(l.kriterien.length, 'Kriterium', 'Kriterien')}${dabei(krit)}`)];
     case '2.2-4': return [b(!!l.gewaehlt, l.gewaehlt ? `Lösung festgelegt: ${l.varianten.find(v => v.id === l.gewaehlt)?.name || l.gewaehlt}` : 'keine Lösung festgelegt'), b(voll(l.begruendung), voll(l.begruendung) ? 'mit Begründung' : 'ohne Begründung'), b(!!l.skizzen?.length || l.teilloesungen.some(t => t.foto), l.skizzen?.length ? zahl(l.skizzen.length, 'Ideenskizze', 'Ideenskizzen') : l.teilloesungen.some(t => t.foto) ? `Skizzen zu ${zahl(l.teilloesungen.filter(t => t.foto).length, 'Idee', 'Ideen')}` : 'keine Ideenskizze')];
-    case '2.2-5': { const r = p.karten.reduce((n, k) => n + (k.rechnungen?.length ?? 0), 0); return [b(p.karten.length > 0, `${zahl(p.karten.length, 'Arbeitspaket', 'Arbeitspakete')}, ${erledigt.length} erledigt`), b(r > 0, r ? `${zahl(r, 'Rechnung', 'Rechnungen')} an Arbeitspaketen` : 'keine Rechnung angehängt')]; }
+    case '2.2-5': { const r = p.karten.reduce((n, k) => n + (k.rechnungen?.length ?? 0), 0); return [b(eigen(p.karten.map(x => x.titel)) > 0 || erledigt.length > 0, `${zahl(p.karten.length, 'Arbeitspaket', 'Arbeitspakete')}${dabei(p.karten.map(x => x.titel))}, ${erledigt.length} erledigt`), b(r > 0, r ? `${zahl(r, 'Rechnung', 'Rechnungen')} an Arbeitspaketen` : 'keine Rechnung angehängt')]; }
     case '2.2-6': case '2.2-8': { const pl = d.plaene.length; return [b(pl > 0, `${zahl(pl, 'Plan', 'Pläne')} in der Doku${pl ? ` (${d.plaene.map(x => x.titel).filter(Boolean).slice(0, 3).join(', ') || 'ohne Titel'})` : ''}`), ...(id === '2.2-6' ? [b(voll(d.code), voll(d.code) ? 'Programmcode in der Doku' : 'kein Programmcode')] : [])]; }
     case '2.2-7': { const m = d.stueckliste.filter(t => voll(t.material)).length; const w = d.stueckliste.filter(t => voll(t.warum)).length; return [b(m > 0, `Stückliste: ${zahl(d.stueckliste.length, 'Teil', 'Teile')}, ${m} mit Werkstoff`), b(w > 0, w ? `Werkstoffwahl bei ${zahl(w, 'Teil', 'Teilen')} begründet` : 'Werkstoffwahl nicht begründet')]; }
     case '2.2-9': return [b(erledigt.length > 0, `${zahl(erledigt.length, 'Arbeitspaket', 'Arbeitspakete')} erledigt`), b(fotos > 0, `${zahl(fotos, 'Foto', 'Fotos')} vom Bau`)];
@@ -172,10 +179,10 @@ export function belege(p: Projekt, id: string, person?: string): Beleg[] {
     case '2.2-11': return [b(d.stueckliste.length > 0, `Stückliste: ${zahl(d.stueckliste.length, 'Teil', 'Teile')}`), b(d.plaene.length > 0, zahl(d.plaene.length, 'Plan', 'Pläne')), b(voll(d.bedienung), voll(d.bedienung) ? 'Bedienungsanleitung geschrieben' : 'Bedienungsanleitung fehlt'), b(!!d.abgegeben, d.abgegeben ? 'abgegeben' : 'noch nicht abgegeben')];
     case '2.2-12': { const i = p.produkt.ideen.length; return [b(i > 0, `${zahl(i, 'Optimierungsansatz', 'Optimierungsansätze')}, ${p.produkt.ideen.filter(x => x.karte).length} als Arbeitspaket`)]; }
     case '2.2-13': { const n = PRODUKTKRITERIEN.filter(x => p.produkt.punkte[x.id] !== undefined).length; const t = p.tests.filter(x => x.ergebnis).length; return [b(n > 0, `Produktbewertung: ${n} von ${PRODUKTKRITERIEN.length} Kriterien`), b(t > 0, `${zahl(t, 'Test', 'Tests')} mit Ergebnis`)]; }
-    case '2.3-1': return [b(p.backlog.length + p.karten.length > 0, `Backlog: ${zahl(p.backlog.length, 'Eintrag', 'Einträge')}, Board: ${zahl(p.karten.length, 'Arbeitspaket', 'Arbeitspakete')}`)];
+    case '2.3-1': return [b(eigen(pakete) > 0, `Backlog: ${zahl(p.backlog.length, 'Eintrag', 'Einträge')}, Board: ${zahl(p.karten.length, 'Arbeitspaket', 'Arbeitspakete')}${dabei(pakete)}`)];
     case '2.3-2': return [b(p.sprints.length > 0, `${zahl(p.sprints.length, 'Sprint', 'Sprints')}, ${sprints.length} fertig, ${p.sprints.filter(x => voll(x.ziel)).length} mit Ziel`)];
     case '2.3-3': { const h = p.tagebuch.flatMap(t => t.eintraege).filter(e => voll(e.hindernis)).length; return [b(sprints.some(x => voll(x.gezeigt)), `${zahl(sprints.filter(x => voll(x.gezeigt)).length, 'Review', 'Reviews')} beschrieben`), b(h > 0, `${zahl(h, 'Hindernis', 'Hindernisse')} im Stand-up benannt`)]; }
-    case '2.3-4': { const t = p.termine.filter(x => x.datum).length; return [b(t > 0, `${zahl(t, 'Termin', 'Termine')} in der Zeitleiste`), b(d.stueckliste.length > 0, `Material in der Stückliste: ${zahl(d.stueckliste.length, 'Teil', 'Teile')}`)]; }
+    case '2.3-4': { const t = termine.length; return [b(eigen(termine) > 0, `${zahl(t, 'Termin', 'Termine')} in der Zeitleiste${dabei(termine)}`), b(d.stueckliste.length > 0, `Material in der Stückliste: ${zahl(d.stueckliste.length, 'Teil', 'Teile')}`)]; }
     case '2.3-5': { const ohne = p.karten.filter(k => !k.verantwortlich.length).length; return [b(p.team.length > 0, `${zahl(p.team.length, 'Person', 'Personen')} mit Rolle`), b(p.karten.length > 0 && ohne === 0, ohne ? `${zahl(ohne, 'Arbeitspaket', 'Arbeitspakete')} ohne Verantwortliche` : 'alle Arbeitspakete verteilt')]; }
     case '2.3-6': { const n = p.team.filter(m => voll(m.staerken)).length; return [b(n > 0, `Stärken bei ${n} von ${p.team.length} Personen`)]; }
     case '2.3-7': { const v = sprints.flatMap(x => x.vertrag).filter(Boolean).length; return [b(p.teamvertrag.length > 0, `Teamvertrag: ${zahl(p.teamvertrag.length, 'Regel', 'Regeln')}`), b(v > 0, `Einhaltung ${zahl(v, 'mal', 'mal')} im Rückblick geprüft`)]; }

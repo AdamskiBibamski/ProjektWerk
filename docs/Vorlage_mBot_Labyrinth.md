@@ -30,7 +30,7 @@ Termine unter Auftrag.
 | 3 | Strategie festgelegt, Backlog angelegt | Lösung festgelegt und begründet | Labyrinth DS 1: Ablaufplan |
 | 9 | Sprint 1: Drehen und Umschauen | Sprint 1 abgeschlossen | RoboWerk: Labyrinth 1 und 2 |
 | 16 | Sprint 2: Entscheiden und Ziel erkennen | Sprint 2 abgeschlossen | RoboWerk: Labyrinth 3 und 4 |
-| 20 | Sprint 3: Erprobt und nachjustiert | Sprint 3 abgeschlossen | DS 6: Fehlerprotokoll |
+| 18 | Sprint 3: Erprobt und nachjustiert | Sprint 3 abgeschlossen | DS 6: Fehlerprotokoll |
 | 21 | Dokumentation abgabefertig | Reflexion von allen geschrieben | DS 7 |
 | 24 | Prüfungsfahrt | alle Festforderungen getestet | DS 8: Regeln und Bewertungsraster |
 | 24 | **Abgabe** der Dokumentation | | |

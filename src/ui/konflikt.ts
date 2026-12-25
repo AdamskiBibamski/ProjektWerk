@@ -3,7 +3,7 @@
  * Fassung übernehmen oder deine behalten?“ Zu sehen sind nur die Felder, die beide verschieden geändert haben; alles
  * andere ist schon zusammengeführt. Nie wird stillschweigend überschrieben; „Später“ lässt beide Fassungen stehen.
  */
-import { dateiName, feldName, wertKurz, type Konflikt } from '../core/abgleich';
+import { dateiName, feldName, wertGanz, type Konflikt } from '../core/abgleich';
 import type { Projekt } from '../core/modell';
 import { esc } from '../core/text';
 import { dialog } from './dialog';
@@ -30,13 +30,23 @@ export async function konfliktFragen(k: Konflikt, p: Projekt, name: string, nr: 
       ? `${kopf}<p>Du hast <b>${esc(was)}</b> gelöscht. <b>${esc(name)}</b> hat es ${esc(wann)} noch geändert.</p><p>Soll es gelöscht bleiben oder mit ${esc(name)}s Änderungen zurückkommen?</p>`
       : `${kopf}<p><b>${esc(name)}</b> hat <b>${esc(was)}</b> ${esc(wann)} geändert, du auch. Diese Felder habt ihr verschieden geändert:</p>
         <table class="tabelle konflikt"><thead><tr><th>Feld</th><th>Deine Fassung</th><th>${esc(name)}s Fassung</th></tr></thead>
-        <tbody>${k.unterschiede.map(u => `<tr><td class="text feld">${esc(feldName(u.pfad))}</td><td class="text">${esc(wertKurz(u.mein))}</td><td class="text">${esc(wertKurz(u.ihr))}</td></tr>`).join('')}</tbody></table>
-        <p class="leer-text klein">Alles andere ist schon zusammengeführt. Wer verliert, kann den Text hier abschreiben.</p>`;
+        <tbody>${k.unterschiede.map(u => `<tr><td class="text feld">${esc(feldName(u.pfad))}</td><td class="text">${esc(wertGanz(u.mein))}</td><td class="text">${esc(wertGanz(u.ihr))}</td></tr>`).join('')}</tbody></table>
+        <p class="leer-text klein">Alles andere ist schon zusammengeführt. Wollt ihr aus beiden Fassungen etwas behalten, kopiere deine zuerst und füge sie danach wieder ein.</p>
+        <p class="zeilenknoepfe"><button type="button" class="knopf klein" id="kfKopieren">Meine Fassung kopieren</button><span class="leer-text klein" id="kfKopiert" role="status"></span></p>`;
   const knoepfe = k.geloescht === 'ihr'
     ? [{ wert: 'spaeter', text: 'Später' }, { wert: 'ihr', text: 'Auch löschen' }, { wert: 'mein', text: 'Behalten', art: 'primaer' as const }]
     : k.geloescht === 'mein'
       ? [{ wert: 'spaeter', text: 'Später' }, { wert: 'ihr', text: 'Zurückholen' }, { wert: 'mein', text: 'Gelöscht lassen', art: 'primaer' as const }]
       : [{ wert: 'spaeter', text: 'Später' }, { wert: 'ihr', text: `${name}s Fassung` }, { wert: 'mein', text: 'Meine behalten', art: 'primaer' as const }];
-  const w = await dialog({ titel: 'Zwei Fassungen', inhalt, abbruch: 'spaeter', breite: 560, knoepfe, klasse: 'konflikt-dlg' });
+  const offen = dialog({ titel: 'Zwei Fassungen', inhalt, abbruch: 'spaeter', breite: 720, knoepfe, klasse: 'konflikt-dlg' });
+  const d = document.querySelector<HTMLDialogElement>('dialog.konflikt-dlg')!;
+  const kopieren = d.querySelector<HTMLButtonElement>('#kfKopieren');
+  if (kopieren) kopieren.onclick = async () => {
+    const text = k.unterschiede.length === 1 ? wertGanz(k.unterschiede[0].mein) : k.unterschiede.map(u => `${feldName(u.pfad)}:\n${wertGanz(u.mein)}`).join('\n\n');
+    const status = d.querySelector<HTMLElement>('#kfKopiert')!;
+    try { await navigator.clipboard.writeText(text); status.textContent = 'Kopiert. Einfügen mit Strg+V.'; }
+    catch { status.textContent = 'Kopieren geht hier nicht. Markiere den Text oben und drücke Strg+C.'; }
+  };
+  const w = await offen;
   return w as Antwort;
 }

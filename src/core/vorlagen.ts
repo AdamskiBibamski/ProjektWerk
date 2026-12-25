@@ -1,11 +1,14 @@
 /**
  * Projektvorlagen der Lehrkraft (Konzept 5.8, 5.11, 6.2): Thema, Auftrag, Phasen, Meilensteine (auch mit Freigabe),
- * vorgegebene Anforderungen, Funktionen und Kriterien, Pflichtkapitel, Abgabe-Sperre. Vier Vorlagen sind eingebaut;
+ * vorgegebene Anforderungen, Funktionen und Kriterien, Pflichtkapitel, Abgabe-Sperre. Eingebaute Vorlagen stehen hier, in
+ * `vorlagenKlasse8.ts` und in `vorlagenHefte.ts`;
  * eigene Vorlagen schreibt der Vorlagen-Editor als `.pwvorlage` (JSON). Werte, die von Material, Bausatz und Raum
  * abhängen, stehen als „…“ da: Erfunden ist nichts außer dem Aufbau. Rein, damit testbar.
  */
-import { leereKarte, leererVersuch, leeresProjekt, tageDazu, type Anforderung, type Art, type BacklogEintrag, type Karte, type VersuchArt, type HeftVerweise, type Kriterium, type Projekt, type Sprintlaenge, type Termin } from './modell';
+import { leereKarte, leererVersuch, leeresProjekt, tageDazu, type Anforderung, type Art, type BacklogEintrag, type Karte, type Phasenplan, type VersuchArt, type HeftVerweise, type Kriterium, type Projekt, type Sprintlaenge, type Termin } from './modell';
 import { heftLesen } from './ordner';
+import { ENERGIEMONITOR, KLIMABOX, WINDKRAFTANLAGE } from './vorlagenHefte';
+import { KRAN, PAPIERTURM_SPRINT, SOLARFAHRZEUG_HEFT } from './vorlagenKlasse8';
 import { leereForschung, WIEDERHOLUNGEN_MAX } from './forschung';
 import { MEILENSTEIN_PRUEFUNGEN, type MeilensteinPruefung } from './meilensteine';
 import { mitSprints, STUFEN, VORGEHEN, type Stufe, type Vorgehen } from './schritte';
@@ -37,7 +40,8 @@ export interface Vorlage {
   dauer: string;
   auftrag: string;
   thema: string;
-  phasen: { name: string; wochen: number }[];
+  /** `heft`: Seiten im Arbeitsheft für diese Phase bzw. ihren Sprint */
+  phasen: Phasenplan[];
   meilensteine: VorlageMeilenstein[];
   abgabe: { titel: string; tag: number };
   anforderungen: VorlageAnforderung[];
@@ -61,6 +65,8 @@ export interface Vorlage {
   skizzePflicht?: boolean;
   /** vorgegebene Versuche (BP 2.1): jedes Team bekommt dazu ein Arbeitspaket mit Versuch; fehlt = keine */
   versuche?: VorlageVersuch[];
+  /** vorgegebene Arbeitspakete: mit Sprints im Backlog, sonst auf dem Board; fehlt = keine */
+  arbeitspakete?: VorlageArbeitspaket[];
   /** Forschungsvorhaben: Startwerte für Frage und Versuchsplan; das Team kann alles ändern und schreibt die Hypothese selbst */
   forschung?: VorlageForschung;
 }
@@ -70,7 +76,9 @@ export interface VorlageForschung {
   material: string; sicherheit: string;
 }
 
-export interface VorlageVersuch { titel: string; art: VersuchArt; frage: string; heft?: string }
+export interface VorlageVersuch { titel: string; art: VersuchArt; frage: string; phase?: number; heft?: string }
+/** `phase`: Nummer (1, 2 …) der Phase in der Liste, zu der das Arbeitspaket gehört; fehlt = keine */
+export interface VorlageArbeitspaket { titel: string; phase?: number; heft?: string }
 
 const nr3 = (i: number) => String(i + 1).padStart(3, '0');
 const nr2 = (i: number) => String(i + 1).padStart(2, '0');
@@ -83,7 +91,7 @@ export const SOLARFAHRZEUG: Vorlage = {
   meilensteine: [
     { titel: 'Anforderungsliste fertig', tag: 7, pruefung: 'anforderungen' },
     { titel: 'Lösung festgelegt (Freigabe durch die Lehrkraft)', tag: 21, pruefung: 'loesung', freigabe: true },
-    { titel: 'Erste Probefahrt', tag: 35, pruefung: 'umsetzung' },
+    { titel: 'Erste Probefahrt', tag: 35, pruefung: 'probe' },
     { titel: 'Wettfahrt', tag: 49, pruefung: 'tests' },
   ],
   abgabe: { titel: 'Dokumentation abgeben', tag: 56 },
@@ -115,45 +123,6 @@ export const SOLARFAHRZEUG: Vorlage = {
   ],
 };
 
-export const WINDKRAFTANLAGE: Vorlage = {
-  id: 'windkraftanlage', name: 'Windkraftanlage', klasse: 'Klasse 11', stufe: 'profi', vorgehen: 'kombiniert', sprintlaenge: 'fest', dauer: '10 Wochen',
-  auftrag: 'Entwickelt eine kleine Windkraftanlage, die bei einem Gebläse im Klassenzimmer möglichst viel elektrische Leistung abgibt.',
-  thema: 'Windkraftanlage',
-  phasen: [{ name: 'Planen', wochen: 1 }, { name: 'Konzipieren', wochen: 2 }, { name: 'Entwerfen, Bauen, Messen', wochen: 6 }, { name: 'Ausarbeiten und Präsentieren', wochen: 1 }],
-  meilensteine: [
-    { titel: 'Anforderungsliste und Backlog', tag: 7, pruefung: 'backlog' },
-    { titel: 'Konzept abgenommen (Freigabe durch die Lehrkraft)', tag: 21, pruefung: 'loesung', freigabe: true },
-    { titel: 'Sprint 1: Rotor drehbar', tag: 35, pruefung: 'sprint-1' },
-    { titel: 'Sprint 2: Leistung gemessen', tag: 49, pruefung: 'sprint-2' },
-    { titel: 'Sprint 3: verbessert', tag: 63, pruefung: 'sprint-3' },
-    { titel: 'Präsentation', tag: 70, pruefung: 'produkt' },
-  ],
-  abgabe: { titel: 'Dokumentation abgeben', tag: 70 },
-  anforderungen: [
-    { art: 'F', text: 'Rotordurchmesser höchstens', wert: '…', einheit: 'mm', pruefkriterium: '', gesperrt: true },
-    { art: 'F', text: 'Arbeitet mit dem Gebläse im festen Abstand', wert: '…', einheit: 'm', pruefkriterium: '', gesperrt: true },
-    { art: 'F', text: 'Generator aus dem Bestand der Schule', wert: '', einheit: '', pruefkriterium: '', gesperrt: true },
-    { art: 'F', text: 'Steht sicher, Rotor gegen Berühren geschützt', wert: '', einheit: '', pruefkriterium: '', gesperrt: true },
-    { art: 'W', text: 'Elektrische Leistung möglichst hoch (gemessen mit Last …)', wert: '…', einheit: 'W', pruefkriterium: '', gesperrt: true },
-    { art: 'W', text: 'Läuft bei wenig Wind an', wert: '', einheit: '', pruefkriterium: '', gesperrt: true },
-    { art: 'W', text: 'Leise', wert: '', einheit: '', pruefkriterium: '', gesperrt: true },
-  ],
-  gesamtfunktion: 'Windenergie in elektrische Energie wandeln',
-  funktionen: [
-    { text: 'Windenergie aufnehmen (Rotor)', ideen: [] }, { text: 'Drehzahl anpassen', ideen: [] }, { text: 'Energie wandeln (Generator)', ideen: [] },
-    { text: 'Anlage tragen', ideen: [] }, { text: 'Anlage zum Wind ausrichten', ideen: [] },
-  ],
-  // Kriterien aus den Wunschforderungen vorgegeben, Gewichte legt das Team selbst fest und begründet sie
-  kriterien: [{ text: 'Elektrische Leistung', gewicht: 0, anforderung: 5 }, { text: 'Anlaufen bei wenig Wind', gewicht: 0, anforderung: 6 }, { text: 'Geräusch', gewicht: 0, anforderung: 7 }],
-  gewichteGesperrt: false, kriterienGesperrt: true,
-  pflichtkapitel: ['auftrag', 'anforderungen', 'loesung', 'umsetzung', 'tagebuch', 'stueckliste', 'tests', 'produkt', 'bedienung', 'fotos', 'reflexion'],
-  abgabeSperre: true, pruefungenAus: [],
-  fertigWenn: ['Die Leistungskennlinie ist gemessen und mit dem Betz-Wert verglichen.', 'Alle Festforderungen sind im Test erfüllt.', 'Die Dokumentation ist abgegeben und die Präsentation gehalten.'],
-  versuche: [
-    { titel: 'Leistung im Wind', art: 'nawi', frage: 'Mit welcher Potenz der Windgeschwindigkeit wächst die elektrische Leistung der Anlage?' },
-    { titel: 'Anstellwinkel und Flügelform', art: 'technik', frage: 'Welcher Anstellwinkel und welche Flügelform liefern im Windkanal die größte Leistung?' },
-  ],
-};
 
 /** eingebaute Vorlagen */
 /** Einstiegsprojekt (Konzept Etappe 6): die Methode in zwei Doppelstunden kennenlernen, mit Mitmach-Rundgang */
@@ -200,7 +169,7 @@ export const LABYRINTH: Vorlage = {
     { titel: 'Strategie festgelegt, Backlog angelegt', tag: 3, pruefung: 'loesung', heft: 'Labyrinth DS 1: Ablaufplan' },
     { titel: 'Sprint 1: Drehen und Umschauen', tag: 9, pruefung: 'sprint-1', heft: 'RoboWerk: Labyrinth 1 und 2' },
     { titel: 'Sprint 2: Entscheiden und Ziel erkennen', tag: 16, pruefung: 'sprint-2', heft: 'RoboWerk: Labyrinth 3 und 4' },
-    { titel: 'Sprint 3: Erprobt und nachjustiert', tag: 20, pruefung: 'sprint-3', heft: 'Labyrinth DS 6: Fehlerprotokoll' },
+    { titel: 'Sprint 3: Erprobt und nachjustiert', tag: 18, pruefung: 'sprint-3', heft: 'Labyrinth DS 6: Fehlerprotokoll' },
     { titel: 'Dokumentation abgabefertig', tag: 21, pruefung: 'reflexion', heft: 'Labyrinth DS 7' },
     { titel: 'Prüfungsfahrt', tag: 24, pruefung: 'tests', heft: 'Labyrinth DS 8: Regeln und Bewertungsraster' },
   ],
@@ -255,24 +224,24 @@ export const LABYRINTH: Vorlage = {
 
 export const KRESSE: Vorlage = {
   id: 'kresse-temperatur', name: 'Kresse und Temperatur', klasse: 'Klasse 10', stufe: 'fortgeschritten', vorgehen: 'forschen', sprintlaenge: 'fest', dauer: '6 Wochen',
-  auftrag: 'Untersucht in einem eigenen Forschungsvorhaben, wie die Temperatur das Wachstum von Kresse beeinflusst. Stellt eine begründete Hypothese auf, plant einen fairen Versuch mit der Klimabox, messt mit Wiederholungen und wertet mit Mittelwert, Median und Spannweite aus. Am Ende steht euer Forschungsbericht.',
+  auftrag: 'Untersucht in einem eigenen Forschungsvorhaben, wie die Temperatur das Wachstum von Kresse beeinflusst. Stellt eine begründete Hypothese auf, plant einen fairen Versuch mit der Klimabox, messt mit Wiederholungen und wertet mit Mittelwert, Median und Spannweite aus. Ein Team, eine Temperatur: Jedes Team stellt seine Klimabox auf eine der Stufen ein, danach führt ihr die Daten der Klasse zusammen. Am Ende steht euer Forschungsbericht.',
   thema: 'Kresse und Temperatur',
   phasen: [{ name: 'Fragen', wochen: 1 }, { name: 'Planen', wochen: 1 }, { name: 'Messen', wochen: 2 }, { name: 'Auswerten und Berichten', wochen: 2 }],
   meilensteine: [
-    { titel: 'Frage und Hypothese', tag: 6, pruefung: 'frage' },
-    { titel: 'Versuchsplan (Freigabe)', tag: 13, pruefung: 'plan', freigabe: true },
+    { titel: 'Frage und Hypothese', tag: 4, pruefung: 'frage' },
+    { titel: 'Versuchsplan (Freigabe)', tag: 11, pruefung: 'plan', freigabe: true },
     { titel: 'Vorversuch', tag: 16 },
-    { titel: 'Messung abgeschlossen', tag: 27, pruefung: 'gemessen' },
-    { titel: 'Auswertung', tag: 34, pruefung: 'ausgewertet' },
+    { titel: 'Messung abgeschlossen', tag: 25, pruefung: 'gemessen' },
+    { titel: 'Auswertung', tag: 32, pruefung: 'ausgewertet' },
   ],
-  abgabe: { titel: 'Forschungsbericht abgeben', tag: 41 },
+  abgabe: { titel: 'Forschungsbericht abgeben', tag: 39 },
   anforderungen: [], gesamtfunktion: '', funktionen: [], kriterien: [], gewichteGesperrt: false, kriterienGesperrt: false,
   pflichtkapitel: ['einleitung', 'methode', 'ergebnisse', 'diskussion', 'fazit', 'quellen', 'reflexion'],
   abgabeSperre: false, pruefungenAus: [],
   fertigWenn: [
     'Frage und Hypothese stehen da, die Hypothese ist mit Fachwissen begründet (Biologie: Enzyme, Keimung), mit mindestens zwei Quellen.',
-    'Der Versuchsplan ist freigegeben: Was ihr verändert, was ihr messt, was gleich bleibt, vier Temperaturen mit je drei Schalen.',
-    'Alle Messwerte stehen in der Tabelle; Kennwerte und Diagramm sind im Bericht.',
+    'Der Versuchsplan ist freigegeben: Was ihr verändert, was ihr messt, was gleich bleibt, drei Temperaturen mit je drei Schalen in der Klasse, eine davon bei euch.',
+    'Eure Messwerte und die der anderen Teams stehen in der Tabelle; Kennwerte und Diagramm sind im Bericht.',
     'Ihr bewertet die Hypothese mit Zahlen aus euren Messungen und nennt zufällige und systematische Fehler.',
     'Jede und jeder hat die eigene Reflexion geschrieben.',
   ],
@@ -280,13 +249,15 @@ export const KRESSE: Vorlage = {
     art: 'nawi', frage: 'Wie hängt das Wachstum von Kresse von der Temperatur ab?',
     aendern: 'Temperatur in °C', messen: 'Höhe der Keimlinge nach 7 Tagen in mm (Median aus 10 Keimlingen je Schale)', messgeraet: 'Lineal mit Millimeterteilung',
     gleich: ['Saatgut (Sorte, Packung)', 'Anzahl Samen: 30 je Schale', 'Untergrund: zwei Lagen Watte', 'Wassermenge: 10 ml am Tag', 'Licht: Dauer und Abstand zur Lampe', 'Schalengröße'],
-    stufen: '15, 20, 25, 30 °C', wiederholungen: 3,
-    material: 'Kressesamen, 12 Petrischalen, Watte, Messzylinder (25 ml), Klimabox mit Thermostat (oder Kühlschrank, Raum, Wärmeschrank), Thermometer, Lineal, Pinzette, Beschriftungsstift',
+    // Die Klimabox kann nur heizen: Stufen ab Raumtemperatur (Heft 10A S. 49, 63)
+    stufen: '20, 25, 30 °C', wiederholungen: 3,
+    material: 'Je Team: Kressesamen, 3 Petrischalen, Watte, Messzylinder (25 ml), Klimabox (heizt nur, also ab Raumtemperatur), Thermometer, Lineal, Pinzette, Beschriftungsstift',
     sicherheit: 'Netzteil der Klimabox trocken halten, Wasser nur außerhalb der Box nachfüllen. Saatgut kann gebeizt sein: nicht essen, danach Hände waschen.',
   },
 };
 
-export const VORLAGEN: readonly Vorlage[] = [SOLARFAHRZEUG, WINDKRAFTANLAGE, LABYRINTH, KRESSE, METHODE];
+export const VORLAGEN: readonly Vorlage[] = [PAPIERTURM_SPRINT, KRAN, SOLARFAHRZEUG_HEFT, SOLARFAHRZEUG, LABYRINTH, KLIMABOX, KRESSE, WINDKRAFTANLAGE, ENERGIEMONITOR, METHODE];
+export { ENERGIEMONITOR, KLIMABOX, KRAN, PAPIERTURM_SPRINT, SOLARFAHRZEUG_HEFT, WINDKRAFTANLAGE };
 
 /** leere Vorlage als Anfang im Editor */
 export function leereVorlage(): Vorlage {
@@ -346,15 +317,37 @@ export function ausVorlage(vorlage: string | Vorlage, name: string, beginn: stri
   }));
   if (v.gewichteGesperrt) l.gewichteGesperrt = true;
   if (v.kriterienGesperrt) l.kriterienGesperrt = true;
-  // Versuche der Vorlage: mit Sprints warten sie im Backlog und kommen mit „Sprint starten“ aufs Board, ohne Sprints liegen sie gleich dort
+  // Versuche und Arbeitspakete der Vorlage, nach Phasen geordnet, je Phase erst bauen, dann untersuchen: mit Sprints warten sie im Backlog und kommen mit „Sprint starten“ aufs Board, ohne Sprints liegen sie gleich dort
   const versuch = (x: VorlageVersuch) => ({ ...leererVersuch(x.art, x.frage), ...(x.heft ? { heft: x.heft } : {}) });
-  if (!mitSprints(v.vorgehen)) p.karten = (v.versuche ?? []).map((x, i): Karte => ({ ...leereKarte(`K-${nr3(i)}`, x.titel), seit: beginn, versuch: versuch(x) }));
-  else p.backlog = (v.versuche ?? []).map((x, i): BacklogEintrag => ({ id: `B-${nr3(i)}`, text: x.titel, anforderungen: [], punkte: 0, versuch: versuch(x) }));
+  const phase = (nr: number | undefined) => nr && v.phasen[nr - 1] ? { phase: v.phasen[nr - 1].name } : {};
+  const pakete = [
+    ...(v.arbeitspakete ?? []).map(x => ({ nr: x.phase, titel: x.titel, dazu: { ...phase(x.phase), ...(x.heft ? { heft: x.heft } : {}) } })),
+    ...(v.versuche ?? []).map(x => ({ nr: x.phase, titel: x.titel, dazu: { versuch: versuch(x), ...phase(x.phase) } })),
+  ].sort((a, b) => (a.nr || 99) - (b.nr || 99));
+  if (!mitSprints(v.vorgehen)) p.karten = pakete.map((x, i): Karte => ({ ...leereKarte(`K-${nr3(i)}`, x.titel), seit: beginn, ...x.dazu }));
+  else p.backlog = pakete.map((x, i): BacklogEintrag => ({ id: `B-${nr3(i)}`, text: x.titel, anforderungen: [], punkte: 0, ...x.dazu }));
   if (v.forschung) {
     const f = v.forschung;
     p.forschung = { ...leereForschung(f.art), frage: f.frage, aendern: f.aendern, messen: f.messen, messgeraet: f.messgeraet, gleich: [...f.gleich], stufen: f.stufen, wiederholungen: f.wiederholungen, material: f.material, sicherheit: f.sicherheit };
   }
+  p.vorlage.vorgegeben = [...new Set([
+    ...p.anforderungen.map(a => a.text), ...l.funktionen.map(x => x.text), ...l.teilloesungen.map(x => x.text), ...l.kriterien.map(x => x.text),
+    ...p.backlog.map(x => x.text), ...p.karten.map(x => x.titel), ...p.termine.map(x => x.titel),
+  ])].filter(Boolean);
   return p;
+}
+
+/**
+ * Texte, die aus der Vorlage stammen (Anforderungen, Funktionen, Ideen …): Sie sind keine Leistung des Teams. Projekte
+ * aus älteren Versionen haben die Liste nicht; bei eingebauten Vorlagen lässt sie sich nachschlagen, sonst hilft die Quelle.
+ */
+export function vorgegebeneTexte(p: Projekt): Set<string> {
+  if (!p.vorlage) return new Set();
+  const eingebaut = p.vorlage.vorgegeben ? undefined : VORLAGEN.find(v => v.id === p.vorlage!.id);
+  return new Set([
+    ...(p.vorlage.vorgegeben ?? (eingebaut ? ausVorlage(eingebaut, 'x', '').vorlage!.vorgegeben! : [])),
+    ...(p.vorlage.vorgegeben || eingebaut ? [] : p.anforderungen.filter(a => a.quelle === 'Vorlage der Lehrkraft').map(a => a.text)),
+  ]);
 }
 
 /* ───────── Datei `.pwvorlage` ───────── */
@@ -372,8 +365,13 @@ export function vorlageLesen(text: string): Vorlage {
   const name = s(v.name, 120);
   if (!name) throw new Error('Der Vorlage fehlt ein Name.');
   const art = (x: unknown): Art => x === 'W' ? 'W' : 'F';
+  const phasen = liste(v.phasen).map(obj).map((x): Phasenplan => ({ name: s(x.name, 80), wochen: zahl(x.wochen, 1, 52, 1), ...(s(x.heft, 120).trim() ? { heft: s(x.heft, 120).trim() } : {}) })).filter(x => x.name).slice(0, 12);
+  /** Nummer der Phase; was es in der Liste nicht gibt, fällt weg */
+  const phase = (x: unknown): { phase?: number } => { const n = zahl(x, 0, 99, 0); return n > 0 && n <= phasen.length ? { phase: n } : {}; };
+  const arbeitspakete = liste(v.arbeitspakete).map(obj).map((x): VorlageArbeitspaket => ({ titel: s(x.titel, 200).trim(), ...phase(x.phase), ...(s(x.heft, 120).trim() ? { heft: s(x.heft, 120).trim() } : {}) }))
+    .filter(x => x.titel).slice(0, 60);
   const versuche = liste(v.versuche).map(obj).map((x): VorlageVersuch => ({
-    titel: s(x.titel, 200).trim(), art: eins<VersuchArt>(x.art, ['nawi', 'technik'], 'nawi'), frage: s(x.frage, 300).trim(), ...(s(x.heft, 120).trim() ? { heft: s(x.heft, 120).trim() } : {}),
+    titel: s(x.titel, 200).trim(), art: eins<VersuchArt>(x.art, ['nawi', 'technik'], 'nawi'), frage: s(x.frage, 300).trim(), ...phase(x.phase), ...(s(x.heft, 120).trim() ? { heft: s(x.heft, 120).trim() } : {}),
   })).filter(x => x.titel || x.frage).slice(0, 20);
   return {
     id: s(v.id, 40).replace(/[^\p{L}\p{N}_-]+/gu, '') || l.id, name, klasse: s(v.klasse, 60),
@@ -381,7 +379,7 @@ export function vorlageLesen(text: string): Vorlage {
     vorgehen: eins<Vorgehen>(v.vorgehen, VORGEHEN.map(x => x.id), 'kombiniert'),
     sprintlaenge: eins<Sprintlaenge>(v.sprintlaenge, ['fest', 'phase', 'frei'], 'fest'),
     dauer: s(v.dauer, 40), auftrag: s(v.auftrag, 4000), thema: s(v.thema, 120),
-    phasen: liste(v.phasen).map(obj).map(x => ({ name: s(x.name, 80), wochen: zahl(x.wochen, 1, 52, 1) })).filter(x => x.name).slice(0, 12),
+    phasen,
     meilensteine: liste(v.meilensteine).map(obj).map((x): VorlageMeilenstein => {
       const pr = s(x.pruefung, 30) as MeilensteinPruefung;
       return { titel: s(x.titel, 120), tag: zahl(x.tag, 0, 400, 0), ...((MEILENSTEIN_PRUEFUNGEN as readonly string[]).includes(pr) ? { pruefung: pr } : {}), ...(x.freigabe === true ? { freigabe: true } : {}), ...(s(x.heft, 120).trim() ? { heft: s(x.heft, 120).trim() } : {}) };
@@ -400,6 +398,7 @@ export function vorlageLesen(text: string): Vorlage {
     ...(heftLesen(v.heft) ? { heft: heftLesen(v.heft)! } : {}),
     ...(v.skizzePflicht === true ? { skizzePflicht: true } : {}),
     ...(versuche.length ? { versuche } : {}),
+    ...(arbeitspakete.length ? { arbeitspakete } : {}),
     ...(v.forschung && typeof v.forschung === 'object' ? { forschung: forschungLesenV(obj(v.forschung)) } : {}),
   };
 }

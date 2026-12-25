@@ -146,7 +146,7 @@ pub fn run() {
     builder
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
-        // Dateien aus Maßwerk, RoboWerk und SimWerk im Projektordner mit ihrem Programm öffnen (Scope in capabilities)
+        // Dateien aus Maßwerk, RoboWerk, SimWerk und SteckWerk im Projektordner mit ihrem Programm öffnen (Scope in capabilities)
         .plugin(tauri_plugin_opener::init())
         // Gemerkte Ordner (Ordner der Klasse, Tauschordner) nach einem Neustart wieder freigeben
         .setup(|app| { freigaben_herstellen(app.handle()); Ok(()) })

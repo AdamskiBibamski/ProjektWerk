@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { pruefen } from '../src/core/check';
-import { ausgewertet, gemessen, kennwerte } from '../src/core/forschung';
+import { ausgewertet, gemessen, kennwerte, stufenListe } from '../src/core/forschung';
 import { pruefungErfuellt } from '../src/core/meilensteine';
 import { kresseMuster, MUSTER_HINWEIS } from '../src/core/muster';
 import { dateienZuProjekt, schreibplan } from '../src/core/ordner';
@@ -18,11 +18,19 @@ describe('Vorlage „Kresse und Temperatur“ (Klasse 10)', () => {
     expect(p.forschung.gleich).toHaveLength(6); expect(p.forschung.wiederholungen).toBe(3);
     expect(pruefungErfuellt(p, 'frage')).toBe(false);
     expect(p.termine.find(t => t.titel.startsWith('Versuchsplan'))?.freigabe).toBe(true);
-    expect(p.termine.find(t => t.art === 'abgabe')?.datum).toBe('2027-03-14');
+    expect(p.termine.find(t => t.art === 'abgabe')?.datum).toBe('2027-03-12');
   });
   it('übersteht Schreiben und Lesen als .pwvorlage, auch die Datei im Ordner vorlagen/', () => {
     expect(vorlageLesen(vorlageText(KRESSE))).toEqual(KRESSE);
     expect(vorlageLesen(readFileSync('vorlagen/Kresse_und_Temperatur.pwvorlage', 'utf8'))).toEqual(KRESSE);
+  });
+});
+
+describe('Kresse in der Klimabox (P10)', () => {
+  it('nur Stufen, die die Box erreicht, und der Hinweis auf den Klassenversuch', () => {
+    expect(stufenListe(KRESSE.forschung!.stufen)).toEqual(['20', '25', '30']);
+    expect(KRESSE.auftrag).toMatch(/Ein Team, eine Temperatur/); expect(KRESSE.auftrag).toMatch(/Daten der Klasse zusammen/);
+    expect(JSON.stringify([KRESSE, kresseMuster().forschung])).not.toMatch(/15 °C|Kühlschrank|11,3/);
   });
 });
 
@@ -35,8 +43,9 @@ describe('Musterprojekt Kresse', () => {
   it('ist vollständig: gemessen, ausgewertet, ohne Fehler im Projektcheck', () => {
     expect(gemessen(m.forschung)).toBe(true); expect(ausgewertet(m.forschung)).toBe(true);
     const kw = kennwerte(m.forschung.messreihe);
-    expect(kw.map(w => w.stufe)).toEqual([15, 20, 25, 30]);
-    expect(kw[2].mittel).toBe(29); expect(kw[3].max).toBeLessThan(kw[2].min);
+    expect(kw.map(w => w.stufe)).toEqual([20, 25, 30]);
+    expect(kw.map(w => w.mittel)).toEqual([21, 29, 21]);
+    expect(kw[0].max).toBeLessThan(kw[1].min); expect(kw[2].max).toBeLessThan(kw[1].min);
     expect(pruefen(m, '2027-03-05').filter(b => b.art === 'fehler')).toEqual([]);
   });
   it('steckt im Paket beispiele/Musterprojekt_Kresse.pwz', () => {

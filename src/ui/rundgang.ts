@@ -43,10 +43,16 @@ export function rundgang(schritte: readonly RundgangSchritt[], fertig: (bisZumEn
         <button type="button" class="knopf${!s.aufgabe || geschafft ? ' primaer' : ''}" data-rg="weiter">${letzter ? 'Fertig' : s.aufgabe && !geschafft ? 'Überspringen' : 'Weiter'}</button></footer>`;
     lage();
   };
+  /** Stelle des Schritts; mehrere mit „ || “: die erste, die zu sehen ist */
+  const stelle = () => (schritte[i].ziel ?? '').split(' || ').filter(Boolean).map(q => document.querySelector<HTMLElement>(q)).find(e => e && e.offsetParent !== null) ?? null;
+  /** liegt die Stelle außerhalb des sichtbaren Teils der Fläche, dorthin rollen (nur beim Wechsel, danach rollt nur der Mensch) */
+  const hinrollen = () => {
+    const el = stelle(); const fl = el?.closest<HTMLElement>('.arbeitsflaeche'); if (!el || !fl || el === fl) return;
+    const r = el.getBoundingClientRect(), f = fl.getBoundingClientRect();
+    if (r.top < f.top || r.bottom > f.bottom) el.scrollIntoView({ block: r.height > f.height ? 'start' : 'center' });
+  };
   const lage = () => {
-    const s = schritte[i];
-    // mehrere Stellen mit „ || “: die erste, die zu sehen ist
-    const el = (s.ziel ?? '').split(' || ').filter(Boolean).map(q => document.querySelector<HTMLElement>(q)).find(e => e && e.offsetParent !== null) ?? null;
+    const el = stelle();
     const r = el ? el.getBoundingClientRect() : null;
     const vw = innerWidth, vh = innerHeight; const kw = kasten.offsetWidth, kh = kasten.offsetHeight;
     if (!r || r.width === 0) {
@@ -71,7 +77,7 @@ export function rundgang(schritte: readonly RundgangSchritt[], fertig: (bisZumEn
     if (n >= schritte.length) { ende(true); return; }
     i = Math.max(0, n);
     try { schritte[i].vorher?.(); } catch { /* Schritt bleibt trotzdem lesbar */ }
-    requestAnimationFrame(() => { zeichnen(); kasten.querySelector<HTMLElement>('[data-rg="weiter"]')?.focus(); });
+    requestAnimationFrame(() => { hinrollen(); zeichnen(); kasten.querySelector<HTMLElement>('[data-rg="weiter"]')?.focus(); });
   };
   kasten.addEventListener('click', e => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('[data-rg]'); if (!b) return;

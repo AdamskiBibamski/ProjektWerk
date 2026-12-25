@@ -9,7 +9,7 @@ ProjektWerk ist ein Programm, mit dem Schülerteams ein **technisches Projekt** 
 - **Methode:** systematisches Entwickeln nach **VDI 2222** (Planen → Konzipieren → Entwerfen → Ausarbeiten), wahlweise mit Arbeitsweisen aus **Scrum** in der Schulform eduScrum: Sprints, Board, Kurzbesprechung, Vorführen, Rückblick. Möglich sind „nur VDI 2222“, „nur Scrum“ oder beides kombiniert (Standard).
 - **Teams:** 2–5 Personen, Projekte über 4–12 Wochen. Jede Person arbeitet an ihrem eigenen PC; das Projekt liegt als Ordner im Tauschlaufwerk und gleicht sich automatisch ab.
 - **Schulgerecht:** Windows-App, offline, ohne Konto, ohne Cloud. Alle Daten bleiben im Schulnetz.
-- **Teil der Werk-Familie:** Dateien aus Maßwerk (Zeichnungen, Lasern), RoboWerk (Programme) und SimWerk (Simulationen) hängen direkt an Arbeitspaketen und Tests.
+- **Teil der Werk-Familie:** Dateien aus Maßwerk (Zeichnungen, Lasern), RoboWerk (Programme), SimWerk (Simulationen) und SteckWerk (Schaltungen) hängen direkt an Arbeitspaketen und Tests.
 
 ## 2. Das Ziel
 
@@ -74,8 +74,11 @@ VDI 2222, Scrum und der morphologische Kasten stehen nicht wörtlich im Plan. De
 
 - **Vorlagen:** Sie geben Thema, Auftrag, „Fertig, wenn …“, Phasen, Meilensteine, gesperrte Anforderungen, Bewertungskriterien und Pflichtkapitel der Doku vor (Vorlagen-Editor, Datei `.pwvorlage`). Mitgeliefert:
   - **Papierturm**: Übungsprojekt für 2 Doppelstunden mit Mitmach-Rundgang, ideal zum Kennenlernen der Methode
-  - **Solarfahrzeug**: Klasse 8, Stufe Einstieg, 6–8 Wochen
-  - **Windkraftanlage**: Klasse 11, Stufe Profi, 8–12 Wochen
+  - **Papierturm: ein Sprint**, **Der Kran** und **Das Solarfahrzeug**: Klasse 8, zu den Heften 8.0, 8A und 8B
+  - **Solarfahrzeug** (allgemein, ohne Heft): Klasse 8, Stufe Einstieg, 6–8 Wochen
+  - **Klimabox**: Klasse 10, Stufe Fortgeschritten, vier Sprints zu Heft 10A
+  - **Windkraftanlage**: Klasse 11, Stufe Profi, vier Sprints zu Heft 11A, gemessen im Schulwindkanal
+  - **Energiemonitor**: Klasse 11, Stufe Profi, vier Sprints zu Heft 11B; misst einen Gebäudeteil, keine einzelnen Räume oder Personen
   - **mBot im Labyrinth**: Klasse 9, Stufe Fortgeschritten, 8 Doppelstunden; Abschlussprojekt des RoboWerk-Kurses „Gesteuert und geregelt am mBot“ (Labyrinth 1–4)
   - **Kresse und Temperatur**: Klasse 10, Forschungsvorhaben, 6 Wochen; dazu ein fertiges Musterprojekt mit ausgedachten Beispielwerten, damit die Teams sehen, wie ein guter Forschungsbericht aussieht
 - **Meilensteine mit Freigabe:** zum Beispiel „Lösung festgelegt“. So baut kein Team los, bevor die Lösungswahl begründet ist.
@@ -97,7 +100,7 @@ VDI 2222, Scrum und der morphologische Kasten stehen nicht wörtlich im Plan. De
 
 ## 8. Grenzen
 
-- Kein CAD und keine Programmierumgebung: dafür sind Maßwerk, RoboWerk und SimWerk da.
+- Kein CAD und keine Programmierumgebung: dafür sind Maßwerk, RoboWerk, SimWerk und SteckWerk da.
 - Keine Gantt-Diagramme und kein Chat; die Teams sitzen nebeneinander.
 - Echtes gleichzeitiges Schreiben im selben Feld gibt es nicht. Änderungen werden Feld für Feld zusammengeführt, bei echtem Widerspruch fragt ProjektWerk nach.
 - Klasse 12/13 sind noch nicht vorgesehen, bis der eigene Bildungsplan dafür erscheint.

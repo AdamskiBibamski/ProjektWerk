@@ -28,6 +28,9 @@ export function neuesProjekt(e: { name: string; stufe: string; vorgehen: string 
 export const nameVorschlag = (vorlage: string): string =>
   `${vorlage.replace(/\s*[\\/:*?"<>|]+\s*/g, ' – ').replace(/\s+/g, ' ').trim().slice(0, NAME_MAX - 6)} Team `;
 
+/** Steht nach dem Vorschlag noch kein Teamname? */
+export const teamnameFehlt = (name: string, vorlage: string): boolean => name.trim() === nameVorschlag(vorlage).trim();
+
 /** Unterzeile im Kopf: „Stufe Einstieg · VDI 2222 mit Scrum“ */
 export function unterzeile(p: ProjektKopf): string {
   return `Stufe ${STUFEN.find(s => s.id === p.stufe)!.name} · ${VORGEHEN.find(v => v.id === p.vorgehen)!.kurz}`;

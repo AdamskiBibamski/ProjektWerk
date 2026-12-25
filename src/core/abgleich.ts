@@ -235,7 +235,7 @@ const FELD: Record<string, string> = {
   beobachtung: 'Beobachtung', frage: 'Forschungsfrage', hypothese: 'Hypothese', vorwissen: 'Vorwissen', quellen: 'Quellen', messen: 'Gemessene Größe',
   messgeraet: 'Messgerät', stufen: 'Stufen', wiederholungen: 'Wiederholungen', ablauf: 'Ablauf', aufbau: 'Aufbau', material: 'Material', sicherheit: 'Sicherheit',
   vorversuch: 'Vorversuch', auswertung: 'Auswertung', urteil: 'Urteil', entscheidung: 'Entscheidung', fehlerZufall: 'Zufällige Fehler', fehlerSystem: 'Systematische Fehler',
-  guete: 'Gütekriterien', fazit: 'Fazit', ausblick: 'Ausblick', werte: 'Messwerte', reihen: 'Datenreihen',
+  guete: 'Gütekriterien', fazit: 'Fazit', ausblick: 'Ausblick', heft: 'Seiten im Arbeitsheft', werte: 'Messwerte', reihen: 'Datenreihen', diagramm: 'Diagrammart', klassenbreite: 'Klassenbreite',
   machbarZeit: 'Machbar: Zeit', machbarMaterial: 'Machbar: Material', machbarKoennen: 'Machbar: Können', machbarNotiz: 'Machbar: Notiz',
 };
 
@@ -267,6 +267,14 @@ export function feldName(pfad: string): string {
   const teile = pfad.replace(/\[[^\]]*\]/g, '').split('.').filter(Boolean);
   const namen = teile.map(t => FELD[t] ?? t);
   return [...new Set(namen)].join(': ') || 'Inhalt';
+}
+
+/** Wert ganz als Text, für die Rückfrage bei zwei Fassungen: Hier darf nichts fehlen, sonst geht es verloren */
+export function wertGanz(v: unknown): string {
+  if (v === undefined || v === null || v === '') return '(leer)';
+  if (Array.isArray(v)) return v.length ? v.map(x => istObj(x) ? wertGanz(x) : String(x)).join('\n') : '(leer)';
+  if (istObj(v)) return typeof (v.text ?? v.name ?? v.titel) === 'string' ? String(v.text ?? v.name ?? v.titel) : JSON.stringify(v);
+  return String(v);
 }
 
 /** Wert kurz als Text */

@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { leereKarte, bilderImProjekt } from '../src/core/modell';
+import { leereKarte, bilderImProjekt, naechsteId, type Teil } from '../src/core/modell';
 import { dateienZuProjekt, schreibplan } from '../src/core/ordner';
 import { anhangnameOk } from '../src/core/paket';
-import { anzeigeName, inStueckliste, masswerkTeile, programmVon, werkdateiName, werkdateinameOk } from '../src/core/werkdateien';
+import { anzeigeName, inStueckliste, masswerkTeile, programmNamen, programmVon, stuecklisteAbgleichen, werkdateiName, werkdateinameOk } from '../src/core/werkdateien';
 import { ausVorlage, SOLARFAHRZEUG } from '../src/core/vorlagen';
 
 /* wie masswerk/beispiele/CO2-Rennauto.mwz, gekürzt */
@@ -16,7 +16,26 @@ const MWZ = JSON.stringify({
   layout: { counts: { rad: 4 } },
 });
 
-describe('Dateien aus Maßwerk, RoboWerk, SimWerk', () => {
+/* wie Referenzkran_Bausatz.mwz (Heft 8A), gekürzt: jedes gleiche Teil steht einzeln in der Datei, ohne `layout` */
+const druck = (ben: string, dicke: number, f: object) => ({ meta: { ben, ws: 'PLA', di: '3' }, fertigung: 'druck', dicke, feats: [f] });
+const laser = (ben: string, di: string, ...feats: object[]) => ({ meta: { ben, ws: 'Pappelsperrholz', di }, feats });
+const balken = druck('Balken 5', 12.5, { id: 'P', type: 'poly', pts: [[0, 0], [0, 12.5], [62.5, 12.5], [62.5, 0]] });
+const ring = { id: 'P', type: 'poly', pts: [[8, 0], [0, -8], [-8, 0], [0, 8]], arc: [8, 8, 8, 8] };
+const BAUSATZ = JSON.stringify({
+  art: 'projekt', v: 2,
+  parts: [
+    balken, laser('Ring', '3', { id: 'h1', type: 'hole', x: 0, y: 0, d: 7 }, ring), balken, laser('Ring', '3', ring), laser('Ring', '4', ring), balken,
+    laser('Kurbel', '3', { id: 'P', type: 'poly', pts: [[9, 40], [9, 0], [0, -9], [-9, 0], [-9, 40], [0, 49]], arc: [0, 9, 9, 0, 9, 9] }),
+    // Bogen ragt über die Eckpunkte hinaus; nach innen gewölbt tut er das nicht
+    laser('Halbmond', '3', { id: 'P', type: 'poly', pts: [[-10, 0], [10, 0], [9, 0.001]], arc: [10, 0, 0] }),
+    laser('Kerbe innen', '3', { id: 'P', type: 'poly', pts: [[0, 0], [20, 0], [20, 20], [0, 20]], arc: [-12, 0, 0, 0] }),
+    druck('Schneckenrad', 12, { id: 'P', type: 'free', x: -15, y: -15, w: 30, h: 30, pts: [[0, 0.5], [0.5, 1], [1, 0.5]] }),
+    druck('Achse', 87.5, { id: 'P', type: 'hole', x: 0, y: 0, d: 6.6 }),
+  ],
+});
+const neueId = (l: readonly Teil[]) => naechsteId('ST', l, 2);
+
+describe('Dateien aus Maßwerk, RoboWerk, SimWerk, SteckWerk', () => {
   it('Namen im Projektordner: Kennung, sauberer Name, nur bekannte Endungen', () => {
     expect(werkdateiName('C:\\Daten\\Fahr:gestell.MWZ', 'ABCDEF0123')).toBe('abcdef01-Fahrgestell.mwz');
     expect(werkdateiName('bild.jpg', '12345678')).toBeNull();
@@ -27,22 +46,65 @@ describe('Dateien aus Maßwerk, RoboWerk, SimWerk', () => {
     expect(anhangnameOk('1a2b3c4d-Versuch.simwerk')).toBe(true);
     expect(anzeigeName('1a2b3c4d-Versuch.simwerk')).toBe('Versuch.simwerk');
     expect(programmVon('x.rcode')).toBe('robowerk'); expect(programmVon('x.mwfw')).toBe('masswerk'); expect(programmVon('x.doc')).toBeNull();
+    expect(werkdateiName('Solarmotor.swz', '12345678')).toBe('12345678-Solarmotor.swz'); expect(programmVon('x.swz')).toBe('steckwerk'); expect(anhangnameOk('1a2b3c4d-Solarmotor.swz')).toBe(true);
+    expect(programmNamen('oder')).toBe('Maßwerk, RoboWerk, SimWerk oder SteckWerk');
   });
   it('Teile aus einem Maßwerk-Projekt', () => {
     const t = masswerkTeile('\ufeff' + MWZ);
     expect(t.length).toBe(3);
     expect(t[0]).toEqual({ name: 'Rennauto Klotz', anzahl: 1, werkstoff: 'PLA', dicke: '45', fertigung: '3D-Druck', mass: '200 × 65' });
     expect(t[1].anzahl).toBe(4); expect(t[1].mass).toBe('30,3 × 30'); expect(t[1].fertigung).toBe('Laser');
-    expect(t[2].name).toBe('Teil 3');
+    expect(t[2]).toMatchObject({ name: 'Teil 3', mass: '' });
     expect(masswerkTeile(JSON.stringify({ art: 'fachwerk' }))).toEqual([]);
     expect(() => masswerkTeile('kein json')).toThrow();
   });
+  it('im Zusammenbau: gleiche Teile in einer Zeile, Hüllmaß auch bei freien Umrissen, ohne Angabe Laser', () => {
+    const t = masswerkTeile(BAUSATZ);
+    expect(t.map(x => [x.name, x.anzahl, x.dicke, x.fertigung, x.mass])).toEqual([
+      ['Balken 5', 3, '12,5', '3D-Druck', '62,5 × 12,5'],
+      ['Ring', 2, '3', 'Laser', '16 × 16'],
+      ['Ring', 1, '4', 'Laser', '16 × 16'],
+      ['Kurbel', 1, '3', 'Laser', '18 × 58'],
+      ['Halbmond', 1, '3', 'Laser', '20 × 10'],
+      ['Kerbe innen', 1, '3', 'Laser', '20 × 20'],
+      ['Schneckenrad', 1, '12', '3D-Druck', '30 × 30'],
+      ['Achse', 1, '87,5', '3D-Druck', 'Ø 6,6'],
+    ]);
+  });
   it('in die Stückliste nur einmal je Datei', () => {
     const teile = masswerkTeile(MWZ); const datei = '1a2b3c4d-Rennauto.mwz';
-    const erst = inStueckliste([], teile, datei, i => `ST-0${i + 1}`);
-    expect(erst.length).toBe(3); expect(erst[1]).toMatchObject({ benennung: 'Rad', anzahl: '4', material: 'Pappel, 4 mm', quelle: 'Maßwerk: Rennauto.mwz' });
-    expect(inStueckliste(erst, teile, datei, () => 'x').length).toBe(0);
-    expect(inStueckliste(erst, teile, '99999999-Anders.mwz', () => 'x').length).toBe(3);
+    const erst = inStueckliste([], teile, datei, neueId);
+    expect(erst.map(t => t.id)).toEqual(['ST-01', 'ST-02', 'ST-03']);
+    expect(erst[1]).toMatchObject({ benennung: 'Rad', anzahl: '4', material: 'Pappel, 4 mm', quelle: 'Maßwerk: Rennauto.mwz', datei: 'Rennauto.mwz' });
+    expect(inStueckliste(erst, teile, datei, neueId)).toEqual(erst);
+    expect(inStueckliste(erst, teile, '99999999-Anders.mwz', neueId).length).toBe(6);
+  });
+  it('neue Fassung ändert nur die Anzahl; Angaben des Teams bleiben', () => {
+    const datei = '1a2b3c4d-Kran.mwz'; const teil = (name: string, anzahl: number, dicke = '3') => ({ name, anzahl, werkstoff: 'Pappel', dicke, fertigung: 'Laser', mass: '' });
+    const erst = inStueckliste([], [teil('Ring', 10), teil('Kurbel', 2), teil('Alt', 1)], datei, neueId);
+    Object.assign(erst[0], { kosten: '1,20', warum: 'leicht', quelle: 'Schule' }); erst[1].material = 'Birke';
+    const neu = [teil('Ring', 12), teil('Kurbel', 2), teil('Haken', 1)];
+    const a = stuecklisteAbgleichen(erst, neu, '99999999-Kran.mwz');
+    expect(a.zeilen.map(z => [z.teil.name, z.art, z.alt, z.material])).toEqual([['Ring', 'anders', '10', undefined], ['Kurbel', 'gleich', '2', 'Birke'], ['Haken', 'neu', '', undefined]]);
+    expect(a.fehlt.map(t => t.benennung)).toEqual(['Alt']);
+    const r = inStueckliste(erst, neu, '99999999-Kran.mwz', neueId);
+    expect(r[0]).toEqual({ ...erst[0], anzahl: '12' }); expect(r[1]).toEqual(erst[1]); expect(r[2]).toEqual(erst[2]);
+    expect(r[3]).toMatchObject({ benennung: 'Haken', anzahl: '1' }); expect(r.length).toBe(4);
+  });
+  it('Einzelzeilen aus älteren Fassungen gehen in einer Zeile auf, außer mehrere haben eigene Angaben', () => {
+    const datei = '1a2b3c4d-Kran.mwz'; const teile = [{ name: 'Ring', anzahl: 3, werkstoff: 'Pappel', dicke: '3', fertigung: 'Laser', mass: '' }];
+    const alt = (): Teil[] => [1, 2, 3].map(n => ({ id: `ST-0${n}`, benennung: 'Ring', anzahl: '1', material: 'Pappel, 3 mm', quelle: 'Maßwerk: Kran.mwz', kosten: '' }));
+    const eine = alt(); eine[1].kosten = '2,00';
+    expect(inStueckliste(eine, teile, datei, neueId)).toEqual([{ ...eine[1], anzahl: '3' }]);
+    const zwei = alt(); zwei[0].warum = 'a'; zwei[1].warum = 'b';
+    expect(stuecklisteAbgleichen(zwei, teile, datei).zeilen[0].art).toBe('pruefen');
+    expect(inStueckliste(zwei, teile, datei, neueId)).toEqual(zwei);
+  });
+  it('die Herkunft einer Zeile übersteht den Projektordner', () => {
+    const p = ausVorlage(SOLARFAHRZEUG, 'Team Blau', '2027-01-11');
+    p.doku.stueckliste = inStueckliste([], masswerkTeile(MWZ), '1a2b3c4d-Rennauto.mwz', neueId);
+    const q = dateienZuProjekt(schreibplan(p, {}, 'lena', '2027-01-12T10:00:00Z').dateien).projekt;
+    expect(q.doku.stueckliste).toEqual(p.doku.stueckliste);
   });
   it('Verweise überstehen den Projektordner; die Datei zählt zu den Anhängen', () => {
     const p = ausVorlage(SOLARFAHRZEUG, 'Team Blau', '2027-01-11');

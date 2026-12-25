@@ -8,6 +8,7 @@ import { naechsteId, reflexionAenderbar, reflexionVon, type PlanArt, type Projek
 import { jpegMass, type Mass } from '../core/satz';
 import { esc } from '../core/text';
 import { alleBilder, bildUrl, fotoDrehen, fotosWaehlen } from './bilder';
+import { stuecklisteAusDatei } from './csv';
 import { Formular } from './formular';
 import { teilreiter, type Kontext } from './kontext';
 import { pdfWerkzeug, seiteSvg, type PdfWerkzeug } from './pdf';
@@ -147,7 +148,7 @@ function ergaenzenHtml(f: Formular, k: Kontext, p: Projekt): string {
     <p class="zeilenknoepfe">${f.knopf('st-neu', `${symbolHtml('plus', 15)}Teil hinzufügen`, () => {
       const id = naechsteId('ST', k.projekt().doku.stueckliste, 2);
       k.aendern('Teil in die Stückliste', q => { q.doku.stueckliste.push({ id, benennung: '', anzahl: '1', material: '', quelle: '', kosten: '' }); }, `st-${id}-benennung`);
-    })}</p>
+    })}${f.knopf('st-csv', `${symbolHtml('oeffnen', 15)}Aus Datei …`, () => void stuecklisteAusDatei(k), { titel: 'Teile aus einer CSV-Datei übernehmen, zum Beispiel die Stückliste aus SteckWerk' })}</p>
   </section>`;
 
   const plan = (x: Projekt['doku']['plaene'][number], i: number) => `<div class="plan" data-ziel="${x.id}">

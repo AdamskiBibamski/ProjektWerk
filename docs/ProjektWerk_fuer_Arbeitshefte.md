@@ -125,7 +125,7 @@ Je Schritt: **Wo** (Ort und Knöpfe) · **Felder** (wörtlich) · **Im PDF** (Ka
 
 - **Stundentakt** (Streifen oben): **Stundenbeginn** mit Stand-up (nur mit Sprints) → Arbeiten am Board → **Stundenabschluss**, dort steht, wie viele ihn schon haben („2 von 4 geschrieben“).
 - **Teilreiter:** **Board** (bei „nur VDI 2222“: **Arbeitspakete**) · **Tagebuch**.
-- **Knöpfe:** **Neues Arbeitspaket** (`N`, Hauptaktion), **Neuer Versuch**, **Stundenbeginn: Stand-up** (nur mit Sprints), **Stundenabschluss**, **Foto**, **Datei aus Maßwerk, RoboWerk oder SimWerk anhängen**.
+- **Knöpfe:** **Neues Arbeitspaket** (`N`, Hauptaktion), **Neuer Versuch**, **Stundenbeginn: Stand-up** (nur mit Sprints), **Stundenabschluss**, **Foto**, **Datei aus Maßwerk, RoboWerk, SimWerk oder SteckWerk anhängen**.
 - **Arbeitspaket:** Titel, **Verantwortlich**, Spalte, **Größe (Schätzung)** im Einstieg bzw. **Story Points**, Sprint, **Anforderungen**, Notiz, **Teilschritte** (ab Profi „Teilschritte und Definition of Done“), Fotos, **Rechnungen und Skizzen** (Knopf **„Rechnung hinzufügen“**, BP 2.2 (5)), Anhänge. Eine Karte mit Rechnungen zeigt auf dem Board ein Taschenrechner-Zeichen mit der Anzahl. Verschieben mit Maus oder `Umschalt+Pfeile`.
 - **Tagebuch:** **Stand-up** mit drei Fragen: „Was habe ich seit dem letzten Mal gemacht?“, „Was mache ich jetzt?“, „Was hält mich auf?“. **Stundenabschluss**: „Was habe ich heute gemacht?“, dazu ein Foto.
 - **Burndown:** Neben dem Ziel des Sprints zeigt das Board, wie viel noch offen ist, gegen eine gestrichelte Ideallinie. Liegt die Linie über der gestrichelten, ist das Team hinter dem Plan.
@@ -156,10 +156,11 @@ Ein **Versuch** ist ein Arbeitspaket mit Forschungsteil. Er liegt auf dem Board 
 | **1 Frage** | **Forschungsfrage** | **Forschungsfrage** |
 | **2** | **Hypothese: Was vermutet ihr, und warum?** | **Was heißt „am besten“?** und **Was erwartet ihr, und warum?** |
 | **3 Planung** | **Das verändern wir** · **Das messen wir** · **Das bleibt gleich** | ebenso |
-| **4 Messen** | **Messreihe anlegen**: erste Spalte und eine oder mehrere **Datenreihen** (Knopf **Datenreihe**, bis 6), Diagramm mit Legende | ebenso, z. B. „Messung“ und „Simulation“ oder „Flügel A“ und „Flügel B“ |
-| **5 Auswerten** | **Was zeigen die Messwerte?** · **Hypothese**: bestätigt / widerlegt / unklar | **Was zeigen die Messwerte?** · **Entscheidung für unser Produkt**, daraus mit einem Klick **Arbeitspaket daraus** |
+| **4 Messen** | **Messreihe anlegen** oder **Aus Datei …** (CSV aus Maßwerk oder SteckWerk): erste Spalte und eine oder mehrere **Datenreihen** (Knopf **Datenreihe**, bis 6), Diagramm mit Legende | ebenso, z. B. „Messung“ und „Simulation“ oder „Flügel A“ und „Flügel B“ |
+| **5 Auswerten** | **Was zeigen die Messwerte?** · **Hypothese**: gestützt / nicht gestützt / unklar | **Was zeigen die Messwerte?** · **Entscheidung für unser Produkt**, daraus mit einem Klick **Arbeitspaket daraus** |
 
 - Die Messreihe übernimmt beim Anlegen „Das verändern wir“ und „Das messen wir“ als Spaltennamen. Im **Lernmodus** (Einstieg) stehen Beispiele in den Feldern, sonst nur Satzanfänge („Wie hängt … von … ab?“), im Prüfungsmodus auch kein Heftverweis.
+- **Diagramm** unter der Wertetabelle: **Linien** oder **Histogramm**. Im Histogramm stellt ihr die **Klassenbreite** ein (leer: Vorschlag). Mehrere Datenreihen, zum Beispiel „vorher“ und „nachher“, stehen in jeder Klasse nebeneinander; darunter stehen n, Mittelwert und Median, keine Quartile. Ein Wert genau auf der Grenze zählt zur höheren Klasse. In die erste Spalte darf Text, zum Beispiel „Lauf 1“.
 - **Im PDF:** Kapitel **„Versuche“** mit Frage, Hypothese oder Kriterium, Planung, Diagramm, Wertetabelle, Auswertung und Urteil bzw. Entscheidung. **In der Präsentation:** eine Folie je Versuch mit Diagramm. **Bewertungsraster:** Zeile **2.1 / 3.2.1 (4)** „eigene Forschungsvorhaben planen (zum Beispiel Forschungskreis) und durchführen“ mit Belegen (Anzahl, mit Frage und Hypothese, mit Messreihe, ausgewertet).
 - **Projektcheck:** „Versuch … hat noch keine Forschungsfrage.“ · „Bei Versuch … fehlt die Hypothese.“ bzw. „… fehlt, was ‚am besten‘ heißt.“ (sobald Messwerte da sind) · „Bei Versuch … ist nicht geplant, was ihr verändert und was ihr messt.“ (sobald er nicht mehr in „Zu tun“ liegt) · **Fehler:** „Versuch … ist erledigt, aber nicht ausgewertet.“
 - **Heft:** Unterschied verstehen und gestalten; Hypothese mit Begründung („Je …, desto …, weil …“); **Variablen kontrollieren** (nur eine Größe verändern); Messfehler und Wiederholungen; Diagramme auswerten (linear, quadratisch, Potenz); Übung am fremden Forschungsfall. Die App übernimmt das Durchführen am eigenen Projekt.
@@ -172,7 +173,7 @@ Ein **Versuch** ist ein Arbeitspaket mit Forschungsteil. Er liegt auf dem Board 
 | 8 | Stromstärke der Solarzelle bei verschiedener Beleuchtungsstärke und verschiedenem Einfallswinkel | Übersetzung am Solarfahrzeug; Kippen des Krans, Simulation gegen Messung | Kurzschlussstrom messen, nicht die Spannung; zwei Größen nacheinander verändern. Simulation und Messung als zwei Datenreihen |
 | 9 | Schallgeschwindigkeit und Temperatur am Ultraschallsensor | Streuung und Kalibrieren von zehn Sensoren | Effekt klein (etwa 0,6 m/s je K): ganze Messstrecke temperieren (Box, Kühlschrank), nach dem Kalibrieren messen |
 | 10 | Wachstum von Kresse bei verschiedenen Temperaturen (Querbezug Biologie) | Dämmung der Klimabox | 5–7 Tage, mehrere Ansätze je Temperatur; die Klimabox liefert die konstanten Temperaturen |
-| 11 | Leistung im Wind mit der dritten Potenz der Geschwindigkeit; Verbrauch gegen Außentemperatur | Anstellwinkel und Flügelform im Windkanal | Frage offen stellen („Mit welcher Potenz …?“), der Exponent liegt oft unter 3. Beim Verbrauch die Datenquelle nennen |
+| 11 | Leistung im Wind mit der dritten Potenz der Geschwindigkeit; Verbrauch gegen Außentemperatur | Blattwinkel und Flügelform im Windkanal | Frage offen stellen („Mit welcher Potenz …?“), der Exponent liegt oft unter 3. Beim Verbrauch die Datenquelle nennen |
 
 ### Prüfen (Abschluss; VDI: Ausarbeiten)
 
@@ -292,11 +293,12 @@ Die Lehrkraft legt mit dem **Vorlagen-Editor** fest, was die App vorgibt. Heft u
 | Spalte **im Heft** bei jedem Meilenstein | Seite, auf der das Etappenziel steht |
 | **Ideenskizze ist Pflicht** (bei den Lösungsideen) | Skizzierseite im Heft vor „Lösung festlegen“ |
 | Abschnitt **Versuche**: Titel, Art, Forschungsfrage, im Heft | Forschungsseiten im Heft; jedes Team bekommt die Versuche in den Backlog und holt sie unter **Planen** mit „Sprint starten …“ aufs Board |
-| Phasen mit Wochen, Sprintlänge | Gliederung der Einheit |
+| Abschnitt **Arbeitspakete**: Titel, Phase, im Heft | vorgeschlagene Arbeitspakete im Heft; sie liegen schon im Backlog (bei „nur VDI 2222“ auf dem Board), abtippen ist nicht nötig. Beim Start eines Sprints sind die seiner Phase angekreuzt |
+| Phasen mit Wochen, Sprintlänge; Spalte **im Heft** je Phase | Gliederung der Einheit; am Sprint steht dann zum Beispiel „Heft S. 24–36“ |
 | Meilensteine (mit Freigabe) | Etappenziele, Kapitelenden |
 | gesperrte Anforderungen | Kundentext oder Lastenheft im Heft |
 | Kriterien und Gewichte der Bewertung | Herleitung im Heft, wenn vorgegeben; Begründungsaufgabe, wenn frei |
 | Pflichtkapitel der Doku | Checkliste am Ende des Hefts |
 | abgeschaltete Prüfungen des Projektchecks | Teile, die das Heft bewusst weglässt |
 
-Mitgelieferte Vorlagen: **Papierturm** (Übung), **Solarfahrzeug** (Klasse 8, Einstieg, 6–8 Wochen), **Windkraftanlage** (Klasse 11, Profi, 8–12 Wochen). Ihre Werte stehen als „…“ da und werden im Vorlagen-Editor ergänzt.
+Mitgelieferte Vorlagen: **Papierturm (Methode kennenlernen)** (Übung), **Papierturm: ein Sprint (Heft NIT 8.0)**, **Der Kran (Heft NIT 8A)**, **Das Solarfahrzeug (Heft NIT 8B)**, dazu **Solarfahrzeug** ohne Heft (Klasse 8, Einstieg, 6–8 Wochen), **Klimabox** (Klasse 10, Fortgeschritten, Heft 10A), **Windkraftanlage** (Klasse 11, Profi, Heft 11A), **Energiemonitor** (Klasse 11, Profi, Heft 11B), dazu mBot im Labyrinth und Kresse und Temperatur. Beim Solarfahrzeug ohne Heft stehen einige Werte als „…“ da und werden im Vorlagen-Editor ergänzt. Die drei Vorlagen zu den Heften haben die Werte von S. 4, die Arbeitspakete und die Seiten je Sprint schon; die Namen nennt das Heft, sie bleiben so.

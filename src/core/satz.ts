@@ -5,6 +5,7 @@
  * Die Breite von Text misst eine Funktion von außen (im Programm jsPDF mit IBM Plex). Rein, damit testbar.
  */
 
+import { anzahlTicks, grenzenSchritt, grenzeText, type Histogramm } from './histogramm';
 import { bereich, type Datenreihe } from './messreihe';
 export type Schrift = 'sans' | 'fett' | 'kursiv' | 'mono';
 export type Ausrichtung = 'l' | 'm' | 'r';
@@ -267,6 +268,47 @@ export class Satz {
       });
       this.y += legende + 2;
     }
+  }
+
+  /** Histogramm: Anzahl der Messwerte je Klasse, Reihen nebeneinander; darunter je Reihe Anzahl, Mittelwert, Median */
+  histogramm(x: string, hg: Histogramm): void {
+    const b = 120, h = 60, x0 = this.links + 14, s = 7.5;
+    const titel = this.umbrechen(x, b, 'fett', s).slice(0, 2); const ticks = anzahlTicks(hg.max); const oben = ticks[ticks.length - 1];
+    this.platz(h + 20 + titel.length * 3.6 + hg.reihen.length * 4.5);
+    const top = this.y + 4, y0 = top + h, kb = b / hg.klassen.length;
+    const py = (v: number) => y0 - v / oben * h;
+    for (const v of ticks) {
+      if (v) this.op({ t: 'linie', x1: x0, y1: py(v), x2: x0 + b, y2: py(v), b: 0.1, farbe: FARBE.linie });
+      this.op({ t: 'text', x: x0 - 1.5, y: py(v) + 1, s, f: 'sans', text: String(v), farbe: FARBE.grau, a: 'r' });
+    }
+    /* gerade Reihen gefüllt, ungerade nur umrandet: so bleiben sie auch schwarz-weiß gedruckt unterscheidbar */
+    const balken = (bx: number, by: number, w: number, bh: number, i: number) => {
+      const farbe = REIHENFARBEN[i % REIHENFARBEN.length];
+      if (i % 2 === 0) { this.op({ t: 'flaeche', x: bx, y: by, w, h: bh, farbe }); return; }
+      const d = 0.25; const l = bx + d, r = bx + w - d, o = by + d, u = by + bh - d;
+      this.op({ t: 'flaeche', x: bx, y: by, w, h: bh, farbe: '#ffffff' });
+      for (const [x1, y1, x2, y2] of [[l, o, r, o], [r, o, r, u], [r, u, l, u], [l, u, l, o]]) this.op({ t: 'linie', x1, y1, x2, y2, b: 0.5, farbe });
+    };
+    const rand = hg.reihen.length > 1 ? kb * 0.08 : 0.25; const w = (kb - 2 * rand) / hg.reihen.length;
+    hg.klassen.forEach((k, j) => k.anzahl.forEach((n, r) => { if (n) balken(x0 + j * kb + rand + r * w + 0.15, py(n), w - 0.3, y0 - py(n), hg.reihen[r].i); }));
+    this.op({ t: 'linie', x1: x0, y1: y0, x2: x0 + b, y2: y0, b: 0.3, farbe: FARBE.grau });
+    this.op({ t: 'linie', x1: x0, y1: top, x2: x0, y2: y0, b: 0.3, farbe: FARBE.grau });
+    const st = grenzenSchritt(hg.klassen.length, 10);
+    for (let j = 0; j <= hg.klassen.length; j++) {
+      this.op({ t: 'linie', x1: x0 + j * kb, y1: y0, x2: x0 + j * kb, y2: y0 + 1, b: 0.2, farbe: FARBE.grau });
+      if (j % st === 0) this.op({ t: 'text', x: x0 + j * kb, y: y0 + 4.2, s, f: 'sans', text: grenzeText(j < hg.klassen.length ? hg.klassen[j].von : hg.klassen[j - 1].bis), farbe: FARBE.grau, a: 'm' });
+    }
+    this.op({ t: 'text', x: x0, y: top - 1.8, s, f: 'fett', text: 'Anzahl', farbe: FARBE.grau, a: 'l' });
+    titel.forEach((z, i) => this.op({ t: 'text', x: x0 + b / 2, y: y0 + 8.4 + i * 3.6, s, f: 'fett', text: z, farbe: FARBE.grau, a: 'm' }));
+    this.y = y0 + 10 + titel.length * 3.6;
+    for (const r of hg.reihen) {
+      balken(x0, this.y - 2.3, 3, 2.6, r.i);
+      const [name, ...mehr] = this.umbrechen(r.name, 50, 'sans', s);
+      this.op({ t: 'text', x: x0 + 5, y: this.y, s, f: 'sans', text: mehr.length ? `${name} …` : name, farbe: FARBE.text, a: 'l' });
+      this.op({ t: 'text', x: x0 + 62, y: this.y, s, f: 'sans', text: `n = ${r.n} · Mittelwert ${grenzeText(Math.round(r.mittel * 100) / 100)} · Median ${grenzeText(Math.round(r.median * 100) / 100)}`, farbe: FARBE.text, a: 'l' });
+      this.y += 4.5;
+    }
+    this.y += 2;
   }
 
   /** Forschung: je Stufe Einzelwerte (grau), Spannweite (Strich mit Enden), Mittelwert (Punkt); mit `box` Quartile und Median */

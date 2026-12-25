@@ -125,6 +125,10 @@ export interface BacklogEintrag {
   punkte: number;
   /** Versuch aus der Vorlage: wird zum Versuch am Arbeitspaket, sobald der Eintrag aufs Board kommt */
   versuch?: Versuch;
+  /** Phase aus der Vorlage (Name): „Sprint starten“ kreuzt den Eintrag vor, wenn der Sprint zu dieser Phase gehört */
+  phase?: string;
+  /** Seiten im Arbeitsheft (aus der Vorlage) */
+  heft?: string;
 }
 /** Story Points zur Auswahl (Fibonacci wie im Planning Poker); 0 = nicht geschätzt */
 export const PUNKTE = [0, 1, 2, 3, 5, 8, 13] as const;
@@ -158,7 +162,7 @@ export interface Karte {
   fotos: string[];
   /** Rechnungen und Skizzen zum Arbeitspaket (BP 2.2 (5)), Fotos zum Beispiel aus dem Arbeitsheft; fehlt = keine */
   rechnungen?: string[];
-  /** Dateien aus Maßwerk, RoboWerk, SimWerk (in `anhaenge/`) */
+  /** Dateien aus der Werk-Familie (in `anhaenge/`) */
   dateien: Werkdatei[];
   /** Datum, seit dem die Karte in ihrer Spalte liegt */
   seit: string;
@@ -166,6 +170,10 @@ export interface Karte {
   verlauf?: Spaltenwechsel[];
   /** Arbeitspaket ist ein Versuch (BP 2.1); fehlt = normales Arbeitspaket */
   versuch?: Versuch;
+  /** Phase aus der Vorlage (Name); fehlt = keine */
+  phase?: string;
+  /** Seiten im Arbeitsheft (aus der Vorlage); bei Versuchen steht der Verweis am Versuch */
+  heft?: string;
 }
 
 /** Art des Versuchs: naturwissenschaftlich (verstehen: Wie hängt … ab?) oder technisch (gestalten: Was ist für unser Produkt am besten?) */
@@ -175,7 +183,8 @@ export const VERSUCHARTEN: readonly { id: VersuchArt; name: string; kurz: string
   { id: 'technik', name: 'technisch', kurz: 'gestalten' },
 ];
 export type Urteil = '' | 'bestaetigt' | 'widerlegt' | 'unklar';
-export const URTEILE: readonly (readonly [Exclude<Urteil, ''>, string])[] = [['bestaetigt', 'bestätigt'], ['widerlegt', 'widerlegt'], ['unklar', 'unklar']];
+/** Anzeige „gestützt“ wie in den Heften: Daten beweisen eine Hypothese nicht. Die Kennungen bleiben für alte Projekte. */
+export const URTEILE: readonly (readonly [Exclude<Urteil, ''>, string])[] = [['bestaetigt', 'gestützt'], ['widerlegt', 'nicht gestützt'], ['unklar', 'unklar']];
 
 /** Versuch am Arbeitspaket, geführt durch den Forschungskreis: Frage → Vermutung → Planung → Messen → Auswerten */
 export interface Versuch {
@@ -195,7 +204,7 @@ export interface Versuch {
   messreihe: Messreihe | null;
   /** Was zeigen die Messwerte? */
   auswertung: string;
-  /** nawi: Hypothese bestätigt, widerlegt oder unklar */
+  /** nawi: Hypothese gestützt, nicht gestützt oder unklar */
   urteil: Urteil;
   /** technik: Entscheidung für das Produkt */
   entscheidung: string;
@@ -287,7 +296,7 @@ export interface VorlageInfo {
   /** Auftragstext der Lehrkraft, steht in ① über dem Steckbrief */
   auftrag: string;
   /** Wochen je Phase (Planen, Konzipieren, Entwerfen und Bauen, Ausarbeiten) */
-  phasen: { name: string; wochen: number }[];
+  phasen: Phasenplan[];
   /** Kapitel der Dokumentation, die nicht fehlen dürfen (Kennungen aus `doku.ts`) */
   pflichtkapitel?: string[];
   /** Abgabe-Sperre (Konzept 5.7): PDF und Abgabe erst, wenn der Projektcheck keine roten Befunde mehr hat */
@@ -302,14 +311,18 @@ export interface VorlageInfo {
   heft?: HeftVerweise;
   /** „Lösung festlegen“ braucht eine Ideenskizze */
   skizzePflicht?: boolean;
+  /** Texte, die die Vorlage mitgebracht hat (fürs Bewertungsraster: kein Beleg für die Arbeit des Teams) */
+  vorgegeben?: string[];
 }
+/** Phase der Vorlage; `heft`: Seiten im Arbeitsheft für diese Phase bzw. ihren Sprint */
+export interface Phasenplan { name: string; wochen: number; heft?: string }
 /** Arbeitsheft zur Vorlage: Name und je Schritt, wo es im Heft steht (zum Beispiel „S. 12–15: Prüfkriterien“) */
 export interface HeftVerweise { titel: string; schritte: Partial<Record<Schritt, string>> }
 
 /* ───────── Dokumentation (⑥, Etappe 4) ───────── */
 
 /** Zeile der Stückliste (BP 2.2 (11)) */
-export interface Teil { id: string; benennung: string; anzahl: string; material: string; quelle: string; kosten: string; /** Warum dieses Material? (BP 2.2 (7)) */ warum?: string }
+export interface Teil { id: string; benennung: string; anzahl: string; material: string; quelle: string; kosten: string; /** Warum dieses Material? (BP 2.2 (7)) */ warum?: string; /** Datei (Maßwerk oder CSV), aus der die Zeile stammt; bleibt, wenn das Team die Bezugsquelle ändert */ datei?: string }
 export type PlanArt = 'zeichnung' | 'schaltplan' | 'datenblatt' | 'sonstiges';
 /** Zeichnung, Schaltplan oder Datenblatt als Foto oder Bildschirmfoto */
 export interface Plan { id: string; titel: string; art: PlanArt; foto: string }

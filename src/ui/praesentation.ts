@@ -12,7 +12,7 @@ import { dialog } from './dialog';
 import { symbolHtml } from './symbole';
 import { streuSvg } from './forschung';
 import { zahlText } from '../core/forschung';
-import { diagrammSvg } from './messreihe';
+import { diagrammBild } from './messreihe';
 
 /** Folienfläche in CSS-Pixeln (16:9); skaliert auf den Bildschirm */
 const B = 1280, H = 720;
@@ -37,7 +37,7 @@ function blockHtml(b: Block): string {
     case 'streu': return `<div class="pf-streu-raster"><div class="pf-diagramm pf-streu">${streuSvg(b.kw, b)}</div>
       <table class="pf-tabelle pf-kennwerte"><thead><tr><th>${esc(b.x || 'Stufe')}</th><th>Mittelwert</th><th>von … bis</th></tr></thead>
       <tbody>${b.kw.map(w => `<tr><td>${zahlText(w.stufe)}</td><td><b>${zahlText(w.mittel)}</b></td><td>${zahlText(w.min)} … ${zahlText(w.max)}</td></tr>`).join('')}</tbody></table></div>`;
-    case 'versuch': return `<div class="pf-versuch${b.messreihe ? ' mit-diagramm' : ''}"><dl class="pf-felder">${b.felder.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${absatz(v)}</dd></div>`).join('')}</dl>${b.messreihe ? `<div class="pf-diagramm">${diagrammSvg(b.messreihe)}</div>` : ''}</div>`;
+    case 'versuch': return `<div class="pf-versuch${b.messreihe ? ' mit-diagramm' : ''}"><dl class="pf-felder">${b.felder.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${absatz(v)}</dd></div>`).join('')}</dl>${b.messreihe ? `<div class="pf-diagramm">${diagrammBild(b.messreihe, b.groesse)}</div>` : ''}</div>`;
     case 'kennzahlen': return `<div class="pf-zahlen">${b.werte.map(w => `<div class="${w.ton ? `ton-${w.ton}` : ''}"><b>${esc(w.zahl)}</b><span>${esc(w.text)}</span></div>`).join('')}</div>`;
     case 'ende': return `<div class="pf-ende"><h1>${esc(b.text)}</h1><p>${esc(b.unter)}</p></div>`;
   }

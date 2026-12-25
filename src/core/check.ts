@@ -119,15 +119,15 @@ export function pruefen(p: Projekt, heute = ''): Befund[] {
   for (const k of p.karten) {
     const nr = nummer(k.id);
     if (!k.titel.trim()) add({ id: 'ka-titel-' + k.id, art: 'hinweis', titel: `Arbeitspaket ${nr} hat keinen Titel.`, warum: 'Ein kurzer Titel sagt allen im Team, worum es geht.', schritt: 'umsetzung', ziel: k.id });
-    if ((k.spalte === 'inArbeit' || k.spalte === 'pruefen') && !k.verantwortlich.length) add({ id: 'ka-wer-' + k.id, art: 'hinweis', titel: `Bei Arbeitspaket ${nr} steht niemand als verantwortlich.`, warum: 'Wenn jemand dafür verantwortlich ist, wird es auch fertig.', schritt: 'umsetzung', ziel: k.id });
+    if (k.spalte !== 'zuTun' && !k.verantwortlich.length) add({ id: 'ka-wer-' + k.id, art: 'hinweis', titel: `Bei Arbeitspaket ${nr} steht niemand als verantwortlich.`, warum: k.spalte === 'erledigt' ? 'Tragt ein, wer es gemacht hat. Sonst fehlt es in der Doku bei „Wer hat was gemacht?“.' : 'Wenn jemand dafür verantwortlich ist, wird es auch fertig.', schritt: 'umsetzung', ziel: k.id });
     const v = k.versuch;
     if (v) {
       const nawi = v.art === 'nawi'; const gemessen = hatWerte(v.messreihe);
       if (!v.frage.trim()) add({ id: 'vs-frage-' + k.id, art: 'hinweis', titel: `Versuch ${nr} hat noch keine Forschungsfrage.`, warum: nawi ? 'Ein Versuch beginnt mit einer Frage, zum Beispiel „Wie hängt … von … ab?“.' : 'Ein Versuch beginnt mit einer Frage, zum Beispiel „Welcher … ist für unser Produkt am besten?“.', schritt: 'umsetzung', ziel: k.id });
-      if (gemessen && nawi && !v.vermutung.trim()) add({ id: 'vs-vermutung-' + k.id, art: 'hinweis', titel: `Bei Versuch ${nr} fehlt die Hypothese.`, warum: 'Schreibt vor dem Messen auf, was ihr erwartet und warum. Nur so könnt ihr am Ende sagen, ob die Messung eure Vermutung bestätigt.', schritt: 'umsetzung', ziel: k.id });
+      if (gemessen && nawi && !v.vermutung.trim()) add({ id: 'vs-vermutung-' + k.id, art: 'hinweis', titel: `Bei Versuch ${nr} fehlt die Hypothese.`, warum: 'Schreibt vor dem Messen auf, was ihr erwartet und warum. Nur so könnt ihr am Ende sagen, ob die Messung eure Vermutung stützt.', schritt: 'umsetzung', ziel: k.id });
       if (gemessen && !nawi && !v.kriterium.trim()) add({ id: 'vs-vermutung-' + k.id, art: 'hinweis', titel: `Bei Versuch ${nr} fehlt, was „am besten“ heißt.`, warum: 'Legt vor dem Messen fest, welche Größe zählt (zum Beispiel „höchste Leistung bei 4 m/s“). Sonst lässt sich nicht entscheiden.', schritt: 'umsetzung', ziel: k.id });
       if (k.spalte !== 'zuTun' && (!v.aendern.trim() || !v.messen.trim())) add({ id: 'vs-plan-' + k.id, art: 'hinweis', titel: `Bei Versuch ${nr} ist nicht geplant, was ihr verändert und was ihr messt.`, warum: 'Verändert immer nur eine Größe und haltet alles andere gleich. Sonst wisst ihr nicht, wovon das Ergebnis abhängt.', schritt: 'umsetzung', ziel: k.id });
-      if (k.spalte === 'erledigt' && (!v.auswertung.trim() || (nawi ? !v.urteil : !v.entscheidung.trim()))) add({ id: 'vs-ausw-' + k.id, art: 'fehler', titel: `Versuch ${nr} ist erledigt, aber nicht ausgewertet.`, warum: nawi ? 'Schreibt auf, was die Messwerte zeigen, und ob eure Hypothese bestätigt oder widerlegt ist.' : 'Schreibt auf, was die Messwerte zeigen, und was ihr deshalb an eurem Produkt macht.', schritt: 'umsetzung', ziel: k.id });
+      if (k.spalte === 'erledigt' && (!v.auswertung.trim() || (nawi ? !v.urteil : !v.entscheidung.trim()))) add({ id: 'vs-ausw-' + k.id, art: 'fehler', titel: `Versuch ${nr} ist erledigt, aber nicht ausgewertet.`, warum: nawi ? 'Schreibt auf, was die Messwerte zeigen, und ob sie eure Hypothese stützen oder nicht.' : 'Schreibt auf, was die Messwerte zeigen, und was ihr deshalb an eurem Produkt macht.', schritt: 'umsetzung', ziel: k.id });
     }
     if (heute && k.spalte === 'inArbeit' && k.seit && tageDazu(k.seit, 14) <= heute) add({ id: 'ka-alt-' + k.id, art: 'hinweis', titel: `Arbeitspaket ${nr} liegt seit zwei Wochen in „In Bearbeitung“.`, warum: 'Vielleicht ist es zu groß. Teilt es in kleinere Arbeitspakete.', schritt: 'umsetzung', ziel: k.id });
   }
@@ -145,10 +145,10 @@ export function pruefen(p: Projekt, heute = ''): Befund[] {
     if (t.ergebnis && !t.ist.trim() && !t.belege.length && !t.messreihe?.werte.length) add({ id: 'test-beleg-' + a.id, art: 'hinweis', titel: `Beim Test von Anforderung ${nr} fehlen Ist-Wert und Beleg.`, warum: 'Ein Ergebnis ohne Beleg kann niemand nachprüfen. Tragt den gemessenen Wert ein oder hängt ein Foto an.', schritt: 'pruefen', teil: 'testplan', ziel: a.id });
   }
 
-  /* Dokumentation */
-  for (const k of kapitelListe(p)) if (k.pflicht && k.leer) add({ id: 'doku-pflicht-' + k.id, art: 'hinweis', titel: `Das Pflichtkapitel „${k.titel}“ ist noch leer.`, warum: 'Eure Lehrkraft erwartet dieses Kapitel in der Dokumentation. Ohne Inhalt könnt ihr nicht abgeben.', schritt: 'doku', teil: 'vorschau' });
+  /* Dokumentation und Reflexion: erst, wenn sie dran sind (getestet oder zwei Wochen vor der Abgabe) */
   const abgabe = p.termine.find(t => t.art === 'abgabe' && t.datum)?.datum;
   const spaet = (forschen ? messstand(p.forschung).da > 0 && !!p.forschung.auswertung.trim() : p.tests.some(t => t.ergebnis)) || (!!heute && !!abgabe && tageDazu(heute, 14) >= abgabe);
+  if (spaet) for (const k of kapitelListe(p)) if (k.pflicht && k.leer) add({ id: 'doku-pflicht-' + k.id, art: 'hinweis', titel: `Das Pflichtkapitel „${k.titel}“ ist noch leer.`, warum: 'Eure Lehrkraft erwartet dieses Kapitel in der Dokumentation. Ohne Inhalt könnt ihr nicht abgeben.', schritt: 'doku', teil: 'vorschau' });
   if (spaet) for (const m of p.team) {
     const r = p.reflexionen.find(x => x.person === m.id);
     if (!r?.produkt.trim() || !r.prozess.trim()) add({ id: 'refl-' + m.id, art: 'hinweis', titel: `${m.name || 'Eine Person'} hat die Reflexion noch nicht geschrieben.`, warum: 'In der Reflexion schaut jede und jeder für sich zurück: Was ist am Produkt gelungen, was habe ich im Projekt gelernt?', schritt: 'pruefen', teil: 'reflexion', ziel: m.id });
@@ -166,6 +166,29 @@ export function pruefen(p: Projekt, heute = ''): Befund[] {
   return b;
 }
 
+/** Gleiche Hinweise zu mehreren Einträgen: `vor` ist der Anfang der Kennung, `text` die gemeinsame Zeile */
+const BUENDEL: readonly { vor: string; text: (n: number, wer: string) => string }[] = [
+  { vor: 'anf-pruef-', text: (n, wer) => `${n} Anforderungen haben kein Prüfkriterium: ${wer}.` },
+  { vor: 'anf-wert-', text: (n, wer) => `Bei ${n} Anforderungen ist der Wert noch offen (…): ${wer}.` },
+  { vor: 'ka-wer-', text: (n, wer) => `Bei ${n} Arbeitspaketen steht niemand als verantwortlich: ${wer}.` },
+  { vor: 'fu-tl-', text: n => `Für ${n} Funktionen habt ihr noch keine zwei Ideen.` },
+  { vor: 'termin-datum-', text: n => `${n} Termine haben kein Datum.` },
+  { vor: 'doku-pflicht-', text: n => `${n} Pflichtkapitel sind noch leer.` },
+];
+
+/** Viele gleiche Hinweise zu einem zusammenfassen (Sprungziel: der erste); Fehler bleiben einzeln */
+export function befundeBuendeln(b: readonly Befund[]): Befund[] {
+  const aus: Befund[] = [];
+  for (const x of b) {
+    const g = x.art === 'hinweis' ? BUENDEL.find(q => x.id.startsWith(q.vor)) : undefined;
+    const alle = g ? b.filter(y => y.art === 'hinweis' && y.id.startsWith(g.vor)) : [];
+    if (!g || alle.length < 2) { aus.push(x); continue; }
+    if (alle[0] !== x) continue;
+    aus.push({ ...x, id: g.vor + 'mehrere', titel: g.text(alle.length, alle.map(y => nummer(y.id.slice(g.vor.length))).join(', ')) });
+  }
+  return aus;
+}
+
 /** Forschungsvorhaben: Frage, Plan, Messung, Auswertung (BP 3.2.1) */
 function forschungPruefen(p: Projekt, add: (b: Befund) => void): void {
   const f = p.forschung; const nawi = f.art === 'nawi';
@@ -173,7 +196,7 @@ function forschungPruefen(p: Projekt, add: (b: Befund) => void): void {
   const plan = (id: string, titel: string, warum: string) => add({ id, art: 'hinweis', titel, warum, schritt: 'loesung' });
   const ausw = (id: string, titel: string, warum: string, art: BefundArt = 'hinweis') => add({ id, art, titel, warum, schritt: 'pruefen', teil: 'auswerten' });
   if (!f.frage.trim()) { frage('fo-frage', 'Die Forschungsfrage fehlt.', nawi ? 'Alles beginnt mit einer Frage, die sich mit einer Messung beantworten lässt, zum Beispiel „Wie hängt … von … ab?“.' : 'Alles beginnt mit einer Frage, zum Beispiel „Welche … ist am besten für …?“.'); return; }
-  if (!f.hypothese.trim()) frage('fo-hyp', 'Die Hypothese fehlt.', 'Schreibt vor dem Messen auf, was ihr erwartet. Nur so könnt ihr am Ende sagen, ob die Messung eure Vermutung bestätigt.');
+  if (!f.hypothese.trim()) frage('fo-hyp', 'Die Hypothese fehlt.', 'Schreibt vor dem Messen auf, was ihr erwartet. Nur so könnt ihr am Ende sagen, ob die Messung eure Vermutung stützt.');
   else if (nawi && !f.begruendung.trim()) frage('fo-begr', 'Die Hypothese hat keine Begründung.', 'Eine Hypothese ist mehr als geraten: Begründet sie mit dem, was ihr schon wisst.');
   if (f.vorwissen.trim() && !f.quellen.some(q => q.titel.trim())) frage('fo-quelle', 'Euer Vorwissen hat keine Quelle.', 'Schreibt auf, woher ihr es wisst. Dann kann man es nachprüfen.');
   for (const q of f.quellen) if (q.titel.trim() && !q.verlaesslich) frage('fo-qv-' + q.id, `Bei „${q.titel.slice(0, 40)}“ fehlt, wie verlässlich die Quelle ist.`, 'Fragt euch: Wer hat das geschrieben, und woher weiß er oder sie es?');
@@ -204,7 +227,7 @@ export function schrittZurPruefung(p: Projekt, pr?: string): Schritt {
   if (!pr) return 'auftrag';
   if (pr === 'backlog') return backlogSchritt(p);
   if (/^sprint-\d+$/.test(pr)) return mitSprints(p.vorgehen) ? 'sprintende' : 'umsetzung';
-  const ziel: Record<string, Schritt> = { anforderungen: 'anforderungen', loesung: 'loesung', frage: 'anforderungen', plan: 'loesung', gemessen: 'pruefen', ausgewertet: 'pruefen', tests: 'pruefen', produkt: 'pruefen', reflexion: 'pruefen', abgabe: 'doku' };
+  const ziel: Record<string, Schritt> = { anforderungen: 'anforderungen', loesung: 'loesung', frage: 'anforderungen', plan: 'loesung', gemessen: 'pruefen', ausgewertet: 'pruefen', tests: 'pruefen', probe: 'pruefen', produkt: 'pruefen', reflexion: 'pruefen', abgabe: 'doku' };
   return ziel[pr] ?? 'umsetzung';
 }
 

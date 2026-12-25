@@ -219,7 +219,7 @@ describe('Etappe 2: Backlog, Sprints, Board, Tagebuch, Tests', () => {
     expect(bilderImProjekt(p)).toEqual(new Set(['abcdef0123456789.jpg']));
   });
   it('Phasen aus der Vorlage, VDI-Phasen ohne Vorlage, keine im reinen Scrum', () => {
-    expect(phasen(voll())[2]).toBe('Entwerfen, Bauen, Messen');
+    expect(phasen(voll())[2]).toBe('Sprint 2: Generator');
     expect(phasen(neu())).toEqual(['Planen', 'Konzipieren', 'Entwerfen', 'Ausarbeiten']);
     const s = neu(); s.vorgehen = 'scrum'; expect(phasen(s)).toEqual([]);
   });

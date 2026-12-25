@@ -1,6 +1,6 @@
 # ProjektWerk: Handreichung für Lehrkräfte
 
-*Stand: 5.12.2026, Version 0.7*
+*Stand: 22.12.2026, Version 0.14*
 
 ProjektWerk begleitet Schülerprojekte im NIT-Unterricht der Klassen 8 bis 11 nach **VDI 2222**, nach **Scrum** oder in beiden Vorgehen kombiniert. Die Teams planen, bauen, testen und dokumentieren in einer Datei, die alle im Team gemeinsam bearbeiten. Sie als Lehrkraft sehen in der **Klassenübersicht**, wo jedes Team steht, geben Meilensteine frei, schreiben Rückmeldungen und füllen ein **Bewertungsraster** mit Belegen aus dem Projekt.
 
@@ -11,7 +11,7 @@ Bezug zum Bildungsplan: [`Bildungsplan_NIT.md`](Bildungsplan_NIT.md). Alle Funkt
 ## 1. Vor dem ersten Projekt
 
 1. **Tauschordner der Klasse festlegen**, zum Beispiel `T:\NIT\8a`. Jedes Team legt darin seinen Projektordner an. Die Schul-IT kann den Ordner in der Einstellungsdatei vorgeben (siehe [`Schul-IT.md`](Schul-IT.md)), sonst tragen Sie ihn unter **Menü → Einstellungen für die Lehrkraft …** ein.
-2. **PIN setzen.** Beim ersten Aufruf einer Lehrkraft-Funktion legen Sie eine PIN mit 4–8 Ziffern fest. Danach bleibt der Zugang 15 Minuten offen. **Menü → Lehrkraft-Zugang sperren** schließt ihn sofort, zum Beispiel bevor Sie den PC an ein Team übergeben.
+2. **PIN setzen.** Beim ersten Aufruf von **Klassenübersicht** oder **Einstellungen für die Lehrkraft** legen Sie eine PIN mit 4–8 Ziffern fest. Sie gilt für diesen PC. **Für die PCs der Teams:** Lassen Sie die Schul-IT Ihre PIN als `pinHash` in die Einstellungsdatei eintragen (siehe [`Schul-IT.md`](Schul-IT.md)). Solange auf einem PC keine PIN eingerichtet ist, kann dort jeder, auch ein Team, als Erstes eine festlegen. Danach bleibt der Zugang 15 Minuten offen. **Menü → Lehrkraft-Zugang sperren** schließt ihn sofort, zum Beispiel bevor Sie den PC an ein Team übergeben.
 3. **Laufwerk testen.** **Menü → Laufwerk testen …** prüft, ob Lesen und Schreiben im Tauschordner klappt und ob sich zwei PCs sehen. Machen Sie das einmal je Raum.
 4. **Vorlage wählen oder anlegen** (Abschnitt 3).
 5. **Schlüssel für geschützte Projekte anlegen** (Abschnitt 7), wenn Teams ihr Projekt mit einem Passwort schützen sollen.
@@ -35,23 +35,39 @@ Für die erste Begegnung mit der Methode gibt es das Übungsprojekt **Papierturm
 
 Mit einer Vorlage geben Sie Thema und Rahmen vor; die Teams starten daraus ihr Projekt.
 
-**Eingebaut:** Solarfahrzeug (Klasse 8, Einstieg, 8 Wochen), Windkraftanlage (Klasse 11, Profi, 10 Wochen) und das Übungsprojekt Papierturm.
+**Eingebaut** sind zehn Vorlagen:
+
+| Vorlage | für | Stufe, Vorgehen | Dauer |
+|---|---|---|---|
+| Papierturm: ein Sprint (Heft NIT 8.0) | Klasse 8 | Einstieg, VDI 2222 mit Scrum | 1 Doppelstunde |
+| Der Kran (Heft NIT 8A) | Klasse 8 | Einstieg, nur VDI 2222 | 8 Wochen |
+| Das Solarfahrzeug (Heft NIT 8B) | Klasse 8 | Einstieg, VDI 2222 mit Scrum | 15 Wochen |
+| Solarfahrzeug (ohne Heft, Werte zum Ergänzen) | Klasse 8 | Einstieg, VDI 2222 mit Scrum | 8 Wochen |
+| mBot im Labyrinth | Klasse 9 | Fortgeschritten, VDI 2222 mit Scrum | 8 Doppelstunden (4 Wochen) |
+| Klimabox (Heft 10A) | Klasse 10 | Fortgeschritten, VDI 2222 mit Scrum | 12 Wochen |
+| Kresse und Temperatur | Klasse 10 | Fortgeschritten, Forschungsvorhaben | 6 Wochen |
+| Windkraftanlage (Heft 11A) | Klasse 11 | Profi, VDI 2222 mit Scrum | 10 Wochen |
+| Energiemonitor (Heft 11B) | Klasse 11 | Profi, VDI 2222 mit Scrum | 9 Wochen |
+| Papierturm (Methode kennenlernen) | ab Klasse 8 | Einstieg, nur VDI 2222 | 2 Doppelstunden |
+
+Die Wochen sind Vorschläge; im Vorlagen-Editor passen Sie sie an.
 
 **Eigene Vorlagen:** **Menü → Vorlagen-Editor …** Eine Vorlage enthält:
 
 - Thema, Auftrag, Klasse, **Stufe** (Einstieg, Fortgeschritten, Profi), **Vorgehen**, Sprintlänge
 - „Fertig, wenn …“: so sehen die Teams, woran ihr Projekt gemessen wird
-- Phasen mit Wochen; Meilensteine mit **Bedingung** (zum Beispiel „Anforderungsliste vollständig“, „Sprint 2 abgeschlossen“) und optional **Freigabe durch Sie**
+- Phasen mit Wochen und Heftseiten; Meilensteine mit **Bedingung** (zum Beispiel „Anforderungsliste vollständig“, „Sprint 2 abgeschlossen“) und optional **Freigabe durch Sie**
 - vorgegebene Anforderungen, auf Wunsch gesperrt
 - Funktionen mit Beispiel-Ideen, Bewertungskriterien mit oder ohne Gewichte
 - Pflichtkapitel der Doku, Abgabe-Sperre, abgeschaltete Prüfungen
 - Abschnitt **Versuche**: Forschungsfragen (BP 2.1) mit Art (naturwissenschaftlich oder technisch) und Heftseite. Jedes Team findet sie zuerst im Backlog (unter **Planen**); beim Start eines Sprints holt es sie als Arbeitspakete mit Versuch aufs Board (bei „nur VDI 2222“ liegen sie gleich auf dem Board). Solarfahrzeug und Windkraftanlage bringen je einen naturwissenschaftlichen und einen technischen Versuch mit.
+- Abschnitt **Arbeitspakete**: gewöhnliche Aufgaben, mit denen jedes Team startet, mit Phase und Heftseite. Sie liegen im Backlog (bei „nur VDI 2222“ auf dem Board). Beim Start eines Sprints sind die Arbeitspakete seiner Phase schon angekreuzt. Heißt eine Phase „Sprint 2: …“, gehört sie zu Sprint 2, sonst entscheidet der Terminplan. Was Sie schon als Versuch vorgeben, tragen Sie hier nicht noch einmal ein.
 - **Ideenskizze ist Pflicht** (Abschnitt Lösungsideen): Die Teams legen ihre Lösung erst fest, wenn ein Foto ihrer Skizze dabei ist.
-- Abschnitt **Arbeitsheft**: Titel Ihres Hefts und je sichtbarem Schritt die passenden Seiten (mit Sprints auch für **Planen** und **Sprint-Ende**), dazu in der Meilenstein-Tabelle die Spalte **im Heft**. Die Teams sehen die Verweise oben im Schritt und im Vorlagenfenster; im Prüfungsmodus sind sie ausgeblendet.
+- Abschnitt **Arbeitsheft**: Titel Ihres Hefts und je sichtbarem Schritt die passenden Seiten (mit Sprints auch für **Planen** und **Sprint-Ende**), dazu bei Phasen, Meilensteinen, Versuchen und Arbeitspaketen die Spalte **im Heft**. Die Teams sehen die Verweise oben im Schritt, im Vorlagenfenster, am Sprint und am Arbeitspaket; im Prüfungsmodus sind sie ausgeblendet.
 
 Speichern Sie Vorlagen als `.pwvorlage` in den Tauschordner der Klasse oder in dessen Unterordner `vorlagen`. ProjektWerk bietet sie dann beim Start eines Projekts an. Ein Doppelklick auf eine `.pwvorlage` startet ebenfalls ein Projekt daraus.
 
-Im Projekt zeigt das **Vorlagenfenster** (links „Vorlage“) den Auftrag, „Fertig, wenn …“ und die Meilensteine mit Häkchen aus dem Projektstand. Auf schmalen Bildschirmen (1024 px) startet es zugeklappt. Die Teams können es am Kopf an eine freie Stelle ziehen; die Lage merkt sich der Rechner.
+Im Projekt zeigt das **Vorlagenfenster** (links „Vorlage“) den Auftrag, „Fertig, wenn …“ und die Meilensteine mit Häkchen aus dem Projektstand. Auf Schul-Laptops (unter 1500 px Breite), Beamern und bei großer Schrift startet es zugeklappt in der Werkzeugzeile. Die Teams können es am Kopf an eine freie Stelle ziehen; die Lage merkt sich der Rechner.
 
 ## 4. Stufen und Vorgehen
 
@@ -93,11 +109,13 @@ Die Klassenübersicht schreibt nur bei Freigabe und Rückmeldung in den Ordner e
 
 ### Freigaben am PC des Teams
 
-Meilensteine mit Freigabe können Sie auch direkt im Vorlagenfenster des Teams freigeben: **Freigeben …** und Ihre PIN.
+Meilensteine mit Freigabe können Sie auch direkt im Vorlagenfenster des Teams freigeben: **Freigeben …** und Ihre PIN. Das geht nur, wenn die PIN auf diesem PC schon eingerichtet ist (Abschnitt 1); festlegen lässt sie sich an dieser Stelle nicht. Ist die Bedingung noch nicht erfüllt, fragt ProjektWerk nach.
+
+In der Klassenübersicht steht bei solchen Freigaben **„am PC von …“**. Kommt Ihnen eine davon unbekannt vor, nehmen Sie sie dort zurück.
 
 ### Projektcheck
 
-Der Projektcheck prüft laufend, ob etwas fehlt oder nicht zur Methode passt (zum Beispiel Festforderung ohne Prüfkriterium, Bauen vor der Freigabe der Lösung, zu viele Karten in Bearbeitung, überfälliger Meilenstein). Unter **Einstellungen für die Lehrkraft** schalten Sie einzelne der 15 Prüfgruppen ab, wenn sie für Ihr Projekt nicht passen.
+Der Projektcheck prüft laufend, ob etwas fehlt oder nicht zur Methode passt (zum Beispiel Anforderung ohne Prüfkriterium, Bauen vor der Freigabe der Lösung, zu viele Karten in Bearbeitung, überfälliger Meilenstein). Unter **Einstellungen für die Lehrkraft** schalten Sie einzelne der 17 Prüfgruppen ab, wenn sie für Ihr Projekt nicht passen.
 
 ### Lern- und Prüfungsmodus
 
@@ -106,13 +124,13 @@ Der Projektcheck prüft laufend, ob etwas fehlt oder nicht zur Methode passt (zu
 
 Der Modus steht als Chip oben rechts in der Kopfzeile.
 
-### Dateien aus Maßwerk, RoboWerk und SimWerk
+### Dateien aus Maßwerk, RoboWerk, SimWerk und SteckWerk
 
-Die Teams hängen Dateien aus der Werk-Familie an Arbeitspakete und Tests. ProjektWerk kopiert sie in den Projektordner (`anhaenge/`), sodass sie im Team und in der Abgabe enthalten sind. Aus Maßwerk-Projekten übernimmt ProjektWerk auf Wunsch die Teile in die Stückliste der Doku. Die Doku listet alle angehängten Dateien im Kapitel „Zeichnungen und Pläne“ auf.
+Die Teams hängen Dateien aus der Werk-Familie an Arbeitspakete und Tests. ProjektWerk kopiert sie in den Projektordner (`anhaenge/`), sodass sie im Team und in der Abgabe enthalten sind. Aus Maßwerk-Projekten übernimmt ProjektWerk auf Wunsch die Teile in die Stückliste der Doku; gleiche Teile stehen dort in einer Zeile. Kommt eine neue Fassung der Datei, zeigt eine Vorschau die geänderten Anzahlen, bevor das Team sie übernimmt. Die Doku listet alle angehängten Dateien im Kapitel „Zeichnungen und Pläne“ auf.
 
 ### Versuche (BP 2.1)
 
-Ein Versuch ist ein Arbeitspaket mit Forschungsteil: Forschungsfrage, Hypothese (naturwissenschaftlich) oder „Was heißt am besten?“ (technisch), Planung der Größen, Messreihe mit beliebig vielen Datenreihen und Auswertung. Naturwissenschaftliche Versuche enden mit „Hypothese bestätigt, widerlegt oder unklar“, technische mit einer Entscheidung für das Produkt. Die Doku hat dafür das Kapitel **„Versuche“**, die Präsentation eine Folie je Versuch. Im Bewertungsraster steht die Zeile **2.1 / 3.2.1 (4)** mit Belegen. Der Projektcheck meldet einen erledigten Versuch ohne Auswertung als Fehler; über die Prüfung „Versuche“ lässt er sich abschalten.
+Ein Versuch ist ein Arbeitspaket mit Forschungsteil: Forschungsfrage, Hypothese (naturwissenschaftlich) oder „Was heißt am besten?“ (technisch), Planung der Größen, Messreihe mit beliebig vielen Datenreihen und Auswertung. Naturwissenschaftliche Versuche enden mit „Hypothese gestützt, nicht gestützt oder unklar“, technische mit einer Entscheidung für das Produkt. Die Doku hat dafür das Kapitel **„Versuche“**, die Präsentation eine Folie je Versuch. Im Bewertungsraster steht die Zeile **2.1 / 3.2.1 (4)** mit Belegen. Der Projektcheck meldet einen erledigten Versuch ohne Auswertung als Fehler; über die Prüfung „Versuche“ lässt er sich abschalten.
 
 ### Skizzen, Rechnungen, Werkstoffwahl aus dem Heft
 
@@ -120,7 +138,7 @@ Was im Arbeitsheft auf Papier entsteht, kommt als Foto ins Projekt: **Ideenskizz
 
 ## 6. Bewertung
 
-Das **Bewertungsraster** im Detail eines Teams enthält eine Zeile zu **2.1** (Forschung gestalten, Wortlaut aus 3.2.1 (4)) und die Teilkompetenzen nach BP NIT **2.2 (1)–(13)** (Produkte entwickeln) und **2.3 (1)–(11)** (Projekte organisieren). Zu jeder Zeile zeigt ProjektWerk **Belege aus dem Projekt**, fürs Team und, wo es passt, je Person, zum Beispiel „5 Anforderungen mit Prüfkriterium“ oder „Tagebuch an 7 Tagen“.
+Das **Bewertungsraster** im Detail eines Teams enthält eine Zeile zu **2.1** (Forschung gestalten, Wortlaut aus 3.2.1 (4)) und die Teilkompetenzen nach BP NIT **2.2 (1)–(13)** (Produkte entwickeln) und **2.3 (1)–(11)** (Projekte organisieren). Zu jeder Zeile zeigt ProjektWerk **Belege aus dem Projekt**, fürs Team und, wo es passt, je Person, zum Beispiel „9 Anforderungen, davon 6 aus der Vorlage“ oder „Tagebuch an 7 Tagen“. Was die Vorlage mitgebracht hat, zählt nicht als Beleg für das Team.
 
 - Sie vergeben **Stufen** für Team und Person: in Ansätzen, teilweise, überwiegend, vollständig. Dazu kommen Bemerkungen je Zeile und insgesamt.
 - **ProjektWerk rechnet keine Note.** Die Gewichtung bleibt Ihre pädagogische Entscheidung.
@@ -183,8 +201,9 @@ Die Teams geben über **Datei → Abgeben …** ab: ein Paket (`.pwz`) mit dem g
 | Frage | Antwort |
 |---|---|
 | Ein Team sieht die Änderungen der anderen nicht. | Alle müssen **denselben Projektordner** öffnen, nicht eine Kopie oder ein Paket. Unten rechts steht, wo gespeichert wird. |
-| Zwei haben gleichzeitig dasselbe Feld geändert. | ProjektWerk fragt nach, welche Fassung gilt. Alles andere wird Feld für Feld zusammengeführt. |
+| Zwei haben gleichzeitig dasselbe Feld geändert. | ProjektWerk zeigt beide Fassungen ganz und fragt nach, welche gilt. Mit **Meine Fassung kopieren** geht der eigene Text nicht verloren, `Strg`+`Z` holt ihn zurück. Alles andere wird Feld für Feld zusammengeführt. |
 | Das Laufwerk war weg. | Die Teams arbeiten weiter; die Änderungen werden geschrieben, sobald das Laufwerk wieder da ist. Zur Sicherheit gibt es die Notfall-Sicherung am PC. |
+| Nach einem Absturz arbeitet zuerst jemand anderes am PC. | Die nicht gespeicherte Arbeit bleibt erhalten. Das Startbild bietet sie an, bis sie wiederhergestellt oder verworfen wird (bis zu fünf Projekte). |
 | Ich habe die PIN vergessen. | Die Schul-IT setzt über die Einstellungsdatei einen neuen `pinHash` (siehe [`Schul-IT.md`](Schul-IT.md)). |
 | Ich möchte ein Team-Projekt mitnehmen. | **Datei → Als Paket speichern (.pwz) …** Das Paket enthält alle Einträge, Fotos und angehängten Dateien. |
 | Ein Team hat sein Passwort vergessen. | Projekt am PC des Teams öffnen → **Als Lehrkraft öffnen …** → Klick auf „geschützt“ → neues Passwort setzen. |

@@ -11,10 +11,11 @@ import {
   type PlanArt, type Projekt,
 } from './modell';
 import { FARBE, RAND, A4, Satz, type Mass, type Messen, type Seite, type Zelle } from './satz';
+import { achsenName, histogramm } from './histogramm';
 import { datenreihen, diagrammMoeglich, type Messreihe } from './messreihe';
 import { kennwerte, stufenListe, VERLAESSLICH, zahlText } from './forschung';
 import { mitSprints, VORGEHEN } from './schritte';
-import { anzeigeName, programmVon, PROGRAMME } from './werkdateien';
+import { anzeigeName, programmNamen, programmVon, PROGRAMME } from './werkdateien';
 
 export type KapitelId =
   | 'auftrag' | 'anforderungen' | 'backlog' | 'loesung' | 'umsetzung' | 'versuche' | 'tagebuch' | 'stueckliste' | 'plaene' | 'rechnungen' | 'code'
@@ -117,8 +118,10 @@ export const PLANARTEN: readonly (readonly [PlanArt, string])[] = [['zeichnung',
 
 /** Zahl aus einer Eingabe wie „3,50 €“; null, wenn keine */
 /** Diagramm und Wertetabelle einer Messreihe (eine oder mehrere Datenreihen) */
-function messreiheSetzen(s: Satz, m: Messreihe): void {
-  if (diagrammMoeglich(m)) s.diagramm(m.x || 'x', m.reihen.length === 1 ? (m.reihen[0] || 'y') : '', datenreihen(m));
+function messreiheSetzen(s: Satz, m: Messreihe, groesse = ''): void {
+  const h = m.diagramm === 'histogramm' ? histogramm(m) : null;
+  if (h) s.histogramm(achsenName(m, groesse), h);
+  else if (m.diagramm !== 'histogramm' && diagrammMoeglich(m)) s.diagramm(m.x || 'x', m.reihen.length === 1 ? (m.reihen[0] || 'y') : '', datenreihen(m));
   const n = m.reihen.length;
   const sp = [{ titel: m.x || 'x', b: 1.2, a: 'r' as const }, ...m.reihen.map((r, i) => ({ titel: r || (n > 1 ? `Reihe ${i + 1}` : 'y'), b: 1.2, a: 'r' as const }))];
   if (n < 4) sp.push({ titel: '', b: 4.8 - 1.2 * n, a: 'r' as const });
@@ -258,7 +261,7 @@ const KAPITEL_SATZ: Record<KapitelId, KapitelSatz> = {
     const sb = p.steckbrief;
     if (p.vorlage?.auftrag) { s.ueberschrift('Auftrag', 2); s.text(p.vorlage.auftrag); }
     s.ueberschrift('Steckbrief', 2);
-    s.felder([['Thema', sb.thema], ['Problemstellung', sb.problem], ['Ziel', sb.ziel], ['Für wen', sb.fuerWen]]);
+    s.felder([['Thema', sb.thema], ['Problemstellung', sb.problem], ['Ziel', sb.ziel], ...(p.vorgehen !== 'forschen' || sb.fuerWen.trim() ? [['Für wen', sb.fuerWen] as [string, string]] : [])]);
     s.ueberschrift('Ist das machbar?', 3);
     s.felder([['Zeit', MACHBAR[sb.machbarZeit]], ['Material, Werkzeug', MACHBAR[sb.machbarMaterial]], ['Können', MACHBAR[sb.machbarKoennen]], ...(sb.machbarNotiz ? [['Notiz', sb.machbarNotiz] as [string, string]] : [])]);
     if (p.team.length) {
@@ -358,7 +361,7 @@ const KAPITEL_SATZ: Record<KapitelId, KapitelSatz> = {
         ...(nawi ? [['Hypothese', v.vermutung] as [string, string]] : [['Was heißt „am besten“?', v.kriterium] as [string, string], ['Erwartung', v.vermutung] as [string, string]]),
         ['Wir verändern', v.aendern], ['Wir messen', v.messen], ['Gleich bleibt', v.gleich]];
       s.felder(paare.filter(([, w]) => w.trim()));
-      if (v.messreihe && v.messreihe.werte.length) messreiheSetzen(s, v.messreihe);
+      if (v.messreihe && v.messreihe.werte.length) messreiheSetzen(s, v.messreihe, v.messen);
       const ende: [string, string][] = [['Auswertung', v.auswertung],
         ...(nawi ? [['Hypothese', v.urteil ? (URTEILE.find(u => u[0] === v.urteil)?.[1] ?? '') : ''] as [string, string]] : [['Entscheidung', v.entscheidung] as [string, string]])];
       if (ende.some(([, w]) => w.trim())) s.felder(ende.filter(([, w]) => w.trim()));
@@ -380,7 +383,7 @@ const KAPITEL_SATZ: Record<KapitelId, KapitelSatz> = {
     const dateien = [...p.karten.flatMap(k => k.dateien.map(d => ({ d, wo: `Arbeitspaket ${nummer(k.id)}: ${k.titel}` }))),
       ...p.tests.flatMap(t => t.dateien.map(d => ({ d, wo: `Test zu Anforderung ${nummer(t.anforderung)}` })))];
     if (dateien.length) {
-      s.ueberschrift('Dateien aus Maßwerk, RoboWerk und SimWerk', 3);
+      s.ueberschrift(`Dateien aus ${programmNamen('und')}`, 3);
       s.tabelle([{ titel: 'Datei', b: 3.4 }, { titel: 'Programm', b: 1.4 }, { titel: 'gehört zu', b: 3.6 }],
         dateien.map(({ d, wo }) => [anzeigeName(d.datei), PROGRAMME[programmVon(d.datei) ?? 'masswerk'].name, wo]));
       s.text('Die Dateien liegen im Projektordner unter „anhaenge“ und sind in der Abgabe enthalten.', { s: 8.5, farbe: FARBE.grau });
@@ -408,7 +411,8 @@ const KAPITEL_SATZ: Record<KapitelId, KapitelSatz> = {
     for (const t of p.tests.filter(x => x.messreihe && x.messreihe.werte.length)) {
       const m = t.messreihe!;
       s.ueberschrift(`Messreihe zu Anforderung ${nummer(t.anforderung)}`, 3);
-      messreiheSetzen(s, m);
+      const einheit = p.anforderungen.find(a => a.id === t.anforderung)?.einheit;
+      messreiheSetzen(s, m, einheit ? `Messwert in ${einheit}` : '');
     }
   },
   produkt(s, p) {

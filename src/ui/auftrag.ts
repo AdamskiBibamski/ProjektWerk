@@ -85,13 +85,14 @@ export function auftragZeichnen(ziel: HTMLElement, k: Kontext): void {
   </section>`;
 
   const rollen = rollenListe(p);
+  const ichDrin = !!k.person() && p.team.some(m => m.konto === k.person());
   const personZeile = (m: Person) => `<tr data-ziel="${m.id}">
       <td>${f.inp(`p-${m.id}-name`, m.name, setze('Name geändert', (q, v) => { pers(q, m.id).name = v; }), { max: 80, label: 'Name', ph: 'Vor- und Nachname' })}</td>
       <td class="schmal">${f.inp(`p-${m.id}-klasse`, m.klasse, setze('Klasse geändert', (q, v) => { pers(q, m.id).klasse = v; }), { max: 20, label: 'Klasse', ph: lern ? '8b' : '' })}</td>
       <td>${f.sel(`p-${m.id}-rolle`, m.rolle, rollen, v => k.aendern('Rolle geändert', q => { pers(q, m.id).rolle = v as Rolle; }), { label: 'Rolle' })}</td>
       <td class="aufgaben-zelle">${aufgabenWahl(m)}</td>
-      <td>${f.inp(`p-${m.id}-staerken`, m.staerken, setze('Stärken geändert', (q, v) => { pers(q, m.id).staerken = v; }), { max: 200, label: 'Stärken', liste: 'dlStaerken', ph: lern ? 'z. B. Elektrik, Fertigen' : '' })}</td>
-      <td class="aktion">${m.konto ? `<span class="konto mono" title="Windows-Anmeldename">${esc(m.konto)}</span>` : ''}${f.sym(`p-${m.id}-weg`, 'loeschen', 'Aus dem Team nehmen', () => k.aendern('Person aus dem Team genommen', q => { q.team = q.team.filter(x => x.id !== m.id); }))}</td>
+      <td class="staerken">${f.inp(`p-${m.id}-staerken`, m.staerken, setze('Stärken geändert', (q, v) => { pers(q, m.id).staerken = v; }), { max: 200, label: 'Stärken', liste: 'dlStaerken', ph: lern ? 'z. B. Elektrik, Fertigen' : '' })}</td>
+      <td class="aktion">${m.konto ? `<span class="konto mono" title="Windows-Anmeldename">${esc(m.konto)}</span>` : k.person() && !ichDrin && m.name.trim() ? f.knopf(`p-${m.id}-ich`, 'Das bin ich', () => k.aendern('Anmeldenamen eingetragen', q => { pers(q, m.id).konto = k.person(); }, `p-${m.id}-name`), { klasse: 'knopf klein', titel: `Mit deinem Anmeldenamen ${k.person()} verbinden: Dann gehören Tagebuch und Reflexion zu dir` }) : ''}${f.sym(`p-${m.id}-weg`, 'loeschen', 'Aus dem Team nehmen', () => k.aendern('Person aus dem Team genommen', q => { q.team = q.team.filter(x => x.id !== m.id); }))}</td>
     </tr>`;
   /** Mehrere Aufgaben je Person: die üblichen zum Antippen, eigene dazuschreiben (im Zweierteam hat jede Person mehrere) */
   const aufgabenWahl = (m: Person) => {
@@ -102,10 +103,9 @@ export function auftragZeichnen(ziel: HTMLElement, k: Kontext): void {
       () => umschalten(a), { klasse: 'chip waehlbar', gedrueckt: hat.some(x => x.toLowerCase() === a.toLowerCase()) })).join('')}`
       + `${f.inp(`p-${m.id}-aufneu`, '', v => { const neu = aufgabenListe(v).filter(n => !hat.some(x => x.toLowerCase() === n.toLowerCase())); if (neu.length) umschalten(neu.join(', ')); }, { max: 40, label: 'Eigene Aufgabe dazu', ph: '+ eigene', klasse: 'aufgabe-neu' })}</span>`;
   };
-  const ichDrin = !!k.person() && p.team.some(m => m.konto === k.person());
   const team = `<section class="abschnitt" id="ab-team" data-ziel="team">
     <h2>Team</h2>
-    ${p.team.length ? `<table class="tabelle"><thead><tr><th>Name</th><th>Klasse</th><th>Rolle</th><th>Aufgabe im Team</th><th>Stärken</th><th class="aktion"></th></tr></thead><tbody>${p.team.map(personZeile).join('')}</tbody></table>` : `<p class="leer-text">Noch niemand eingetragen. Zwei bis fünf Personen sind ein gutes Team.</p>`}
+    ${p.team.length ? `<table class="tabelle team"><thead><tr><th>Name</th><th>Klasse</th><th>Rolle</th><th>Aufgabe im Team</th><th>Stärken</th><th class="aktion"></th></tr></thead><tbody>${p.team.map(personZeile).join('')}</tbody></table>` : `<p class="leer-text">Noch niemand eingetragen. Zwei bis fünf Personen sind ein gutes Team.</p>`}
     <p class="zeilenknoepfe">${f.knopf('team-neu', `${symbolHtml('personNeu', 15)}Person hinzufügen`, () => personHinzufuegen(k))}${k.person() && !ichDrin ? f.knopf('team-ich', `${symbolHtml('person', 15)}Mich eintragen`, () => personHinzufuegen(k, true), { titel: `Mit deinem Anmeldenamen ${k.person()}` }) : ''}</p>
     ${mitSprints(p.vorgehen) ? `<p class="erklaerung">${esc(begriff('productOwner', p.stufe))} ist eure Lehrkraft. ${lern ? 'Der Scrum Master (Teamleitung) leitet die Kurzbesprechung und achtet darauf, dass alle mitarbeiten können.' : ''}</p>` : ''}
     <datalist id="dlStaerken">${STAERKEN.map(a => `<option value="${a}">`).join('')}</datalist>

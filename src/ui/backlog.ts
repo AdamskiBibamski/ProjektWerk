@@ -4,7 +4,8 @@
  * Stufe Profi: dazu die Definition of Done des Teams.
  */
 import { begriff } from '../core/begriffe';
-import { angelegt, schaetzName, schaetzWert, schaetzAuswahl } from '../core/arbeitsfluss';
+import { angelegt, ausEintrag, schaetzName, schaetzWert, schaetzAuswahl } from '../core/arbeitsfluss';
+import { heftText } from '../core/heft';
 import { leereKarte, naechsteId, nummer, type BacklogEintrag, type Projekt } from '../core/modell';
 import { mitSprints, type Stufe } from '../core/schritte';
 import { esc } from '../core/text';
@@ -39,7 +40,7 @@ export function aufsBoard(k: Kontext, eintrag: string, sprint: string): string {
   const p = k.projekt(); const b = p.backlog.find(x => x.id === eintrag); if (!b) return '';
   const id = naechsteId('K', p.karten);
   k.aendern(`Arbeitspaket ${nummer(id)} aus dem Backlog`, q => {
-    q.karten.push({ ...leereKarte(id, b.text), sprint, anforderungen: [...b.anforderungen], backlog: b.id, punkte: b.punkte, ...angelegt(k.heute()), ...(b.versuch ? { versuch: structuredClone(b.versuch) } : {}) });
+    q.karten.push({ ...leereKarte(id, b.text), sprint, ...ausEintrag(b), ...angelegt(k.heute()) });
   });
   return id;
 }
@@ -56,12 +57,14 @@ export function backlogZeichnen(f: Formular, k: Kontext): string {
         ${f.ta(`b-${b.id}-text`, b.text, v => k.aendern('Backlog-Eintrag geändert', q => { be(q, b.id).text = v.trim(); }), { zeilen: 1, max: 500, label: 'Eintrag', ph: profi ? 'Als … möchte ich …, damit …' : lern ? 'z. B. Rahmen aus Holzleisten zusägen' : 'Aufgabe oder User Story' })}
         <div class="bl-fuss">
           ${b.versuch ? `<span class="chip" title="${mitSprints(p.vorgehen) ? 'Versuch aus der Vorlage: kommt mit dem Sprint als Arbeitspaket aufs Board' : 'Versuch: mit dem Board-Symbol wird er ein Arbeitspaket'}">${symbolHtml('versuch', 12)}${b.versuch.art === 'nawi' ? 'Versuch, naturwissenschaftlich' : 'Versuch, technisch'}</span>` : ''}
+          ${b.phase ? `<span class="chip" title="Aus der Vorlage: gehört zu dieser Phase">${symbolHtml('planen', 12)}${esc(b.phase)}</span>` : ''}
+          ${(b.heft || b.versuch?.heft) && !k.pruefung() ? `<span class="chip" title="Im Arbeitsheft">${symbolHtml('heft', 12)}${esc(heftText(b.heft || b.versuch!.heft!))}</span>` : ''}
           ${b.anforderungen.map(a => `<span class="chip verweis">${symbolHtml('anforderungen', 12)}Anf. ${nummer(a)}${f.knopf(`b-${b.id}-a-${a}`, '×', () => k.aendern('Verknüpfung gelöst', q => { be(q, b.id).anforderungen = be(q, b.id).anforderungen.filter(x => x !== a); }), { klasse: 'chip-weg', label: `Verknüpfung mit Anforderung ${nummer(a)} lösen` })}</span>`).join('')}
           ${p.anforderungen.length ? f.sel(`b-${b.id}-anf`, '', ANF.filter(([id]) => !b.anforderungen.includes(id)), v => { if (v) k.aendern('Mit Anforderung verknüpft', q => { be(q, b.id).anforderungen.push(v); }); }, { label: 'Mit Anforderung verknüpfen', klasse: 'klein-sel' }) : ''}
           ${karten.length ? `<span class="chip ok" title="Arbeitspakete auf dem Board">${symbolHtml('umsetzung', 12)}${karten.map(x => nummer(x.id)).join(', ')}</span>` : ''}
         </div>
       </div>
-      ${schaetzen ? `<span class="bl-groesse">${f.sel(`b-${b.id}-gr`, String(schaetzWert(b.punkte, p.stufe)), schaetzOptionen(p.stufe), v => k.aendern('Schätzung geändert', q => { be(q, b.id).punkte = Number(v) || 0; }), { label: schaetzName(p.stufe) })}</span>` : ''}
+      ${schaetzen ? `<span class="bl-groesse"><small aria-hidden="true">${esc(schaetzName(p.stufe))}</small>${f.sel(`b-${b.id}-gr`, String(schaetzWert(b.punkte, p.stufe)), schaetzOptionen(p.stufe), v => k.aendern('Schätzung geändert', q => { be(q, b.id).punkte = Number(v) || 0; }), { label: schaetzName(p.stufe) })}</span>` : ''}
       <span class="bl-aktion">
         ${f.sym(`b-${b.id}-board`, 'umsetzung', 'Als Arbeitspaket aufs Board', () => { const id = aufsBoard(k, b.id, k.sprintAnsicht() ?? ''); if (id) k.meldung(`Arbeitspaket ${nummer(id)} liegt jetzt in der Durchführung unter „Zu tun“.`); })}
         ${f.sym(`b-${b.id}-hoch`, 'hoch', 'Wichtiger (nach oben)', () => k.aendern('Backlog umsortiert', q => tausch(q.backlog, i, i - 1)), { aus: i === 0 })}

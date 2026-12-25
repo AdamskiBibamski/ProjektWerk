@@ -199,7 +199,7 @@ export function dateienZuProjekt(d: Dateien): Gelesen {
     .slice(-200).map(x => ({ am: s(x.am, 10), nach: x.nach as Spalte, ...(s(x.wer) ? { wer: s(x.wer, 40) } : {}) }));
   const notizen = (v: unknown): Notiz[] => liste(v).map(obj).filter(x => s(x.id)).map(x => ({ id: s(x.id, 40), text: s(x.text, 500), ...(s(x.karte) ? { karte: s(x.karte, 40) } : {}) }));
   const backlog = sortiert<BacklogEintrag>('backlog', o => s(o.id) ? { id: s(o.id, 40), text: s(o.text, 500), anforderungen: ids(o.anforderungen), punkte: schaetzung(o),
-    ...(o.versuch && typeof o.versuch === 'object' ? { versuch: versuchLesen(o.versuch) } : {}) } : null);
+    ...(o.versuch && typeof o.versuch === 'object' ? { versuch: versuchLesen(o.versuch) } : {}), ...(s(o.phase) ? { phase: s(o.phase, 80) } : {}), ...(s(o.heft) ? { heft: s(o.heft, 120) } : {}) } : null);
   const karten = sortiert<Karte>('karten', o => s(o.id) ? {
     ...leereKarte(s(o.id, 40), s(o.titel, 200)), spalte: eins(o.spalte, SPALTEN, 'zuTun'),
     sprint: s(o.sprint, 40), verantwortlich: ids(o.verantwortlich), anforderungen: ids(o.anforderungen), backlog: s(o.backlog, 40),
@@ -208,6 +208,7 @@ export function dateienZuProjekt(d: Dateien): Gelesen {
     ...(fotos(o.rechnungen).length ? { rechnungen: fotos(o.rechnungen) } : {}),
     ...(verlauf(o.verlauf).length ? { verlauf: verlauf(o.verlauf) } : {}),
     ...(o.versuch && typeof o.versuch === 'object' ? { versuch: versuchLesen(o.versuch) } : {}),
+    ...(s(o.phase) ? { phase: s(o.phase, 80) } : {}), ...(s(o.heft) ? { heft: s(o.heft, 120) } : {}),
   } : null);
   const EINH: readonly Einhaltung[] = ['', 'ja', 'teilweise', 'nein'];
   const sprints = sortiert<Sprint>('sprints', o => s(o.id) ? {
@@ -252,7 +253,7 @@ export function dateienZuProjekt(d: Dateien): Gelesen {
     ...leereDoku(),
     kapitel: Object.fromEntries(Object.entries(obj(dk.kapitel)).filter(([, v]) => typeof v === 'boolean').map(([k, v]) => [k.slice(0, 40), v as boolean])),
     untertitel: s(dk.untertitel, 200), schule: s(dk.schule, 200), lehrkraft: s(dk.lehrkraft, 120), titelbild: /^[0-9a-f]{8,64}\.jpg$/.test(s(dk.titelbild, 80)) ? s(dk.titelbild, 80) : '',
-    stueckliste: liste(dk.stueckliste).map(obj).filter(t => s(t.id)).map(t => ({ id: s(t.id, 40), benennung: s(t.benennung, 200), anzahl: s(t.anzahl, 20), material: s(t.material, 120), quelle: s(t.quelle, 120), kosten: s(t.kosten, 20), ...(s(t.warum) ? { warum: s(t.warum, 300) } : {}) })),
+    stueckliste: liste(dk.stueckliste).map(obj).filter(t => s(t.id)).map(t => ({ id: s(t.id, 40), benennung: s(t.benennung, 200), anzahl: s(t.anzahl, 20), material: s(t.material, 120), quelle: s(t.quelle, 120), kosten: s(t.kosten, 20), ...(s(t.warum) ? { warum: s(t.warum, 300) } : {}), ...(s(t.datei) ? { datei: s(t.datei, 120) } : {}) })),
     plaene: liste(dk.plaene).map(obj).filter(x => s(x.id)).map(x => ({ id: s(x.id, 40), titel: s(x.titel, 200), art: eins(x.art, PLANARTEN, 'zeichnung'), foto: /^[0-9a-f]{8,64}\.jpg$/.test(s(x.foto, 80)) ? s(x.foto, 80) : '' })),
     code: s(dk.code, 60000), bedienung: s(dk.bedienung, 20000),
     abgegeben: s(ab.zeit) ? { zeit: s(ab.zeit, 40), von: s(ab.von, 80), datei: s(ab.datei, 200) } : null,
@@ -284,7 +285,7 @@ export function dateienZuProjekt(d: Dateien): Gelesen {
     loesung, backlog, dod: liste(kopf.dod).map(x => s(x, 200)).filter(Boolean), karten, sprints, tagebuch, tests, produkt,
     vorlage: s(vorlage.id) ? {
       id: s(vorlage.id, 40), name: s(vorlage.name, 120), auftrag: s(vorlage.auftrag),
-      phasen: liste(vorlage.phasen).map(obj).map(ph => ({ name: s(ph.name, 80), wochen: n(ph.wochen, 1) })).filter(ph => ph.name),
+      phasen: liste(vorlage.phasen).map(obj).map(ph => ({ name: s(ph.name, 80), wochen: n(ph.wochen, 1), ...(s(ph.heft).trim() ? { heft: s(ph.heft, 120).trim() } : {}) })).filter(ph => ph.name),
       ...(Array.isArray(vorlage.pflichtkapitel) ? { pflichtkapitel: liste(vorlage.pflichtkapitel).map(x => s(x, 40)).filter(Boolean) } : {}),
       ...(vorlage.abgabeSperre === true ? { abgabeSperre: true } : {}),
       ...(Array.isArray(vorlage.pruefungenAus) ? { pruefungenAus: liste(vorlage.pruefungenAus).map(x => s(x, 40)).filter(Boolean) } : {}),
@@ -292,6 +293,7 @@ export function dateienZuProjekt(d: Dateien): Gelesen {
       ...(s(vorlage.klasse) ? { klasse: s(vorlage.klasse, 60) } : {}),
       ...(heftLesen(vorlage.heft) ? { heft: heftLesen(vorlage.heft)! } : {}),
       ...(vorlage.skizzePflicht === true ? { skizzePflicht: true } : {}),
+      ...(Array.isArray(vorlage.vorgegeben) ? { vorgegeben: liste(vorlage.vorgegeben).map(x => s(x, 500)).filter(Boolean) } : {}),
     } : null,
     doku, reflexionen, rueckmeldungen, forschung: forschungLesen(json),
   };

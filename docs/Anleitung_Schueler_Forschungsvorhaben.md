@@ -117,7 +117,7 @@ Ein **fairer Versuch** verändert nur eine Größe und hält alles andere gleich
 
 ### Messplan
 
-1. **Stufen:** Welche Werte stellt ihr ein? Zahlen mit Komma oder Leerzeichen getrennt, zum Beispiel `15, 20, 25, 30`.
+1. **Stufen:** Welche Werte stellt ihr ein? Zahlen mit Komma oder Leerzeichen getrennt, zum Beispiel `20, 25, 30`.
 2. **Wiederholungen je Stufe:** Mit drei Wiederholungen seht ihr, wie stark die Werte schwanken.
 3. **Ablauf:** Was macht ihr nacheinander?
 4. **Vorversuch:** Was habt ihr ausprobiert, und was habt ihr danach geändert?
@@ -172,8 +172,8 @@ Dazu zeichnet ProjektWerk ein **Diagramm**. Kennwerte und Diagramm erscheinen, s
 
 ### Deutung
 
-- **Was zeigen die Ergebnisse?** Beschreibt den Zusammenhang **mit Zahlen aus der Tabelle**. Beispiel: „Von 15 °C bis 25 °C steigt der Mittelwert von 11,3 mm auf 29 mm, bei 30 °C sinkt er auf 21 mm.“
-- **Hypothese bestätigt, widerlegt oder unklar?** Wählt und begründet. Auch eine widerlegte Hypothese ist ein gutes Ergebnis.
+- **Was zeigen die Ergebnisse?** Beschreibt den Zusammenhang **mit Zahlen aus der Tabelle**. Beispiel: „Von 20 °C bis 25 °C steigt der Mittelwert von 21 mm auf 29 mm, bei 30 °C sinkt er auf 21 mm.“
+- **Hypothese gestützt, nicht gestützt oder unklar?** Wählt und begründet. Messwerte beweisen eine Hypothese nicht, sie können sie nur stützen. Auch eine nicht gestützte Hypothese ist ein gutes Ergebnis.
 - Bei einer **technischen Frage** schreibt ihr stattdessen eure **Entscheidung**: Welche Lösung nehmt ihr, und warum?
 
 ### Fehlerbetrachtung

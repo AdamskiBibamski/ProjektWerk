@@ -4,6 +4,7 @@
  */
 import { begriff } from '../core/begriffe';
 import { mitBacklog, mitSprints, type Schritt, type Stufe, type Vorgehen } from '../core/schritte';
+import { programmNamen } from '../core/werkdateien';
 import type { SymbolName } from './symbole';
 
 export type WerkzeugId =
@@ -50,7 +51,7 @@ export function werkzeugeImSchritt(s: Schritt, stufe: Stufe, vorgehen: Vorgehen 
       ...(scrum ? [{ id: 'standup' as const, symbol: 'stundenbeginn' as const, name: 'Stundenbeginn: ' + begriff('standup', stufe)}] : []),
       { id: 'stundenabschluss', symbol: 'stundenende', name: 'Stundenabschluss' },
       { id: 'foto', symbol: 'foto', name: 'Foto'},
-      { id: 'anhang', symbol: 'anhang', name: 'Datei aus Maßwerk, RoboWerk oder SimWerk anhängen' },
+      { id: 'anhang', symbol: 'anhang', name: `Datei aus ${programmNamen('oder')} anhängen` },
     ];
     case 'pruefen': return [
       { id: 'test', symbol: 'check', name: 'Test eintragen', taste: 'T'},

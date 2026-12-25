@@ -49,7 +49,7 @@ Die Projektdaten stehen nur im Projektordner bzw. im Paket des Teams. Eine Ausna
   - Namen, Klasse und Anmeldename
   - Rolle (Teamleitung/Scrum Master), **mehrere Aufgaben im Team** zum Antippen (Zeitwächter, Materialwart, Protokoll, Fotos, Präsentation) und eigene dazu, damit auch im Zweierteam alles verteilt ist
   - Stärken (BP 2.3 (6))
-  - „Mich eintragen“ übernimmt den Anmeldenamen.
+  - „Mich eintragen“ übernimmt den Anmeldenamen; steht man schon im Team, verbindet „Das bin ich“ die Zeile mit dem Anmeldenamen.
 - **Teamvertrag** mit 3–5 Regeln.
 - **Termine:** Beginn, Phasen, Meilensteine, Abgabe; dazu die Sprintlänge.
 - **Kasten „Auftrag von eurer Lehrkraft“** bei Projekten aus einer Vorlage.
@@ -85,14 +85,14 @@ Die Projektdaten stehen nur im Projektordner bzw. im Paket des Teams. Eine Ausna
   - die Reihenfolge ist die Wichtigkeit; Schätzung ab Fortgeschritten
   - Definition of Done ab Profi
   - Werkzeug „Neuer Eintrag“
-- **Sprint planen:** „Sprint N planen“ mit Schrittfolge: Vorführen und Rückblick des letzten Sprints (mit Häkchen, sobald festgehalten, Knopf „Zum Sprint-Ende“), Arbeitspakete im Backlog sammeln, dann **„Sprint N starten …“** mit Ziel, Zeitraum und Auswahl aus dem Backlog. Vor dem ersten Sprint zeigt eine Vorschau bis zu sechs Backlog-Einträge (Versuche mit Kolben-Symbol). Nach dem Start springt ProjektWerk in die Durchführung.
+- **Sprint planen:** „Sprint N planen“ mit Schrittfolge: Vorführen und Rückblick des letzten Sprints (mit Häkchen, sobald festgehalten, Knopf „Zum Sprint-Ende“), Arbeitspakete im Backlog sammeln, dann **„Sprint N starten …“** mit Ziel, Zeitraum und Auswahl aus dem Backlog. Hat die Vorlage Arbeitspakete einer Phase zugeordnet, stehen die passenden oben und sind angekreuzt, sonst die ersten fünf; bei einer anderen Phase wechselt die Auswahl mit. Vor dem ersten Sprint zeigt eine Vorschau bis zu sechs Backlog-Einträge (Versuche mit Kolben-Symbol). Nach dem Start springt ProjektWerk in die Durchführung.
 - **Während ein Sprint läuft**, ist „Sprint starten“ gesperrt. Planen zeigt dann, welcher Sprint läuft und bis wann, mit Knöpfen „Zur Durchführung“ und „Zum Sprint-Ende“. Den Backlog könnt ihr jederzeit pflegen.
 
 ### Sprints · Durchführung (VDI: Entwerfen und Bauen)
 
 - **Stundentakt** oben: Stundenbeginn (Stand-up, nur bei Scrum mit laufendem Sprint) → Arbeiten → Stundenabschluss („2 von 4 geschrieben“). Erledigtes trägt einen Haken, ein Klick öffnet den Dialog.
 - Reiter **Board** und **Tagebuch**; Werkzeuge Neues Arbeitspaket, Stundenbeginn, Stundenabschluss, Foto, Versuch, Datei.
-- **Sprints:** Sprintleiste mit Ziel, Zeitraum und Phase; frühere Sprints über die Sprint-Chips ansehen, „Ohne Sprint“ zeigt Arbeitspakete, die auf den nächsten Sprint warten.
+- **Sprints:** Sprintleiste mit Ziel, Zeitraum, Phase und den Seiten im Arbeitsheft („Heft S. 24–36“, aus der Phase der Vorlage oder dem Meilenstein „Sprint N abgeschlossen“; nicht im Prüfungsmodus); frühere Sprints über die Sprint-Chips ansehen, „Ohne Sprint“ zeigt Arbeitspakete, die auf den nächsten Sprint warten.
 - **Board:**
   - **Burndown** des Sprints neben Ziel und Datum: offen je Tag gegen die Ideallinie (gestrichelt), in Story Points oder, ohne Schätzung, in Arbeitspaketen
   - Arbeitspakete in Zu tun · In Bearbeitung · (Prüfen) · Erledigt
@@ -101,10 +101,11 @@ Die Projektdaten stehen nur im Projektordner bzw. im Paket des Teams. Eine Ausna
   - Verantwortliche, verknüpfte Anforderungen, Schätzung (Einstieg: klein/mittel/groß, sonst Story Points), Notiz
   - **Verlauf:** jeder Spaltenwechsel mit Datum (und wer gezogen hat); daraus Burndown, Zeitleiste und „Wer hat was gemacht?“
   - Teilschritte zum Abhaken, Fotos
+  - Seiten im Arbeitsheft, wenn die Vorlage sie nennt (auf der Karte, in den Eigenschaften und im Backlog)
   - **Rechnungen und Skizzen** (BP 2.2 (5)): Fotos von Rechnungen aus dem Heft, mit Zähler auf der Karte
 - **Versuche** (BP 2.1, Forschungskreis): Werkzeug „Neuer Versuch“ oder „Als Versuch planen“ am Arbeitspaket
   - Art: naturwissenschaftlich (verstehen) oder technisch (gestalten); Karte mit Kolben und NW oder T
-  - 1 Forschungsfrage · 2 Hypothese bzw. „Was heißt am besten?“ und Erwartung · 3 Das verändern wir / Das messen wir / Das bleibt gleich · 4 Messreihe · 5 Auswertung mit Urteil (bestätigt, widerlegt, unklar) bzw. Entscheidung für das Produkt, daraus „Arbeitspaket daraus“
+  - 1 Forschungsfrage · 2 Hypothese bzw. „Was heißt am besten?“ und Erwartung · 3 Das verändern wir / Das messen wir / Das bleibt gleich · 4 Messreihe · 5 Auswertung mit Urteil (gestützt, nicht gestützt, unklar) bzw. Entscheidung für das Produkt, daraus „Arbeitspaket daraus“
   - Messreihe in jeder Stufe; Beispiele im Lernmodus, Satzanfänge sonst
   - Projektcheck: Frage fehlt, Hypothese oder Kriterium fehlt nach dem Messen, Planung fehlt, erledigt ohne Auswertung (Fehler)
   - „seit“-Datum: Zu lange in Bearbeitung wird gemeldet.
@@ -135,6 +136,9 @@ Die Projektdaten stehen nur im Projektordner bzw. im Paket des Teams. Eine Ausna
   - **Belege:** jeder ein eigener Eintrag mit Text und/oder Foto (rechts unter Eigenschaften; in der Tabelle „2 Belege“ bzw. „+ Beleg“, das Kamera-Symbol macht aus jedem Foto einen Beleg). In der Doku stehen sie unter der Testtabelle je Anforderung: Texte als Liste, Fotos zu zweit mit ihrem Text als Unterschrift
   - ab Profi eine Messreihe mit Diagramm
 - **Messreihen** (Test und Versuch): erste Spalte und eine bis sechs Datenreihen, Diagramm mit Legende; Reihen unterscheiden sich in Farbe und Form der Marke
+- **Histogramm** als zweite Diagrammart (Test ab Profi, Versuch in jeder Stufe): zählt die Messwerte je Klasse, Klassenbreite einstellbar (leer: Vorschlag), mehrere Datenreihen nebeneinander, zum Beispiel vor und nach einer Änderung; dazu n, Mittelwert und Median. Quartile und Boxplot gibt es hier nicht. Auch in PDF und Präsentation
+  - **Aus Datei …** liest eine CSV-Datei (Maßwerk, SteckWerk, Tabellenkalkulation): Spalten wählen, Vorschau ansehen, übernehmen. Steht wie in Maßwerk jede Messung in einer eigenen Zeile („Messung Nr.“), kommen die Wiederholungen nebeneinander. Die Kipplast in N wird auf Wunsch (voreingestellt) als Masse in g übernommen, geteilt durch 9,81 N/kg und auf ganze g gerundet.
+  - Grenzen: 6 Datenreihen, 200 Zeilen. Hat die Datei mehr, sagt die Vorschau, was mitkommt.
 - **Produktbewertung** nach BP 2.2 (13): Funktionalität, Materialeffizienz, Reparierbarkeit, ökologischer Fußabdruck; dazu Optimierungsansätze (BP 2.2 (12)).
 - „Nachbessern“ wird mit einem Klick ein Arbeitspaket.
 - **Präsentation:** Überblick und Knopf „Präsentation vorbereiten …“ (auch `P` oder `F5`), Einzelheiten unter Dokumentation.
@@ -173,8 +177,8 @@ Ein Vorgehen für Projekte, die eine Frage untersuchen statt ein Produkt zu baue
 
 - **Forschungskreis** oben in Frage bis Bericht: sechs Stationen auf einem Kreis (Frage, Hypothese, Planen, Messen, Auswerten, Berichten, gestrichelt zurück zur neuen Frage). Die aktuelle Station ist gefüllt, erledigte tragen einen Haken, die nächste offene ist gestrichelt umrandet. Daneben steht, was als Nächstes zu tun ist, mit Knopf „Weiter zu …“. Ein Klick auf eine Station springt in ihren Schritt. Mit dem Pfeil wird der Kreis zu einer Zeile (je PC gemerkt).
 - **Frage:** Art der Frage (naturwissenschaftlich: verstehen, technisch: gestalten), Beobachtung, Forschungsfrage, Hypothese mit Begründung, Vorwissen, Quellen mit Fundstelle und „Wie verlässlich?“; daneben der Backlog
-- **Versuchsplan:** was ihr verändert (unabhängige Variable), was ihr messt (abhängige Variable) und womit, was gleich bleibt (Liste), Stufen (zum Beispiel „15, 20, 25, 30 °C“), Wiederholungen je Stufe (1 bis 6), daraus „4 Stufen × 3 Wiederholungen = 12 Messwerte“; Ablauf, Aufbau als Fotos oder Skizzen, Material, Sicherheit, Vorversuch. „Messreihe aus dem Plan anlegen“ legt die Tabelle an
-- **Auswerten:** Messwerttabelle (eine Zeile je Stufe, eine Spalte je Wiederholung), **Kennwerte je Stufe** (n, Mittelwert, Median, kleinster und größter Wert, Spannweite), Diagramm mit Einzelwerten, Mittelwert und Spannweite (bei naturwissenschaftlichen Fragen verbunden); in der Stufe Profi zusätzlich Kasten von Q1 bis Q3 mit Median. Dazu Deutung, Hypothese bestätigt, widerlegt oder unklar (technisch: Entscheidung), zufällige und systematische Fehler, Gütekriterien (objektiv, reliabel, valide), Fazit und Ausblick.
+- **Versuchsplan:** was ihr verändert (unabhängige Variable), was ihr messt (abhängige Variable) und womit, was gleich bleibt (Liste), Stufen (zum Beispiel „20, 25, 30 °C“), Wiederholungen je Stufe (1 bis 6), daraus „3 Stufen × 3 Wiederholungen = 9 Messwerte“; Ablauf, Aufbau als Fotos oder Skizzen, Material, Sicherheit, Vorversuch. „Messreihe aus dem Plan anlegen“ legt die Tabelle an
+- **Auswerten:** Messwerttabelle (eine Zeile je Stufe, eine Spalte je Wiederholung), **Kennwerte je Stufe** (n, Mittelwert, Median, kleinster und größter Wert, Spannweite), Diagramm mit Einzelwerten, Mittelwert und Spannweite (bei naturwissenschaftlichen Fragen verbunden); in der Stufe Profi zusätzlich Kasten von Q1 bis Q3 mit Median. Dazu Deutung, Hypothese gestützt, nicht gestützt oder unklar (technisch: Entscheidung), zufällige und systematische Fehler, Gütekriterien (objektiv, reliabel, valide), Fazit und Ausblick.
 - **Bericht:** Forschungsbericht mit Einleitung, Material und Methode, Ergebnissen (Tabellen und Diagramm), Diskussion, Fazit und Ausblick, danach Backlog, Durchführung, Tagebuch, Reflexion und Quellen. Produktkapitel (Anforderungen, Lösungsfindung, Stückliste, Testplan, Produktbewertung, Bedienungsanleitung) entfallen
 - **Präsentation:** Folien zu Forschungsfrage, Messmethode, Versuchsaufbau, Ergebnissen (Diagramm und Kennwerte), Deutung und Antwort
 - **Projektcheck:** zum Beispiel „Die Hypothese hat keine Begründung“, „Es fehlt, was ihr gleich haltet“, „Ihr wiederholt jede Stufe nur einmal“, „Die Messreihe hat weniger Stufen als der Messplan“, „Die Fehlerbetrachtung fehlt“
@@ -195,6 +199,7 @@ Ein Vorgehen für Projekte, die eine Frage untersuchen statt ein Produkt zu baue
   - Tests ohne Ergebnis, leere Pflichtkapitel, fehlende Reflexion
   - Meilensteine: wartet auf Freigabe, gebaut vor der Freigabe der Lösung, überfällig
 - Jeder Befund ist **Fehler** oder **Hinweis** und erklärt, warum er wichtig ist. Ein Klick springt zur Stelle.
+- Die Hinweise sind nach Schritten gruppiert, gleiche sind zusammengefasst. Leere Pflichtkapitel und fehlende Reflexionen meldet der Check erst ab dem ersten Test oder zwei Wochen vor der Abgabe.
 - Die Ampel in der Statuszeile und am Reiter zeigt die Anzahl.
 - Die Lehrkraft kann ganze Prüfgruppen abschalten, ebenso die Vorlage.
 
@@ -205,7 +210,7 @@ Ein Vorgehen für Projekte, die eine Frage untersuchen statt ein Produkt zu baue
 - **Projektordner** auf dem Tauschlaufwerk mit einer Datei je Eintrag. Geschrieben wird erst als temporäre Datei, dann umbenannt, sodass nie eine halbe Datei entsteht.
 - **Paket `.pwz`** zum Mitnehmen oder Abgeben.
 - **Rückgängig und Wiederholen** (`Strg+Z` / `Strg+Y`).
-- **Notfall-Sicherung** im Browser-Speicher (abschaltbar).
+- **Notfall-Sicherung** im Browser-Speicher (abschaltbar). Nicht gespeicherte Arbeit aus früheren Sitzungen bleibt auf dem Startbild, bis sie wiederhergestellt oder verworfen wird (bis zu fünf Projekte).
 - **Mehrere PCs an einem Projekt:**
   - Beim Öffnen eines Projekts zeigt ein Ladebildschirm „… wird geöffnet“, bis alle Dateien und Fotos eingelesen sind (auf Netzlaufwerken kann das ein paar Sekunden dauern).
   - Der Ordner wird jede Minute eingelesen, außerdem vor jedem Speichern und wenn das Fenster den Fokus bekommt; 1,5 s nach jeder Änderung speichert ProjektWerk von selbst. Einlesen und Speichern laufen im Hintergrund; auch auf einem langsamen Netzlaufwerk stockt das Tippen dabei nicht.
@@ -215,7 +220,7 @@ Ein Vorgehen für Projekte, die eine Frage untersuchen statt ein Produkt zu baue
   - Verlauf im Team (wer hat was geändert), auch je Eintrag in den Eigenschaften.
   - „Lena und Tim arbeiten mit“ in der Statuszeile.
 - **Fotos** werden beim Einfügen verkleinert (Standard 1600 px, JPEG) und liegen in `anhaenge/`.
-- **Dateien aus Maßwerk, RoboWerk und SimWerk** (Abschnitt 6) liegen ebenfalls in `anhaenge/`, mit einer Prüfsumme vorn im Namen. Sie werden nie überschrieben oder gelöscht und sind in Paket und Abgabe enthalten.
+- **Dateien aus Maßwerk, RoboWerk, SimWerk und SteckWerk** (Abschnitt 6) liegen ebenfalls in `anhaenge/`, mit einer Prüfsumme vorn im Namen. Sie werden nie überschrieben oder gelöscht und sind in Paket und Abgabe enthalten.
 - **Laufwerk testen …:** prüft, ob ein Tauschordner zum gemeinsamen Arbeiten taugt.
 - Doppelklick auf `projekt.pw`, `.pwz` oder `.pwvorlage` öffnet die Datei. Es läuft immer nur ein Programmfenster.
 - **Passwortschutz** (Datei › Mit Passwort schützen …):
@@ -258,25 +263,27 @@ Alles Folgende liegt hinter einer **PIN** (4–8 Ziffern). Nach der Eingabe blei
 
 ### Projektvorlagen
 
-- **Eingebaut:** Solarfahrzeug (Klasse 8, Einstieg), Windkraftanlage (Klasse 11, Profi), mBot im Labyrinth (Klasse 9, Fortgeschritten, 8 Doppelstunden, siehe `Vorlage_mBot_Labyrinth.md`), Kresse und Temperatur (Klasse 10, Forschungsvorhaben, 6 Wochen, siehe `Vorlage_Kresse_Temperatur.md`) und das Übungsprojekt Papierturm (2 Doppelstunden).
+- **Eingebaut:** Papierturm als ein Sprint (Heft 8.0, 1 Doppelstunde), Der Kran (Heft 8A, nur VDI 2222, 8 Wochen), Das Solarfahrzeug (Heft 8B, 15 Wochen), Solarfahrzeug allgemein (Klasse 8, Einstieg), Klimabox (Klasse 10, Fortgeschritten, Heft 10A), Windkraftanlage (Klasse 11, Profi, Heft 11A), Energiemonitor (Klasse 11, Profi, Heft 11B), mBot im Labyrinth (Klasse 9, Fortgeschritten, 8 Doppelstunden, siehe `Vorlage_mBot_Labyrinth.md`), Kresse und Temperatur (Klasse 10, Forschungsvorhaben, 6 Wochen, siehe `Vorlage_Kresse_Temperatur.md`) und das Übungsprojekt Papierturm (2 Doppelstunden).
+- **Klimabox, Windkraftanlage und Energiemonitor** folgen den Heften: vier Sprints mit Heftseiten, Anforderungen von S. 4, Arbeitspakete im Backlog.
 - **Musterprojekt:** `beispiele/Musterprojekt_Kresse.pwz` ist ein fertig ausgefülltes Forschungsvorhaben aus der Vorlage Kresse und Temperatur. Alle Messwerte sind ausgedachte Beispielwerte; das steht im Namen, auf dem Deckblatt und in der Auswertung. Öffnen über „Team-Projekt öffnen“.
 - **Vorlagen-Editor:** eigene Vorlagen als `.pwvorlage`. Eine Vorlage enthält:
   - Thema, Auftrag, Klasse, Stufe, Vorgehen, Sprintlänge
   - „Fertig, wenn …“
-  - Phasen mit Wochen
+  - Phasen mit Wochen und Seiten im Heft
   - Meilensteine mit Bedingung und Freigabe, dazu die Abgabe
   - vorgegebene und sperrbare Anforderungen
   - Lösungsideen und Kriterien
   - Pflichtkapitel, Abgabe-Sperre, abgeschaltete Prüfungen
   - „Ideenskizze ist Pflicht“
   - **Versuche:** Titel, Art, Forschungsfrage, im Heft; jedes Team bekommt sie in den Backlog; mit „Sprint starten“ kommen sie als Arbeitspakete mit Versuch aufs Board (ohne Sprints, also bei „nur VDI 2222“ und im Forschungsvorhaben, gleich aufs Board)
+  - **Arbeitspakete:** Titel, Phase und Seiten im Heft; das Projekt startet mit gefülltem Backlog (ohne Sprints mit gefülltem Board). Was schon als Versuch dabei ist, braucht hier keinen zweiten Eintrag
   - **Forschungsvorhaben** (bei diesem Vorgehen statt Anforderungen und Lösungsideen): Startwerte für Art, Frage, Variablen, Messgerät, was gleich bleibt, Stufen, Wiederholungen, Material und Sicherheit; das Team kann alles ändern und schreibt die Hypothese selbst
-  - **Arbeitsheft:** Titel des Hefts, Seiten je Schritt und je Meilenstein (Spalte „im Heft“)
+  - **Arbeitsheft:** Titel des Hefts, Seiten je Schritt; dazu die Spalte „im Heft“ bei Phasen, Meilensteinen, Versuchen und Arbeitspaketen
 - **„Projekt aus Vorlage …“** findet Vorlagen im Tauschordner und im Unterordner `vorlagen`.
 - **Vorlagenfenster** im Projekt (links „Vorlage“):
   - schwebt über der Fläche, ist einklappbar und lässt sich am Kopf an eine freie Stelle ziehen (Tastatur: `Alt`+Pfeile auf dem Titel); die Lage bleibt gemerkt, „Zurück an den Rand“ stellt sie zurück
   - zeigt den Auftrag, „Fertig, wenn …“ (mit automatischen Punkten wie „Festforderungen erfüllt 2 von 3“) und die Meilensteine mit Häkchen, dazu die Heftverweise (nicht im Prüfungsmodus)
-  - Meilensteine mit Freigabe gibt die Lehrkraft mit der PIN frei.
+  - Meilensteine mit Freigabe gibt die Lehrkraft mit der PIN frei. Ist auf dem PC keine PIN eingerichtet, geht es nur in der Klassenübersicht.
 - **Meilenstein-Bedingungen:**
   - Anforderungsliste vollständig, Backlog angelegt, Lösung festgelegt
   - erstes Arbeitspaket erledigt, Sprint 1–4 abgeschlossen
@@ -315,13 +322,14 @@ Alles Folgende liegt hinter einer **PIN** (4–8 Ziffern). Nach der Eingabe blei
 
 ---
 
-## 6. Werk-Familie: Maßwerk, RoboWerk, SimWerk
+## 6. Werk-Familie: Maßwerk, RoboWerk, SimWerk, SteckWerk
 
 - **Datei anhängen** an Arbeitspakete (Eigenschaften oder Büroklammer-Werkzeug in Durchführung) und an Tests (Eigenschaften in Prüfen):
-  - Maßwerk `.mwz`, `.mwteil`, `.mwfw` · RoboWerk `.rml`, `.rcode`, `.py` · SimWerk `.simwerk`, je bis 8 MB
+  - Maßwerk `.mwz`, `.mwteil`, `.mwfw` · RoboWerk `.rml`, `.rcode`, `.py` · SimWerk `.simwerk` · SteckWerk `.swz`, je bis 8 MB
   - Die Datei wird in den Projektordner kopiert; die Karte zeigt eine Büroklammer mit der Anzahl.
 - **Öffnen** startet die Datei im zuständigen Programm, das Windows kennt (im Browser: herunterladen). Ist sie noch nicht gespeichert, speichert ProjektWerk vorher.
-- **Teile …** (Maßwerk): Tabelle mit Teil, Anzahl (aus der Laser-Anordnung), Werkstoff, Dicke, Fertigung und Maß. **In die Stückliste übernehmen** trägt die Teile in die Stückliste der Doku ein, mit Quelle „Maßwerk: Datei“; schon übernommene Teile kommen nicht doppelt.
+- **Teile …** (Maßwerk): Tabelle mit Teil, Anzahl, Werkstoff, Dicke, Fertigung und Maß (Hüllmaß, auch bei freien Umrissen). Teile mit gleichem Namen, Werkstoff und gleicher Dicke stehen in einer Zeile, die Anzahlen zählen zusammen. **In die Stückliste übernehmen** trägt die Teile in die Stückliste der Doku ein, mit Quelle „Maßwerk: Datei“. Kommt dieselbe Datei in neuer Fassung, zeigt die Spalte „Stückliste“ vorher, was sich ändert („neu“, „Anzahl 10 → 12“, „unverändert“); **Stückliste aktualisieren** ändert nur die Anzahl, Kosten, Bezugsquelle und „Warum“ bleiben. Teile, die nicht mehr in der Datei stehen, werden genannt und bleiben in der Stückliste.
+- **Stückliste aus CSV:** In Dokumentation → Ergänzen übernimmt **Aus Datei …** Teile aus einer CSV-Datei, zum Beispiel der Stückliste aus SteckWerk (Wert → Material). Die Vorschau zeigt wie bei Maßwerk, was neu ist und welche Anzahl sich ändert.
 - In der **Doku** listet das Kapitel „Zeichnungen und Pläne“ alle angehängten Dateien mit Programm und Zuordnung.
 - ProjektWerk ändert die Dateien nie. Neue Fassung aus Maßwerk = neu anhängen.
 
@@ -331,7 +339,7 @@ Alles Folgende liegt hinter einer **PIN** (4–8 Ziffern). Nach der Eingabe blei
 
 - Farbschemata **Dunkel**, **Hell**, **Hoher Kontrast (Beamer)** und **Farbenblind (Okabe-Ito)**: Bedeutungen in Blaugrün, Zinnoberrot, Gelb und Himmelblau, Akzent Blau. Zustände stehen immer zusätzlich als Text oder Symbol da.
 - Alle Farbschemata erfüllen WCAG 2.2 AA (Text 4,5 : 1, Bedienelemente 3 : 1), gemessen mit `npm run kontrast` → [`Kontrast.md`](Kontrast.md).
-- Ausgelegt und geprüft für 1024 × 640 und den Beamer; dort startet das Vorlagenfenster zugeklappt.
+- Ausgelegt und geprüft für 1024 × 640 und den Beamer. Unter 1500 px Breite und bei großer Schrift startet das Vorlagenfenster zugeklappt.
 - Größe 90–150 %, „Bewegung reduzieren“.
 - Alles ist mit der Tastatur bedienbar:
 

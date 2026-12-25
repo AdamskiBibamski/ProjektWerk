@@ -7,7 +7,7 @@ Werkzeug zur Verwaltung und Dokumentation von Schülerprojekten nach **VDI 2222*
 - Alle Funktionen im Überblick: [`docs/Funktionen.md`](docs/Funktionen.md)
 - Anleitungen: [Anleitung für Schüler: Projekt](docs/Anleitung_Schueler_Projekt.md) · [Anleitung für Schüler: Forschungsvorhaben](docs/Anleitung_Schueler_Forschungsvorhaben.md) · [Kurzanleitung für Schüler](docs/Kurzanleitung_Schueler.md) · [Handreichung für Lehrkräfte](docs/Handreichung_Lehrkraefte.md) · [Hinweise für die Schul-IT](docs/Schul-IT.md)
 
-## Stand: Etappe 10 (0.14.1)
+## Stand: Etappe 10 (0.15.0)
 
 - **Schrittleiste nach Phasen:** Start (Auftrag, Anforderungen, Lösungsideen) · Sprints (Planen, Durchführung, Sprint-Ende) · Abschluss (Prüfen) · Dokumentation; ohne Sprints heißt die mittlere Phase Umsetzung, beim Forschungsvorhaben Forschen
 - **Auftrag:** Steckbrief, „Ist das machbar?“, Team mit Rollen, Aufgaben und Stärken, Teamvertrag, Termine, Sprintlänge
@@ -20,7 +20,7 @@ Werkzeug zur Verwaltung und Dokumentation von Schülerprojekten nach **VDI 2222*
 - **Sprint-Ende** (mit Sprints): Review und Retro je Sprint, Sprint abschließen; „ändern wir“ wird mit einem Klick ein Arbeitspaket
 - **Prüfen** (Abschluss): Testplan gegen die Anforderungen (Ist, Ergebnis, Beleg, Fotos, Messreihe ab Profi), Produktbewertung nach BP 2.2 (13) mit Optimierungsansätzen, Präsentation, Reflexion je Person; Nachbessern wird mit einem Klick ein Arbeitspaket
 - **Stufen:** Einstieg 3 Spalten, zweisprachige Scrum-Begriffe; Fortgeschritten 4 Spalten, Schätzung, Fortschrittsbalken; Profi dazu User Stories, Definition of Done, Messreihen
-- **Vorlagen** Solarfahrzeug (Klasse 8, Einstieg), Windkraftanlage (Klasse 11, Profi), mBot im Labyrinth (Klasse 9, 8 Doppelstunden), Kresse und Temperatur (Klasse 10, Forschungsvorhaben) und Papierturm (Übungsprojekt, 2 Doppelstunden); dazu das Musterprojekt `beispiele/Musterprojekt_Kresse.pwz` mit Beispielwerten
+- **Vorlagen** Papierturm als ein Sprint (Heft 8.0, 1 Doppelstunde), Der Kran (Heft 8A, nur VDI 2222, 8 Wochen), Das Solarfahrzeug (Heft 8B, 15 Wochen), Solarfahrzeug allgemein (Klasse 8, Einstieg), Klimabox (Klasse 10, Fortgeschritten, Heft 10A), Windkraftanlage (Klasse 11, Profi, Heft 11A), Energiemonitor (Klasse 11, Profi, Heft 11B), mBot im Labyrinth (Klasse 9, 8 Doppelstunden), Kresse und Temperatur (Klasse 10, Forschungsvorhaben) und Papierturm (Übungsprojekt, 2 Doppelstunden); dazu das Musterprojekt `beispiele/Musterprojekt_Kresse.pwz` mit Beispielwerten
 - **Forschungsvorhaben** als eigenes Vorgehen: Frage mit Hypothese und Quellen, Versuchsplan mit Variablen, Stufen und Wiederholungen, Durchführung mit Board und Tagebuch (ohne Sprints), Auswerten mit Kennwerten je Stufe (Mittelwert, Median, Spannweite, bei Profi Quartile) und Diagramm, Fehlerbetrachtung und Gütekriterien, Forschungsbericht als PDF
 - Fotos werden beim Einfügen verkleinert (1600 px, JPEG) und liegen in `anhaenge/`
 - **Team an mehreren PCs** (Etappe 3): Projektordner im Tauschordner, jede Minute und vor jedem Speichern eingelesen, automatisch gespeichert; Änderungen anderer werden Feld für Feld zusammengeführt, nur bei echtem Widerspruch kommt eine Rückfrage. Ohne Laufwerk wird weitergearbeitet („nicht verbunden · N Änderungen warten“). Verlauf im Team und je Arbeitspaket, „wer arbeitet mit“ in der Statuszeile. Menü › „Laufwerk testen …“ prüft einen Tauschordner
@@ -33,7 +33,7 @@ Werkzeug zur Verwaltung und Dokumentation von Schülerprojekten nach **VDI 2222*
   - Menü › „Klassenübersicht …“: alle Projektordner des Tauschordners (und eine Ebene darunter) als Tabelle Team × Meilenstein mit Phase, Sprint, Arbeitspaketen, Projektcheck und letzter Aktivität (nur „heute“, „diese Woche“, „älter“). Detail je Team: Überblick, Meilensteine freigeben, Tagebuch je Person, Rückmeldung an das Team (Datei in `rueckmeldung/`, das Team sieht sie im Auftrag mit einem Punkt), Bewertungsraster
   - **Bewertungsraster** mit den Teilkompetenzen BP NIT 2.2 (1)–(13) und 2.3 (1)–(11) und Belegen aus dem Projekt, Stufen für Team und Person, Bemerkungen; Export als CSV und PDF. ProjektWerk rechnet keine Note, das Raster bleibt am PC der Lehrkraft
 
-- **Werk-Familie** (Etappe 6): Dateien aus Maßwerk (`.mwz`, `.mwteil`, `.mwfw`), RoboWerk (`.rml`, `.rcode`, `.py`) und SimWerk (`.simwerk`) an Arbeitspaketen und Tests, als Kopie in `anhaenge/`; Öffnen mit dem zuständigen Programm; Teile aus Maßwerk ansehen und in die Stückliste der Doku übernehmen; Liste in der Doku
+- **Werk-Familie** (Etappe 6): Dateien aus Maßwerk (`.mwz`, `.mwteil`, `.mwfw`), RoboWerk (`.rml`, `.rcode`, `.py`), SimWerk (`.simwerk`) und SteckWerk (`.swz`) an Arbeitspaketen und Tests, als Kopie in `anhaenge/`; Öffnen mit dem zuständigen Programm; Teile aus Maßwerk ansehen und in die Stückliste der Doku übernehmen; Liste in der Doku
 - **Methode kennenlernen** (Etappe 6): Übungsprojekt Papierturm mit Mitmach-Rundgang durch alle Schritte (Startbild, Menü › „Rundgang“)
 - **Farbschema „Farbenblind (Okabe-Ito)“**, Audit bei 1024 × 640, Kontrastmessung aller Farbschemata (`npm run kontrast` → [`docs/Kontrast.md`](docs/Kontrast.md), alles WCAG 2.2 AA)
 

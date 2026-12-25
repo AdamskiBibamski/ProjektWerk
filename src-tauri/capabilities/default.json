@@ -184,6 +184,9 @@
           "path": "**/anhaenge/*.simwerk"
         },
         {
+          "path": "**/anhaenge/*.swz"
+        },
+        {
           "path": "$TEMP/ProjektWerk/*/*.mwz"
         },
         {
@@ -203,6 +206,9 @@
         },
         {
           "path": "$TEMP/ProjektWerk/*/*.simwerk"
+        },
+        {
+          "path": "$TEMP/ProjektWerk/*/*.swz"
         }
       ]
     }
