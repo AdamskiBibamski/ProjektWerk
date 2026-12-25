@@ -1,10 +1,10 @@
 /**
- * Dateien aus Maßwerk, RoboWerk und SimWerk an Arbeitspaketen und Tests (Etappe 6): anhängen (Kopie in den
+ * Dateien aus der Werk-Familie an Arbeitspaketen und Tests (Etappe 6): anhängen (Kopie in den
  * Projektordner), mit dem Programm öffnen, bei Maßwerk die Teile ansehen und in die Stückliste der Doku übernehmen.
  */
 import { naechsteId, type Projekt } from '../core/modell';
 import { esc } from '../core/text';
-import { anzeigeName, ENDUNGEN, inStueckliste, masswerkTeile, MAX_BYTES, PROGRAMME, programmVon, werkdateiName, type Werkdatei } from '../core/werkdateien';
+import { anzeigeName, ENDUNGEN, inStueckliste, masswerkTeile, MAX_BYTES, PROGRAMME, programmNamen, programmVon, stuecklisteAbgleichen, werkdateiName, type Abgleich, type Werkdatei } from '../core/werkdateien';
 import { anhangAblegen } from './bilder';
 import { dialog } from './dialog';
 import type { Formular } from './formular';
@@ -27,7 +27,7 @@ export function werkdateienWaehlen(k: Kontext): Promise<string[]> {
         if (f.size > MAX_BYTES) { fehler.push(`${f.name} ist größer als ${MAX_BYTES / 1024 / 1024} MB`); continue; }
         const d = new Uint8Array(await f.arrayBuffer());
         const n = werkdateiName(f.name, await pruef8(d));
-        if (!n) { fehler.push(`${f.name} ist keine Datei aus Maßwerk, RoboWerk oder SimWerk`); continue; }
+        if (!n) { fehler.push(`${f.name} ist keine Datei aus ${programmNamen('oder')}`); continue; }
         anhangAblegen(n, d); namen.push(n);
       }
       if (fehler.length) k.meldung(`Nicht angehängt: ${fehler.join('; ')}.`);
@@ -52,7 +52,7 @@ export function werkdateienAbschnitt(f: Formular, k: Kontext, schluessel: string
       ${pr === 'masswerk' ? f.knopf(`${schluessel}-wt${i}`, 'Teile …', () => void teileZeigen(k, d.datei), { klasse: 'still klein', titel: 'Teile aus dieser Maßwerk-Datei ansehen und in die Stückliste übernehmen' }) : ''}
       ${f.sym(`${schluessel}-ww${i}`, 'loeschen', 'Verweis entfernen (die Datei bleibt im Projektordner)', () => k.aendern(`Datei entfernt: ${name}`, q => { finde(q).dateien.splice(i, 1); }))}</span></li>`;
   }).join('');
-  return `<div class="feld"><span>Dateien aus Maßwerk, RoboWerk, SimWerk</span>
+  return `<div class="feld"><span>Dateien aus ${programmNamen('und')}</span>
     ${zeilen ? `<ul class="werkdateien">${zeilen}</ul>` : ''}
     <p class="zeilenknoepfe">${f.knopf(`${schluessel}-wneu`, `${symbolHtml('anhang', 15)}Datei anhängen`, () => void werkdateiAn(k, was, finde))}</p></div>`;
 }
@@ -66,24 +66,44 @@ export async function werkdateiAn(k: Kontext, was: string, finde: (q: Projekt) =
   });
 }
 
-/** Teile einer Maßwerk-Datei zeigen; auf Wunsch in die Stückliste der Doku */
+/** Spalte „Stückliste“ der Vorschau: was die Übernahme mit dieser Zeile macht */
+function abgleichText(a: Abgleich): string {
+  const material = a.material === undefined ? '' : `<br><small>Material dort: ${esc(a.material || 'leer')}, bleibt so</small>`;
+  switch (a.art) {
+    case 'neu': return '<b>neu</b>';
+    case 'gleich': return `unverändert${material}`;
+    case 'pruefen': return 'steht mehrfach da, bleibt so';
+    case 'anders': return (a.alt === String(a.teil.anzahl) ? `<b>${a.weg.length + 1} Zeilen → 1</b>` : `<b>Anzahl ${esc(a.alt)} → ${a.teil.anzahl}</b>`) + material;
+  }
+}
+
+/** Teile einer Maßwerk-Datei zeigen, mit Vorschau, was sich in der Stückliste der Doku ändert; übernommen wird auf Knopfdruck */
 async function teileZeigen(k: Kontext, datei: string): Promise<void> {
-  let teile;
+  let teile: ReturnType<typeof masswerkTeile>;
   try { teile = masswerkTeile(await k.dateiText(datei)); } catch (e) { k.meldung(e instanceof Error ? e.message : String(e)); return; }
   const name = anzeigeName(datei);
-  const neu = inStueckliste(k.projekt().doku.stueckliste, teile, datei, i => `x${i}`).length;
+  const { zeilen, fehlt } = stuecklisteAbgleichen(k.projekt().doku.stueckliste, teile, datei);
+  const zaehle = (art: Abgleich['art']) => zeilen.filter(z => z.art === art).length;
+  const neu = zaehle('neu'), anders = zaehle('anders'), pruefen = zaehle('pruefen');
+  const was = [neu ? `${neu} ${neu === 1 ? 'Teil kommt' : 'Teile kommen'} dazu` : '', anders ? `${anders} ${anders === 1 ? 'Zeile wird' : 'Zeilen werden'} aktualisiert` : ''].filter(Boolean).join(', ');
+  const saetze = [
+    was ? `Stückliste der Dokumentation: ${was}.` : pruefen ? '' : 'Alle Teile stehen schon in der Stückliste der Doku.',
+    anders ? 'Kosten, Bezugsquelle und „Warum“ bleiben erhalten.' : neu ? 'Kosten und Bezugsquelle ergänzt ihr dort.' : '',
+    pruefen ? `${pruefen} ${pruefen === 1 ? 'Teil steht' : 'Teile stehen'} mehrfach in der Stückliste, mit eigenen Angaben in mehreren Zeilen. Fasst sie dort selbst zusammen.` : '',
+    fehlt.length ? `Nicht mehr in der Datei, bleibt in der Stückliste: ${[...new Set(fehlt.map(t => t.benennung))].map(esc).join(', ')}.` : '',
+  ].filter(Boolean).join(' ');
+  // was sich ändert, steht oben
+  const rang: Record<Abgleich['art'], number> = { anders: 0, pruefen: 1, neu: 2, gleich: 3 };
+  const sortiert = [...zeilen].sort((a, b) => rang[a.art] - rang[b.art]);
   const w = await dialog({
-    titel: `Teile in ${name}`, abbruch: 'zu', breite: 640,
-    inhalt: teile.length ? `<table class="tabelle wd-teile"><thead><tr><th>Teil</th><th class="zahl">Anzahl</th><th>Werkstoff</th><th class="zahl">Dicke (mm)</th><th>Fertigung</th><th>Maß (mm)</th></tr></thead><tbody>
-      ${teile.map(t => `<tr><td class="text">${esc(t.name)}</td><td class="zahl">${t.anzahl}</td><td class="text">${esc(t.werkstoff || '–')}</td><td class="zahl">${esc(t.dicke || '–')}</td><td class="text">${esc(t.fertigung || '–')}</td><td class="text">${esc(t.mass || '–')}</td></tr>`).join('')}</tbody></table>
-      <p class="erklaerung">${neu ? `${neu === teile.length ? 'Alle Teile können' : `${neu} von ${teile.length} Teilen können`} in die Stückliste der Dokumentation. Kosten und Bezugsquelle ergänzt ihr dort.` : 'Alle Teile stehen schon in der Stückliste der Doku.'}</p>`
+    titel: `Teile in ${name}`, abbruch: 'zu', breite: 760,
+    inhalt: teile.length ? `<p class="erklaerung">${saetze}</p>
+      <table class="tabelle wd-teile"><thead><tr><th>Teil</th><th class="zahl">Anzahl</th><th>Werkstoff</th><th class="zahl">Dicke (mm)</th><th>Fertigung</th><th>Maß (mm)</th><th>Stückliste</th></tr></thead><tbody>
+      ${sortiert.map(a => { const t = a.teil; return `<tr><td class="text">${esc(t.name)}</td><td class="zahl">${t.anzahl}</td><td class="text">${esc(t.werkstoff || '–')}</td><td class="zahl">${esc(t.dicke || '–')}</td><td class="text">${esc(t.fertigung || '–')}</td><td class="text">${esc(t.mass || '–')}</td><td class="text">${abgleichText(a)}</td></tr>`; }).join('')}</tbody></table>`
       : '<p>In dieser Datei stehen keine Teile (zum Beispiel ein Fachwerk).</p>',
-    knoepfe: [{ wert: 'zu', text: 'Schließen' }, ...(neu ? [{ wert: 'ok', text: 'In die Stückliste übernehmen', art: 'primaer' as const }] : [])],
+    knoepfe: [{ wert: 'zu', text: 'Schließen' }, ...(was ? [{ wert: 'ok', text: anders ? 'Stückliste aktualisieren' : 'In die Stückliste übernehmen', art: 'primaer' as const }] : [])],
   });
   if (w !== 'ok') return;
-  k.aendern(`Stückliste aus ${name}`, q => {
-    const zeilen = inStueckliste(q.doku.stueckliste, teile, datei, () => '');
-    for (const z of zeilen) { z.id = naechsteId('ST', q.doku.stueckliste, 2); q.doku.stueckliste.push(z); }
-  });
-  k.meldung(`${neu} ${neu === 1 ? 'Teil steht' : 'Teile stehen'} jetzt in der Stückliste (Dokumentation, Ergänzen).`);
+  k.aendern(`Stückliste aus ${name}`, q => { q.doku.stueckliste = inStueckliste(q.doku.stueckliste, teile, datei, l => naechsteId('ST', l, 2)); });
+  k.meldung(`Stückliste (Dokumentation, Ergänzen) ist auf dem Stand von ${name}.`);
 }

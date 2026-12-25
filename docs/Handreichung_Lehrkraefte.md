@@ -106,13 +106,13 @@ Der Projektcheck prüft laufend, ob etwas fehlt oder nicht zur Methode passt (zu
 
 Der Modus steht als Chip oben rechts in der Kopfzeile.
 
-### Dateien aus Maßwerk, RoboWerk und SimWerk
+### Dateien aus Maßwerk, RoboWerk, SimWerk und SteckWerk
 
-Die Teams hängen Dateien aus der Werk-Familie an Arbeitspakete und Tests. ProjektWerk kopiert sie in den Projektordner (`anhaenge/`), sodass sie im Team und in der Abgabe enthalten sind. Aus Maßwerk-Projekten übernimmt ProjektWerk auf Wunsch die Teile in die Stückliste der Doku. Die Doku listet alle angehängten Dateien im Kapitel „Zeichnungen und Pläne“ auf.
+Die Teams hängen Dateien aus der Werk-Familie an Arbeitspakete und Tests. ProjektWerk kopiert sie in den Projektordner (`anhaenge/`), sodass sie im Team und in der Abgabe enthalten sind. Aus Maßwerk-Projekten übernimmt ProjektWerk auf Wunsch die Teile in die Stückliste der Doku; gleiche Teile stehen dort in einer Zeile. Kommt eine neue Fassung der Datei, zeigt eine Vorschau die geänderten Anzahlen, bevor das Team sie übernimmt. Die Doku listet alle angehängten Dateien im Kapitel „Zeichnungen und Pläne“ auf.
 
 ### Versuche (BP 2.1)
 
-Ein Versuch ist ein Arbeitspaket mit Forschungsteil: Forschungsfrage, Hypothese (naturwissenschaftlich) oder „Was heißt am besten?“ (technisch), Planung der Größen, Messreihe mit beliebig vielen Datenreihen und Auswertung. Naturwissenschaftliche Versuche enden mit „Hypothese bestätigt, widerlegt oder unklar“, technische mit einer Entscheidung für das Produkt. Die Doku hat dafür das Kapitel **„Versuche“**, die Präsentation eine Folie je Versuch. Im Bewertungsraster steht die Zeile **2.1 / 3.2.1 (4)** mit Belegen. Der Projektcheck meldet einen erledigten Versuch ohne Auswertung als Fehler; über die Prüfung „Versuche“ lässt er sich abschalten.
+Ein Versuch ist ein Arbeitspaket mit Forschungsteil: Forschungsfrage, Hypothese (naturwissenschaftlich) oder „Was heißt am besten?“ (technisch), Planung der Größen, Messreihe mit beliebig vielen Datenreihen und Auswertung. Naturwissenschaftliche Versuche enden mit „Hypothese gestützt, nicht gestützt oder unklar“, technische mit einer Entscheidung für das Produkt. Die Doku hat dafür das Kapitel **„Versuche“**, die Präsentation eine Folie je Versuch. Im Bewertungsraster steht die Zeile **2.1 / 3.2.1 (4)** mit Belegen. Der Projektcheck meldet einen erledigten Versuch ohne Auswertung als Fehler; über die Prüfung „Versuche“ lässt er sich abschalten.
 
 ### Skizzen, Rechnungen, Werkstoffwahl aus dem Heft
 

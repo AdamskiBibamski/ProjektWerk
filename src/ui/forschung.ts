@@ -210,7 +210,7 @@ export function auswertenZeichnen(k: Kontext, f: Formular): string {
     : '<p class="leer-text">Kennwerte und Diagramm erscheinen, sobald in einer Stufe eine Zahl steht.</p>';
 
   const deutung = nawi
-    ? `<div class="feld"><span>Hypothese</span>${fr.hypothese ? `<p class="forschungsfrage">${esc(fr.hypothese)}</p>` : ''}${f.wahl('fa-urteil', fr.urteil, URTEILE, v => k.aendern('Hypothese bewertet', q => { fo(q).urteil = v as Urteil; }), 'Hypothese bestätigt, widerlegt oder unklar')}</div>`
+    ? `<div class="feld"><span>Hypothese</span>${fr.hypothese ? `<p class="forschungsfrage">${esc(fr.hypothese)}</p>` : ''}${f.wahl('fa-urteil', fr.urteil, URTEILE, v => k.aendern('Hypothese bewertet', q => { fo(q).urteil = v as Urteil; }), 'Hypothese gestützt, nicht gestützt oder unklar')}</div>`
     : `<label class="feld"><span>Entscheidung: Welche Lösung nehmt ihr?</span>${ta('fa-entsch', fr.entscheidung, 'Entscheidung geändert', (x, v) => { x.entscheidung = v; }, 2, 1000, lern ? 'z. B. Form B, weil sie im Mittel am weitesten flog und am wenigsten schwankte.' : '')}</label>`;
 
   return `<div class="forschung">

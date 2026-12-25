@@ -64,7 +64,7 @@ export function kresseMuster(beginn = '2027-02-01'): Projekt {
     reliabel: 'Drei Schalen je Temperatur; die Werte einer Stufe liegen höchstens 6 mm auseinander.',
     valide: 'Wir messen die Höhe, nicht die Masse. Höhe ist nur ein Teil von „Wachstum“; bei 30 °C waren die Keimlinge auch dünner.',
   };
-  f.fazit = 'In unserem Versuch (Beispielwerte) wuchs Kresse bei 25 °C am höchsten. Wärmer als 25 °C war nicht besser: Bei 30 °C wuchs sie wieder weniger. Unsere Hypothese ist damit bestätigt.';
+  f.fazit = 'In unserem Versuch (Beispielwerte) wuchs Kresse bei 25 °C am höchsten. Wärmer als 25 °C war nicht besser: Bei 30 °C wuchs sie wieder weniger. Die Messwerte stützen unsere Hypothese.';
   f.ausblick = 'Wir würden bei 30 °C mehr gießen, um Wassermangel auszuschließen, und zusätzlich 27,5 °C messen, um das Optimum genauer zu finden. Spannend wäre auch die Masse der Keimlinge statt der Höhe.';
 
   // Backlog und Arbeitspakete: Ein Forschungsvorhaben hat keine Sprints, der Forschungskreis gibt den Takt

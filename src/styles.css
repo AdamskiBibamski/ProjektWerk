@@ -1015,11 +1015,12 @@ dialog.klasse textarea:focus, dialog.klasse select:focus { border-color: var(--a
 @media (max-width: 1100px) { .haupt.vf-platz .arbeitsflaeche { padding-right: 0; } }
 .kl-teil .tabelle td.zahl { padding-top: 9px; }
 
-/* ───────── Etappe 6: Dateien aus Maßwerk, RoboWerk, SimWerk ───────── */
+/* ───────── Etappe 6: Dateien aus der Werk-Familie ───────── */
 .werkdateien { list-style: none; display: flex; flex-direction: column; gap: 4px; }
 .werkdateien li { display: grid; grid-template-columns: 26px 1fr; column-gap: 8px; row-gap: 4px; align-items: center; padding: 6px 8px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surf2); }
 .wd-zeichen { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: var(--radius-sm); color: var(--accent-text); background: var(--accent-bg); }
 .wd-zeichen.robowerk { color: var(--ok-text); background: var(--ok-bg); }
+.wd-zeichen.steckwerk { color: var(--text2); background: var(--surf3); }
 .wd-zeichen.simwerk { color: var(--hinweis-text); background: var(--hinweis-bg); }
 .wd-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .wd-text b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -68,7 +68,7 @@ Unten links zeigt eine **Ampel**, ob noch etwas fehlt. Ein Klick darauf öffnet 
 - Ändern zwei dasselbe Feld unterschiedlich, fragt ProjektWerk nach, welche Fassung gelten soll. Alles andere wird von selbst zusammengeführt.
 - Ist das Laufwerk kurz weg, arbeitet ihr einfach weiter. Unten steht dann „nicht verbunden · N Änderungen warten“. Sobald das Laufwerk wieder da ist, wird gespeichert.
 
-## 6. Fotos und Dateien aus Maßwerk, RoboWerk und SimWerk
+## 6. Fotos und Dateien aus Maßwerk, RoboWerk, SimWerk und SteckWerk
 
 - **Fotos:** In einem Arbeitspaket oder Test auf **Foto hinzufügen**. Am Tablet könnt ihr direkt die Kamera nehmen. Fotos werden automatisch verkleinert.
 - **Skizzen und Rechnungen aus dem Arbeitsheft:** fotografieren und anhängen.
@@ -79,7 +79,7 @@ Unten links zeigt eine **Ampel**, ob noch etwas fehlt. Ein Klick darauf öffnet 
 - **Versuche:** In Durchführung mit **Neuer Versuch** (Kolben) oder am Arbeitspaket mit **Als Versuch planen**. Ihr geht fünf Schritte durch: Frage, Hypothese (oder was „am besten“ heißt), Planung, Messen, Auswerten. **Schreibt die Hypothese auf, bevor ihr messt.** Verändert immer nur eine Größe. Mit **Datenreihe** bekommt die Messreihe eine weitere Spalte, zum Beispiel für eine zweite Messung oder eine Simulation.
 - **Warum dieses Material?** In der Stückliste (Dokumentation → Ergänzen) schreibt ihr unter jedes Teil einen kurzen Grund, zum Beispiel „leicht und lässt sich lasern“ (ab Stufe Fortgeschritten).
 - **Heftverweise:** Steht oben im Schritt ein Hinweis wie „Arbeitsheft: S. 18–23“, findet ihr dort im Heft die passenden Seiten.
-- **Dateien aus der Werk-Familie:** Arbeitspaket anklicken → rechts **Datei anhängen** (oder das Büroklammer-Werkzeug in Durchführung). Erlaubt sind Maßwerk (`.mwz`, `.mwteil`, `.mwfw`), RoboWerk (`.rml`, `.rcode`, `.py`) und SimWerk (`.simwerk`), höchstens 8 MB. Auch Tests haben diesen Abschnitt.
+- **Dateien aus der Werk-Familie:** Arbeitspaket anklicken → rechts **Datei anhängen** (oder das Büroklammer-Werkzeug in Durchführung). Erlaubt sind Maßwerk (`.mwz`, `.mwteil`, `.mwfw`), RoboWerk (`.rml`, `.rcode`, `.py`), SimWerk (`.simwerk`) und SteckWerk (`.swz`), höchstens 8 MB. Auch Tests haben diesen Abschnitt.
 - Die Datei wird **in den Projektordner kopiert**, damit alle im Team sie haben. **Öffnen** startet sie im passenden Programm.
 - Bei Maßwerk-Dateien zeigt **Teile …** alle Teile mit Anzahl, Werkstoff und Maß. **In die Stückliste übernehmen** trägt sie in die Stückliste der Doku ein; Kosten und Bezugsquelle ergänzt ihr dort.
 

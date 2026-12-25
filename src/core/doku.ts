@@ -14,7 +14,7 @@ import { FARBE, RAND, A4, Satz, type Mass, type Messen, type Seite, type Zelle }
 import { datenreihen, diagrammMoeglich, type Messreihe } from './messreihe';
 import { kennwerte, stufenListe, VERLAESSLICH, zahlText } from './forschung';
 import { mitSprints, VORGEHEN } from './schritte';
-import { anzeigeName, programmVon, PROGRAMME } from './werkdateien';
+import { anzeigeName, programmNamen, programmVon, PROGRAMME } from './werkdateien';
 
 export type KapitelId =
   | 'auftrag' | 'anforderungen' | 'backlog' | 'loesung' | 'umsetzung' | 'versuche' | 'tagebuch' | 'stueckliste' | 'plaene' | 'rechnungen' | 'code'
@@ -380,7 +380,7 @@ const KAPITEL_SATZ: Record<KapitelId, KapitelSatz> = {
     const dateien = [...p.karten.flatMap(k => k.dateien.map(d => ({ d, wo: `Arbeitspaket ${nummer(k.id)}: ${k.titel}` }))),
       ...p.tests.flatMap(t => t.dateien.map(d => ({ d, wo: `Test zu Anforderung ${nummer(t.anforderung)}` })))];
     if (dateien.length) {
-      s.ueberschrift('Dateien aus Maßwerk, RoboWerk und SimWerk', 3);
+      s.ueberschrift(`Dateien aus ${programmNamen('und')}`, 3);
       s.tabelle([{ titel: 'Datei', b: 3.4 }, { titel: 'Programm', b: 1.4 }, { titel: 'gehört zu', b: 3.6 }],
         dateien.map(({ d, wo }) => [anzeigeName(d.datei), PROGRAMME[programmVon(d.datei) ?? 'masswerk'].name, wo]));
       s.text('Die Dateien liegen im Projektordner unter „anhaenge“ und sind in der Abgabe enthalten.', { s: 8.5, farbe: FARBE.grau });

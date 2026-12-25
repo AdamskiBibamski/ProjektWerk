@@ -104,7 +104,7 @@ Die Projektdaten stehen nur im Projektordner bzw. im Paket des Teams. Eine Ausna
   - **Rechnungen und Skizzen** (BP 2.2 (5)): Fotos von Rechnungen aus dem Heft, mit Zähler auf der Karte
 - **Versuche** (BP 2.1, Forschungskreis): Werkzeug „Neuer Versuch“ oder „Als Versuch planen“ am Arbeitspaket
   - Art: naturwissenschaftlich (verstehen) oder technisch (gestalten); Karte mit Kolben und NW oder T
-  - 1 Forschungsfrage · 2 Hypothese bzw. „Was heißt am besten?“ und Erwartung · 3 Das verändern wir / Das messen wir / Das bleibt gleich · 4 Messreihe · 5 Auswertung mit Urteil (bestätigt, widerlegt, unklar) bzw. Entscheidung für das Produkt, daraus „Arbeitspaket daraus“
+  - 1 Forschungsfrage · 2 Hypothese bzw. „Was heißt am besten?“ und Erwartung · 3 Das verändern wir / Das messen wir / Das bleibt gleich · 4 Messreihe · 5 Auswertung mit Urteil (gestützt, nicht gestützt, unklar) bzw. Entscheidung für das Produkt, daraus „Arbeitspaket daraus“
   - Messreihe in jeder Stufe; Beispiele im Lernmodus, Satzanfänge sonst
   - Projektcheck: Frage fehlt, Hypothese oder Kriterium fehlt nach dem Messen, Planung fehlt, erledigt ohne Auswertung (Fehler)
   - „seit“-Datum: Zu lange in Bearbeitung wird gemeldet.
@@ -174,7 +174,7 @@ Ein Vorgehen für Projekte, die eine Frage untersuchen statt ein Produkt zu baue
 - **Forschungskreis** oben in Frage bis Bericht: sechs Stationen auf einem Kreis (Frage, Hypothese, Planen, Messen, Auswerten, Berichten, gestrichelt zurück zur neuen Frage). Die aktuelle Station ist gefüllt, erledigte tragen einen Haken, die nächste offene ist gestrichelt umrandet. Daneben steht, was als Nächstes zu tun ist, mit Knopf „Weiter zu …“. Ein Klick auf eine Station springt in ihren Schritt. Mit dem Pfeil wird der Kreis zu einer Zeile (je PC gemerkt).
 - **Frage:** Art der Frage (naturwissenschaftlich: verstehen, technisch: gestalten), Beobachtung, Forschungsfrage, Hypothese mit Begründung, Vorwissen, Quellen mit Fundstelle und „Wie verlässlich?“; daneben der Backlog
 - **Versuchsplan:** was ihr verändert (unabhängige Variable), was ihr messt (abhängige Variable) und womit, was gleich bleibt (Liste), Stufen (zum Beispiel „15, 20, 25, 30 °C“), Wiederholungen je Stufe (1 bis 6), daraus „4 Stufen × 3 Wiederholungen = 12 Messwerte“; Ablauf, Aufbau als Fotos oder Skizzen, Material, Sicherheit, Vorversuch. „Messreihe aus dem Plan anlegen“ legt die Tabelle an
-- **Auswerten:** Messwerttabelle (eine Zeile je Stufe, eine Spalte je Wiederholung), **Kennwerte je Stufe** (n, Mittelwert, Median, kleinster und größter Wert, Spannweite), Diagramm mit Einzelwerten, Mittelwert und Spannweite (bei naturwissenschaftlichen Fragen verbunden); in der Stufe Profi zusätzlich Kasten von Q1 bis Q3 mit Median. Dazu Deutung, Hypothese bestätigt, widerlegt oder unklar (technisch: Entscheidung), zufällige und systematische Fehler, Gütekriterien (objektiv, reliabel, valide), Fazit und Ausblick.
+- **Auswerten:** Messwerttabelle (eine Zeile je Stufe, eine Spalte je Wiederholung), **Kennwerte je Stufe** (n, Mittelwert, Median, kleinster und größter Wert, Spannweite), Diagramm mit Einzelwerten, Mittelwert und Spannweite (bei naturwissenschaftlichen Fragen verbunden); in der Stufe Profi zusätzlich Kasten von Q1 bis Q3 mit Median. Dazu Deutung, Hypothese gestützt, nicht gestützt oder unklar (technisch: Entscheidung), zufällige und systematische Fehler, Gütekriterien (objektiv, reliabel, valide), Fazit und Ausblick.
 - **Bericht:** Forschungsbericht mit Einleitung, Material und Methode, Ergebnissen (Tabellen und Diagramm), Diskussion, Fazit und Ausblick, danach Backlog, Durchführung, Tagebuch, Reflexion und Quellen. Produktkapitel (Anforderungen, Lösungsfindung, Stückliste, Testplan, Produktbewertung, Bedienungsanleitung) entfallen
 - **Präsentation:** Folien zu Forschungsfrage, Messmethode, Versuchsaufbau, Ergebnissen (Diagramm und Kennwerte), Deutung und Antwort
 - **Projektcheck:** zum Beispiel „Die Hypothese hat keine Begründung“, „Es fehlt, was ihr gleich haltet“, „Ihr wiederholt jede Stufe nur einmal“, „Die Messreihe hat weniger Stufen als der Messplan“, „Die Fehlerbetrachtung fehlt“
@@ -215,7 +215,7 @@ Ein Vorgehen für Projekte, die eine Frage untersuchen statt ein Produkt zu baue
   - Verlauf im Team (wer hat was geändert), auch je Eintrag in den Eigenschaften.
   - „Lena und Tim arbeiten mit“ in der Statuszeile.
 - **Fotos** werden beim Einfügen verkleinert (Standard 1600 px, JPEG) und liegen in `anhaenge/`.
-- **Dateien aus Maßwerk, RoboWerk und SimWerk** (Abschnitt 6) liegen ebenfalls in `anhaenge/`, mit einer Prüfsumme vorn im Namen. Sie werden nie überschrieben oder gelöscht und sind in Paket und Abgabe enthalten.
+- **Dateien aus Maßwerk, RoboWerk, SimWerk und SteckWerk** (Abschnitt 6) liegen ebenfalls in `anhaenge/`, mit einer Prüfsumme vorn im Namen. Sie werden nie überschrieben oder gelöscht und sind in Paket und Abgabe enthalten.
 - **Laufwerk testen …:** prüft, ob ein Tauschordner zum gemeinsamen Arbeiten taugt.
 - Doppelklick auf `projekt.pw`, `.pwz` oder `.pwvorlage` öffnet die Datei. Es läuft immer nur ein Programmfenster.
 - **Passwortschutz** (Datei › Mit Passwort schützen …):
@@ -315,13 +315,13 @@ Alles Folgende liegt hinter einer **PIN** (4–8 Ziffern). Nach der Eingabe blei
 
 ---
 
-## 6. Werk-Familie: Maßwerk, RoboWerk, SimWerk
+## 6. Werk-Familie: Maßwerk, RoboWerk, SimWerk, SteckWerk
 
 - **Datei anhängen** an Arbeitspakete (Eigenschaften oder Büroklammer-Werkzeug in Durchführung) und an Tests (Eigenschaften in Prüfen):
-  - Maßwerk `.mwz`, `.mwteil`, `.mwfw` · RoboWerk `.rml`, `.rcode`, `.py` · SimWerk `.simwerk`, je bis 8 MB
+  - Maßwerk `.mwz`, `.mwteil`, `.mwfw` · RoboWerk `.rml`, `.rcode`, `.py` · SimWerk `.simwerk` · SteckWerk `.swz`, je bis 8 MB
   - Die Datei wird in den Projektordner kopiert; die Karte zeigt eine Büroklammer mit der Anzahl.
 - **Öffnen** startet die Datei im zuständigen Programm, das Windows kennt (im Browser: herunterladen). Ist sie noch nicht gespeichert, speichert ProjektWerk vorher.
-- **Teile …** (Maßwerk): Tabelle mit Teil, Anzahl (aus der Laser-Anordnung), Werkstoff, Dicke, Fertigung und Maß. **In die Stückliste übernehmen** trägt die Teile in die Stückliste der Doku ein, mit Quelle „Maßwerk: Datei“; schon übernommene Teile kommen nicht doppelt.
+- **Teile …** (Maßwerk): Tabelle mit Teil, Anzahl, Werkstoff, Dicke, Fertigung und Maß (Hüllmaß, auch bei freien Umrissen). Teile mit gleichem Namen, Werkstoff und gleicher Dicke stehen in einer Zeile, die Anzahlen zählen zusammen. **In die Stückliste übernehmen** trägt die Teile in die Stückliste der Doku ein, mit Quelle „Maßwerk: Datei“. Kommt dieselbe Datei in neuer Fassung, zeigt die Spalte „Stückliste“ vorher, was sich ändert („neu“, „Anzahl 10 → 12“, „unverändert“); **Stückliste aktualisieren** ändert nur die Anzahl, Kosten, Bezugsquelle und „Warum“ bleiben. Teile, die nicht mehr in der Datei stehen, werden genannt und bleiben in der Stückliste.
 - In der **Doku** listet das Kapitel „Zeichnungen und Pläne“ alle angehängten Dateien mit Programm und Zuordnung.
 - ProjektWerk ändert die Dateien nie. Neue Fassung aus Maßwerk = neu anhängen.
 

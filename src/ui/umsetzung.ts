@@ -19,6 +19,7 @@ import { bildUrl, fotoDrehen, fotosWaehlen } from './bilder';
 import { dialog } from './dialog';
 import { Formular } from './formular';
 import { teilreiter, verlaufAbschnitt, type Kontext } from './kontext';
+import { programmNamen } from '../core/werkdateien';
 import { werkdateienAbschnitt } from './werkdateien';
 import { backlogZeichnen, schaetzOptionen } from './backlog';
 import { angelegt, ausBacklog, burndown, schaetzKurz, schaetzName, schaetzWert, zugMerken } from '../core/arbeitsfluss';
@@ -253,7 +254,7 @@ function karteHtml(k: Kontext, c: Karte, gewaehlt: boolean): string {
   const fotos = c.fotos.length ? `<span class="kmarke" title="Fotos">${symbolHtml('foto', 12)}${c.fotos.length}</span>` : '';
   const rechnungen = c.rechnungen?.length ? `<span class="kmarke" title="Rechnungen und Skizzen">${symbolHtml('rechnung', 12)}${c.rechnungen.length}</span>` : '';
   const anf = c.anforderungen.length ? `<span class="kmarke" title="Anforderungen">${symbolHtml('anforderungen', 12)}${c.anforderungen.map(nummer).join(', ')}</span>` : '';
-  const dat = c.dateien.length ? `<span class="kmarke" title="Dateien aus Maßwerk, RoboWerk, SimWerk">${symbolHtml('anhang', 12)}${c.dateien.length}</span>` : '';
+  const dat = c.dateien.length ? `<span class="kmarke" title="Dateien aus ${programmNamen('und')}">${symbolHtml('anhang', 12)}${c.dateien.length}</span>` : '';
   const gr = c.punkte ? `<span class="kmarke groesse" title="${esc(schaetzName(p.stufe))}">${schaetzKurz(c.punkte, p.stufe)}</span>` : '';
   const vs = c.versuch ? `<span class="kmarke versuch" title="${c.versuch.art === 'nawi' ? 'Naturwissenschaftlicher' : 'Technischer'} Versuch">${symbolHtml('versuch', 12)}${c.versuch.art === 'nawi' ? 'NW' : 'T'}</span>` : '';
   return `<article class="karte${gewaehlt ? ' gewaehlt' : ''}" tabindex="0" data-k="karte-${c.id}" data-ziel="${c.id}" data-karte="${c.id}"
@@ -728,7 +729,7 @@ function versuchAbschnitt(k: Kontext, f: Formular, c: Karte, v: Versuch): string
   const heft = v.heft && !k.pruefung() ? `<span class="heftchip" title="Im Arbeitsheft">${symbolHtml('heft', 13)}<span>${esc(v.heft)}</span></span>` : '';
   const m = v.messreihe;
   const auswertung = nawi
-    ? `<div class="feld"><span>Hypothese</span>${f.wahl(`ek-${id}-vurteil`, v.urteil, URTEILE, w => k.aendern(`Urteil (Versuch ${nr})`, q => { const x = ka(q, id).versuch; if (x) x.urteil = w as Versuch['urteil']; }), 'Hypothese bestätigt, widerlegt oder unklar')}</div>`
+    ? `<div class="feld"><span>Hypothese</span>${f.wahl(`ek-${id}-vurteil`, v.urteil, URTEILE, w => k.aendern(`Urteil (Versuch ${nr})`, q => { const x = ka(q, id).versuch; if (x) x.urteil = w as Versuch['urteil']; }), 'Hypothese gestützt, nicht gestützt oder unklar')}</div>`
     : `<label class="feld"><span>Entscheidung für unser Produkt</span>${f.ta(`ek-${id}-ventscheidung`, v.entscheidung, setze(`Entscheidung (Versuch ${nr})`, (x, w) => { x.entscheidung = w.trim(); }), { zeilen: 2, max: 600, ph: lern ? 'z. B. Wir bauen das Getriebe mit 1 : 5.' : 'Was macht ihr deshalb?' })}</label>
       ${v.entscheidung.trim() ? `<p class="zeilenknoepfe">${f.knopf(`ek-${id}-vap`, `${symbolHtml('plus', 15)}Arbeitspaket daraus`, () => {
         const p = k.projekt(); const neu = naechsteId('K', p.karten); const s = scrum(p) ? (laufenderSprint(p)?.id ?? '') : '';

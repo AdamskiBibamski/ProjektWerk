@@ -158,7 +158,7 @@ export interface Karte {
   fotos: string[];
   /** Rechnungen und Skizzen zum Arbeitspaket (BP 2.2 (5)), Fotos zum Beispiel aus dem Arbeitsheft; fehlt = keine */
   rechnungen?: string[];
-  /** Dateien aus Maßwerk, RoboWerk, SimWerk (in `anhaenge/`) */
+  /** Dateien aus der Werk-Familie (in `anhaenge/`) */
   dateien: Werkdatei[];
   /** Datum, seit dem die Karte in ihrer Spalte liegt */
   seit: string;
@@ -175,7 +175,8 @@ export const VERSUCHARTEN: readonly { id: VersuchArt; name: string; kurz: string
   { id: 'technik', name: 'technisch', kurz: 'gestalten' },
 ];
 export type Urteil = '' | 'bestaetigt' | 'widerlegt' | 'unklar';
-export const URTEILE: readonly (readonly [Exclude<Urteil, ''>, string])[] = [['bestaetigt', 'bestätigt'], ['widerlegt', 'widerlegt'], ['unklar', 'unklar']];
+/** Anzeige „gestützt“ wie in den Heften: Daten beweisen eine Hypothese nicht. Die Kennungen bleiben für alte Projekte. */
+export const URTEILE: readonly (readonly [Exclude<Urteil, ''>, string])[] = [['bestaetigt', 'gestützt'], ['widerlegt', 'nicht gestützt'], ['unklar', 'unklar']];
 
 /** Versuch am Arbeitspaket, geführt durch den Forschungskreis: Frage → Vermutung → Planung → Messen → Auswerten */
 export interface Versuch {
@@ -195,7 +196,7 @@ export interface Versuch {
   messreihe: Messreihe | null;
   /** Was zeigen die Messwerte? */
   auswertung: string;
-  /** nawi: Hypothese bestätigt, widerlegt oder unklar */
+  /** nawi: Hypothese gestützt, nicht gestützt oder unklar */
   urteil: Urteil;
   /** technik: Entscheidung für das Produkt */
   entscheidung: string;
@@ -309,7 +310,7 @@ export interface HeftVerweise { titel: string; schritte: Partial<Record<Schritt,
 /* ───────── Dokumentation (⑥, Etappe 4) ───────── */
 
 /** Zeile der Stückliste (BP 2.2 (11)) */
-export interface Teil { id: string; benennung: string; anzahl: string; material: string; quelle: string; kosten: string; /** Warum dieses Material? (BP 2.2 (7)) */ warum?: string }
+export interface Teil { id: string; benennung: string; anzahl: string; material: string; quelle: string; kosten: string; /** Warum dieses Material? (BP 2.2 (7)) */ warum?: string; /** Maßwerk-Datei, aus der die Zeile stammt; bleibt, wenn das Team die Bezugsquelle ändert */ datei?: string }
 export type PlanArt = 'zeichnung' | 'schaltplan' | 'datenblatt' | 'sonstiges';
 /** Zeichnung, Schaltplan oder Datenblatt als Foto oder Bildschirmfoto */
 export interface Plan { id: string; titel: string; art: PlanArt; foto: string }

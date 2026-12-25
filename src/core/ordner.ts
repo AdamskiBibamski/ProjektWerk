@@ -252,7 +252,7 @@ export function dateienZuProjekt(d: Dateien): Gelesen {
     ...leereDoku(),
     kapitel: Object.fromEntries(Object.entries(obj(dk.kapitel)).filter(([, v]) => typeof v === 'boolean').map(([k, v]) => [k.slice(0, 40), v as boolean])),
     untertitel: s(dk.untertitel, 200), schule: s(dk.schule, 200), lehrkraft: s(dk.lehrkraft, 120), titelbild: /^[0-9a-f]{8,64}\.jpg$/.test(s(dk.titelbild, 80)) ? s(dk.titelbild, 80) : '',
-    stueckliste: liste(dk.stueckliste).map(obj).filter(t => s(t.id)).map(t => ({ id: s(t.id, 40), benennung: s(t.benennung, 200), anzahl: s(t.anzahl, 20), material: s(t.material, 120), quelle: s(t.quelle, 120), kosten: s(t.kosten, 20), ...(s(t.warum) ? { warum: s(t.warum, 300) } : {}) })),
+    stueckliste: liste(dk.stueckliste).map(obj).filter(t => s(t.id)).map(t => ({ id: s(t.id, 40), benennung: s(t.benennung, 200), anzahl: s(t.anzahl, 20), material: s(t.material, 120), quelle: s(t.quelle, 120), kosten: s(t.kosten, 20), ...(s(t.warum) ? { warum: s(t.warum, 300) } : {}), ...(s(t.datei) ? { datei: s(t.datei, 120) } : {}) })),
     plaene: liste(dk.plaene).map(obj).filter(x => s(x.id)).map(x => ({ id: s(x.id, 40), titel: s(x.titel, 200), art: eins(x.art, PLANARTEN, 'zeichnung'), foto: /^[0-9a-f]{8,64}\.jpg$/.test(s(x.foto, 80)) ? s(x.foto, 80) : '' })),
     code: s(dk.code, 60000), bedienung: s(dk.bedienung, 20000),
     abgegeben: s(ab.zeit) ? { zeit: s(ab.zeit, 40), von: s(ab.von, 80), datei: s(ab.datei, 200) } : null,

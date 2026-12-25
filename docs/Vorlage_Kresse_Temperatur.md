@@ -79,7 +79,7 @@ der Auswertung und bei den Namen im Team. Die Quellen sind Platzhalter („Biolo
 So setzen Sie es ein:
 
 - Am Beamer zeigen, wie ein guter Forschungsbericht aufgebaut ist (Schritt Bericht oder Präsentation mit `P`).
-- Gemeinsam besprechen: Warum ist die Hypothese bestätigt? Wäre der Rückgang bei 30 °C auch bei überlappenden Spannweiten sicher?
+- Gemeinsam besprechen: Warum stützen die Messwerte die Hypothese? Wäre der Rückgang bei 30 °C auch bei überlappenden Spannweiten sicher?
 - Die Fehlerbetrachtung als Vorbild nutzen: Wassermangel bei 30 °C ist ein systematischer Fehler, das Ablesen am Lineal ein zufälliger.
 
 Öffnen: „Team-Projekt öffnen“ und die Datei wählen. Wer das Musterprojekt nach einer Änderung neu erzeugen will: `npm run muster`.

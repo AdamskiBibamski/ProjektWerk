@@ -48,6 +48,7 @@ import { dialog, dialogOffen, frage } from './ui/dialog';
 import { DOKU_TEILE, dokuEigenschaften, dokuPdf, dokuZeichnen, planDazu } from './ui/doku';
 import { Formular } from './ui/formular';
 import { rundgang, type RundgangSchritt } from './ui/rundgang';
+import { programmNamen } from './core/werkdateien';
 import { werkdateiAn } from './ui/werkdateien';
 import { klassenuebersicht, type KlassenDaten } from './ui/klasse';
 import { konfliktFragen } from './ui/konflikt';
@@ -277,7 +278,7 @@ async function dateiOeffnen(datei: string): Promise<void> {
       await openPath(speicher.verbinden(z.ort.pfad, ANHAENGE, datei));
       return;
     } catch (e) {
-      meldung(`${name} ließ sich nicht öffnen. Ist das passende Programm (Maßwerk, RoboWerk oder SimWerk) installiert? ${e instanceof Error ? e.message : String(e)}`);
+      meldung(`${name} ließ sich nicht öffnen. Ist das passende Programm (${programmNamen('oder')}) installiert? ${e instanceof Error ? e.message : String(e)}`);
       return;
     }
   }
@@ -1846,7 +1847,7 @@ async function rundgangStarten(): Promise<void> {
 
 async function ueberDialog(): Promise<void> {
   const inhalt = `
-    <p><b>ProjektWerk 0.8</b>. Schülerprojekte nach VDI 2222 und Scrum planen, umsetzen und dokumentieren. Teil der Werk-Familie mit Maßwerk, RoboWerk und SimWerk: deren Dateien hängt ihr an Arbeitspakete und Tests.</p>
+    <p><b>ProjektWerk 0.8</b>. Schülerprojekte nach VDI 2222 und Scrum planen, umsetzen und dokumentieren. Teil der Werk-Familie mit ${programmNamen('und')}: deren Dateien hängt ihr an Arbeitspakete und Tests.</p>
     <p>Freie Software unter der GNU General Public License, Version 3 oder später. Läuft offline, ohne Konto und ohne Cloud.</p>
     <p class="hkopf">Verwendete Bibliotheken</p>
     <div id="biblListe" class="bibl"><p class="leer-text">Wird geladen …</p></div>`;

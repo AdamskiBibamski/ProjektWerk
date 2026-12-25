@@ -5,6 +5,7 @@
  */
 import { LEHR_PASSWORT_MIN, PASSWORT_MIN, passwortHinweis } from '../core/schutz';
 import { esc } from '../core/text';
+import { programmNamen } from '../core/werkdateien';
 import { dialog } from './dialog';
 import { symbolHtml } from './symbole';
 
@@ -43,7 +44,7 @@ export async function schutzEinschaltenDialog(lehr: LehrAnzeige, fehler = ''): P
   let pw = '';
   const p = dialog({
     titel: 'Projekt mit Passwort schützen', abbruch: 'nein', breite: 500, fokus: '#swNeu1',
-    inhalt: `<p>Dann kann nur öffnen, wer das Passwort kennt. Alle Dateien im Projektordner werden verschlüsselt, auch Fotos und Dateien aus Maßwerk, RoboWerk und SimWerk.</p>
+    inhalt: `<p>Dann kann nur öffnen, wer das Passwort kennt. Alle Dateien im Projektordner werden verschlüsselt, auch Fotos und Dateien aus ${programmNamen('und')}.</p>
       <div class="raster2">${feld('swNeu1', 'Neues Passwort', 'new-password')}${feld('swNeu2', 'Wiederholen', 'new-password')}</div>
       <p class="leer-text klein" id="swHinweis"></p>${fehlerZeile(fehler)}
       <ul class="sw-liste">

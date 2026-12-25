@@ -9,7 +9,7 @@ ProjektWerk ist ein Programm, mit dem Schülerteams ein **technisches Projekt** 
 - **Methode:** systematisches Entwickeln nach **VDI 2222** (Planen → Konzipieren → Entwerfen → Ausarbeiten), wahlweise mit Arbeitsweisen aus **Scrum** in der Schulform eduScrum: Sprints, Board, Kurzbesprechung, Vorführen, Rückblick. Möglich sind „nur VDI 2222“, „nur Scrum“ oder beides kombiniert (Standard).
 - **Teams:** 2–5 Personen, Projekte über 4–12 Wochen. Jede Person arbeitet an ihrem eigenen PC; das Projekt liegt als Ordner im Tauschlaufwerk und gleicht sich automatisch ab.
 - **Schulgerecht:** Windows-App, offline, ohne Konto, ohne Cloud. Alle Daten bleiben im Schulnetz.
-- **Teil der Werk-Familie:** Dateien aus Maßwerk (Zeichnungen, Lasern), RoboWerk (Programme) und SimWerk (Simulationen) hängen direkt an Arbeitspaketen und Tests.
+- **Teil der Werk-Familie:** Dateien aus Maßwerk (Zeichnungen, Lasern), RoboWerk (Programme), SimWerk (Simulationen) und SteckWerk (Schaltungen) hängen direkt an Arbeitspaketen und Tests.
 
 ## 2. Das Ziel
 
@@ -97,7 +97,7 @@ VDI 2222, Scrum und der morphologische Kasten stehen nicht wörtlich im Plan. De
 
 ## 8. Grenzen
 
-- Kein CAD und keine Programmierumgebung: dafür sind Maßwerk, RoboWerk und SimWerk da.
+- Kein CAD und keine Programmierumgebung: dafür sind Maßwerk, RoboWerk, SimWerk und SteckWerk da.
 - Keine Gantt-Diagramme und kein Chat; die Teams sitzen nebeneinander.
 - Echtes gleichzeitiges Schreiben im selben Feld gibt es nicht. Änderungen werden Feld für Feld zusammengeführt, bei echtem Widerspruch fragt ProjektWerk nach.
 - Klasse 12/13 sind noch nicht vorgesehen, bis der eigene Bildungsplan dafür erscheint.

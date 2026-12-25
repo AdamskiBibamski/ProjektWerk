@@ -21,7 +21,7 @@ Der Windows-Build (GitHub Actions, Workflow „Windows-Build“, oder lokal geba
 
 ### Zusammen mit der Werk-Familie
 
-ProjektWerk öffnet angehängte Dateien aus Maßwerk (`.mwz`, `.mwteil`, `.mwfw`), RoboWerk (`.rml`, `.rcode`, `.py`) und SimWerk (`.simwerk`) mit dem Programm, das Windows für die Endung kennt. Installieren Sie die Programme der Werk-Familie mit ihren Dateizuordnungen auf denselben PCs, dann funktioniert **Öffnen** direkt. Ohne das Programm meldet ProjektWerk, dass es sich nicht öffnen ließ; die Datei bleibt im Projekt und in der Doku.
+ProjektWerk öffnet angehängte Dateien aus Maßwerk (`.mwz`, `.mwteil`, `.mwfw`), RoboWerk (`.rml`, `.rcode`, `.py`), SimWerk (`.simwerk`) und SteckWerk (`.swz`) mit dem Programm, das Windows für die Endung kennt. Installieren Sie die Programme der Werk-Familie mit ihren Dateizuordnungen auf denselben PCs, dann funktioniert **Öffnen** direkt. Ohne das Programm meldet ProjektWerk, dass es sich nicht öffnen ließ; die Datei bleibt im Projekt und in der Doku.
 
 ## 2. Einstellungsdatei `projektwerk-einstellungen.json`
 
@@ -100,7 +100,7 @@ Die Datei darf mit oder ohne BOM in UTF-8 gespeichert sein. Pfade in JSON brauch
 │   ├── tagebuch\  tests\  pruefen\  doku\  reflexion\
 │   ├── rueckmeldung\              Rückmeldungen der Lehrkraft
 │   ├── verlauf\                   wer hat wann was geändert
-│   └── anhaenge\                  Fotos (.jpg) und Dateien aus Maßwerk, RoboWerk, SimWerk
+│   └── anhaenge\                  Fotos (.jpg) und Dateien aus Maßwerk, RoboWerk, SimWerk, SteckWerk
 └── Solarfahrzeug_Team_Rot\
 ```
 

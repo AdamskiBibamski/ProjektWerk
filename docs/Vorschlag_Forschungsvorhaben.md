@@ -27,7 +27,7 @@ Tagebuch, Team, Termine, Meilensteine, Vorlagen, Klassenübersicht und Bewertung
 | ② | Anforderungen | **Frage** | Forschungsfrage, **Hypothese mit Begründung** („Wir vermuten …, weil …“), Vorwissen mit **Quellen** |
 | ③ | Lösungsideen | **Versuchsplan** | Variablen (verändern, messen, gleich halten), **Messplan** (Stufen, Wiederholungen, wie oft, womit), Aufbau als Skizze oder Foto, Material, Sicherheit, **Vorversuch** |
 | ④ | Umsetzung | **Durchführung** | Board, Sprints, Stand-up, Tagebuch wie heute; Arbeitspakete wie „Box aufbauen“, „Messen Woche 1“ |
-| ⑤ | Prüfen | **Auswerten** | Messreihe mit Diagramm, **Kennwerte je Stufe** (Mittelwert, Median, Spannweite, ggf. Boxplot), **Hypothese bewerten** (bestätigt, widerlegt, unklar), **Fehlerbetrachtung** (zufällig, systematisch), **Gütekriterien**; dazu Vorführen und Rückblick |
+| ⑤ | Prüfen | **Auswerten** | Messreihe mit Diagramm, **Kennwerte je Stufe** (Mittelwert, Median, Spannweite, ggf. Boxplot), **Hypothese bewerten** (gestützt, nicht gestützt, unklar), **Fehlerbetrachtung** (zufällig, systematisch), **Gütekriterien**; dazu Vorführen und Rückblick |
 | ⑥ | Dokumentation | **Forschungsbericht** | PDF in der Gliederung eines Forschungsberichts (siehe unten) |
 
 ### Datenmodell

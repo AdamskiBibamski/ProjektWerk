@@ -567,6 +567,8 @@ Jede Etappe endet wie in Maßwerk mit einer lauffähigen Windows-EXE (GitHub-Lau
 - [x] 0.14.0: Leiste nach Phasen (Start, Sprints mit Planen, Durchführung und Sprint-Ende, Abschluss, Dokumentation), Stundentakt in der Durchführung, Präsentation und Reflexion unter Prüfen
 - [x] 0.14.1: Leiste mit Phasen als Kästen, feste Breite ohne Rollbalken, Namen in einer Zeile, gewählter Schritt mit Petrol-Kante statt fett; Namensvorschlag aus Vorlagen ohne Doppelpunkt (Papierturm)
 
+- [x] Nach 0.14.1 (25.12.2026, Auftrag aus den Heften, P1, P3, P4): Stückliste aus Maßwerk fasst gleiche Teile zusammen, Hüllmaß auch bei freien Umrissen, neue Fassungen aktualisieren nach Vorschau nur die Anzahl (`datei` am Stücklisten-Teil merkt die Herkunft); Urteil „gestützt / nicht gestützt / unklar“ (Kennungen unverändert); SteckWerk-Dateien (`.swz`) an Arbeitspaketen und Tests
+
 ### Version 1.0
 
 - [ ] Pilot mit 1–2 Lerngruppen über ein ganzes Projekt, Rückmeldungen eingearbeitet

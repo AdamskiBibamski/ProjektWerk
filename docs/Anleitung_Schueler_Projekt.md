@@ -177,7 +177,7 @@ Ihr legt Arbeitspakete direkt mit **Neues Arbeitspaket** (`N`) an und schiebt si
 
 - **Fotos:** in den Eigenschaften **Foto hinzufügen**, am Tablet direkt mit der Kamera.
 - **Rechnungen:** **Rechnung hinzufügen**, zum Beispiel ein Foto aus dem Arbeitsheft. Sie erscheinen in der Doku unter „Berechnungen“.
-- **Dateien aus Maßwerk, RoboWerk oder SimWerk:** **Datei anhängen** (oder die Büroklammer oben in der Durchführung). Die Datei wird in den Projektordner kopiert, damit alle sie haben. Ändert ihr sie später, hängt die neue Fassung wieder an. Bei Maßwerk-Dateien übernimmt **Teile …** → **In die Stückliste übernehmen** die Teile in die Stückliste.
+- **Dateien aus Maßwerk, RoboWerk, SimWerk oder SteckWerk:** **Datei anhängen** (oder die Büroklammer oben in der Durchführung). Die Datei wird in den Projektordner kopiert, damit alle sie haben. Ändert ihr sie später, hängt die neue Fassung wieder an. Bei Maßwerk-Dateien übernimmt **Teile …** → **In die Stückliste übernehmen** die Teile in die Stückliste. Bei einer neuen Fassung seht ihr dort vorher, welche Anzahlen sich ändern.
 - **Versuche:** Mit **Neuer Versuch** (Kolben) oder am Arbeitspaket mit **Als Versuch planen**. Ihr geht durch Frage, Hypothese, Planung, Messen und Auswerten. **Schreibt die Hypothese auf, bevor ihr messt**, und verändert immer nur eine Größe.
 
 ---

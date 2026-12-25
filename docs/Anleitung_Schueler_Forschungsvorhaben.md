@@ -173,7 +173,7 @@ Dazu zeichnet ProjektWerk ein **Diagramm**. Kennwerte und Diagramm erscheinen, s
 ### Deutung
 
 - **Was zeigen die Ergebnisse?** Beschreibt den Zusammenhang **mit Zahlen aus der Tabelle**. Beispiel: „Von 15 °C bis 25 °C steigt der Mittelwert von 11,3 mm auf 29 mm, bei 30 °C sinkt er auf 21 mm.“
-- **Hypothese bestätigt, widerlegt oder unklar?** Wählt und begründet. Auch eine widerlegte Hypothese ist ein gutes Ergebnis.
+- **Hypothese gestützt, nicht gestützt oder unklar?** Wählt und begründet. Messwerte beweisen eine Hypothese nicht, sie können sie nur stützen. Auch eine nicht gestützte Hypothese ist ein gutes Ergebnis.
 - Bei einer **technischen Frage** schreibt ihr stattdessen eure **Entscheidung**: Welche Lösung nehmt ihr, und warum?
 
 ### Fehlerbetrachtung

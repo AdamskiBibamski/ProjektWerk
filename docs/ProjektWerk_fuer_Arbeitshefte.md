@@ -125,7 +125,7 @@ Je Schritt: **Wo** (Ort und Knöpfe) · **Felder** (wörtlich) · **Im PDF** (Ka
 
 - **Stundentakt** (Streifen oben): **Stundenbeginn** mit Stand-up (nur mit Sprints) → Arbeiten am Board → **Stundenabschluss**, dort steht, wie viele ihn schon haben („2 von 4 geschrieben“).
 - **Teilreiter:** **Board** (bei „nur VDI 2222“: **Arbeitspakete**) · **Tagebuch**.
-- **Knöpfe:** **Neues Arbeitspaket** (`N`, Hauptaktion), **Neuer Versuch**, **Stundenbeginn: Stand-up** (nur mit Sprints), **Stundenabschluss**, **Foto**, **Datei aus Maßwerk, RoboWerk oder SimWerk anhängen**.
+- **Knöpfe:** **Neues Arbeitspaket** (`N`, Hauptaktion), **Neuer Versuch**, **Stundenbeginn: Stand-up** (nur mit Sprints), **Stundenabschluss**, **Foto**, **Datei aus Maßwerk, RoboWerk, SimWerk oder SteckWerk anhängen**.
 - **Arbeitspaket:** Titel, **Verantwortlich**, Spalte, **Größe (Schätzung)** im Einstieg bzw. **Story Points**, Sprint, **Anforderungen**, Notiz, **Teilschritte** (ab Profi „Teilschritte und Definition of Done“), Fotos, **Rechnungen und Skizzen** (Knopf **„Rechnung hinzufügen“**, BP 2.2 (5)), Anhänge. Eine Karte mit Rechnungen zeigt auf dem Board ein Taschenrechner-Zeichen mit der Anzahl. Verschieben mit Maus oder `Umschalt+Pfeile`.
 - **Tagebuch:** **Stand-up** mit drei Fragen: „Was habe ich seit dem letzten Mal gemacht?“, „Was mache ich jetzt?“, „Was hält mich auf?“. **Stundenabschluss**: „Was habe ich heute gemacht?“, dazu ein Foto.
 - **Burndown:** Neben dem Ziel des Sprints zeigt das Board, wie viel noch offen ist, gegen eine gestrichelte Ideallinie. Liegt die Linie über der gestrichelten, ist das Team hinter dem Plan.
@@ -157,7 +157,7 @@ Ein **Versuch** ist ein Arbeitspaket mit Forschungsteil. Er liegt auf dem Board 
 | **2** | **Hypothese: Was vermutet ihr, und warum?** | **Was heißt „am besten“?** und **Was erwartet ihr, und warum?** |
 | **3 Planung** | **Das verändern wir** · **Das messen wir** · **Das bleibt gleich** | ebenso |
 | **4 Messen** | **Messreihe anlegen**: erste Spalte und eine oder mehrere **Datenreihen** (Knopf **Datenreihe**, bis 6), Diagramm mit Legende | ebenso, z. B. „Messung“ und „Simulation“ oder „Flügel A“ und „Flügel B“ |
-| **5 Auswerten** | **Was zeigen die Messwerte?** · **Hypothese**: bestätigt / widerlegt / unklar | **Was zeigen die Messwerte?** · **Entscheidung für unser Produkt**, daraus mit einem Klick **Arbeitspaket daraus** |
+| **5 Auswerten** | **Was zeigen die Messwerte?** · **Hypothese**: gestützt / nicht gestützt / unklar | **Was zeigen die Messwerte?** · **Entscheidung für unser Produkt**, daraus mit einem Klick **Arbeitspaket daraus** |
 
 - Die Messreihe übernimmt beim Anlegen „Das verändern wir“ und „Das messen wir“ als Spaltennamen. Im **Lernmodus** (Einstieg) stehen Beispiele in den Feldern, sonst nur Satzanfänge („Wie hängt … von … ab?“), im Prüfungsmodus auch kein Heftverweis.
 - **Im PDF:** Kapitel **„Versuche“** mit Frage, Hypothese oder Kriterium, Planung, Diagramm, Wertetabelle, Auswertung und Urteil bzw. Entscheidung. **In der Präsentation:** eine Folie je Versuch mit Diagramm. **Bewertungsraster:** Zeile **2.1 / 3.2.1 (4)** „eigene Forschungsvorhaben planen (zum Beispiel Forschungskreis) und durchführen“ mit Belegen (Anzahl, mit Frage und Hypothese, mit Messreihe, ausgewertet).

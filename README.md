@@ -33,7 +33,7 @@ Werkzeug zur Verwaltung und Dokumentation von Schülerprojekten nach **VDI 2222*
   - Menü › „Klassenübersicht …“: alle Projektordner des Tauschordners (und eine Ebene darunter) als Tabelle Team × Meilenstein mit Phase, Sprint, Arbeitspaketen, Projektcheck und letzter Aktivität (nur „heute“, „diese Woche“, „älter“). Detail je Team: Überblick, Meilensteine freigeben, Tagebuch je Person, Rückmeldung an das Team (Datei in `rueckmeldung/`, das Team sieht sie im Auftrag mit einem Punkt), Bewertungsraster
   - **Bewertungsraster** mit den Teilkompetenzen BP NIT 2.2 (1)–(13) und 2.3 (1)–(11) und Belegen aus dem Projekt, Stufen für Team und Person, Bemerkungen; Export als CSV und PDF. ProjektWerk rechnet keine Note, das Raster bleibt am PC der Lehrkraft
 
-- **Werk-Familie** (Etappe 6): Dateien aus Maßwerk (`.mwz`, `.mwteil`, `.mwfw`), RoboWerk (`.rml`, `.rcode`, `.py`) und SimWerk (`.simwerk`) an Arbeitspaketen und Tests, als Kopie in `anhaenge/`; Öffnen mit dem zuständigen Programm; Teile aus Maßwerk ansehen und in die Stückliste der Doku übernehmen; Liste in der Doku
+- **Werk-Familie** (Etappe 6): Dateien aus Maßwerk (`.mwz`, `.mwteil`, `.mwfw`), RoboWerk (`.rml`, `.rcode`, `.py`), SimWerk (`.simwerk`) und SteckWerk (`.swz`) an Arbeitspaketen und Tests, als Kopie in `anhaenge/`; Öffnen mit dem zuständigen Programm; Teile aus Maßwerk ansehen und in die Stückliste der Doku übernehmen; Liste in der Doku
 - **Methode kennenlernen** (Etappe 6): Übungsprojekt Papierturm mit Mitmach-Rundgang durch alle Schritte (Startbild, Menü › „Rundgang“)
 - **Farbschema „Farbenblind (Okabe-Ito)“**, Audit bei 1024 × 640, Kontrastmessung aller Farbschemata (`npm run kontrast` → [`docs/Kontrast.md`](docs/Kontrast.md), alles WCAG 2.2 AA)
 
