@@ -48,7 +48,7 @@ export function programmVon(datei: string): Programm | null {
 /* ───────── Teile aus Maßwerk ───────── */
 
 /** Teil für die Stückliste; `anzahl` ist Text, wenn eine CSV-Datei keine ganze Zahl nennt („2 m“) */
-export interface StueckTeil { name: string; anzahl: number | string; werkstoff: string; dicke: string; quelle?: string; kosten?: string }
+export interface StueckTeil { name: string; anzahl: number | string; werkstoff: string; dicke: string; /** Kennung eines Standardteils, z. B. SPN-SCR-0126 */ kennung?: string; quelle?: string; kosten?: string }
 export interface MasswerkTeil extends StueckTeil { anzahl: number; fertigung: string; mass: string }
 
 const FERTIGUNG: Record<string, string> = { laser: 'Laser', druck: '3D-Druck', '3d': '3D-Druck', hand: 'Handfertigung', cnc: 'CNC' };
@@ -96,8 +96,11 @@ function formKasten(f: Record<string, unknown>): Kasten | null {
   }
 }
 
-/** Gekauftes Standardteil (Schraube, Mutter, Steckachse …): Maßwerk lässt dort `fertigung: 'druck'` stehen und merkt `norm.kauf` */
-const istKaufteil = (t: Record<string, unknown>): boolean => !!t.norm && typeof t.norm === 'object' && (t.norm as Record<string, unknown>).kauf === true;
+/** Angabe „Standardteil“ (Schraube, Mutter, Achse …, ab Maßwerk 0.37.0). Bei `kauf` lässt Maßwerk `fertigung: 'druck'` stehen */
+const normVon = (t: Record<string, unknown>): { kauf: boolean; kennung: string } | null => {
+  const n = t.norm as Record<string, unknown> | null | undefined;
+  return n && typeof n === 'object' ? { kauf: n.kauf === true, kennung: typeof n.kennung === 'string' ? n.kennung.trim().slice(0, 40) : '' } : null;
+};
 
 /** „200 × 65“, runde Teile „Ø 16“; der Umriss ist wie in Maßwerk die größte Form des Teils */
 function umrissMass(feats: Record<string, unknown>[]): string {
@@ -114,7 +117,8 @@ function umrissMass(feats: Record<string, unknown>[]): string {
  * Teile aus einem Maßwerk-Projekt (.mwz) oder einer Teiledatei (.mwteil). Anzahl aus der Laser-Anordnung, sonst 1.
  * Im Zusammenbau steht jedes gleiche Teil einzeln in der Datei: Teile mit gleichem Namen, Werkstoff und gleicher Dicke
  * werden eine Zeile, die Anzahlen zählen zusammen. Maßwerk schreibt die Fertigung nur bei 3D-Druck, sonst ist es Laser.
- * Gekaufte Standardteile sind „Kaufteil“. Gibt es dasselbe Teil gekauft und gedruckt, bleiben es zwei Zeilen; die gekaufte
+ * Standardteile zeigen ihre Kennung statt der Dicke: Dort stünde nur die Höhe des Schraubenkopfs. Zusammengefasst wird nach
+ * Name, Werkstoff und Kennung. Gekaufte sind „Kaufteil“. Gibt es dasselbe Teil gekauft und gedruckt, bleiben es zwei Zeilen; die gekaufte
  * heißt dann „… (Kaufteil)“, damit auch die Stückliste beide auseinanderhält.
  * Andere Dateien (Fachwerk, ganz alte Formate) ergeben eine leere Liste. Wirft bei Text, der kein JSON ist.
  */
@@ -129,15 +133,17 @@ export function masswerkTeile(text: string): MasswerkTeil[] {
     if (!t || typeof t !== 'object') return;
     const x = t as Record<string, unknown>; const meta = (x.meta && typeof x.meta === 'object' ? x.meta : {}) as Record<string, unknown>;
     const n = counts && typeof x.pid === 'string' && typeof counts[x.pid] === 'number' ? Math.max(1, Math.round(counts[x.pid] as number)) : 1;
+    const norm = normVon(x);
     const neu: MasswerkTeil = {
       name: (typeof meta.ben === 'string' && meta.ben.trim()) || `Teil ${i + 1}`,
       anzahl: n,
       werkstoff: typeof meta.ws === 'string' ? meta.ws.trim() : '',
-      dicke: zahl(x.dicke ?? meta.di),
-      fertigung: istKaufteil(x) ? KAUFTEIL : typeof x.fertigung === 'string' && x.fertigung ? FERTIGUNG[x.fertigung] ?? x.fertigung : FERTIGUNG.laser,
+      dicke: norm ? '' : zahl(x.dicke ?? meta.di),
+      ...(norm?.kennung ? { kennung: norm.kennung } : {}),
+      fertigung: norm?.kauf ? KAUFTEIL : typeof x.fertigung === 'string' && x.fertigung ? FERTIGUNG[x.fertigung] ?? x.fertigung : FERTIGUNG.laser,
       mass: umrissMass(Array.isArray(x.feats) ? x.feats as Record<string, unknown>[] : []),
     };
-    const k = JSON.stringify([neu.name, neu.werkstoff, neu.dicke, neu.fertigung === KAUFTEIL]); const da = r.get(k);
+    const k = JSON.stringify([neu.name, neu.werkstoff, neu.dicke, neu.kennung, neu.fertigung === KAUFTEIL]); const da = r.get(k);
     if (!da) { r.set(k, neu); return; }
     da.anzahl += n;
     if (da.mass !== neu.mass) da.mass = 'verschieden';
@@ -166,7 +172,7 @@ export interface Abgleich<T extends StueckTeil = StueckTeil> {
   material?: string;
 }
 
-const materialText = (t: StueckTeil): string => [t.werkstoff, t.dicke ? `${t.dicke} mm` : ''].filter(Boolean).join(', ');
+const materialText = (t: StueckTeil): string => [t.werkstoff, t.dicke ? `${t.dicke} mm` : '', t.kennung].filter(Boolean).join(', ');
 const quelleText = (datei: string, programm = 'Maßwerk'): string => `${programm}: ${anzeigeName(datei)}`.slice(0, 120);
 const herkunft = (datei: string): string => anzeigeName(datei).slice(0, 120);
 /** Zeilen aus dieser Datei; `datei` bleibt auch, wenn das Team die Bezugsquelle ändert (ältere Projekte: nur die Quelle) */

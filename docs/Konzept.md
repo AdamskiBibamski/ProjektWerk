@@ -577,7 +577,9 @@ Jede Etappe endet wie in Maßwerk mit einer lauffähigen Windows-EXE (GitHub-Lau
 - [x] Nach 0.14.1 (25.12.2026, P5): Histogramm als Diagrammart der Messreihe (`core/histogramm.ts`), Klassen [von, bis) mit einstellbarer Breite, Reihen nebeneinander, Mittelwert und Median ohne Quartile; in App, PDF und Präsentation. Dateifelder `diagramm` und `klassenbreite` nur, wenn gewählt
 - [x] Nach 0.14.1 (25.12.2026, P10): „Kresse und Temperatur“ mit 20, 25, 30 °C statt ab 15 °C (die Klimabox kann nur heizen), als Klassenversuch „ein Team, eine Temperatur“; Musterprojekt mit neun Werten aus drei Teams, die verschiedenen Boxen stehen als systematischer Fehler darin
 - [x] 0.15.0: P1 bis P12 aus den Heften und die Funde aus der Prüfung aus Nutzersicht (Notfall-Sicherungen früherer Sitzungen, „Speichern“ im Dialog, Schutz vor Esc, Freigabe am Team-PC ohne neue PIN, gebündelte Hinweise, Vorgaben der Vorlage zählen im Raster nicht als Beleg, mehr Platz auf kleinen Bildschirmen)
-- [x] Nach 0.15.0 (26.12.2026, P14): gekaufte Standardteile aus Maßwerk (`norm.kauf`) heißen „Kaufteil“ statt „3D-Druck“; gekauft und gedruckt bleiben zwei Zeilen
+- [x] Nach 0.15.0 (26.12.2026, P14): gekaufte Standardteile aus Maßwerk (`norm.kauf`) heißen „Kaufteil“ statt „3D-Druck“; gekauft und gedruckt bleiben zwei Zeilen; Standardteile (`norm`) zeigen die Kennung statt der Dicke
+- [x] Nach 0.15.0 (26.12.2026, P13): „Klimabox“ 22 statt 12 Wochen, „Windkraftanlage“ 15 statt 10, Meilensteine passend; schon begonnene Projekte behalten ihre Termine
+- [x] Nach 0.15.0 (26.12.2026, P15, P16): Vorlagen „Dämmerungsschalter“ (Heft 9A) und „mBot-Mission“ (9B). Vorschläge ohne Vorgabe im Auftrag: Meilensteine der Mission (Sprintenden), Pflichtkapitel, Auftragstext
 
 ### Version 1.0
 

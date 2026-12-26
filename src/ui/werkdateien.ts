@@ -107,7 +107,7 @@ async function teileZeigen(k: Kontext, datei: string): Promise<void> {
     titel: `Teile in ${name}`, abbruch: 'zu', breite: 760,
     inhalt: teile.length ? `<p class="erklaerung">${text}</p>
       <table class="tabelle wd-teile"><thead><tr><th>Teil</th><th class="zahl">Anzahl</th><th>Werkstoff</th><th class="zahl">Dicke (mm)</th><th>Fertigung</th><th>Maß (mm)</th><th>Stückliste</th></tr></thead><tbody>
-      ${abgleichSortiert(ab.zeilen).map(a => { const t = a.teil; return `<tr><td class="text">${esc(t.name)}</td><td class="zahl">${t.anzahl}</td><td class="text">${esc(t.werkstoff || '–')}</td><td class="zahl">${esc(t.dicke || '–')}</td><td class="text">${esc(t.fertigung || '–')}</td><td class="text">${esc(t.mass || '–')}</td><td class="text">${abgleichText(a)}</td></tr>`; }).join('')}</tbody></table>`
+      ${abgleichSortiert(ab.zeilen).map(a => { const t = a.teil; return `<tr><td class="text">${esc(t.name)}${t.kennung ? `<br><small>${esc(t.kennung)}</small>` : ''}</td><td class="zahl">${t.anzahl}</td><td class="text">${esc(t.werkstoff || '–')}</td><td class="zahl">${esc(t.dicke || '–')}</td><td class="text">${esc(t.fertigung || '–')}</td><td class="text">${esc(t.mass || '–')}</td><td class="text">${abgleichText(a)}</td></tr>`; }).join('')}</tbody></table>`
       : '<p>In dieser Datei stehen keine Teile (zum Beispiel ein Fachwerk).</p>',
     knoepfe: [{ wert: 'zu', text: 'Schließen' }, ...(was ? [{ wert: 'ok', text: anders ? 'Stückliste aktualisieren' : 'In die Stückliste übernehmen', art: 'primaer' as const }] : [])],
   });

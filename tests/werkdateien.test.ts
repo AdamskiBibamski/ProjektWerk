@@ -71,14 +71,17 @@ describe('Dateien aus Maßwerk, RoboWerk, SimWerk, SteckWerk', () => {
       ['Achse', 1, '87,5', '3D-Druck', 'Ø 6,6'],
     ]);
   });
-  it('gekaufte Standardteile sind Kaufteile, auch wenn Maßwerk „druck“ stehen lässt (P14)', () => {
-    const norm = (ben: string, ws: string, dicke: number, art: string, kauf?: true) => ({ meta: { ben, ws, di: String(dicke) }, fertigung: 'druck', dicke, norm: { art, ...(kauf ? { kauf } : {}), form: 'x1' }, feats: [{ id: 'P', type: 'hole', x: 0, y: 0, d: 12.5 }] });
-    const datei = '1a2b3c4d-Kran.mwz'; const nurKauf = [norm('STEMFIE-Schraube 1,00', 'PLA', 3.125, 'schraube', true), norm('STEMFIE-Schraube 1,00', 'PLA', 3.125, 'schraube', true), norm('Steckachse Ø 2 × 60', 'Stahl', 60, 'steckachse', true), norm('STEMFIE-Balken 5', 'PLA', 12.5, 'balken')];
+  it('Standardteile: Kennung statt Dicke, gekaufte sind Kaufteile, auch wenn Maßwerk „druck“ stehen lässt (P14)', () => {
+    const norm = (ben: string, dicke: number, art: string, kennung?: string, kauf?: true, ws = 'PLA') => ({ meta: { ben, ws, di: String(dicke) }, fertigung: 'druck', dicke, norm: { ...(kennung ? { kennung } : {}), art, ...(kauf ? { kauf } : {}), form: 'x1' }, feats: [{ id: 'P', type: 'hole', x: 0, y: 0, d: 12.5 }] });
+    const datei = '1a2b3c4d-Kran.mwz'; const schraube = (kauf?: true) => norm('STEMFIE-Schraube 1,50', 3.125, 'schraube', 'SPN-SCR-0126', kauf);
+    const nurKauf = [schraube(true), schraube(true), schraube(true), norm('Steckachse Ø 2 × 60', 60, 'steckachse', undefined, true, 'Stahl'), norm('STEMFIE-Balken 5', 12.5, 'balken', 'SPN-BEM-0804')];
     const t = masswerkTeile(JSON.stringify({ parts: nurKauf }));
-    expect(t.map(x => [x.name, x.anzahl, x.fertigung])).toEqual([['STEMFIE-Schraube 1,00', 2, 'Kaufteil'], ['Steckachse Ø 2 × 60', 1, 'Kaufteil'], ['STEMFIE-Balken 5', 1, '3D-Druck']]);
+    expect(t.map(x => [x.name, x.anzahl, x.dicke, x.kennung, x.fertigung])).toEqual([
+      ['STEMFIE-Schraube 1,50', 3, '', 'SPN-SCR-0126', 'Kaufteil'], ['Steckachse Ø 2 × 60', 1, '', undefined, 'Kaufteil'], ['STEMFIE-Balken 5', 1, '', 'SPN-BEM-0804', '3D-Druck']]);
+    expect(inStueckliste([], t, datei, neueId)[0]).toMatchObject({ anzahl: '3', material: 'PLA, SPN-SCR-0126' });
     // dieselbe Schraube gekauft und gedruckt: zwei Zeilen, auch beim zweiten Übernehmen
-    const beide = masswerkTeile(JSON.stringify({ parts: [...nurKauf, norm('STEMFIE-Schraube 1,00', 'PLA', 3.125, 'schraube')] }));
-    expect(beide.filter(x => x.name.includes('Schraube')).map(x => [x.name, x.anzahl, x.fertigung])).toEqual([['STEMFIE-Schraube 1,00 (Kaufteil)', 2, 'Kaufteil'], ['STEMFIE-Schraube 1,00', 1, '3D-Druck']]);
+    const beide = masswerkTeile(JSON.stringify({ parts: [...nurKauf, schraube()] }));
+    expect(beide.filter(x => x.name.includes('Schraube')).map(x => [x.name, x.anzahl, x.fertigung])).toEqual([['STEMFIE-Schraube 1,50 (Kaufteil)', 3, 'Kaufteil'], ['STEMFIE-Schraube 1,50', 1, '3D-Druck']]);
     const erst = inStueckliste([], beide, datei, neueId); expect(erst).toHaveLength(4); expect(inStueckliste(erst, beide, datei, neueId)).toEqual(erst);
   });
   it('in die Stückliste nur einmal je Datei', () => {

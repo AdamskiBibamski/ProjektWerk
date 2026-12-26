@@ -7,7 +7,7 @@
  */
 import { leereKarte, leererVersuch, leeresProjekt, tageDazu, type Anforderung, type Art, type BacklogEintrag, type Karte, type Phasenplan, type VersuchArt, type HeftVerweise, type Kriterium, type Projekt, type Sprintlaenge, type Termin } from './modell';
 import { heftLesen } from './ordner';
-import { ENERGIEMONITOR, KLIMABOX, WINDKRAFTANLAGE } from './vorlagenHefte';
+import { DAEMMERUNGSSCHALTER, ENERGIEMONITOR, KLIMABOX, MBOT_MISSION, WINDKRAFTANLAGE } from './vorlagenHefte';
 import { KRAN, PAPIERTURM_SPRINT, SOLARFAHRZEUG_HEFT } from './vorlagenKlasse8';
 import { leereForschung, WIEDERHOLUNGEN_MAX } from './forschung';
 import { MEILENSTEIN_PRUEFUNGEN, type MeilensteinPruefung } from './meilensteine';
@@ -256,8 +256,8 @@ export const KRESSE: Vorlage = {
   },
 };
 
-export const VORLAGEN: readonly Vorlage[] = [PAPIERTURM_SPRINT, KRAN, SOLARFAHRZEUG_HEFT, SOLARFAHRZEUG, LABYRINTH, KLIMABOX, KRESSE, WINDKRAFTANLAGE, ENERGIEMONITOR, METHODE];
-export { ENERGIEMONITOR, KLIMABOX, KRAN, PAPIERTURM_SPRINT, SOLARFAHRZEUG_HEFT, WINDKRAFTANLAGE };
+export const VORLAGEN: readonly Vorlage[] = [PAPIERTURM_SPRINT, KRAN, SOLARFAHRZEUG_HEFT, SOLARFAHRZEUG, LABYRINTH, DAEMMERUNGSSCHALTER, MBOT_MISSION, KLIMABOX, KRESSE, WINDKRAFTANLAGE, ENERGIEMONITOR, METHODE];
+export { DAEMMERUNGSSCHALTER, ENERGIEMONITOR, KLIMABOX, KRAN, MBOT_MISSION, PAPIERTURM_SPRINT, SOLARFAHRZEUG_HEFT, WINDKRAFTANLAGE };
 
 /** leere Vorlage als Anfang im Editor */
 export function leereVorlage(): Vorlage {

@@ -243,7 +243,7 @@ describe('Etappe 2: Backlog, Sprints, Board, Tagebuch, Tests', () => {
     expect(p.stufe).toBe('profi');
     expect(p.loesung.kriterienGesperrt).toBe(true);
     expect(p.loesung.gewichteGesperrt).toBeFalsy();
-    expect(p.termine.find(t => t.art === 'abgabe')!.datum).toBe('2027-03-22');
+    expect(p.termine.find(t => t.art === 'abgabe')!.datum).toBe('2027-04-26');
   });
   it('Paket mit Fotos', () => {
     const p = voll();

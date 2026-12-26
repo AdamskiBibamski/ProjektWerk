@@ -35,7 +35,7 @@ Für die erste Begegnung mit der Methode gibt es das Übungsprojekt **Papierturm
 
 Mit einer Vorlage geben Sie Thema und Rahmen vor; die Teams starten daraus ihr Projekt.
 
-**Eingebaut** sind zehn Vorlagen:
+**Eingebaut** sind zwölf Vorlagen:
 
 | Vorlage | für | Stufe, Vorgehen | Dauer |
 |---|---|---|---|
@@ -44,9 +44,11 @@ Mit einer Vorlage geben Sie Thema und Rahmen vor; die Teams starten daraus ihr P
 | Das Solarfahrzeug (Heft NIT 8B) | Klasse 8 | Einstieg, VDI 2222 mit Scrum | 15 Wochen |
 | Solarfahrzeug (ohne Heft, Werte zum Ergänzen) | Klasse 8 | Einstieg, VDI 2222 mit Scrum | 8 Wochen |
 | mBot im Labyrinth | Klasse 9 | Fortgeschritten, VDI 2222 mit Scrum | 8 Doppelstunden (4 Wochen) |
-| Klimabox (Heft 10A) | Klasse 10 | Fortgeschritten, VDI 2222 mit Scrum | 12 Wochen |
+| Dämmerungsschalter (Heft 9A) | Klasse 9 | Fortgeschritten, VDI 2222 mit Scrum | 10 Wochen |
+| mBot-Mission (Heft 9B) | Klasse 9 | Fortgeschritten, VDI 2222 mit Scrum | 19 Wochen |
+| Klimabox (Heft 10A) | Klasse 10 | Fortgeschritten, VDI 2222 mit Scrum | 22 Wochen |
 | Kresse und Temperatur | Klasse 10 | Fortgeschritten, Forschungsvorhaben | 6 Wochen |
-| Windkraftanlage (Heft 11A) | Klasse 11 | Profi, VDI 2222 mit Scrum | 10 Wochen |
+| Windkraftanlage (Heft 11A) | Klasse 11 | Profi, VDI 2222 mit Scrum | 15 Wochen |
 | Energiemonitor (Heft 11B) | Klasse 11 | Profi, VDI 2222 mit Scrum | 9 Wochen |
 | Papierturm (Methode kennenlernen) | ab Klasse 8 | Einstieg, nur VDI 2222 | 2 Doppelstunden |
 
