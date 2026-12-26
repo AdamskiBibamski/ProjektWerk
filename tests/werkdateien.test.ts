@@ -71,6 +71,17 @@ describe('Dateien aus Maßwerk, RoboWerk, SimWerk, SteckWerk', () => {
       ['Achse', 1, '87,5', '3D-Druck', 'Ø 6,6'],
     ]);
   });
+  it('Schrauben und andere Standardteile aus Maßwerk (ab 0.37)', () => {
+    const norm = (ben: string, ws: string, dicke: number, d: number, n: object) => ({ meta: { ben, ws, di: String(dicke) }, fertigung: 'druck', dicke, feats: [{ id: 'P', type: 'hole', x: d / 2, y: d / 2, d }], norm: { form: 'abc', ...n } });
+    const lang = norm('STEMFIE-Schraube 1,50', 'PLA', 3.125, 12.5, { art: 'schraube', n: 1.5 }), kurz = norm('STEMFIE-Schraube 1,00', 'PLA', 3.125, 12.5, { art: 'schraube', n: 1 });
+    const t = masswerkTeile(JSON.stringify({ art: 'projekt', parts: [lang, kurz, lang, norm('Stellring Ø 2', 'Stahl', 5, 7, { art: 'stellring', kauf: true }), druck('STEMFIE-Balken 5', 12.5, { type: 'plate', w: 62.5, h: 12.5 }), norm('STEMFIE-Balken 5', 'PLA', 12.5, 12.5, { art: 'balken', n: 5 }), norm('STEMFIE-Schraube 1,00', 'PLA', 3.125, 12.5, { art: 'schraube', n: 1, kauf: true })] }));
+    expect(t.map(x => [x.name, x.anzahl, x.dicke, x.fertigung])).toEqual([
+      ['STEMFIE-Schraube 1,50', 2, '', '3D-Druck'], ['STEMFIE-Schraube 1,00', 2, '', 'verschieden'], ['Stellring Ø 2', 1, '5', 'Kaufteil'], ['STEMFIE-Balken 5', 2, '12,5', '3D-Druck'],
+    ]);
+    const liste = inStueckliste([], t, '1a2b3c4d-Kran.mwz', neueId);
+    expect(liste.map(z => z.material)).toEqual(['PLA', 'PLA', 'Stahl, 5 mm', 'PLA, 12,5 mm']);
+    expect(inStueckliste(liste, t, '1a2b3c4d-Kran.mwz', neueId)).toEqual(liste);
+  });
   it('in die Stückliste nur einmal je Datei', () => {
     const teile = masswerkTeile(MWZ); const datei = '1a2b3c4d-Rennauto.mwz';
     const erst = inStueckliste([], teile, datei, neueId);
