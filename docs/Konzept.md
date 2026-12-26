@@ -581,7 +581,7 @@ Jede Etappe endet wie in Maßwerk mit einer lauffähigen Windows-EXE (GitHub-Lau
 - [x] Nach 0.15.0 (26.12.2026, P13): „Klimabox“ 22 statt 12 Wochen, „Windkraftanlage“ 15 statt 10, Meilensteine passend; schon begonnene Projekte behalten ihre Termine
 - [x] Nach 0.15.0 (26.12.2026, P15, P16): Vorlagen „Dämmerungsschalter“ (Heft 9A) und „mBot-Mission“ (9B). Vorschläge ohne Vorgabe im Auftrag: Meilensteine der Mission (Sprintenden), Pflichtkapitel, Auftragstext
 - [x] 0.16.0 (26.12.2026): P13 bis P16, die Reste nach 0.15.0: Vorlagen für die Hefte 9A und 9B, richtige Wochenzahlen, Kaufteile und Kennungen aus Maßwerk
-- [x] Nach 0.16.0 (26.12.2026): „Dämmerungsschalter“ ohne das Arbeitspaket „Zehn Fotowiderstände messen und auswerten“, der gleichnamige Versuch deckt es ab
+- [x] 0.16.1 (26.12.2026): „Dämmerungsschalter“ ohne das Arbeitspaket „Zehn Fotowiderstände messen und auswerten“, der gleichnamige Versuch deckt es ab
 
 ### Version 1.0
 
