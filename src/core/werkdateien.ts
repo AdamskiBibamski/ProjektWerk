@@ -52,6 +52,7 @@ export interface StueckTeil { name: string; anzahl: number | string; werkstoff: 
 export interface MasswerkTeil extends StueckTeil { anzahl: number; fertigung: string; mass: string }
 
 const FERTIGUNG: Record<string, string> = { laser: 'Laser', druck: '3D-Druck', '3d': '3D-Druck', hand: 'Handfertigung', cnc: 'CNC' };
+const KAUFTEIL = 'Kaufteil';
 const zahl = (v: unknown): string => typeof v === 'number' && isFinite(v) ? String(Math.round(v * 10) / 10).replace('.', ',') : typeof v === 'string' ? v.trim() : '';
 
 type Kasten = [x0: number, y0: number, x1: number, y1: number];
@@ -95,6 +96,9 @@ function formKasten(f: Record<string, unknown>): Kasten | null {
   }
 }
 
+/** Gekauftes Standardteil (Schraube, Mutter, Steckachse …): Maßwerk lässt dort `fertigung: 'druck'` stehen und merkt `norm.kauf` */
+const istKaufteil = (t: Record<string, unknown>): boolean => !!t.norm && typeof t.norm === 'object' && (t.norm as Record<string, unknown>).kauf === true;
+
 /** „200 × 65“, runde Teile „Ø 16“; der Umriss ist wie in Maßwerk die größte Form des Teils */
 function umrissMass(feats: Record<string, unknown>[]): string {
   let best: { b: number; h: number; rund: boolean } | null = null;
@@ -110,6 +114,8 @@ function umrissMass(feats: Record<string, unknown>[]): string {
  * Teile aus einem Maßwerk-Projekt (.mwz) oder einer Teiledatei (.mwteil). Anzahl aus der Laser-Anordnung, sonst 1.
  * Im Zusammenbau steht jedes gleiche Teil einzeln in der Datei: Teile mit gleichem Namen, Werkstoff und gleicher Dicke
  * werden eine Zeile, die Anzahlen zählen zusammen. Maßwerk schreibt die Fertigung nur bei 3D-Druck, sonst ist es Laser.
+ * Gekaufte Standardteile sind „Kaufteil“. Gibt es dasselbe Teil gekauft und gedruckt, bleiben es zwei Zeilen; die gekaufte
+ * heißt dann „… (Kaufteil)“, damit auch die Stückliste beide auseinanderhält.
  * Andere Dateien (Fachwerk, ganz alte Formate) ergeben eine leere Liste. Wirft bei Text, der kein JSON ist.
  */
 export function masswerkTeile(text: string): MasswerkTeil[] {
@@ -128,15 +134,17 @@ export function masswerkTeile(text: string): MasswerkTeil[] {
       anzahl: n,
       werkstoff: typeof meta.ws === 'string' ? meta.ws.trim() : '',
       dicke: zahl(x.dicke ?? meta.di),
-      fertigung: typeof x.fertigung === 'string' && x.fertigung ? FERTIGUNG[x.fertigung] ?? x.fertigung : FERTIGUNG.laser,
+      fertigung: istKaufteil(x) ? KAUFTEIL : typeof x.fertigung === 'string' && x.fertigung ? FERTIGUNG[x.fertigung] ?? x.fertigung : FERTIGUNG.laser,
       mass: umrissMass(Array.isArray(x.feats) ? x.feats as Record<string, unknown>[] : []),
     };
-    const k = JSON.stringify([neu.name, neu.werkstoff, neu.dicke]); const da = r.get(k);
+    const k = JSON.stringify([neu.name, neu.werkstoff, neu.dicke, neu.fertigung === KAUFTEIL]); const da = r.get(k);
     if (!da) { r.set(k, neu); return; }
     da.anzahl += n;
     if (da.mass !== neu.mass) da.mass = 'verschieden';
   });
-  return [...r.values()];
+  const liste = [...r.values()];
+  const selbst = new Set(liste.filter(t => t.fertigung !== KAUFTEIL).map(t => t.name));
+  return liste.map(t => t.fertigung === KAUFTEIL && selbst.has(t.name) ? { ...t, name: `${t.name} (${KAUFTEIL})` } : t);
 }
 
 /* ───────── Abgleich mit der Stückliste ───────── */
