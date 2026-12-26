@@ -192,11 +192,12 @@ export const DAEMMERUNGSSCHALTER: Vorlage = {
   abgabeSperre: false, pruefungenAus: [],
   fertigWenn: ['Die gelötete Schaltung ist eingestellt, und jede Festforderung ist im Testplan geprüft.', 'Kennlinien, Schaltplan und Lötplan sind dokumentiert.', 'Zehn Fotowiderstände sind gemessen und ausgewertet.'],
   heft: { titel: 'NIT 9A Dämmerungsschalter', schritte: { anforderungen: 'S. 5: Anforderungen' } },
+  // Messen und Auswerten gehört zum Versuch, deshalb steht es nicht noch einmal bei den Arbeitspaketen
   versuche: [{ titel: 'Zehn Fotowiderstände', art: 'nawi', frage: '', phase: 4, heft: 'S. 43' }],
   arbeitspakete: [
     ...pakete(2, 'Bauteile erkennen und sortieren', 'Kennlinie des Fotowiderstands aufnehmen', 'Kennlinie der LED aufnehmen', 'Transistor mit dem Datenblatt verstehen', 'Konzept als Blockbild darstellen'),
     ...pakete(3, 'Widerstände berechnen', 'Schaltplan zeichnen', 'Aufbau in SteckWerk testen (F4, F5)', 'Steckbrett aufbauen', 'Testen und Fehler suchen'),
-    ...pakete(4, 'Platine planen und Lötplan drucken', 'Platine löten und prüfen', 'Schwelle einstellen und testen', 'Forschungsfrage und Hypothese formulieren', 'Zehn Fotowiderstände messen und auswerten'),
+    ...pakete(4, 'Platine planen und Lötplan drucken', 'Platine löten und prüfen', 'Schwelle einstellen und testen', 'Forschungsfrage und Hypothese formulieren'),
   ],
 };
 

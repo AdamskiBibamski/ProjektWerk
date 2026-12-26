@@ -48,7 +48,8 @@ describe('Vorlagen zu den Heften 9A bis 11B (P9, P11, P12, P13, P15, P16)', () =
     const p = dateienZuProjekt(schreibplan(ausVorlage(DAEMMERUNGSSCHALTER, 'Team Blau', '2027-01-11'), {}, 'lena', '2027-01-11T08:00').dateien).projekt;
     expect(p.anforderungen.filter(a => a.pruefkriterium).map(a => a.id)).toEqual(['A-001', 'A-003']);
     expect(p.backlog.filter(b => b.phase === 'Planen')).toEqual([]);
-    for (const x of ['Konzipieren', 'Entwerfen', 'Ausarbeiten']) expect(p.backlog.filter(b => b.phase === x && !b.versuch)).toHaveLength(5);
+    expect(['Konzipieren', 'Entwerfen', 'Ausarbeiten'].map(x => p.backlog.filter(b => b.phase === x && !b.versuch).length)).toEqual([5, 5, 4]);
+    expect(p.backlog.filter(b => b.text.includes('Zehn Fotowiderstände'))).toHaveLength(1);
     expect(p.backlog.find(b => b.versuch)).toMatchObject({ text: 'Zehn Fotowiderstände', phase: 'Ausarbeiten', versuch: { frage: '', heft: 'S. 43' } });
     // im Terminplan ist die Phase dran, in der das Team gerade steckt
     expect(phaseFuerSprint(p, 1, '2027-01-18')).toBe('Konzipieren');
