@@ -10,9 +10,9 @@ Bezug zum Bildungsplan: [`Bildungsplan_NIT.md`](Bildungsplan_NIT.md). Alle Funkt
 
 ## 1. Vor dem ersten Projekt
 
-1. **Tauschordner der Klasse festlegen**, zum Beispiel `T:\NIT\8a`. Jedes Team legt darin seinen Projektordner an. Die Schul-IT kann den Ordner in der Einstellungsdatei vorgeben (siehe [`Schul-IT.md`](Schul-IT.md)), sonst tragen Sie ihn unter **Menü → Einstellungen für die Lehrkraft …** ein.
-2. **PIN setzen.** Beim ersten Aufruf von **Klassenübersicht** oder **Einstellungen für die Lehrkraft** legen Sie eine PIN mit 4–8 Ziffern fest. Sie gilt für diesen PC. **Für die PCs der Teams:** Lassen Sie die Schul-IT Ihre PIN als `pinHash` in die Einstellungsdatei eintragen (siehe [`Schul-IT.md`](Schul-IT.md)). Solange auf einem PC keine PIN eingerichtet ist, kann dort jeder, auch ein Team, als Erstes eine festlegen. Danach bleibt der Zugang 15 Minuten offen. **Menü → Lehrkraft-Zugang sperren** schließt ihn sofort, zum Beispiel bevor Sie den PC an ein Team übergeben.
-3. **Laufwerk testen.** **Menü → Laufwerk testen …** prüft, ob Lesen und Schreiben im Tauschordner klappt und ob sich zwei PCs sehen. Machen Sie das einmal je Raum.
+1. **Tauschordner der Klasse festlegen**, zum Beispiel `T:\NIT\8a`. Jedes Team legt darin seinen Projektordner an. Die Schul-IT kann den Ordner in der Einstellungsdatei vorgeben (siehe [`Schul-IT.md`](Schul-IT.md)), sonst tragen Sie ihn unter **Menü → Lehrkraft-Bereich … → Rechner** ein.
+2. **PIN setzen.** Alles für die Lehrkraft liegt unter **Menü → Lehrkraft-Bereich …** hinter einer PIN. Je nach Fassung der App gilt am Anfang eine Standard-PIN, die Sie beim Herausgeber erfragen; legen Sie dann im Lehrkraft-Bereich mit **PIN ändern …** eine eigene mit 4–8 Ziffern fest. Gibt es keine Standard-PIN, legen Sie Ihre PIN beim ersten Öffnen fest. Sie gilt für diesen PC. **Für die PCs der Teams:** Lassen Sie die Schul-IT Ihre PIN als `pinHash` in die Einstellungsdatei eintragen (siehe [`Schul-IT.md`](Schul-IT.md)). Solange auf einem PC gar keine PIN gilt (auch keine Standard-PIN), kann dort jeder, auch ein Team, als Erstes eine festlegen. Schließen Sie den Lehrkraft-Bereich, bevor Sie den PC an ein Team übergeben: Damit ist er wieder gesperrt.
+3. **Laufwerk testen.** **Menü → Lehrkraft-Bereich … → Rechner → Laufwerk testen …** prüft, ob Lesen und Schreiben im Tauschordner klappt und ob sich zwei PCs sehen. Machen Sie das einmal je Raum.
 4. **Vorlage wählen oder anlegen** (Abschnitt 3).
 5. **Schlüssel für geschützte Projekte anlegen** (Abschnitt 7), wenn Teams ihr Projekt mit einem Passwort schützen sollen.
 
@@ -54,7 +54,7 @@ Mit einer Vorlage geben Sie Thema und Rahmen vor; die Teams starten daraus ihr P
 
 Die Wochen sind Vorschläge; im Vorlagen-Editor passen Sie sie an.
 
-**Eigene Vorlagen:** **Menü → Vorlagen-Editor …** Eine Vorlage enthält:
+**Eigene Vorlagen:** **Menü → Lehrkraft-Bereich … → Vorlagen → Vorlagen-Editor öffnen …** Eine Vorlage enthält:
 
 - Thema, Auftrag, Klasse, **Stufe** (Einstieg, Fortgeschritten, Profi), **Vorgehen**, Sprintlänge
 - „Fertig, wenn …“: so sehen die Teams, woran ihr Projekt gemessen wird
@@ -98,7 +98,7 @@ Die **Durchführung** zeigt oben den Stundentakt: Stundenbeginn mit Stand-up, Ar
 
 ### Klassenübersicht
 
-**Menü → Klassenübersicht …** liest alle Projektordner im Ordner der Klasse (und eine Ebene darunter) und zeigt eine Tabelle **Team × Meilenstein**: Phase, Sprint, Arbeitspakete, Stand des Projektchecks, letzte Aktivität (nur grob: heute, diese Woche, älter). Der zuletzt gewählte Ordner bleibt gemerkt.
+**Menü → Lehrkraft-Bereich … → Klasse → Klassenübersicht öffnen …** liest alle Projektordner im Ordner der Klasse (und eine Ebene darunter) und zeigt eine Tabelle **Team × Meilenstein**: Phase, Sprint, Arbeitspakete, Stand des Projektchecks, letzte Aktivität (nur grob: heute, diese Woche, älter). Der zuletzt gewählte Ordner bleibt gemerkt.
 
 Ein Klick auf ein Team öffnet das Detail:
 
@@ -111,13 +111,13 @@ Die Klassenübersicht schreibt nur bei Freigabe und Rückmeldung in den Ordner e
 
 ### Freigaben am PC des Teams
 
-Meilensteine mit Freigabe können Sie auch direkt im Vorlagenfenster des Teams freigeben: **Freigeben …** und Ihre PIN. Das geht nur, wenn die PIN auf diesem PC schon eingerichtet ist (Abschnitt 1); festlegen lässt sie sich an dieser Stelle nicht. Ist die Bedingung noch nicht erfüllt, fragt ProjektWerk nach.
+Meilensteine mit Freigabe können Sie auch direkt im Vorlagenfenster des Teams freigeben: **Freigeben …** und Ihre PIN. Das geht nur, wenn auf diesem PC schon eine PIN gilt (Abschnitt 1); festlegen lässt sie sich an dieser Stelle nicht. Ist die Bedingung noch nicht erfüllt, fragt ProjektWerk nach.
 
 In der Klassenübersicht steht bei solchen Freigaben **„am PC von …“**. Kommt Ihnen eine davon unbekannt vor, nehmen Sie sie dort zurück.
 
 ### Projektcheck
 
-Der Projektcheck prüft laufend, ob etwas fehlt oder nicht zur Methode passt (zum Beispiel Anforderung ohne Prüfkriterium, Bauen vor der Freigabe der Lösung, zu viele Karten in Bearbeitung, überfälliger Meilenstein). Unter **Einstellungen für die Lehrkraft** schalten Sie einzelne der 17 Prüfgruppen ab, wenn sie für Ihr Projekt nicht passen.
+Der Projektcheck prüft laufend, ob etwas fehlt oder nicht zur Methode passt (zum Beispiel Anforderung ohne Prüfkriterium, Bauen vor der Freigabe der Lösung, zu viele Karten in Bearbeitung, überfälliger Meilenstein). Unter **Lehrkraft-Bereich … → Unterricht** schalten Sie einzelne der 17 Prüfgruppen ab, wenn sie für Ihr Projekt nicht passen.
 
 ### Lern- und Prüfungsmodus
 
@@ -126,9 +126,9 @@ Der Projektcheck prüft laufend, ob etwas fehlt oder nicht zur Methode passt (zu
 
 Der Modus steht als Chip oben rechts in der Kopfzeile.
 
-### Dateien aus Maßwerk, RoboWerk, SimWerk und SteckWerk
+### Dateien aus MaßWerk, RoboWerk, SimWerk und SteckWerk
 
-Die Teams hängen Dateien aus der Werk-Familie an Arbeitspakete und Tests. ProjektWerk kopiert sie in den Projektordner (`anhaenge/`), sodass sie im Team und in der Abgabe enthalten sind. Aus Maßwerk-Projekten übernimmt ProjektWerk auf Wunsch die Teile in die Stückliste der Doku; gleiche Teile stehen dort in einer Zeile. Kommt eine neue Fassung der Datei, zeigt eine Vorschau die geänderten Anzahlen, bevor das Team sie übernimmt. Die Doku listet alle angehängten Dateien im Kapitel „Zeichnungen und Pläne“ auf.
+Die Teams hängen Dateien aus der Werk-Familie an Arbeitspakete und Tests. ProjektWerk kopiert sie in den Projektordner (`anhaenge/`), sodass sie im Team und in der Abgabe enthalten sind. Aus MaßWerk-Projekten übernimmt ProjektWerk auf Wunsch die Teile in die Stückliste der Doku; gleiche Teile stehen dort in einer Zeile. Kommt eine neue Fassung der Datei, zeigt eine Vorschau die geänderten Anzahlen, bevor das Team sie übernimmt. Die Doku listet alle angehängten Dateien im Kapitel „Zeichnungen und Pläne“ auf.
 
 ### Versuche (BP 2.1)
 
@@ -153,7 +153,7 @@ Teams können ihr Projekt mit einem Passwort schützen (**Datei → Mit Passwort
 
 **Einrichten (einmal):**
 
-1. **Menü → Einstellungen für die Lehrkraft … → Geschützte Projekte … → Schlüssel anlegen.**
+1. **Menü → Lehrkraft-Bereich … → Rechner → Geschützte Projekte … → Schlüssel anlegen.**
 2. Ein **Schlüssel-Passwort** mit mindestens 10 Zeichen festlegen. Es ist etwas anderes als die PIN.
 3. Der Schlüssel liegt danach als `projektwerk-lehrkraft.json` im Tauschordner der Klasse. Der öffentliche Teil ist lesbar, der private Teil ist mit dem Schlüssel-Passwort verschlüsselt.
 4. **Sicherung speichern …** und die Datei zum Beispiel auf einen USB-Stick legen. **Ohne Datei und Schlüssel-Passwort öffnet niemand mehr geschützte Projekte, auch Sie nicht.**
@@ -166,7 +166,7 @@ Ohne diesen Schlüssel können Teams ihr Projekt nicht schützen. Für mehrere K
 
 - Am PC eines Teams: Projekt öffnen → **Als Lehrkraft öffnen …** → PIN → Schlüssel-Passwort. Danach können Sie ein neues Passwort setzen, ohne das alte zu kennen.
 - In der **Klassenübersicht** fragt ProjektWerk einmal nach dem Schlüssel-Passwort und zeigt dann auch geschützte Teams. Freigaben und Rückmeldungen werden verschlüsselt geschrieben.
-- **Menü → Lehrkraft-Zugang sperren** schließt auch den Schlüssel wieder.
+- Schließen Sie den Lehrkraft-Bereich, ist auch der Schlüssel wieder zu.
 
 **Was der Schutz nicht leistet:** Er schützt vor Lesen und unbemerktem Ändern, nicht vor Löschen; dafür sorgen die Rechte im Tauschordner. Die Notfall-Sicherung am PC, das PDF in der Abgabe und geöffnete Werkdateien (Kopie im Temp-Ordner) sind nicht verschlüsselt.
 
@@ -185,7 +185,7 @@ Die Teams geben über **Datei → Abgeben …** ab: ein Paket (`.pwz`) mit dem g
 
 ## 10. Barrierefreiheit und Beamer
 
-- **Menü → Farbschema:** Dunkel, Hell, **Hoher Kontrast (Beamer)** und **Farbenblind (Okabe-Ito)**. Alle Farbschemata erfüllen WCAG 2.2 AA (Messung: [`Kontrast.md`](Kontrast.md)). Zustände wie „erfüllt“ oder „überfällig“ stehen immer auch als Text oder Symbol da.
+- **Menü → Einstellungen …:** Farbschema (Dunkel, Hell, **Hoher Kontrast** für den Beamer, **Farbenblind**), Größe der Oberfläche von 80 bis 150 % und Bewegung reduzieren. Alle Farbschemata erfüllen WCAG 2.2 AA (Messung: [`Kontrast.md`](Kontrast.md)). Zustände wie „erfüllt“ oder „überfällig“ stehen immer auch als Text oder Symbol da.
 - **Menü → Größe:** 90 % bis 150 %.
 - **Bewegung reduzieren** schaltet Übergänge ab.
 - Alles ist mit der Tastatur bedienbar; die Oberfläche ist für 1024 × 640 Pixel ausgelegt.
@@ -207,7 +207,7 @@ Die Teams geben über **Datei → Abgeben …** ab: ein Paket (`.pwz`) mit dem g
 | Das Laufwerk war weg. | Die Teams arbeiten weiter; die Änderungen werden geschrieben, sobald das Laufwerk wieder da ist. Zur Sicherheit gibt es die Notfall-Sicherung am PC. |
 | Nach einem Absturz arbeitet zuerst jemand anderes am PC. | Die nicht gespeicherte Arbeit bleibt erhalten. Das Startbild bietet sie an, bis sie wiederhergestellt oder verworfen wird (bis zu fünf Projekte). |
 | Ich habe die PIN vergessen. | Die Schul-IT setzt über die Einstellungsdatei einen neuen `pinHash` (siehe [`Schul-IT.md`](Schul-IT.md)). |
-| Ich möchte ein Team-Projekt mitnehmen. | **Datei → Als Paket speichern (.pwz) …** Das Paket enthält alle Einträge, Fotos und angehängten Dateien. |
+| Ich möchte ein Team-Projekt mitnehmen. | **Datei → Speichern unter … → Paket (.pwz)**. Das Paket enthält alle Einträge, Fotos und angehängten Dateien. Danach arbeiten Sie im Paket weiter; öffnen Sie das Projekt im Projektordner neu, wenn Sie dort weitermachen möchten. |
 | Ein Team hat sein Passwort vergessen. | Projekt am PC des Teams öffnen → **Als Lehrkraft öffnen …** → Klick auf „geschützt“ → neues Passwort setzen. |
 | Ich habe mein Schlüssel-Passwort vergessen. | Dann lassen sich die geschützten Projekte nicht mehr öffnen. Legen Sie einen neuen Schlüssel an; Teams schützen ihr Projekt danach neu (Schutz aus und wieder ein). |
 | Kann ich die Klassenübersicht ohne Tauschordner nutzen? | Ja. Sie wählen den Ordner der Klasse einmal im Dialog; er bleibt gemerkt. |

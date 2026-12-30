@@ -26,10 +26,10 @@ Leitsatz: „Konstruieren wird dabei als Prozess verstanden, welcher vom Analysi
 | (4) | ein Lösungskonzept auswählen und dieses durch Ideenskizzen darstellen | Lösungsideen: „Lösung festlegen“ mit Pflicht-Ideenskizze (Foto oder Datei) |
 | | **entwerfen** | |
 | (5) | die Lösung durch Anpassen, Auswahl und Dimensionieren entwickeln | Durchführung: Arbeitspakete, Rechnungen als Anhang |
-| (6) | CAD-Modelle und normorientierte Zeichnungen, Programmablaufpläne und Schaltpläne erstellen | Durchführung: Anhänge aus Maßwerk, RoboWerk, Bilder von Schaltplan und PAP |
+| (6) | CAD-Modelle und normorientierte Zeichnungen, Programmablaufpläne und Schaltpläne erstellen | Durchführung: Anhänge aus MaßWerk, RoboWerk, Bilder von Schaltplan und PAP |
 | | **fertigen** | |
 | (7) | Werkstoffe fachgerecht auswählen | Material- und Stückliste mit Begründung |
-| (8) | Fertigungsdateien (zum Beispiel Dateien für 3D-Drucker und Lasercutter, normorientierte Zeichnungen für Handfertigung) erstellen | Maßwerk-Verknüpfung |
+| (8) | Fertigungsdateien (zum Beispiel Dateien für 3D-Drucker und Lasercutter, normorientierte Zeichnungen für Handfertigung) erstellen | MaßWerk-Verknüpfung |
 | (9) | einen Prototyp … realisieren | Durchführung: Fotos, Stundenabschluss |
 | (10) | Risiken beim praktischen Arbeiten bewerten und daraus Sicherheitsvorkehrungen ableiten | **neu:** Abschnitt „Sicherheit“ je Arbeitspaket mit Maschine (Laser, Lötkolben, Säge) |
 | (11) | eine Dokumentation der realisierten Lösung durch normorientierte Zeichnungen, Stücklisten, Schaltpläne, Datenblätter, Programmcodes und eine Bedienungsanleitung erstellen | Dokumentation: Doku-Kapitel genau in dieser Liste, **Bedienungsanleitung** als eigenes Kapitel |

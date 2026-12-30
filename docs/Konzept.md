@@ -583,6 +583,7 @@ Jede Etappe endet wie in Maßwerk mit einer lauffähigen Windows-EXE (GitHub-Lau
 - [x] 0.16.0 (26.12.2026): P13 bis P16, die Reste nach 0.15.0: Vorlagen für die Hefte 9A und 9B, richtige Wochenzahlen, Kaufteile und Kennungen aus Maßwerk
 - [x] 0.16.1 (26.12.2026): „Dämmerungsschalter“ ohne das Arbeitspaket „Zehn Fotowiderstände messen und auswerten“, der gleichnamige Versuch deckt es ab
 - [x] 0.16.2 (30.12.2026): Rückfrage bei ungespeicherten Änderungen in der gemeinsamen Reihenfolge der Werk-Familie: Abbrechen, Nicht speichern, Speichern (vorausgewählt)
+- [x] 0.17.0 (30.12.2026): Bedienung nach dem gemeinsamen Standard der Werk-Familie. Ein Fenster „Lehrkraft-Bereich“ (Unterricht, Vorlagen, Klasse, Rechner) statt fünf Menüeinträgen, beim Schließen gesperrt statt nach 15 Minuten; Fenster „Einstellungen“ statt Schaltern im Menü, Größe ab 80 %; „Zuletzt geöffnet“ und „Speichern unter …“ (Ordner oder Paket, danach neuer Speicherort) statt „Als Paket speichern“; Rückgängig und Stundenabschluss im Kopf der Fläche; „Startbild zeigen“ entfällt; Standard-PIN wahlweise beim Bauen (`VITE_STANDARD_PIN_HASH`), nie im Repository; MaßWerk statt Maßwerk, alte Bezugsquellen in der Stückliste werden weiter erkannt. Behoben: Dialoge, Präsentation und Rundgang passten bei einer Größe ungleich 100 % nicht ins Fenster
 
 ### Version 1.0
 

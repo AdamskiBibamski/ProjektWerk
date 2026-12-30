@@ -147,7 +147,7 @@ Jede Aufgabe ist eine Karte: **Zu tun → In Bearbeitung → Prüfen → Erledig
 
 ### Tagebuch
 
-Am **Ende jeder Stunde** schreibt jede und jeder einen **Stundenabschluss** (im Streifen oben oder unten rechts). Der Streifen zeigt, wie viele im Team ihn schon geschrieben haben: zwei Sätze, was du heute gemacht hast, gern mit Foto. Notiert auch Auffälligkeiten, etwa „Bei 30 °C war die Watte fast trocken“. So etwas braucht ihr später in der Fehlerbetrachtung.
+Am **Ende jeder Stunde** schreibt jede und jeder einen **Stundenabschluss** (im Streifen oben oder mit dem Knopf oben rechts). Der Streifen zeigt, wie viele im Team ihn schon geschrieben haben: zwei Sätze, was du heute gemacht hast, gern mit Foto. Notiert auch Auffälligkeiten, etwa „Bei 30 °C war die Watte fast trocken“. So etwas braucht ihr später in der Fehlerbetrachtung.
 
 ### Messwerte eintragen
 
@@ -239,6 +239,7 @@ Unten links zeigt eine **Ampel**, ob noch etwas fehlt (grün, gelb, rot). Ein Kl
 | Taste | Wirkung |
 |---|---|
 | `Strg`+`S` | Speichern |
+| `Strg`+`Umschalt`+`S` | Speichern unter: neuer Ordner oder Paket |
 | `Strg`+`Z` / `Strg`+`Y` | Rückgängig / Wiederholen |
 | `Alt`+`1` … `Alt`+`6` | In einen Schritt springen |
 | `N` | Neues Arbeitspaket (in ④) |

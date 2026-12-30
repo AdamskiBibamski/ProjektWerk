@@ -7,9 +7,9 @@
 ProjektWerk ist ein Programm, mit dem Schülerteams ein **technisches Projekt** von der Aufgabe bis zur Präsentation **planen, durchführen und dokumentieren**. Es ist für das Profilfach NIT, Klasse 8–11, und passt ebenso zu Projekten in NwT.
 
 - **Methode:** systematisches Entwickeln nach **VDI 2222** (Planen → Konzipieren → Entwerfen → Ausarbeiten), wahlweise mit Arbeitsweisen aus **Scrum** in der Schulform eduScrum: Sprints, Board, Kurzbesprechung, Vorführen, Rückblick. Möglich sind „nur VDI 2222“, „nur Scrum“ oder beides kombiniert (Standard).
-- **Teams:** 2–5 Personen, Projekte über 4–12 Wochen. Jede Person arbeitet an ihrem eigenen PC; das Projekt liegt als Ordner im Tauschlaufwerk und gleicht sich automatisch ab.
+- **Teams:** 2–5 Personen, Projekte über 4–12 Wochen. Jede Person arbeitet an ihrem eigenen PC; das Projekt liegt als Ordner im Tauschordner der Klasse und gleicht sich automatisch ab.
 - **Schulgerecht:** Windows-App, offline, ohne Konto, ohne Cloud. Alle Daten bleiben im Schulnetz.
-- **Teil der Werk-Familie:** Dateien aus Maßwerk (Zeichnungen, Lasern), RoboWerk (Programme), SimWerk (Simulationen) und SteckWerk (Schaltungen) hängen direkt an Arbeitspaketen und Tests.
+- **Teil der Werk-Familie:** Dateien aus MaßWerk (Zeichnungen, Lasern), RoboWerk (Programme), SimWerk (Simulationen) und SteckWerk (Schaltungen) hängen direkt an Arbeitspaketen und Tests.
 
 ## 2. Das Ziel
 
@@ -62,7 +62,7 @@ ProjektWerk deckt vor allem die prozessbezogenen Kompetenzen **2.2 Produkte entw
 - **2.1 Forschung gestalten:** Versuche an Arbeitspaketen, naturwissenschaftlich (verstehen) oder technisch (gestalten), mit Forschungsfrage, Hypothese, Planung, Messreihe und Auswertung (Durchführung). Ganze Forschungsprojekte (3.2.1 (1)–(8)) laufen im Vorgehen **Forschungsvorhaben**: Frage und begründete Hypothese mit Quellen, Versuchsplan mit Variablen und Wiederholungen, Messen in der Durchführung (ohne Sprints), Kennwerte je Stufe (Mittelwert, Median, Spannweite, Quartile), Fehlerbetrachtung und Gütekriterien, Forschungsbericht
 
 - **2.2 (1)–(4) planen:** Machbarkeit, Anforderungen und Funktionen, Teillösungen kombinieren und bewerten, Lösung auswählen, Ideenskizze als Foto (Start: Auftrag bis Lösungsideen)
-- **2.2 (5)–(9) entwerfen und fertigen:** Arbeitspakete mit Rechnungen, Anhänge aus Maßwerk und RoboWerk, Stückliste mit „Warum dieses Material?“, Fotos vom Prototyp (Durchführung, Dokumentation)
+- **2.2 (5)–(9) entwerfen und fertigen:** Arbeitspakete mit Rechnungen, Anhänge aus MaßWerk und RoboWerk, Stückliste mit „Warum dieses Material?“, Fotos vom Prototyp (Durchführung, Dokumentation)
 - **2.2 (11)–(13):** Dokumentation mit Zeichnungen, Stückliste, Programmcode und Bedienungsanleitung; Optimierungsansätze; Produktbewertung nach den vier Kriterien des Plans (Prüfen, Dokumentation)
 - **2.3 (1)–(4):** Arbeitspakete priorisieren (Board), iterativ in Sprints, Zwischenstände und Nachsteuerung, Zeitplanung
 - **2.3 (5)–(8):** Rollen und Verantwortung, Stärken, Teamvertrag, Rückblick und Rückmeldung der Lehrkraft
@@ -94,7 +94,7 @@ VDI 2222, Scrum und der morphologische Kasten stehen nicht wörtlich im Plan. De
 ## 7. Vorbereitung einer Einheit (Checkliste)
 
 1. Schul-IT: ProjektWerk installieren, Tauschordner der Klasse festlegen (Schüler: Lesen und Schreiben in ihren Projektordnern). Details: [Schul-IT.md](Schul-IT.md).
-2. PIN für die Lehrkraft setzen, bei Bedarf Lehrkraft-Schlüssel für geschützte Projekte anlegen.
+2. PIN für die Lehrkraft im Lehrkraft-Bereich setzen, bei Bedarf Lehrkraft-Schlüssel für geschützte Projekte anlegen.
 3. Vorlage auswählen oder anpassen: Werte wie Abmessungen, Strecke, Kosten eintragen; Meilensteine und Pflichtkapitel festlegen.
 4. Erste Stunde: Papierturm mit Rundgang (2 Doppelstunden), damit alle die Schritte der Leiste einmal erlebt haben.
 5. Teams bilden (nach Stärken), Projekt aus der Vorlage anlegen, Teamvertrag schreiben lassen.
@@ -102,7 +102,7 @@ VDI 2222, Scrum und der morphologische Kasten stehen nicht wörtlich im Plan. De
 
 ## 8. Grenzen
 
-- Kein CAD und keine Programmierumgebung: dafür sind Maßwerk, RoboWerk, SimWerk und SteckWerk da.
+- Kein CAD und keine Programmierumgebung: dafür sind MaßWerk, RoboWerk, SimWerk und SteckWerk da.
 - Keine Gantt-Diagramme und kein Chat; die Teams sitzen nebeneinander.
 - Echtes gleichzeitiges Schreiben im selben Feld gibt es nicht. Änderungen werden Feld für Feld zusammengeführt, bei echtem Widerspruch fragt ProjektWerk nach.
 - Klasse 12/13 sind noch nicht vorgesehen, bis der eigene Bildungsplan dafür erscheint.

@@ -52,7 +52,7 @@ Ergebnis: alle 72 Paare in allen 4 Farbschemata erfüllt.
 | Ampel rot | `--fehler` | `--surf` | 3,82 : 1 | 3 : 1 | erfüllt |
 | Ampel gelb | `--hinweis` | `--surf` | 3,64 : 1 | 3 : 1 | erfüllt |
 
-## Hoher Kontrast (Beamer)
+## Hoher Kontrast
 
 | Paar | Vordergrund | Untergrund | Kontrast | Mindestens | |
 |---|---|---|---:|---:|---|
@@ -75,7 +75,7 @@ Ergebnis: alle 72 Paare in allen 4 Farbschemata erfüllt.
 | Ampel rot | `--fehler` | `--surf` | 5,18 : 1 | 3 : 1 | erfüllt |
 | Ampel gelb | `--hinweis` | `--surf` | 12,93 : 1 | 3 : 1 | erfüllt |
 
-## Farbenblind (Okabe-Ito)
+## Farbenblind
 
 | Paar | Vordergrund | Untergrund | Kontrast | Mindestens | |
 |---|---|---|---:|---:|---|

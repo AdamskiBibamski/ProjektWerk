@@ -11,7 +11,7 @@ Mit ProjektWerk plant, baut und dokumentiert ihr euer Projekt im Team. Ihr geht 
 | Was ihr wollt | So geht es |
 |---|---|
 | Euer Projekt beginnen | Startbild → **Projektvorlage starten** → die Vorlage eurer Lehrkraft wählen → Name des Teams eintragen → **Starten** |
-| Weiterarbeiten | Startbild → **Team-Projekt öffnen** → im Tauschordner eurer Klasse den Projektordner, darin `projekt.pw` |
+| Weiterarbeiten | Startbild → **Team-Projekt öffnen** → im Tauschordner eurer Klasse den Projektordner, darin `projekt.pw`. Schneller: im Startbild unter **Zuletzt geöffnet** |
 | Ohne Vorlage anfangen | **Datei → Neues Projekt** (`Strg`+`N`) |
 
 Beim ersten Speichern (`Strg`+`S`) legt ihr den Projektordner **im Tauschordner eurer Klasse** an. Nur dort sieht ihn das ganze Team.
@@ -40,6 +40,7 @@ Ohne Sprints (Vorgehen nach VDI) heißt die mittlere Phase **Umsetzung** und hat
 | Taste | Wirkung |
 |---|---|
 | `Strg`+`S` | Speichern |
+| `Strg`+`Umschalt`+`S` | Speichern unter: neuer Ordner oder Paket |
 | `Strg`+`Z` / `Strg`+`Y` | Rückgängig / Wiederholen |
 | `Alt`+`1` … `Alt`+`8` | In einen Schritt springen |
 | `N` | Neues Arbeitspaket (in Durchführung) |
@@ -68,7 +69,7 @@ Unten links zeigt eine **Ampel**, ob noch etwas fehlt. Ein Klick darauf öffnet 
 - Ändern zwei dasselbe Feld unterschiedlich, fragt ProjektWerk nach, welche Fassung gelten soll. Alles andere wird von selbst zusammengeführt.
 - Ist das Laufwerk kurz weg, arbeitet ihr einfach weiter. Unten steht dann „nicht verbunden · N Änderungen warten“. Sobald das Laufwerk wieder da ist, wird gespeichert.
 
-## 6. Fotos und Dateien aus Maßwerk, RoboWerk, SimWerk und SteckWerk
+## 6. Fotos und Dateien aus MaßWerk, RoboWerk, SimWerk und SteckWerk
 
 - **Fotos:** In einem Arbeitspaket oder Test auf **Foto hinzufügen**. Am Tablet könnt ihr direkt die Kamera nehmen. Fotos werden automatisch verkleinert.
 - **Skizzen und Rechnungen aus dem Arbeitsheft:** fotografieren und anhängen.
@@ -76,26 +77,26 @@ Unten links zeigt eine **Ampel**, ob noch etwas fehlt. Ein Klick darauf öffnet 
   - Skizze eurer Lösung: beim **Lösung festlegen** auf **Foto der Skizze …**, später unter „Eure Lösung“ mit **Skizze hinzufügen …**.
   - Rechnung: Arbeitspaket anklicken → rechts **Rechnung hinzufügen**. Sie steht dann in der Doku im Kapitel „Berechnungen“.
 - **Schätzen:** Am Arbeitspaket unter **Größe (Schätzung)** klein, mittel oder groß; ab Klasse 9 **Story Points** (1, 2, 3, 5, 8, 13). Neben dem Ziel des Sprints seht ihr den **Burndown**: Liegt eure Linie über der gestrichelten, seid ihr hinter dem Plan.
-- **Versuche:** In Durchführung mit **Neuer Versuch** (Kolben) oder am Arbeitspaket mit **Als Versuch planen**. Ihr geht fünf Schritte durch: Frage, Hypothese (oder was „am besten“ heißt), Planung, Messen, Auswerten. **Schreibt die Hypothese auf, bevor ihr messt.** Messwerte aus Maßwerk oder SteckWerk (CSV) holt **Aus Datei …** in die Messreihe. Verändert immer nur eine Größe. Mit **Datenreihe** bekommt die Messreihe eine weitere Spalte, zum Beispiel für eine zweite Messung oder eine Simulation.
+- **Versuche:** In Durchführung mit **Neuer Versuch** (Kolben) oder am Arbeitspaket mit **Als Versuch planen**. Ihr geht fünf Schritte durch: Frage, Hypothese (oder was „am besten“ heißt), Planung, Messen, Auswerten. **Schreibt die Hypothese auf, bevor ihr messt.** Messwerte aus MaßWerk oder SteckWerk (CSV) holt **Aus Datei …** in die Messreihe. Verändert immer nur eine Größe. Mit **Datenreihe** bekommt die Messreihe eine weitere Spalte, zum Beispiel für eine zweite Messung oder eine Simulation.
 - **Histogramm:** Habt ihr dasselbe mehrmals gemessen, zum Beispiel fünf Läufe vor und nach einer Änderung? Legt zwei Datenreihen an („vorher“, „nachher“), wählt unter der Tabelle **Histogramm** und stellt die **Klassenbreite** ein. Mittelwert und Median stehen darunter.
 - **Warum dieses Material?** In der Stückliste (Dokumentation → Ergänzen) schreibt ihr unter jedes Teil einen kurzen Grund, zum Beispiel „leicht und lässt sich lasern“ (ab Stufe Fortgeschritten).
 - **Heftverweise:** Steht oben im Schritt ein Hinweis wie „Arbeitsheft: S. 18–23“, findet ihr dort im Heft die passenden Seiten.
-- **Dateien aus der Werk-Familie:** Arbeitspaket anklicken → rechts **Datei anhängen** (oder das Büroklammer-Werkzeug in Durchführung). Erlaubt sind Maßwerk (`.mwz`, `.mwteil`, `.mwfw`), RoboWerk (`.rml`, `.rcode`, `.py`), SimWerk (`.simwerk`) und SteckWerk (`.swz`), höchstens 8 MB. Auch Tests haben diesen Abschnitt.
+- **Dateien aus der Werk-Familie:** Arbeitspaket anklicken → rechts **Datei anhängen** (oder das Büroklammer-Werkzeug in Durchführung). Erlaubt sind MaßWerk (`.mwz`, `.mwteil`, `.mwfw`), RoboWerk (`.rml`, `.rcode`, `.py`), SimWerk (`.simwerk`) und SteckWerk (`.swz`), höchstens 8 MB. Auch Tests haben diesen Abschnitt.
 - Die Datei wird **in den Projektordner kopiert**, damit alle im Team sie haben. **Öffnen** startet sie im passenden Programm.
-- Bei Maßwerk-Dateien zeigt **Teile …** alle Teile mit Anzahl, Werkstoff und Maß. **In die Stückliste übernehmen** trägt sie in die Stückliste der Doku ein; Kosten und Bezugsquelle ergänzt ihr dort.
+- Bei MaßWerk-Dateien zeigt **Teile …** alle Teile mit Anzahl, Werkstoff und Maß. **In die Stückliste übernehmen** trägt sie in die Stückliste der Doku ein; Kosten und Bezugsquelle ergänzt ihr dort.
 
-**Wichtig:** Ändert ihr die Datei später in Maßwerk, hängt die neue Fassung wieder an. ProjektWerk ändert eure Werkdateien nie.
+**Wichtig:** Ändert ihr die Datei später in MaßWerk, hängt die neue Fassung wieder an. ProjektWerk ändert eure Werkdateien nie.
 
 ## 7. Stundenabschluss
 
-Am Ende jeder Stunde: in Durchführung im Stundentakt auf **Stundenabschluss** (oder unten rechts **Stundenabschluss**). Zwei Sätze, was du heute gemacht hast, gern mit Foto. Daraus entsteht euer **Projekttagebuch**.
+Am Ende jeder Stunde: in Durchführung im Stundentakt auf **Stundenabschluss** (oder oben rechts auf **Stundenabschluss …**). Zwei Sätze, was du heute gemacht hast, gern mit Foto. Daraus entsteht euer **Projekttagebuch**.
 
 ## 8. Dokumentation und Abgabe
 
 1. In der Dokumentation unter **Vorschau** prüfen, welche Kapitel noch „fehlt noch“ zeigen.
 2. In **Ergänzen** Deckblatt, Stückliste, Pläne und Bedienungsanleitung eintragen.
 3. Unter **Prüfen → Reflexion** schreibt jede und jeder selbst: Was lief gut, was würdest du anders machen?
-4. **Datei → Dokumentation als PDF …** speichert das PDF.
+4. **Datei → Als PDF speichern …** speichert das PDF.
 5. **Datei → Abgeben …** legt euer Projekt als Paket mit dem PDF in den Abgabeordner eurer Lehrkraft. Den Ordner wählt ihr im nächsten Fenster.
 
 ## 9. Präsentation
@@ -130,8 +131,8 @@ Am Ende jeder Stunde: in Durchführung im Stundentakt auf **Stundenabschluss** (
 | PC abgestürzt, nicht gespeichert | Beim nächsten Start bietet das Startbild **Wiederherstellen** an |
 | „nicht verbunden“ | Weiterarbeiten. Wenn es länger dauert, der Lehrkraft Bescheid sagen |
 | Projektordner nicht gefunden | Im Tauschordner der Klasse suchen; jedes Team hat einen eigenen Ordner mit `projekt.pw` |
-| Datei aus Maßwerk öffnet nicht | Ist Maßwerk auf dem PC installiert? Sonst ist die Datei trotzdem in der Doku aufgeführt |
-| Schrift zu klein, Beamer zu blass | **Menü → Größe** oder **Farbschema → Hoher Kontrast (Beamer)** |
+| Datei aus MaßWerk öffnet nicht | Ist MaßWerk auf dem PC installiert? Sonst ist die Datei trotzdem in der Doku aufgeführt |
+| Schrift zu klein, Beamer zu blass | **Menü → Einstellungen …**: Größe der Oberfläche oder Farbschema **Hoher Kontrast** |
 | Passwort vergessen | Die Lehrkraft öffnet das Projekt und setzt ein neues Passwort |
 | Oben steht „Passwort nötig“ | Jemand im Team hat das Projekt geschützt. Klicken und das Passwort eingeben |
-| Farben schwer zu unterscheiden | **Menü → Farbschema → Farbenblind (Okabe-Ito)**. Alle Zustände stehen zusätzlich als Text da. |
+| Farben schwer zu unterscheiden | **Menü → Einstellungen …**: Farbschema **Farbenblind**. Alle Zustände stehen zusätzlich als Text da. |

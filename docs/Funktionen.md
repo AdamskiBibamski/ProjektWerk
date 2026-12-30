@@ -11,6 +11,7 @@ Die Projektdaten stehen nur im Projektordner bzw. im Paket des Teams. Eine Ausna
 | Bereich | Was es gibt |
 |---|---|
 | **Schrittleiste links** | nach Phasen geordnet: **Start** (Auftrag · Anforderungen · Lösungsideen) · **Sprints** (Planen · Durchführung · Sprint-Ende) · **Abschluss** (Prüfen) · Dokumentation. Wechsel mit `Alt+1…8`. Schritte, die zum Vorgehen nicht passen, sind ausgeblendet; die Nummern zählen nur die sichtbaren Schritte. Ohne Sprints heißt die mittlere Phase „Umsetzung“ (VDI) bzw. „Forschen“ und hat nur die Durchführung. Jede Phase steht in einem eigenen Kasten mit Überschrift; bei wenig Fensterhöhe (1024 × 640) entfallen nur die Überschriften. Die Leiste hat eine feste Breite und keinen sichtbaren Rollbalken. |
+| **Kopf der Fläche** | links Rückgängig und Wiederholen, rechts die Hauptaktion des Schritts, in der Durchführung dazu **Stundenabschluss …**. |
 | **Fläche** | Arbeitsbereich des Schritts mit Teilreitern (z. B. Planen: Sprint/Backlog, Lösungsideen: Funktionen/Kasten/Bewertung). |
 | **Werkzeugleiste** | Aktionen des Schritts, teils mit Taste (A, F, V, N, T, P, R). |
 | **Rechte Leiste** | Reiter Eigenschaften (der gewählte Eintrag), Verlauf und Projektcheck. Klick auf den aktiven Schritt klappt die Leiste ein und aus. |
@@ -91,7 +92,7 @@ Die Projektdaten stehen nur im Projektordner bzw. im Paket des Teams. Eine Ausna
 ### Sprints · Durchführung (VDI: Entwerfen und Bauen)
 
 - **Stundentakt** oben: Stundenbeginn (Stand-up, nur bei Scrum mit laufendem Sprint) → Arbeiten → Stundenabschluss („2 von 4 geschrieben“). Erledigtes trägt einen Haken, ein Klick öffnet den Dialog.
-- Reiter **Board** und **Tagebuch**; Werkzeuge Neues Arbeitspaket, Stundenbeginn, Stundenabschluss, Foto, Versuch, Datei.
+- Reiter **Board** und **Tagebuch**; Werkzeuge Neues Arbeitspaket, Stundenbeginn, Foto, Versuch, Datei. **Stundenabschluss …** steht oben neben der Hauptaktion.
 - **Sprints:** Sprintleiste mit Ziel, Zeitraum, Phase und den Seiten im Arbeitsheft („Heft S. 24–36“, aus der Phase der Vorlage oder dem Meilenstein „Sprint N abgeschlossen“; nicht im Prüfungsmodus); frühere Sprints über die Sprint-Chips ansehen, „Ohne Sprint“ zeigt Arbeitspakete, die auf den nächsten Sprint warten.
 - **Board:**
   - **Burndown** des Sprints neben Ziel und Datum: offen je Tag gegen die Ideallinie (gestrichelt), in Story Points oder, ohne Schätzung, in Arbeitspaketen
@@ -137,7 +138,7 @@ Die Projektdaten stehen nur im Projektordner bzw. im Paket des Teams. Eine Ausna
   - ab Profi eine Messreihe mit Diagramm
 - **Messreihen** (Test und Versuch): erste Spalte und eine bis sechs Datenreihen, Diagramm mit Legende; Reihen unterscheiden sich in Farbe und Form der Marke
 - **Histogramm** als zweite Diagrammart (Test ab Profi, Versuch in jeder Stufe): zählt die Messwerte je Klasse, Klassenbreite einstellbar (leer: Vorschlag), mehrere Datenreihen nebeneinander, zum Beispiel vor und nach einer Änderung; dazu n, Mittelwert und Median. Quartile und Boxplot gibt es hier nicht. Auch in PDF und Präsentation
-  - **Aus Datei …** liest eine CSV-Datei (Maßwerk, SteckWerk, Tabellenkalkulation): Spalten wählen, Vorschau ansehen, übernehmen. Steht wie in Maßwerk jede Messung in einer eigenen Zeile („Messung Nr.“), kommen die Wiederholungen nebeneinander. Die Kipplast in N wird auf Wunsch (voreingestellt) als Masse in g übernommen, geteilt durch 9,81 N/kg und auf ganze g gerundet.
+  - **Aus Datei …** liest eine CSV-Datei (MaßWerk, SteckWerk, Tabellenkalkulation): Spalten wählen, Vorschau ansehen, übernehmen. Steht wie in MaßWerk jede Messung in einer eigenen Zeile („Messung Nr.“), kommen die Wiederholungen nebeneinander. Die Kipplast in N wird auf Wunsch (voreingestellt) als Masse in g übernommen, geteilt durch 9,81 N/kg und auf ganze g gerundet.
   - Grenzen: 6 Datenreihen, 200 Zeilen. Hat die Datei mehr, sagt die Vorschau, was mitkommt.
 - **Produktbewertung** nach BP 2.2 (13): Funktionalität, Materialeffizienz, Reparierbarkeit, ökologischer Fußabdruck; dazu Optimierungsansätze (BP 2.2 (12)).
 - „Nachbessern“ wird mit einem Klick ein Arbeitspaket.
@@ -207,8 +208,10 @@ Ein Vorgehen für Projekte, die eine Frage untersuchen statt ein Produkt zu baue
 
 ## 4. Speichern und Teamarbeit
 
-- **Projektordner** auf dem Tauschlaufwerk mit einer Datei je Eintrag. Geschrieben wird erst als temporäre Datei, dann umbenannt, sodass nie eine halbe Datei entsteht.
+- **Projektordner** im Tauschordner mit einer Datei je Eintrag. Geschrieben wird erst als temporäre Datei, dann umbenannt, sodass nie eine halbe Datei entsteht.
 - **Paket `.pwz`** zum Mitnehmen oder Abgeben.
+- **Speichern unter …** (`Strg+Umschalt+S`): als neuer Projektordner oder als Paket. Danach arbeitest du in der neuen Fassung weiter; die alte bleibt, wie sie ist.
+- **Zuletzt geöffnet** im Datei-Menü und im Startbild: die letzten fünf Projekte (Ordner und Pakete). Gemerkt werden nur die Pfade. Im Prüfungsmodus fehlt die Liste.
 - **Rückgängig und Wiederholen** (`Strg+Z` / `Strg+Y`).
 - **Notfall-Sicherung** im Browser-Speicher (abschaltbar). Nicht gespeicherte Arbeit aus früheren Sitzungen bleibt auf dem Startbild, bis sie wiederhergestellt oder verworfen wird (bis zu fünf Projekte).
 - **Mehrere PCs an einem Projekt:**
@@ -220,8 +223,8 @@ Ein Vorgehen für Projekte, die eine Frage untersuchen statt ein Produkt zu baue
   - Verlauf im Team (wer hat was geändert), auch je Eintrag in den Eigenschaften.
   - „Lena und Tim arbeiten mit“ in der Statuszeile.
 - **Fotos** werden beim Einfügen verkleinert (Standard 1600 px, JPEG) und liegen in `anhaenge/`.
-- **Dateien aus Maßwerk, RoboWerk, SimWerk und SteckWerk** (Abschnitt 6) liegen ebenfalls in `anhaenge/`, mit einer Prüfsumme vorn im Namen. Sie werden nie überschrieben oder gelöscht und sind in Paket und Abgabe enthalten.
-- **Laufwerk testen …:** prüft, ob ein Tauschordner zum gemeinsamen Arbeiten taugt.
+- **Dateien aus MaßWerk, RoboWerk, SimWerk und SteckWerk** (Abschnitt 6) liegen ebenfalls in `anhaenge/`, mit einer Prüfsumme vorn im Namen. Sie werden nie überschrieben oder gelöscht und sind in Paket und Abgabe enthalten.
+- **Laufwerk testen …** (Lehrkraft-Bereich › Rechner) prüft, ob ein Tauschordner zum gemeinsamen Arbeiten taugt.
 - Doppelklick auf `projekt.pw`, `.pwz` oder `.pwvorlage` öffnet die Datei. Es läuft immer nur ein Programmfenster.
 - **Passwortschutz** (Datei › Mit Passwort schützen …):
   - Das Team setzt ein Passwort (mindestens 6 Zeichen). Alle Dateien im Projektordner werden verschlüsselt, auch Fotos und Werkdateien, ebenso Paket und Abgabe (außer `abgabe.json` und `Dokumentation.pdf`).
@@ -234,9 +237,11 @@ Ein Vorgehen für Projekte, die eine Frage untersuchen statt ein Produkt zu baue
 
 ## 5. Für die Lehrkraft
 
-Alles Folgende liegt hinter einer **PIN** (4–8 Ziffern). Nach der Eingabe bleibt der Zugang 15 Minuten offen; „Lehrkraft-Zugang sperren“ schließt ihn sofort.
+Alles Folgende liegt in einem Fenster hinter einer **PIN** (4–8 Ziffern): **Menü › Lehrkraft-Bereich …** mit den Reitern **Unterricht**, **Vorlagen**, **Klasse** und **Rechner**. Änderungen gelten sofort. Schließt du das Fenster, ist wieder gesperrt.
 
-### Einstellungen
+Es gilt zuerst die PIN aus der Einstellungsdatei der Schul-IT, dann die am PC festgelegte, dann die Standard-PIN, falls die App mit einer gebaut ist. Die Standard-PIN erfragst du beim Herausgeber; solange sie gilt, fordert der Lehrkraft-Bereich auf, eine eigene festzulegen. Ohne Standard-PIN legst du beim ersten Öffnen selbst eine fest.
+
+### Unterricht und Rechner
 
 - **Lernmodus** zeigt Hilfen und Beispiele. **Prüfungsmodus** blendet die Beispiele aus, und die Abgabe-Sperre gilt immer. Der aktuelle Modus steht als Chip in der Kopfzeile.
 - Abgabe-Sperre auch ohne Vorlage.
@@ -266,7 +271,7 @@ Alles Folgende liegt hinter einer **PIN** (4–8 Ziffern). Nach der Eingabe blei
 - **Eingebaut:** Papierturm als ein Sprint (Heft 8.0, 1 Doppelstunde), Der Kran (Heft 8A, nur VDI 2222, 8 Wochen), Das Solarfahrzeug (Heft 8B, 15 Wochen), Solarfahrzeug allgemein (Klasse 8, Einstieg), Klimabox (Klasse 10, Fortgeschritten, Heft 10A, 22 Wochen), Windkraftanlage (Klasse 11, Profi, Heft 11A, 15 Wochen), Energiemonitor (Klasse 11, Profi, Heft 11B, 9 Wochen), Dämmerungsschalter (Klasse 9, Fortgeschritten, Heft 9A, 10 Wochen), mBot-Mission (Klasse 9, Fortgeschritten, Heft 9B, 19 Wochen), mBot im Labyrinth (Klasse 9, Fortgeschritten, 8 Doppelstunden, siehe `Vorlage_mBot_Labyrinth.md`), Kresse und Temperatur (Klasse 10, Forschungsvorhaben, 6 Wochen, siehe `Vorlage_Kresse_Temperatur.md`) und das Übungsprojekt Papierturm (2 Doppelstunden).
 - **mBot-Mission, Klimabox, Windkraftanlage und Energiemonitor** folgen den Heften: vier Sprints mit Heftseiten, Anforderungen von S. 4, Arbeitspakete im Backlog. **Dämmerungsschalter** hat statt der Sprintnamen die Phasen Planen, Konzipieren, Entwerfen, Ausarbeiten (ein Sprint je Phase). Bei den beiden Vorlagen für Klasse 9 ergänzen die Teams fehlende Prüfkriterien selbst.
 - **Musterprojekt:** `beispiele/Musterprojekt_Kresse.pwz` ist ein fertig ausgefülltes Forschungsvorhaben aus der Vorlage Kresse und Temperatur. Alle Messwerte sind ausgedachte Beispielwerte; das steht im Namen, auf dem Deckblatt und in der Auswertung. Öffnen über „Team-Projekt öffnen“.
-- **Vorlagen-Editor:** eigene Vorlagen als `.pwvorlage`. Eine Vorlage enthält:
+- **Vorlagen-Editor** (Reiter Vorlagen): eigene Vorlagen als `.pwvorlage`. Eine Vorlage enthält:
   - Thema, Auftrag, Klasse, Stufe, Vorgehen, Sprintlänge
   - „Fertig, wenn …“
   - Phasen mit Wochen und Seiten im Heft
@@ -279,7 +284,7 @@ Alles Folgende liegt hinter einer **PIN** (4–8 Ziffern). Nach der Eingabe blei
   - **Arbeitspakete:** Titel, Phase und Seiten im Heft; das Projekt startet mit gefülltem Backlog (ohne Sprints mit gefülltem Board). Was schon als Versuch dabei ist, braucht hier keinen zweiten Eintrag
   - **Forschungsvorhaben** (bei diesem Vorgehen statt Anforderungen und Lösungsideen): Startwerte für Art, Frage, Variablen, Messgerät, was gleich bleibt, Stufen, Wiederholungen, Material und Sicherheit; das Team kann alles ändern und schreibt die Hypothese selbst
   - **Arbeitsheft:** Titel des Hefts, Seiten je Schritt; dazu die Spalte „im Heft“ bei Phasen, Meilensteinen, Versuchen und Arbeitspaketen
-- **„Projekt aus Vorlage …“** findet Vorlagen im Tauschordner und im Unterordner `vorlagen`.
+- **Datei › Projektvorlage starten …** findet Vorlagen im Tauschordner und im Unterordner `vorlagen`.
 - **Vorlagenfenster** im Projekt (links „Vorlage“):
   - schwebt über der Fläche, ist einklappbar und lässt sich am Kopf an eine freie Stelle ziehen (Tastatur: `Alt`+Pfeile auf dem Titel); die Lage bleibt gemerkt, „Zurück an den Rand“ stellt sie zurück
   - zeigt den Auftrag, „Fertig, wenn …“ (mit automatischen Punkten wie „Festforderungen erfüllt 2 von 3“) und die Meilensteine mit Häkchen, dazu die Heftverweise (nicht im Prüfungsmodus)
@@ -291,7 +296,7 @@ Alles Folgende liegt hinter einer **PIN** (4–8 Ziffern). Nach der Eingabe blei
 
 ### Schlüssel für geschützte Projekte
 
-- Einstellungen für die Lehrkraft › **Geschützte Projekte …:** Schlüssel anlegen (Schlüssel-Passwort, mindestens 10 Zeichen), Datei laden, Sicherung speichern.
+- Lehrkraft-Bereich › Rechner › **Geschützte Projekte …:** Schlüssel anlegen (Schlüssel-Passwort, mindestens 10 Zeichen), Datei laden, Sicherung speichern.
 - Die Datei `projektwerk-lehrkraft.json` liegt im Tauschordner: öffentlicher Teil offen, privater Teil mit dem Schlüssel-Passwort verschlüsselt. Ohne sie können Teams ihr Projekt nicht schützen.
 - **Mehrere Lehrkräfte:** Die Schul-IT schreibt eine Liste öffentlicher Schlüssel in die Einstellungsdatei (`lehrkraftSchluessel`, mit Namen, auf Wunsch mit Notfall-Schlüssel). Jedes geschützte Projekt wird für alle in der Liste verschlüsselt; bestehende Projekte übernehmen eine geänderte Liste beim nächsten Öffnen. Die Liste hat Vorrang vor der Datei im Tauschordner.
 - **Für die Schul-IT …** zeigt den passenden Eintrag (bisherige Liste und eigener Schlüssel mit Namen) und kopiert ihn. Steht der eigene Schlüssel nicht in der Liste, warnt der Dialog.
@@ -322,22 +327,23 @@ Alles Folgende liegt hinter einer **PIN** (4–8 Ziffern). Nach der Eingabe blei
 
 ---
 
-## 6. Werk-Familie: Maßwerk, RoboWerk, SimWerk, SteckWerk
+## 6. Werk-Familie: MaßWerk, RoboWerk, SimWerk, SteckWerk
 
 - **Datei anhängen** an Arbeitspakete (Eigenschaften oder Büroklammer-Werkzeug in Durchführung) und an Tests (Eigenschaften in Prüfen):
-  - Maßwerk `.mwz`, `.mwteil`, `.mwfw` · RoboWerk `.rml`, `.rcode`, `.py` · SimWerk `.simwerk` · SteckWerk `.swz`, je bis 8 MB
+  - MaßWerk `.mwz`, `.mwteil`, `.mwfw` · RoboWerk `.rml`, `.rcode`, `.py` · SimWerk `.simwerk` · SteckWerk `.swz`, je bis 8 MB
   - Die Datei wird in den Projektordner kopiert; die Karte zeigt eine Büroklammer mit der Anzahl.
 - **Öffnen** startet die Datei im zuständigen Programm, das Windows kennt (im Browser: herunterladen). Ist sie noch nicht gespeichert, speichert ProjektWerk vorher.
-- **Teile …** (Maßwerk): Tabelle mit Teil, Anzahl, Werkstoff, Dicke, Fertigung und Maß (Hüllmaß, auch bei freien Umrissen). Teile mit gleichem Namen, Werkstoff und gleicher Dicke stehen in einer Zeile, die Anzahlen zählen zusammen. Gekaufte Standardteile aus Maßwerk (Schrauben, Muttern, Steckachsen) stehen als „Kaufteil“ da. Standardteile zeigen ihre Kennung (zum Beispiel SPN-SCR-0126) statt der Dicke. **In die Stückliste übernehmen** trägt die Teile in die Stückliste der Doku ein, mit Quelle „Maßwerk: Datei“. Kommt dieselbe Datei in neuer Fassung, zeigt die Spalte „Stückliste“ vorher, was sich ändert („neu“, „Anzahl 10 → 12“, „unverändert“); **Stückliste aktualisieren** ändert nur die Anzahl, Kosten, Bezugsquelle und „Warum“ bleiben. Teile, die nicht mehr in der Datei stehen, werden genannt und bleiben in der Stückliste.
-- **Stückliste aus CSV:** In Dokumentation → Ergänzen übernimmt **Aus Datei …** Teile aus einer CSV-Datei, zum Beispiel der Stückliste aus SteckWerk (Wert → Material). Die Vorschau zeigt wie bei Maßwerk, was neu ist und welche Anzahl sich ändert.
+- **Teile …** (MaßWerk): Tabelle mit Teil, Anzahl, Werkstoff, Dicke, Fertigung und Maß (Hüllmaß, auch bei freien Umrissen). Teile mit gleichem Namen, Werkstoff und gleicher Dicke stehen in einer Zeile, die Anzahlen zählen zusammen. Gekaufte Standardteile aus MaßWerk (Schrauben, Muttern, Steckachsen) stehen als „Kaufteil“ da. Standardteile zeigen ihre Kennung (zum Beispiel SPN-SCR-0126) statt der Dicke. **In die Stückliste übernehmen** trägt die Teile in die Stückliste der Doku ein, mit Quelle „MaßWerk: Datei“. Kommt dieselbe Datei in neuer Fassung, zeigt die Spalte „Stückliste“ vorher, was sich ändert („neu“, „Anzahl 10 → 12“, „unverändert“); **Stückliste aktualisieren** ändert nur die Anzahl, Kosten, Bezugsquelle und „Warum“ bleiben. Teile, die nicht mehr in der Datei stehen, werden genannt und bleiben in der Stückliste.
+- **Stückliste aus CSV:** In Dokumentation → Ergänzen übernimmt **Aus Datei …** Teile aus einer CSV-Datei, zum Beispiel der Stückliste aus SteckWerk (Wert → Material). Die Vorschau zeigt wie bei MaßWerk, was neu ist und welche Anzahl sich ändert.
 - In der **Doku** listet das Kapitel „Zeichnungen und Pläne“ alle angehängten Dateien mit Programm und Zuordnung.
-- ProjektWerk ändert die Dateien nie. Neue Fassung aus Maßwerk = neu anhängen.
+- ProjektWerk ändert die Dateien nie. Neue Fassung aus MaßWerk = neu anhängen.
 
 ---
 
 ## 7. Darstellung und Bedienung
 
-- Farbschemata **Dunkel**, **Hell**, **Hoher Kontrast (Beamer)** und **Farbenblind (Okabe-Ito)**: Bedeutungen in Blaugrün, Zinnoberrot, Gelb und Himmelblau, Akzent Blau. Zustände stehen immer zusätzlich als Text oder Symbol da.
+- **Menü › Einstellungen …:** Farbschema, Größe der Oberfläche (80 bis 150 %) und Bewegung reduzieren.
+- Farbschemata **Dunkel**, **Hell**, **Hoher Kontrast** (auch für den Beamer) und **Farbenblind** (nach Okabe-Ito): Bedeutungen in Blaugrün, Zinnoberrot, Gelb und Himmelblau, Akzent Blau. Zustände stehen immer zusätzlich als Text oder Symbol da.
 - Alle Farbschemata erfüllen WCAG 2.2 AA (Text 4,5 : 1, Bedienelemente 3 : 1), gemessen mit `npm run kontrast` → [`Kontrast.md`](Kontrast.md).
 - Ausgelegt und geprüft für 1024 × 640 und den Beamer. Unter 1500 px Breite und bei großer Schrift startet das Vorlagenfenster zugeklappt.
 - Größe 90–150 %, „Bewegung reduzieren“.
@@ -362,7 +368,7 @@ Alles Folgende liegt hinter einer **PIN** (4–8 Ziffern). Nach der Eingabe blei
 
 ## 8. Einstieg: Methode kennenlernen
 
-- **Startbild → Methode kennenlernen** oder **Menü → Rundgang: Methode kennenlernen …** legt das Übungsprojekt **Papierturm** an (nur VDI 2222, Einstieg) und startet einen **Mitmach-Rundgang** in 10 Schritten.
+- **Startbild → Methode kennenlernen** oder **Menü → Rundgang …** legt das Übungsprojekt **Papierturm** an (nur VDI 2222, Einstieg) und startet einen **Mitmach-Rundgang** in 10 Schritten.
 - Ein Kasten erklärt jeden Schritt, ein Rahmen zeigt die Stelle. Die App bleibt bedienbar.
 - Fünf Aufgaben macht man selbst: Namen ins Team, eigene Anforderung, Idee im morphologischen Kasten, Arbeitspaket, Testergebnis. Der Rundgang erkennt am Projekt, wann sie geschafft sind; überspringen geht immer.
 - Bis zum ersten Start ist die Kachel im Startbild mit „Neu hier?“ hervorgehoben.

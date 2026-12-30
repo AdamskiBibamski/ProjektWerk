@@ -125,7 +125,7 @@ Je Schritt: **Wo** (Ort und Knöpfe) · **Felder** (wörtlich) · **Im PDF** (Ka
 
 - **Stundentakt** (Streifen oben): **Stundenbeginn** mit Stand-up (nur mit Sprints) → Arbeiten am Board → **Stundenabschluss**, dort steht, wie viele ihn schon haben („2 von 4 geschrieben“).
 - **Teilreiter:** **Board** (bei „nur VDI 2222“: **Arbeitspakete**) · **Tagebuch**.
-- **Knöpfe:** **Neues Arbeitspaket** (`N`, Hauptaktion), **Neuer Versuch**, **Stundenbeginn: Stand-up** (nur mit Sprints), **Stundenabschluss**, **Foto**, **Datei aus Maßwerk, RoboWerk, SimWerk oder SteckWerk anhängen**.
+- **Knöpfe:** **Neues Arbeitspaket** (`N`, Hauptaktion), **Neuer Versuch**, **Stundenbeginn: Stand-up** (nur mit Sprints), **Stundenabschluss**, **Foto**, **Datei aus MaßWerk, RoboWerk, SimWerk oder SteckWerk anhängen**.
 - **Arbeitspaket:** Titel, **Verantwortlich**, Spalte, **Größe (Schätzung)** im Einstieg bzw. **Story Points**, Sprint, **Anforderungen**, Notiz, **Teilschritte** (ab Profi „Teilschritte und Definition of Done“), Fotos, **Rechnungen und Skizzen** (Knopf **„Rechnung hinzufügen“**, BP 2.2 (5)), Anhänge. Eine Karte mit Rechnungen zeigt auf dem Board ein Taschenrechner-Zeichen mit der Anzahl. Verschieben mit Maus oder `Umschalt+Pfeile`.
 - **Tagebuch:** **Stand-up** mit drei Fragen: „Was habe ich seit dem letzten Mal gemacht?“, „Was mache ich jetzt?“, „Was hält mich auf?“. **Stundenabschluss**: „Was habe ich heute gemacht?“, dazu ein Foto.
 - **Burndown:** Neben dem Ziel des Sprints zeigt das Board, wie viel noch offen ist, gegen eine gestrichelte Ideallinie. Liegt die Linie über der gestrichelten, ist das Team hinter dem Plan.
@@ -156,7 +156,7 @@ Ein **Versuch** ist ein Arbeitspaket mit Forschungsteil. Er liegt auf dem Board 
 | **1 Frage** | **Forschungsfrage** | **Forschungsfrage** |
 | **2** | **Hypothese: Was vermutet ihr, und warum?** | **Was heißt „am besten“?** und **Was erwartet ihr, und warum?** |
 | **3 Planung** | **Das verändern wir** · **Das messen wir** · **Das bleibt gleich** | ebenso |
-| **4 Messen** | **Messreihe anlegen** oder **Aus Datei …** (CSV aus Maßwerk oder SteckWerk): erste Spalte und eine oder mehrere **Datenreihen** (Knopf **Datenreihe**, bis 6), Diagramm mit Legende | ebenso, z. B. „Messung“ und „Simulation“ oder „Flügel A“ und „Flügel B“ |
+| **4 Messen** | **Messreihe anlegen** oder **Aus Datei …** (CSV aus MaßWerk oder SteckWerk): erste Spalte und eine oder mehrere **Datenreihen** (Knopf **Datenreihe**, bis 6), Diagramm mit Legende | ebenso, z. B. „Messung“ und „Simulation“ oder „Flügel A“ und „Flügel B“ |
 | **5 Auswerten** | **Was zeigen die Messwerte?** · **Hypothese**: gestützt / nicht gestützt / unklar | **Was zeigen die Messwerte?** · **Entscheidung für unser Produkt**, daraus mit einem Klick **Arbeitspaket daraus** |
 
 - Die Messreihe übernimmt beim Anlegen „Das verändern wir“ und „Das messen wir“ als Spaltennamen. Im **Lernmodus** (Einstieg) stehen Beispiele in den Feldern, sonst nur Satzanfänge („Wie hängt … von … ab?“), im Prüfungsmodus auch kein Heftverweis.
@@ -193,7 +193,7 @@ Ein **Versuch** ist ein Arbeitspaket mit Forschungsteil. Er liegt auf dem Board 
 ### Dokumentation (für sich; im Forschungsvorhaben: Bericht)
 
 - **Teilreiter:** **Vorschau** · **Ergänzen**. Die Reflexion liegt im Abschluss unter **Prüfen**.
-- **Knöpfe:** **Kapitel an und aus**, **Deckblatt**, **Zeichnung oder Plan hinzufügen**, **PDF speichern** (Hauptaktion). Im Menü **Datei**: **Dokumentation als PDF …**, **Abgeben …**.
+- **Knöpfe:** **Kapitel an und aus**, **Deckblatt**, **Zeichnung oder Plan hinzufügen**, **PDF speichern** (Hauptaktion). Im Menü **Datei**: **Als PDF speichern …**, **Abgeben …**.
 - **Ergänzen** (BP 2.2 (11)): Deckblatt (Untertitel, Schule, Lehrkraft, Foto auf dem Deckblatt), **Stückliste** (Pos. · Benennung · Anzahl · Material, Norm · Bezugsquelle · Kosten; ab Fortgeschritten unter jeder Zeile **„Warum dieses Material?“**, BP 2.2 (7)), **Zeichnungen und Pläne**, **Programmcode** (ab Fortgeschritten), **Bedienungsanleitung**.
 - **Kapitel der Doku** (Reihenfolge im PDF): Projektauftrag und Team · Anforderungsliste · Backlog · Lösungsfindung · Umsetzung · Versuche · Projekttagebuch · Stückliste (mit Tabelle „Werkstoffwahl“, wenn begründet) · Zeichnungen und Pläne · Berechnungen · Programmcode · Testplan und Ergebnisse · Produktbewertung · Bedienungsanleitung · Fotos vom Bau · Reflexion. Pflichtkapitel legt die Vorlage fest; fehlt eins, steht „fehlt noch“ im PDF.
 - **Projektcheck:** leere Pflichtkapitel, fehlende Reflexion. Mit **Abgabe-Sperre** gibt es PDF und Abgabe erst ohne Fehler.
@@ -229,7 +229,7 @@ ProjektWerk deckt diese Bildungsplan-Inhalte **nicht oder nur als Ablage** ab. D
 |---|---|---|
 | Ideenskizzen | 2.2 (4) | Foto an der Idee und an der festgelegten Lösung; Pflicht, wenn die Vorlage es verlangt |
 | Dimensionieren, Rechnungen | 2.2 (5) | Foto unter **Rechnungen und Skizzen** am Arbeitspaket, Kapitel „Berechnungen“ |
-| CAD, Zeichnungen, Programmablaufpläne, Schaltpläne | 2.2 (6) | entstehen in Maßwerk, RoboWerk oder auf Papier; in ProjektWerk nur angehängt |
+| CAD, Zeichnungen, Programmablaufpläne, Schaltpläne | 2.2 (6) | entstehen in MaßWerk, RoboWerk oder auf Papier; in ProjektWerk nur angehängt |
 | Werkstoffe begründet auswählen | 2.2 (7) | Stückliste: „Warum dieses Material?“ je Teil (ab Fortgeschritten); das Wissen über Werkstoffe kommt aus dem Heft |
 | Risiken und Sicherheitsvorkehrungen | 2.2 (10) | **kein Feld**, abgedeckt über die GBU |
 | Fachinhalte (Mechanik, Elektrik, Energie, Informationstechnik) | 3.2.x / 3.3.x | nicht in der App |

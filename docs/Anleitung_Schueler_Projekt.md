@@ -158,7 +158,7 @@ Oben in der Durchführung führt ein Streifen durch die Stunde:
    - Was hält mich auf?
    Ist der Stand-up eingetragen, bekommt das Feld einen Haken.
 2. **Arbeiten** und dabei die Karten weiterschieben.
-3. **Stundenabschluss:** Zwei Sätze, was du heute gemacht hast, gern mit Foto. Das Feld zeigt, wie viele im Team ihn schon geschrieben haben, zum Beispiel „2 von 3“. Der Knopf unten rechts in der Statusleiste geht auch.
+3. **Stundenabschluss:** Zwei Sätze, was du heute gemacht hast, gern mit Foto. Das Feld zeigt, wie viele im Team ihn schon geschrieben haben, zum Beispiel „2 von 3“. Der Knopf **Stundenabschluss …** oben rechts geht auch.
 
 Aus Stand-ups und Stundenabschlüssen entsteht euer **Tagebuch** (Reiter neben dem Board). Es kommt in die Dokumentation.
 
@@ -177,7 +177,7 @@ Ihr legt Arbeitspakete direkt mit **Neues Arbeitspaket** (`N`) an und schiebt si
 
 - **Fotos:** in den Eigenschaften **Foto hinzufügen**, am Tablet direkt mit der Kamera.
 - **Rechnungen:** **Rechnung hinzufügen**, zum Beispiel ein Foto aus dem Arbeitsheft. Sie erscheinen in der Doku unter „Berechnungen“.
-- **Dateien aus Maßwerk, RoboWerk, SimWerk oder SteckWerk:** **Datei anhängen** (oder die Büroklammer oben in der Durchführung). Die Datei wird in den Projektordner kopiert, damit alle sie haben. Ändert ihr sie später, hängt die neue Fassung wieder an. Bei Maßwerk-Dateien übernimmt **Teile …** → **In die Stückliste übernehmen** die Teile in die Stückliste. Bei einer neuen Fassung seht ihr dort vorher, welche Anzahlen sich ändern.
+- **Dateien aus MaßWerk, RoboWerk, SimWerk oder SteckWerk:** **Datei anhängen** (oder die Büroklammer oben in der Durchführung). Die Datei wird in den Projektordner kopiert, damit alle sie haben. Ändert ihr sie später, hängt die neue Fassung wieder an. Bei MaßWerk-Dateien übernimmt **Teile …** → **In die Stückliste übernehmen** die Teile in die Stückliste. Bei einer neuen Fassung seht ihr dort vorher, welche Anzahlen sich ändern.
 - **Versuche:** Mit **Neuer Versuch** (Kolben) oder am Arbeitspaket mit **Als Versuch planen**. Ihr geht durch Frage, Hypothese, Planung, Messen und Auswerten. **Schreibt die Hypothese auf, bevor ihr messt**, und verändert immer nur eine Größe.
 
 ---
@@ -261,6 +261,7 @@ Schaut am Ende jeder Stunde kurz drauf.
 | Taste | Wirkung |
 |---|---|
 | `Strg`+`S` | Speichern |
+| `Strg`+`Umschalt`+`S` | Speichern unter: neuer Ordner oder Paket |
 | `Strg`+`Z` / `Strg`+`Y` | Rückgängig / Wiederholen |
 | `Alt`+`1` … `Alt`+`8` | In den ersten, zweiten … Schritt der Leiste springen |
 | `A` | Neue Anforderung (Anforderungen) |
@@ -284,6 +285,6 @@ Schaut am Ende jeder Stunde kurz drauf.
 | „nicht verbunden“ | Weiterarbeiten; dauert es länger, der Lehrkraft Bescheid sagen |
 | Projektordner nicht gefunden | Im Tauschordner der Klasse suchen; jedes Team hat einen eigenen Ordner mit `projekt.pw` |
 | Oben steht „Passwort nötig“ | Jemand im Team hat das Projekt geschützt: klicken und das Passwort eingeben. Vergessen? Die Lehrkraft setzt ein neues. |
-| Datei aus Maßwerk öffnet nicht | Ist Maßwerk auf dem PC installiert? In der Doku steht die Datei trotzdem. |
-| Schrift zu klein, Beamer zu blass | **Menü → Größe** oder **Menü → Farbschema → Hoher Kontrast (Beamer)** |
-| Farben schwer zu unterscheiden | **Menü → Farbschema → Farbenblind (Okabe-Ito)** |
+| Datei aus MaßWerk öffnet nicht | Ist MaßWerk auf dem PC installiert? In der Doku steht die Datei trotzdem. |
+| Schrift zu klein, Beamer zu blass | **Menü → Einstellungen …**: Größe der Oberfläche oder Farbschema **Hoher Kontrast** |
+| Farben schwer zu unterscheiden | **Menü → Einstellungen …**: Farbschema **Farbenblind** |
