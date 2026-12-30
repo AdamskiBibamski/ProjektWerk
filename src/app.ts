@@ -955,7 +955,8 @@ async function ungespeichertOk(was: string): Promise<boolean> {
   const w = await dialog({
     titel: 'Nicht gespeicherte Änderungen', abbruch: 'abbrechen', breite: 460,
     inhalt: `<p>„${esc(z.projekt.name)}“ hat Änderungen, die noch nicht gespeichert sind.</p><p>${esc(was)}: Was soll mit den Änderungen passieren?</p>`,
-    knoepfe: [{ wert: 'verwerfen', text: 'Nicht speichern', art: 'gefahr' }, { wert: 'abbrechen', text: 'Abbrechen' }, { wert: 'speichern', text: 'Speichern', art: 'primaer' }],
+    fokus: 'footer .primaer',
+    knoepfe: [{ wert: 'abbrechen', text: 'Abbrechen' }, { wert: 'verwerfen', text: 'Nicht speichern', art: 'gefahr' }, { wert: 'speichern', text: 'Speichern', art: 'primaer' }],
   });
   if (w === 'speichern') return (await speichern()) && !z.konflikte.length;
   if (w === 'verwerfen') { clearTimeout(notfallTimer); lsLoeschen(SPEICHER.notfall); return true; }
@@ -2194,7 +2195,8 @@ async function schliessenAnmelden() {
       const w = await dialog({
         titel: 'ProjektWerk schließen', abbruch: 'abbrechen', breite: 460,
         inhalt: `<p>„${esc(z.projekt?.name ?? '')}“ hat Änderungen, die noch nicht gespeichert sind.</p>`,
-        knoepfe: [{ wert: 'verwerfen', text: 'Nicht speichern', art: 'gefahr' }, { wert: 'abbrechen', text: 'Abbrechen' }, { wert: 'speichern', text: 'Speichern', art: 'primaer' }],
+        fokus: 'footer .primaer',
+        knoepfe: [{ wert: 'abbrechen', text: 'Abbrechen' }, { wert: 'verwerfen', text: 'Nicht speichern', art: 'gefahr' }, { wert: 'speichern', text: 'Speichern', art: 'primaer' }],
       });
       if (w === 'abbrechen') return;
       if (w === 'speichern' && !(await speichern())) return;
