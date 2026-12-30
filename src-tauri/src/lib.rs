@@ -18,7 +18,7 @@ fn startdatei() -> Option<String> {
 }
 
 /// Windows-Anmeldename (unter Linux und macOS der Benutzername). Steht später in Tagebuch, Verlauf und Abgabe,
-/// wie der Anmeldename in den Abgaben von Maßwerk. Leer, wenn er sich nicht ermitteln lässt.
+/// wie der Anmeldename in den Abgaben von MaßWerk. Leer, wenn er sich nicht ermitteln lässt.
 #[tauri::command]
 fn anmeldename() -> String {
     std::env::var("USERNAME").or_else(|_| std::env::var("USER")).unwrap_or_default()
@@ -146,11 +146,11 @@ pub fn run() {
     builder
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
-        // Dateien aus Maßwerk, RoboWerk, SimWerk und SteckWerk im Projektordner mit ihrem Programm öffnen (Scope in capabilities)
+        // Dateien aus MaßWerk, RoboWerk, SimWerk und SteckWerk im Projektordner mit ihrem Programm öffnen (Scope in capabilities)
         .plugin(tauri_plugin_opener::init())
         // Gemerkte Ordner (Ordner der Klasse, Tauschordner) nach einem Neustart wieder freigeben
         .setup(|app| { freigaben_herstellen(app.handle()); Ok(()) })
-        .invoke_handler(tauri::generate_handler![startdatei, anmeldename, schuleinstellungen, ordner_merken, gemerkte_ordner, ordner_vergessen, laufwerk::ordner_stand, laufwerk::ersetzen_durch])
+        .invoke_handler(tauri::generate_handler![startdatei, anmeldename, schuleinstellungen, ordner_merken, gemerkte_ordner, ordner_vergessen, laufwerk::ordner_stand, laufwerk::projekt_suchen, laufwerk::ersetzen_durch])
         .run(tauri::generate_context!())
         .expect("ProjektWerk konnte nicht gestartet werden");
 }

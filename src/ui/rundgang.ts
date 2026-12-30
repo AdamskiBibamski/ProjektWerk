@@ -53,8 +53,10 @@ export function rundgang(schritte: readonly RundgangSchritt[], fertig: (bisZumEn
   };
   const lage = () => {
     const el = stelle();
-    const r = el ? el.getBoundingClientRect() : null;
-    const vw = innerWidth, vh = innerHeight; const kw = kasten.offsetWidth, kh = kasten.offsetHeight;
+    // in Einheiten der Oberfläche rechnen: Bei „Größe“ ungleich 100 % sind Bildschirmpunkte andere
+    const zoom = Number(getComputedStyle(document.documentElement).getPropertyValue('--zoom')) || 1;
+    const b = el?.getBoundingClientRect(); const r = b ? new DOMRect(b.x / zoom, b.y / zoom, b.width / zoom, b.height / zoom) : null;
+    const vw = innerWidth / zoom, vh = innerHeight / zoom; const kw = kasten.offsetWidth, kh = kasten.offsetHeight;
     if (!r || r.width === 0) {
       ring.hidden = true;
       kasten.style.left = `${Math.round((vw - kw) / 2)}px`; kasten.style.top = `${Math.round((vh - kh) / 2)}px`;

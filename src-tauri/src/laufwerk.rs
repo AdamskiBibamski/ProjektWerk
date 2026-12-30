@@ -74,6 +74,22 @@ pub async fn ordner_stand(ordner: String, unter: Vec<String>) -> Result<HashMap<
     im_hintergrund(move || stand_lesen(&PathBuf::from(ordner), &unter)).await
 }
 
+/// Gibt es das zuletzt geöffnete Projekt noch? „da“, „fehlt“ oder „laufwerk“ (Laufwerk oder Freigabe gerade nicht
+/// erreichbar)
+pub fn projekt_da(pfad: &Path) -> Result<&'static str, String> {
+    let name = pfad.file_name().and_then(|n| n.to_str()).unwrap_or("").to_lowercase();
+    if !ohne_rueckwaerts(pfad) || !(name == EINSTIEG || name.ends_with(".pwz")) { return Err("Keine ProjektWerk-Datei.".into()); }
+    if pfad.is_file() { return Ok("da"); }
+    // oberster Teil des Pfads: „T:\“ oder „\\server\freigabe\“
+    Ok(if pfad.ancestors().last().is_some_and(|w| w.exists()) { "fehlt" } else { "laufwerk" })
+}
+
+/// Vor dem Öffnen aus „Zuletzt geöffnet“: nur für `projekt.pw` und Pakete, liest nichts
+#[tauri::command]
+pub async fn projekt_suchen(pfad: String) -> Result<String, String> {
+    im_hintergrund(move || projekt_da(Path::new(&pfad)).map(str::to_string)).await
+}
+
 /// Temporäre Datei auf ihren Zielnamen umbenennen (ersetzt eine vorhandene Datei)
 #[tauri::command]
 pub async fn ersetzen_durch(app: tauri::AppHandle, von: String, nach: String) -> Result<(), String> {
@@ -108,6 +124,20 @@ mod tests {
         assert!(!t("/t/Anders/projekt.pw.ab12cd.tmp", "/t/Team/projekt.pw"));
         assert!(!t("/t/Team/projekt.pw.tmp", "/t/Team/projekt.pw"));
         assert!(!t("/t/Team/projekt.pw.a/b.tmp", "/t/Team/projekt.pw"));
+    }
+
+    #[test]
+    fn zuletzt_geoeffnetes_suchen() {
+        let d = std::env::temp_dir().join(format!("pw-zuletzt-{}", std::process::id()));
+        std::fs::create_dir_all(&d).unwrap();
+        std::fs::write(d.join("projekt.pw"), "{}").unwrap();
+        assert_eq!(projekt_da(&d.join("projekt.pw")), Ok("da"));
+        assert_eq!(projekt_da(&d.join("weg.pwz")), Ok("fehlt"));
+        assert_eq!(projekt_da(&d.join("umbenannt").join("projekt.pw")), Ok("fehlt"));
+        assert!(projekt_da(&d.join("notiz.txt")).is_err());
+        #[cfg(windows)]
+        if !Path::new("Q:\\").exists() { assert_eq!(projekt_da(Path::new("Q:\\8a\\Team\\projekt.pw")), Ok("laufwerk")); }
+        std::fs::remove_dir_all(&d).unwrap();
     }
 
     #[test]

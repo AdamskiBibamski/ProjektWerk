@@ -1,7 +1,7 @@
 //! Gemerkte Ordner: Ordner, die eine Lehrkraft im Dialog gewählt hat (Ordner der Klasse, Tauschordner), bleiben nach
 //! einem Neustart freigegeben. Ersetzt das Plugin `persisted-scope`, das jede Freigabe für immer behielt:
 //! hier höchstens `MAX` Ordner, keine zu weit gefassten (Laufwerk, Benutzerordner, Systemordner), sichtbar und
-//! löschbar in den Einstellungen für die Lehrkraft.
+//! löschbar im Lehrkraft-Bereich.
 //!
 //! Reine Logik ohne Tauri, damit sie ohne Fenster testbar ist (`rustc --test src/freigaben.rs`).
 

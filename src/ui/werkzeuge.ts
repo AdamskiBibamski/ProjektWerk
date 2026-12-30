@@ -9,7 +9,7 @@ import type { SymbolName } from './symbole';
 
 export type WerkzeugId =
   | 'person' | 'termin'
-  | 'anforderung' | 'backlog' | 'sortieren' | 'eintrag' | 'stundenabschluss'
+  | 'anforderung' | 'backlog' | 'sortieren' | 'eintrag'
   | 'funktion' | 'variante' | 'kriterium' | 'wunsch'
   | 'karte' | 'versuch' | 'standup' | 'foto' | 'anhang'
   | 'test' | 'review' | 'retro'
@@ -49,7 +49,6 @@ export function werkzeugeImSchritt(s: Schritt, stufe: Stufe, vorgehen: Vorgehen 
       { id: 'karte', symbol: 'plus', name: 'Neues Arbeitspaket', taste: 'N'},
       { id: 'versuch', symbol: 'versuch', name: 'Neuer Versuch (Forschungsfrage, Messreihe, Auswertung)' },
       ...(scrum ? [{ id: 'standup' as const, symbol: 'stundenbeginn' as const, name: 'Stundenbeginn: ' + begriff('standup', stufe)}] : []),
-      { id: 'stundenabschluss', symbol: 'stundenende', name: 'Stundenabschluss' },
       { id: 'foto', symbol: 'foto', name: 'Foto'},
       { id: 'anhang', symbol: 'anhang', name: `Datei aus ${programmNamen('oder')} anhängen` },
     ];

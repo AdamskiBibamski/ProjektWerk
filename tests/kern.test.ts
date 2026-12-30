@@ -94,7 +94,11 @@ describe('Einstellungen', () => {
   it('Standard bei Kaputtem, gültige Werte bleiben', () => {
     expect(einstellungenLesen('kaputt')).toEqual(STANDARD);
     expect(einstellungenLesen('{"farbschema":"hell","groesse":125,"wenigBewegung":true}')).toEqual({ farbschema: 'hell', groesse: 125, wenigBewegung: true });
-    expect(einstellungenLesen('{"farbschema":"lila","groesse":7}')).toEqual(STANDARD);
+    expect(einstellungenLesen('{"farbschema":"lila","groesse":"groß"}')).toEqual(STANDARD);
+  });
+  it('eine Größe, die es nicht gibt, fällt auf die nächstliegende', () => {
+    const g = (n: number) => einstellungenLesen(JSON.stringify({ groesse: n })).groesse;
+    expect([80, 85, 95, 120, 140, 200, 7].map(g)).toEqual([80, 80, 90, 125, 150, 150, 80]);
   });
 });
 

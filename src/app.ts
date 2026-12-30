@@ -1,7 +1,7 @@
 /**
  * Oberfläche von ProjektWerk: Kopfzeile, Leiste mit den Schritten nach Phasen (Start, Sprints, Abschluss, Dokumentation), Kopf der Fläche mit der einen Hauptaktion,
  * Werkzeug- und Optionsleiste, rechte Leiste mit Reitern, Statuszeile, Startbild und Dialoge. Aufbau und Bedienregeln
- * nach Maßwerk (docs/Konzept.md Abschnitt 3). Etappe 1: ① Auftrag, ② Anforderungen, ③ Lösungsideen, Speichern als
+ * nach dem gemeinsamen Bedienstandard der Werk-Familie (docs/Konzept.md Abschnitt 3). Etappe 1: ① Auftrag, ② Anforderungen, ③ Lösungsideen, Speichern als
  * Projektordner und Paket, Rückgängig, Projektcheck, Notfall-Sicherung. Etappe 2: Backlog, ④ Umsetzung mit Sprints,
  * Board und Tagebuch, ⑤ Prüfen mit Testplan, Review, Retro und Produktbewertung, Fotos. Etappe 3: Projektordner im
  * Team (einlesen, abgleichen, automatisch speichern, Rückfragen, Verlauf im Team). Etappe 4: ⑥ Dokumentation mit
@@ -11,9 +11,10 @@ import { befehlsliste } from './core/befehle';
 import { abgabeGesperrt, ampel, ampelText, befundeBuendeln, loesungFestlegbar, pdfGesperrt, pruefen, schrittZurPruefung, type Befund } from './core/check';
 import { abgabeName, pdfName } from './core/doku';
 import { meilensteinStand, PRUEFUNG_NAME, type MeilensteinPruefung } from './core/meilensteine';
-import { befundeFiltern, lehrLesen, sperreAktiv, wirksam, type LehrEinstellungen, type Wirksam } from './core/lehrkraft';
+import { befundeFiltern, lehrLesen, pinStand, sperreAktiv, wirksam, type LehrEinstellungen, type Wirksam } from './core/lehrkraft';
 import { packen } from './core/paket';
-import { einstellungenLesen, FARBSCHEMATA, GROESSEN, type Einstellungen } from './core/einstellungen';
+import { einstellungenLesen, FARBSCHEMATA, type Einstellungen } from './core/einstellungen';
+import { zuletztDazu, zuletztLesen, zuletztName, zuletztWeg, type ZuletztEintrag } from './core/zuletzt';
 import { begriff } from './core/begriffe';
 import { bilderImProjekt, nummer, ergebnis, besteVarianten, laufenderSprint, leeresProjekt, tageDazu, varianteVollstaendig, type Projekt, type Termin } from './core/modell';
 import { phasenHeft, sprintHeft } from './core/heft';
@@ -56,7 +57,8 @@ import { programmNamen } from './core/werkdateien';
 import { werkdateiAn } from './ui/werkdateien';
 import { klassenuebersicht, type KlassenDaten } from './ui/klasse';
 import { konfliktFragen } from './ui/konflikt';
-import { lehrkraftDialog, lehrkraftSperren, pinAendern, pinFragen } from './ui/lehrkraft';
+import { einstellungenDialog } from './ui/einstellungen';
+import { lehrkraftBereich, lehrkraftOffen, pinAendern, pinFragen } from './ui/lehrkraft';
 import { laufwerkTesten } from './ui/laufwerktest';
 import type { Kontext } from './ui/kontext';
 import { funktionNeu, kriterienAusWunsch, kriteriumNeu, linienZeichnen, loesungZeichnen, TEILE, varianteEigenschaften, varianteNeu } from './ui/loesung';
@@ -75,7 +77,7 @@ import { werkzeugeImSchritt, type WerkzeugId } from './ui/werkzeuge';
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector(sel) as T;
 
 /* ───────── Speicher am PC (Einstellungen, gemerkte Leiste, Notfall-Sicherung) ───────── */
-const SPEICHER = { einstellungen: 'projektwerk-einstellungen-v1', leiste: 'projektwerk-seitenleiste-v1', notfall: 'projektwerk-notfall-v1', notfallAlt: 'projektwerk-notfall-alt-v1', lehrkraft: 'projektwerk-lehrkraft-v1', vorlagenfenster: 'projektwerk-vorlagenfenster-v1', bewertung: 'projektwerk-bewertung-v1', gelesen: 'projektwerk-gelesen-v1', klassenordner: 'projektwerk-klassenordner-v1', rundgang: 'projektwerk-rundgang-v1', lehrschluessel: 'projektwerk-lehrschluessel-v1' };
+const SPEICHER = { einstellungen: 'projektwerk-einstellungen-v1', leiste: 'projektwerk-seitenleiste-v1', notfall: 'projektwerk-notfall-v1', notfallAlt: 'projektwerk-notfall-alt-v1', lehrkraft: 'projektwerk-lehrkraft-v1', vorlagenfenster: 'projektwerk-vorlagenfenster-v1', bewertung: 'projektwerk-bewertung-v1', gelesen: 'projektwerk-gelesen-v1', klassenordner: 'projektwerk-klassenordner-v1', rundgang: 'projektwerk-rundgang-v1', lehrschluessel: 'projektwerk-lehrschluessel-v1', zuletzt: 'projektwerk-zuletzt-v1' };
 const lsLesen = (k: string): string | null => { try { return localStorage.getItem(k); } catch { return null; } };
 const lsSchreiben = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* voller oder gesperrter Speicher: nur nicht merken */ } };
 const lsLoeschen = (k: string) => { try { localStorage.removeItem(k); } catch { /* egal */ } };
@@ -333,9 +335,6 @@ function einstellungenAnwenden() {
   if (e.farbschema !== 'dunkel') document.body.classList.add('theme-' + e.farbschema);
   document.body.classList.toggle('wenig-bewegung', e.wenigBewegung);
   document.documentElement.style.setProperty('--zoom', String(e.groesse / 100));
-  document.querySelectorAll<HTMLElement>('[data-farbschema]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.farbschema === e.farbschema)));
-  document.querySelectorAll<HTMLElement>('[data-groesse]').forEach(b => b.setAttribute('aria-checked', String(Number(b.dataset.groesse) === e.groesse)));
-  $('#mBewegung').setAttribute('aria-checked', String(e.wenigBewegung));
   lsSchreiben(SPEICHER.einstellungen, JSON.stringify(e));
   if (z.projekt && z.schritt === 'loesung' && z.teile.loesung === 'kasten') neuZeichnen();
 }
@@ -356,9 +355,12 @@ function kopfZeichnen() {
   const kannSpeichern = !!p;
   ($('#kSpeichern') as HTMLButtonElement).disabled = !kannSpeichern;
   ($('#mSpeichern') as HTMLButtonElement).disabled = !kannSpeichern;
-  ($('#mPaket') as HTMLButtonElement).disabled = !kannSpeichern;
+  ($('#mSpeichernUnter') as HTMLButtonElement).disabled = !kannSpeichern;
   ($('#mPdf') as HTMLButtonElement).disabled = !p;
-  ($('#mAbgabe') as HTMLButtonElement).disabled = !p;
+  // grau mit Grund; ist die Abgabe nur gesperrt, erklärt ein Klick, was noch fehlt
+  const abgabe = $<HTMLButtonElement>('#mAbgabe'); const grund = p ? abgabeGesperrt(p, z.befunde, abgabeSperreAn()) : 'Öffne zuerst ein Projekt.';
+  abgabe.disabled = !p; abgabe.title = grund ?? 'Projekt mit Dokumentation als Paket in den Tauschordner abgeben';
+  abgabe.setAttribute('aria-disabled', String(!!grund));
   ($('#mPraes') as HTMLButtonElement).disabled = !p;
   ($('#kRueck') as HTMLButtonElement).disabled = !p || !verlauf.kannRueck();
   ($('#kVor') as HTMLButtonElement).disabled = !p || !verlauf.kannVor();
@@ -470,7 +472,7 @@ async function trotzdemFreigeben(p: Projekt, t: Termin): Promise<boolean> {
 async function meilensteinFreigeben(id: string, frei: boolean): Promise<void> {
   const t = z.projekt?.termine.find(x => x.id === id); if (!t) return;
   // Hier sitzen die Teams: Eine PIN lässt sich an dieser Stelle nicht neu festlegen, sonst gäbe sich das Team selbst frei
-  if (!(await pinFragen(z.lehr, frei ? `Meilenstein „${t.titel}“ freigeben.` : `Freigabe von „${t.titel}“ zurücknehmen.`, null))) return;
+  if (!(await pinFragen(z.lehr, pin(), frei ? `Meilenstein „${t.titel}“ freigeben.` : `Freigabe von „${t.titel}“ zurücknehmen.`, null))) return;
   if (frei && !(await trotzdemFreigeben(z.projekt!, t))) return;
   aendern(frei ? `Meilenstein freigegeben: ${t.titel}` : `Freigabe zurückgenommen: ${t.titel}`, q => {
     const x = q.termine.find(y => y.id === id); if (!x) return;
@@ -479,7 +481,7 @@ async function meilensteinFreigeben(id: string, frei: boolean): Promise<void> {
   meldung(frei ? `„${t.titel}“ ist freigegeben.` : 'Die Freigabe ist zurückgenommen.');
 }
 
-/** Schritt wählen; ein Klick auf den aktiven Schritt klappt die rechte Leiste auf und zu (wie Maßwerk) */
+/** Schritt wählen; ein Klick auf den aktiven Schritt klappt die rechte Leiste auf und zu (wie MaßWerk) */
 function schrittWaehlen(s: Schritt, perKlick = false) {
   if (perKlick && s === z.schritt) { leisteUmschalten(); return; }
   befehle.alleBeenden();
@@ -522,7 +524,6 @@ const AKTIONEN: Partial<Record<WerkzeugId, () => void>> = {
   messreihe: () => zurMessreihe(kontext),
   review: () => kontext.springen('sprintende', 'review'),
   retro: () => kontext.springen('sprintende', 'retro'),
-  stundenabschluss: () => void stundenabschlussDialog(kontext),
   kapitel: () => { kontext.teilWaehlen('vorschau'); kontext.eigenschaftenZeigen(); },
   deckblatt: () => kontext.teilWaehlen('ergaenzen'),
   plan: () => { z.teile.doku = 'ergaenzen'; void planDazu(kontext); },
@@ -536,6 +537,7 @@ function flaecheZeichnen() {
   $('#schrittTitel').textContent = `${info.nr} ${info.name}`;
 
   // genau eine Petrol-Hauptaktion je Ansicht: ohne Projekt „Neues Projekt“ in der Fläche, sonst die des Schritts
+  $('#kAbschluss').hidden = !p || z.schritt !== 'umsetzung';
   const haupt = $('#hauptaktion'); haupt.innerHTML = '';
   const teilP = z.teile.pruefen;
   const hauptaktion = z.schritt === 'pruefen' ? (teilP === 'praesentation' ? 'Präsentation vorbereiten …' : p?.vorgehen === 'forschen' || teilP === 'reflexion' ? null : info.hauptaktion)
@@ -863,6 +865,7 @@ function hilfeInhalt(): string {
     <dl class="htasten">
       <dt><kbd>Alt</kbd> + <kbd>1</kbd> … <kbd>6</kbd></dt><dd>Schritt wählen</dd>
       <dt><kbd>Strg</kbd> + <kbd>S</kbd></dt><dd>speichern</dd>
+      <dt><kbd>Strg</kbd> + <kbd>Umschalt</kbd> + <kbd>S</kbd></dt><dd>speichern unter: anderer Ort oder als Paket</dd>
       <dt><kbd>Strg</kbd> + <kbd>Z</kbd> / <kbd>Y</kbd></dt><dd>rückgängig / wiederholen</dd>
       <dt><kbd>Strg</kbd> + <kbd>O</kbd></dt><dd>Projekt öffnen</dd>
       <dt><kbd>Strg</kbd> + <kbd>N</kbd></dt><dd>neues Projekt</dd>
@@ -921,7 +924,6 @@ function statusZeichnen() {
   $('#stTeam').hidden = !wer.length;
   $('#stTeam').innerHTML = wer.length ? `${symbolHtml('team', 13)}<span>${esc(wer.length === 1 ? `${wer[0]} arbeitet mit` : `${wer.slice(0, -1).join(', ')} und ${wer[wer.length - 1]} arbeiten mit`)}</span>` : '';
   $('#stTeam').title = 'Hat in den letzten 10 Minuten im Projektordner etwas geändert';
-  ($('#stAbschluss') as HTMLButtonElement).hidden = !p;
   $('#stPerson').innerHTML = z.person ? `${symbolHtml('person', 13)}<span>${esc(z.person)}</span>` : '';
   $('#stPerson').title = z.person ? 'Windows-Anmeldename: steht bei deinen Änderungen' : '';
 }
@@ -949,12 +951,12 @@ function projektSetzen(p: Projekt, ort: Ort | null, alt: Dateien, geaendert: boo
   schrittWaehlen(schrittNachWechsel('auftrag', p.vorgehen));
 }
 
-/** Vor dem Verwerfen ungespeicherter Arbeit fragen; true = weiter */
-async function ungespeichertOk(was: string): Promise<boolean> {
+/** Vor dem Verwerfen ungespeicherter Arbeit fragen (überall dieselbe Rückfrage); true = weiter */
+async function ungespeichertOk(): Promise<boolean> {
   if (!z.projekt || !z.geaendert) return true;
   const w = await dialog({
-    titel: 'Nicht gespeicherte Änderungen', abbruch: 'abbrechen', breite: 460,
-    inhalt: `<p>„${esc(z.projekt.name)}“ hat Änderungen, die noch nicht gespeichert sind.</p><p>${esc(was)}: Was soll mit den Änderungen passieren?</p>`,
+    titel: 'Änderungen speichern?', abbruch: 'abbrechen', breite: 460,
+    inhalt: `<p>„${esc(z.projekt.name)}“ hat Änderungen, die noch nicht gespeichert sind.</p>`,
     fokus: 'footer .primaer',
     knoepfe: [{ wert: 'abbrechen', text: 'Abbrechen' }, { wert: 'verwerfen', text: 'Nicht speichern', art: 'gefahr' }, { wert: 'speichern', text: 'Speichern', art: 'primaer' }],
   });
@@ -970,15 +972,7 @@ async function speichern(): Promise<boolean> {
   if (ordnerModus()) return ordnerSpeichern(false);
   if (!z.ort || z.ort.art === 'download') {
     if (testModus()) return testordnerAnlegen();
-    if (!isTauri()) {
-      const plan = schreibplan(p, z.alt, z.person, jetzt());
-      const name = z.ort?.art === 'download' ? z.ort.name : `${p.name.replace(/[^\p{L}\p{N}_-]+/gu, '_')}.pwz`;
-      const v = await fuerPaket(plan.dateien, fotosImProjekt());
-      speicher.herunterladen(name, v.dateien, v.bilder);
-      gespeichert({ art: 'download', name }, plan.dateien, 'Als Paket heruntergeladen. In der Windows-App speichert ProjektWerk in den Projektordner.');
-      return true;
-    }
-    return speichernUnter();
+    return isTauri() ? ordnerNeu() : paketHerunterladen();
   }
   try {
     const plan = schreibplan(p, z.alt, z.person, jetzt());
@@ -993,8 +987,20 @@ async function speichern(): Promise<boolean> {
   }
 }
 
-/** Erstes Speichern in der App: Ordner wählen, darin den Projektordner anlegen */
-async function speichernUnter(): Promise<boolean> {
+/** Im Browser: Paket herunterladen, weil es keinen Zugriff auf Ordner gibt */
+async function paketHerunterladen(): Promise<boolean> {
+  const p = z.projekt; if (!p) return false;
+  const plan = schreibplan(p, z.alt, z.person, jetzt());
+  const name = z.ort?.art === 'download' ? z.ort.name : `${ordnerName(p.name)}.pwz`;
+  const v = await fuerPaket(plan.dateien, fotosImProjekt());
+  speicher.herunterladen(name, v.dateien, v.bilder);
+  andererOrt();
+  gespeichert({ art: 'download', name }, plan.dateien, 'Als Paket heruntergeladen. In der Windows-App speichert ProjektWerk in den Projektordner.');
+  return true;
+}
+
+/** Projektordner neu anlegen: Ordner wählen, darin entsteht der Projektordner (erstes Speichern, „Speichern unter“) */
+async function ordnerNeu(): Promise<boolean> {
   const p = z.projekt; if (!p) return false;
   try {
     const ordner = await speicher.neuenOrdnerWaehlen(p.name);
@@ -1003,16 +1009,67 @@ async function speichernUnter(): Promise<boolean> {
   } catch (e) { await speicherFehler(e); return false; }
 }
 
-/** Projektordner neu anlegen: alle Dateien, dazu der Verlauf dieser Sitzung */
-async function ordnerAnlegen(ordner: string): Promise<boolean> {
-  const p = z.projekt!;
-  const plan = schreibplan(p, {}, z.person, jetzt());
-  const schreiben = { ...plan.schreiben }; const n = z.offen.length;
-  if (n) schreiben[verlaufDatei(heute(), z.person, PC_ID)] = verlaufAnhaengen(undefined, z.offen);
-  await projektLw().schreiben(ordner, schreiben, [], fotosImProjekt());
-  z.platte = schreiben; z.stand = {}; z.offen.splice(0, n); z.team = verlaufLesen(z.platte); z.verbunden = true; z.gespeichertBei = z.zaehler;
-  gespeichert({ art: 'ordner', pfad: ordner }, plan.dateien, `Projektordner „${speicher.ortName({ art: 'ordner', pfad: ordner })}“ angelegt und gespeichert.${ordnerModus() ? ' Ab jetzt speichert ProjektWerk von selbst.' : ''}`);
-  return true;
+/** In ein neues Paket speichern: Ziel wählen, ab dann ist das Paket der Speicherort */
+async function paketNeu(): Promise<boolean> {
+  const p = z.projekt; if (!p) return false;
+  try {
+    const ziel = await speicher.paketZielWaehlen(p.name); if (!ziel) return false;
+    const plan = schreibplan(p, z.alt, z.person, jetzt());
+    const v = await fuerPaket(plan.dateien, fotosImProjekt());
+    await speicher.paketSchreiben(ziel, v.dateien, v.bilder);
+    andererOrt();
+    const ort: Ort = { art: 'paket', pfad: ziel };
+    gespeichert(ort, plan.dateien, `Als Paket „${speicher.ortName(ort)}“ gespeichert. Ab jetzt speicherst du mit Strg+S in dieses Paket.`);
+    return true;
+  } catch (e) { await speicherFehler(e); return false; }
+}
+
+/** Neuer Speicherort: Was zum Team im bisherigen Projektordner gehört, gilt nicht mehr */
+function andererOrt(): void {
+  clearTimeout(autoTimer);
+  z.platte = {}; z.stand = {}; z.konflikte = []; z.neu.clear(); z.offen = []; z.team = []; z.verbunden = true;
+}
+
+/** Datei › Speichern unter: neuer Projektordner oder Paket; danach ist das der Speicherort */
+async function speichernUnter(): Promise<boolean> {
+  if (!z.projekt) return false;
+  if (z.schutzWartet) { await schutzNeuErfragen(); return false; }
+  // im Browser gibt es nur den Download (und Testordner zum Ausprobieren)
+  if (!isTauri() && !testModus()) return paketHerunterladen();
+  const ausOrdner = z.ort?.art === 'ordner'; let art = '';
+  const w = await dialog({
+    titel: 'Speichern unter', abbruch: 'abbrechen', breite: 500, fokus: 'input:checked',
+    inhalt: `<fieldset class="wahlgruppe"><legend>Als was?</legend>${radios('suArt', [
+      { id: 'ordner', zeile1: 'Projektordner', zeile2: 'Für die Arbeit im Team, zum Beispiel im Tauschordner der Klasse. ProjektWerk speichert dort von selbst.' },
+      { id: 'paket', zeile1: 'Paket (.pwz)', zeile2: 'Das ganze Projekt in einer Datei, zum Beispiel für den USB-Stick. Daran arbeitet immer nur eine Person.' },
+    ], z.ort?.art === 'paket' ? 'paket' : 'ordner')}</fieldset>
+      ${ausOrdner ? `<p class="leer-text klein">Danach arbeitest du in der neuen Fassung weiter. Der Projektordner „${esc(speicher.ortName(z.ort))}“ bleibt, wie er ist. Was du danach änderst, sieht dein Team dort nicht.</p>` : ''}`,
+    knoepfe: [{ wert: 'abbrechen', text: 'Abbrechen' }, { wert: 'weiter', text: 'Ort wählen …', art: 'primaer' }],
+    pruefen: (_w, d) => { art = d.querySelector<HTMLInputElement>('input[name="suArt"]:checked')?.value ?? ''; return !!art; },
+  });
+  if (w !== 'weiter') return false;
+  // was noch auf das automatische Speichern wartet, gehört in den bisherigen Projektordner
+  if (ausOrdner && z.zaehler !== z.gespeichertBei) await ordnerSpeichern(true);
+  if (z.schutzWartet) return false;
+  if (art === 'paket') return isTauri() ? paketNeu() : paketHerunterladen();
+  return isTauri() ? ordnerNeu() : testordnerAnlegen();
+}
+
+/** Projektordner neu anlegen: alle Dateien und Fotos, dazu der Verlauf (bisheriger und der dieser Sitzung) */
+function ordnerAnlegen(ordner: string): Promise<boolean> {
+  return exklusiv(async () => {
+    const p = z.projekt!;
+    const plan = schreibplan(p, {}, z.person, jetzt());
+    const bisher = Object.fromEntries(Object.entries(z.platte).filter(([d]) => !istProjektdatei(d)));
+    const schreiben = { ...bisher, ...plan.schreiben }; const n = z.offen.length; const vd = verlaufDatei(heute(), z.person, PC_ID);
+    if (n) schreiben[vd] = verlaufAnhaengen(bisher[vd], z.offen);
+    await projektLw().schreiben(ordner, schreiben, [], fotosImProjekt());
+    andererOrt();
+    z.platte = schreiben; z.team = verlaufLesen(z.platte); z.gespeichertBei = z.zaehler;
+    const ort: Ort = { art: 'ordner', pfad: ordner }; z.ort = ort;
+    gespeichert(ort, plan.dateien, `Projektordner „${speicher.ortName(ort)}“ angelegt und gespeichert.${ordnerModus() ? ' Ab jetzt speichert ProjektWerk von selbst.' : ''}`);
+    return true;
+  });
 }
 
 /** Im Browser: Projekt in einen Testordner legen (zum Ausprobieren mit zwei Tabs) */
@@ -1190,18 +1247,6 @@ function ordnerSpeichern(still: boolean): Promise<boolean> {
   });
 }
 
-async function alsPaketSpeichern(): Promise<void> {
-  const p = z.projekt; if (!p) return;
-  const plan = schreibplan(p, z.alt, z.person, jetzt());
-  const v = await fuerPaket(plan.dateien, fotosImProjekt());
-  if (!isTauri()) { speicher.herunterladen(`${p.name.replace(/[^\p{L}\p{N}_-]+/gu, '_')}.pwz`, v.dateien, v.bilder); meldung('Paket heruntergeladen.'); return; }
-  try {
-    const ziel = await speicher.paketZielWaehlen(p.name); if (!ziel) return;
-    await speicher.paketSchreiben(ziel, v.dateien, v.bilder);
-    meldung(`Paket „${speicher.ortName({ art: 'paket', pfad: ziel })}“ gespeichert. Weiter gespeichert wird ${z.ort ? 'wie bisher' : 'noch nicht'}.`);
-  } catch (e) { await speicherFehler(e); }
-}
-
 /* ───────── ⑥ PDF und Abgabe ───────── */
 const nurName = (pfad: string) => pfad.split(/[\\/]/).pop() || pfad;
 async function gesperrtZeigen(titel: string, grund: string): Promise<void> {
@@ -1298,7 +1343,7 @@ async function abgeben(): Promise<void> {
 /* ───────── Passwortschutz (Projektdateien verschlüsselt, die Lehrkraft öffnet immer) ───────── */
 
 interface Entsperrt { dateien: Dateien; bilder: Record<string, Uint8Array>; schutz: Schluessel | null; alsLehrkraft: boolean; klar: string[]; kaputt: string[] }
-/** offener privater Schlüssel der Lehrkraft (bis „Lehrkraft-Zugang sperren“) */
+/** offener privater Schlüssel der Lehrkraft (solange der Lehrkraft-Bereich offen ist) */
 let lehrPrivat: { privat: CryptoKey; fp: string } | null = null;
 
 const elternOrdner = (p: string) => p.replace(/[\\/]+$/, '').replace(/[\\/][^\\/]*$/, '');
@@ -1353,7 +1398,12 @@ async function lehrPrivatHolen(fps?: readonly string[]): Promise<{ privat: Crypt
   let fehler = '';
   for (;;) {
     const pw = await lehrPasswortFragen(d.fp, fehler); if (pw === null) return null;
-    try { lehrPrivat = { privat: await lehrSchluesselOeffnen(d, pw), fp: d.fp }; return lehrPrivat; }
+    try {
+      const r = { privat: await lehrSchluesselOeffnen(d, pw), fp: d.fp };
+      // gemerkt nur, solange der Lehrkraft-Bereich offen ist (Klassenübersicht mit mehreren geschützten Projekten)
+      if (lehrkraftOffen()) lehrPrivat = r;
+      return r;
+    }
     catch (e) { fehler = e instanceof Error ? e.message : String(e); }
   }
 }
@@ -1489,7 +1539,7 @@ async function schutzMenue(): Promise<void> {
   } catch (e) { if (!(e instanceof SchutzFehler)) return; meldung(e.message); }
 }
 
-/** Einstellungen für die Lehrkraft › Geschützte Projekte: Schlüssel anlegen, laden, sichern */
+/** Lehrkraft-Bereich › Rechner › Geschützte Projekte: Schlüssel anlegen, laden, sichern */
 async function lehrSchluesselVerwalten(): Promise<void> {
   const d = (await lehrDateien(null))[0] ?? null;
   const liste = await lehrAusEinstellungen();
@@ -1588,7 +1638,35 @@ function gespeichert(ort: Ort, dateien: Dateien, text: string) {
   alsGespeichert();
   z.ort = ort; z.alt = dateien; z.geaendert = false; z.gespeichertUm = uhrzeit(jetzt());
   lsLoeschen(SPEICHER.notfall);
+  zuletztMerken(ort);
   allesZeichnen(); meldung(text);
+}
+
+/* ───────── Zuletzt geöffnet (Datei-Menü und Startbild) ───────── */
+let zuletzt = zuletztLesen(lsLesen(SPEICHER.zuletzt));
+/** nicht im Prüfungsmodus und nur mit Zugriff auf Dateien (App oder Testordner im Browser) */
+const zuletztAn = () => (isTauri() || testModus()) && lehr().modus !== 'pruefen';
+function zuletztSetzen(l: ZuletztEintrag[]) { zuletzt = l; lsSchreiben(SPEICHER.zuletzt, JSON.stringify(l)); zuletztZeichnen(); }
+function zuletztMerken(ort: Ort) { if (ort.art !== 'download') zuletztSetzen(zuletztDazu(zuletzt, ort)); }
+const zuletztSymbol = (e: ZuletztEintrag, groesse: number) => symbolHtml(e.art === 'paket' ? 'paket' : 'ordner', groesse);
+
+function zuletztZeichnen() {
+  const g = $('#mZuletzt'); g.hidden = !zuletztAn();
+  g.innerHTML = '<p class="mkopf">Zuletzt geöffnet</p>' + (zuletzt.length
+    ? zuletzt.map((e, i) => `<button role="menuitem" data-zuletzt="${i}" title="${esc(e.pfad)}">${zuletztSymbol(e, 13)}<span class="mname">${esc(zuletztName(e).name)}</span></button>`).join('')
+    : '<p class="mleer">Noch keine Dateien geöffnet</p>');
+  g.querySelectorAll<HTMLButtonElement>('[data-zuletzt]').forEach(b => { b.onclick = () => void zuletztOeffnen(zuletzt[Number(b.dataset.zuletzt)]); });
+}
+
+/** Fehlt das Projekt, fällt es aus der Liste; ist nur das Laufwerk weg, bleibt es */
+async function zuletztOeffnen(e: ZuletztEintrag): Promise<void> {
+  if (!(await ungespeichertOk())) return;
+  const { name } = zuletztName(e);
+  const da = await mitLaden(`„${name}“ wird geöffnet …`, () => speicher.projektSuchen(e));
+  if (da === 'fehlt') { zuletztSetzen(zuletztWeg(zuletzt, e)); meldung(`Die Datei wurde nicht gefunden: ${e.pfad}`); return; }
+  if (da === 'laufwerk') { meldung(`Das Laufwerk ist gerade nicht erreichbar: ${e.pfad}`); return; }
+  if (isTauri()) return oeffnenPfad(speicher.zuletztDatei(e), false);
+  try { await testordnerLaden(e.pfad); } catch (f) { await oeffnenFehler(f); }
 }
 
 async function speicherFehler(e: unknown) {
@@ -1602,7 +1680,7 @@ async function speicherFehler(e: unknown) {
 }
 
 async function oeffnen(): Promise<void> {
-  if (!(await ungespeichertOk('Ein anderes Projekt öffnen'))) return;
+  if (!(await ungespeichertOk())) return;
   try {
     if (isTauri()) {
       const pfad = await speicher.oeffnenWaehlen(); if (!pfad) return;
@@ -1618,7 +1696,7 @@ async function oeffnen(): Promise<void> {
 
 /** Datei öffnen (Dialog, Doppelklick, zweiter Start); fragt vorher nach ungespeicherter Arbeit, wenn nötig */
 async function oeffnenPfad(pfad: string, fragen = true): Promise<void> {
-  if (fragen && !(await ungespeichertOk('Ein anderes Projekt öffnen'))) return;
+  if (fragen && !(await ungespeichertOk())) return;
   if (/\.pwvorlage$/i.test(pfad)) {
     try { await vorlageDialog({ v: vorlageLesen(await speicher.textLesen(pfad)), quelle: nurName(pfad) }); } catch (e) { await oeffnenFehler(e); }
     return;
@@ -1643,6 +1721,9 @@ async function testordnerOeffnen(): Promise<void> {
     pruefen: (_w, d) => { wahl = d.querySelector<HTMLInputElement>('input[name="toName"]:checked')?.value || ''; return !!wahl; },
   });
   if (w !== 'oeffnen' || !wahl) return;
+  await testordnerLaden(wahl);
+}
+async function testordnerLaden(wahl: string): Promise<void> {
   const r = await mitLaden(`„${wahl}“ wird geöffnet …`, () => speicher.ordnerLesen(wahl));
   const ort: Ort = { art: 'ordner', pfad: wahl };
   const e = await entsperren(r.dateien, r.bilder, ort); if (!e) return;
@@ -1657,6 +1738,7 @@ function geladen(dateien: Dateien, ort: Ort, bilder: Record<string, Uint8Array>,
   const s = schutz?.schutz ?? null; const lk = !!schutz?.alsLehrkraft;
   if (ort.art === 'ordner') projektSetzen(projekt, ort, projektDateien, false, dateien, stand ?? {}, s, lk);
   else projektSetzen(projekt, ort, projektDateien, false, {}, {}, s, lk);
+  zuletztMerken(ort);
   for (const d of schutz?.klar ?? []) schutzZustand.klar.add(d);
   if (schutz?.kaputt.length) warnungen.push(...schutz.kaputt.map(d => `${d}: beschädigt oder nicht zu diesem Projekt gehörig`));
   if (warnungen.length) void dialog({
@@ -1684,7 +1766,7 @@ function heute(): string { const d = new Date(); return `${d.getFullYear()}-${St
 const naechsterMontag = () => { const h = heute(); const wt = new Date(h + 'T12:00:00').getDay(); return tageDazu(h, (8 - wt) % 7); };
 
 async function neuesProjektDialog(): Promise<void> {
-  if (!(await ungespeichertOk('Ein neues Projekt anlegen'))) return;
+  if (!(await ungespeichertOk())) return;
   const inhalt = `
     <label class="feld"><span>Name des Projekts</span><input id="npName" type="text" maxlength="${NAME_MAX}" value="Neues Projekt" autocomplete="off"></label>
     <fieldset class="wahlgruppe"><legend>Stufe</legend>${radios('npStufe', STUFEN.map(s => ({ id: s.id, zeile1: s.name, zeile2: s.klassen })), 'einstieg')}</fieldset>
@@ -1725,7 +1807,7 @@ async function vorlagenSammeln(extra: VorlageEintrag[] = []): Promise<VorlageEin
 const vorlageZeile = (x: VorlageEintrag, i: number) => ({ id: String(i), zeile1: `${x.v.name}${x.v.klasse ? ' · ' + x.v.klasse : ''}`, zeile2: `${x.v.auftrag}${x.v.dauer ? ' ' + x.v.dauer + '.' : ''}${x.quelle === 'eingebaut' ? '' : ` (${x.quelle})`}` });
 
 async function vorlageDialog(vorgabe?: VorlageEintrag): Promise<void> {
-  if (!(await ungespeichertOk('Ein Projekt aus einer Vorlage anlegen'))) return;
+  if (!(await ungespeichertOk())) return;
   let extra: VorlageEintrag[] = vorgabe ? [vorgabe] : [];
   for (;;) {
     const liste = await vorlagenSammeln(extra);
@@ -1780,9 +1862,8 @@ async function vorlageDialog(vorgabe?: VorlageEintrag): Promise<void> {
   }
 }
 
-/** Vorlagen-Editor (nur Lehrkraft): Vorlage wählen, bearbeiten, als .pwvorlage speichern */
+/** Vorlagen-Editor (Lehrkraft-Bereich › Vorlagen): Vorlage wählen, bearbeiten, als .pwvorlage speichern */
 async function vorlagenEditor(): Promise<void> {
-  if (!(await lehrkraftAusweisen('Der Vorlagen-Editor ist für die Lehrkraft.'))) return;
   let extra: VorlageEintrag[] = [];
   let start: Vorlage | null = null;
   while (!start) {
@@ -1860,7 +1941,10 @@ async function startbild(): Promise<void> {
       <button class="kachel" id="sbOeffnen">${symbolHtml('oeffnen', 20)}<b>Team-Projekt öffnen</b><small>${isTauri() ? 'projekt.pw im Tauschordner eurer Klasse oder ein Paket' : 'ein Paket (.pwz)'}</small></button>
       <button class="kachel" id="sbVorlage">${symbolHtml('vorlage', 20)}<b>Projektvorlage starten</b><small>Thema und Rahmen von der Lehrkraft</small></button>
       <button class="kachel breit${lsLesen(SPEICHER.rundgang) ? '' : ' neu'}" id="sbRundgang">${symbolHtml('rundgang', 20)}<b>Methode kennenlernen${lsLesen(SPEICHER.rundgang) ? '' : ' <span class="chip">Neu hier?</span>'}</b><small>Rundgang mit Übungsprojekt Papierturm: alle Schritte in zehn Minuten</small></button>
-    </div>`;
+    </div>
+    ${zuletztAn() ? `<section class="start-zuletzt" aria-label="Zuletzt geöffnet"><p class="mkopf">Zuletzt geöffnet</p>${zuletzt.length
+      ? zuletzt.map((e, i) => { const n = zuletztName(e); return `<button type="button" data-zuletzt="${i}" title="${esc(e.pfad)}">${zuletztSymbol(e, 15)}<b>${esc(n.name)}</b><small>${esc(n.ordner)}</small></button>`; }).join('')
+      : '<p class="mleer">Noch keine Dateien geöffnet</p>'}</section>` : ''}`;
   let aktion = '';
   const p = dialog({
     titel: 'Willkommen', inhalt, abbruch: 'zu', breite: 560, klasse: 'startbild',
@@ -1872,10 +1956,12 @@ async function startbild(): Promise<void> {
   d.querySelector<HTMLButtonElement>('#sbVorlage')!.onclick = () => schliessen('vorlage');
   d.querySelector<HTMLButtonElement>('#sbRundgang')!.onclick = () => schliessen('rundgang');
   let welcher = -1;
+  d.querySelectorAll<HTMLButtonElement>('[data-zuletzt]').forEach(b => { b.onclick = () => { welcher = Number(b.dataset.zuletzt); schliessen('zuletzt'); }; });
   d.querySelectorAll<HTMLButtonElement>('[data-notfall]').forEach(b => { b.onclick = () => { welcher = Number(b.dataset.notfall); schliessen('notfall'); }; });
   d.querySelectorAll<HTMLButtonElement>('[data-notfall-weg]').forEach(b => { b.onclick = () => { welcher = Number(b.dataset.notfallWeg); schliessen('notfallWeg'); }; });
   const w = await p;
   if (aktion === 'oeffnen') await oeffnen();
+  else if (aktion === 'zuletzt') await zuletztOeffnen(zuletzt[welcher]);
   else if (aktion === 'vorlage') await vorlageDialog();
   else if (aktion === 'rundgang') await rundgangStarten();
   else if (aktion === 'notfallWeg') {
@@ -1884,7 +1970,7 @@ async function startbild(): Promise<void> {
     await startbild();
   } else if (aktion === 'notfall') {
     const n = reste[welcher];
-    if (!(await ungespeichertOk('Die Sicherung wiederherstellen'))) return;
+    if (!(await ungespeichertOk())) return;
     bilderSetzen({}, true); projektSetzen(n.projekt, n.ort, n.alt || {}, true);
     notfallSchreiben(); ablageSchreiben(reste.filter(x => x !== n)); // erst neu sichern, dann aus der Ablage nehmen
     meldung(`„${n.projekt.name}“ wiederhergestellt. Speichert jetzt mit Strg+S.`);
@@ -1896,7 +1982,7 @@ async function startbild(): Promise<void> {
 
 /** Einstiegsprojekt „Papierturm“ anlegen und durch die sechs Schritte führen */
 async function rundgangStarten(): Promise<void> {
-  if (!(await ungespeichertOk('Den Rundgang starten'))) return;
+  if (!(await ungespeichertOk())) return;
   const p = ausVorlage(METHODE, 'Papierturm Übung', heute());
   bilderSetzen({}, true);
   z.vf = { offen: false, zu: false }; vfMerken();
@@ -1939,8 +2025,9 @@ function lehrAnwenden() {
   const chip = $('#modusChip'); const pruef = e.modus === 'pruefen';
   chip.innerHTML = pruef ? `${symbolHtml('schloss', 12)}Prüfungsmodus` : 'Lernmodus';
   chip.classList.toggle('pruefung', pruef);
-  chip.title = pruef ? 'Prüfungsmodus: keine Beispiele, die Abgabe-Sperre gilt. Den Modus stellt die Lehrkraft ein (Menü › Einstellungen für die Lehrkraft).'
-    : 'Lernmodus: Hilfen und Beispiele sind sichtbar. Den Modus stellt die Lehrkraft ein (Menü › Einstellungen für die Lehrkraft).';
+  chip.title = pruef ? 'Prüfungsmodus: keine Beispiele, die Abgabe-Sperre gilt. Den Modus stellt die Lehrkraft ein (Menü › Lehrkraft-Bereich).'
+    : 'Lernmodus: Hilfen und Beispiele sind sichtbar. Den Modus stellt die Lehrkraft ein (Menü › Lehrkraft-Bereich).';
+  zuletztZeichnen();
   if (!e.notfallSicherung) { lsLoeschen(SPEICHER.notfall); lsLoeschen(SPEICHER.notfallAlt); }
   allesZeichnen();
 }
@@ -1948,20 +2035,26 @@ function lehrPcMerken(pc: LehrEinstellungen) {
   z.lehrPc = pc; lsSchreiben(SPEICHER.lehrkraft, JSON.stringify(pc));
   void schulDatei().then(t => { z.schulText = t; z.lehr = wirksam(pc, t); lehrAnwenden(); });
 }
-/** PIN fragen (beim ersten Mal festlegen); `zweck` erklärt, wofür */
-const lehrkraftAusweisen = (zweck: string) => pinFragen(z.lehr, zweck, hash => lehrPcMerken({ ...z.lehrPc, pinHash: hash }));
+/** Geltende PIN; den Hash der Standard-PIN setzt der Bau ein (Umgebungsvariable, nicht im Repository) */
+const pin = () => pinStand(z.lehr, z.lehrPc, import.meta.env.VITE_STANDARD_PIN_HASH);
+/** PIN fragen (ohne Standard-PIN beim ersten Mal festlegen); `zweck` erklärt, wofür */
+const lehrkraftAusweisen = (zweck: string) => pinFragen(z.lehr, pin(), zweck, hash => lehrPcMerken({ ...z.lehrPc, pinHash: hash }));
 
-async function lehrkraftEinstellungen(): Promise<void> {
-  if (!(await lehrkraftAusweisen('Die Einstellungen für die Lehrkraft sind durch eine PIN geschützt.'))) return;
-  const neu = await lehrkraftDialog(z.lehr, z.lehrPc, {
-    pinAendern: () => void pinAendern(hash => { lehrPcMerken({ ...z.lehrPc, pinHash: hash }); meldung('Die neue PIN gilt ab jetzt.'); }),
+/** Menü › Lehrkraft-Bereich: alles für die Lehrkraft hinter der PIN; beim Schließen ist wieder gesperrt */
+async function lehrkraftBereichOeffnen(): Promise<void> {
+  if (!(await lehrkraftAusweisen('Der Lehrkraft-Bereich ist durch eine PIN geschützt.'))) return;
+  await lehrkraftBereich({
+    stand: () => ({ w: z.lehr, pin: pin() }),
+    setzen: teil => lehrPcMerken({ ...z.lehrPc, ...teil }),
+    pinAendern: () => pinAendern(hash => { lehrPcMerken({ ...z.lehrPc, pinHash: hash }); meldung('Die neue PIN gilt ab jetzt.'); }),
     ordnerWaehlen: async () => { const o = await speicher.ordnerWaehlen('Tauschordner der Klasse wählen'); if (o) await ordnerMerkenMelden(o); return o; },
-    gemerkt: () => gemerkteOrdnerDialog(),
-    schluessel: () => lehrSchluesselVerwalten(),
+    schluessel: lehrSchluesselVerwalten,
+    gemerkt: gemerkteOrdnerDialog,
+    laufwerk: () => laufwerkTesten(PC_ID, z.person),
+    vorlagen: vorlagenEditor,
+    klasse: klassenuebersichtOeffnen,
   });
-  if (!neu) return;
-  lehrPcMerken({ ...neu, pinHash: z.lehrPc.pinHash });
-  meldung(neu.modus === 'pruefen' ? 'Übernommen. Dieser PC ist im Prüfungsmodus.' : 'Übernommen.');
+  lehrPrivat = null;
 }
 
 /* ───────── Klassenübersicht und Bewertungsraster (Lehrkraft, Konzept 5.9) ───────── */
@@ -2012,7 +2105,7 @@ async function ordnerMerkenMelden(o: string): Promise<void> {
   if (grund) meldung(`${nurName(o) || o}: wird nicht gemerkt. ${grund} Nach einem Neustart wählst du ihn neu.`);
 }
 
-/** Einstellungen für die Lehrkraft › Gemerkte Ordner: ansehen und vergessen */
+/** Lehrkraft-Bereich › Rechner › Gemerkte Ordner: ansehen und vergessen */
 async function gemerkteOrdnerDialog(): Promise<void> {
   for (;;) {
     const liste = await speicher.gemerkteOrdner();
@@ -2042,7 +2135,6 @@ async function klassenordnerWaehlen(start: string): Promise<string | null> {
 }
 
 async function klassenuebersichtOeffnen(): Promise<void> {
-  if (!(await lehrkraftAusweisen('Die Klassenübersicht ist für die Lehrkraft.'))) return;
   // zuletzt gewählter Ordner der Klasse, sonst der Tauschordner; ist keiner da oder lesbar, einmal im Dialog wählen
   let ordner = (isTauri() && lsLesen(SPEICHER.klassenordner)) || lehr().tauschordner;
   let start: KlassenDaten | null = null;
@@ -2099,22 +2191,13 @@ function menusAufbauen() {
   document.querySelectorAll<HTMLElement>('[data-symbol]').forEach(el => {
     el.replaceWith(symbol(el.dataset.symbol as SymbolName, Number(el.dataset.groesse || 15)));
   });
-  $('#mFarbschema').innerHTML = FARBSCHEMATA.map(f => `<button role="menuitemradio" data-farbschema="${f.id}" aria-checked="false">${esc(f.name)}</button>`).join('');
-  $('#mGroesse').innerHTML = GROESSEN.map(g => `<button role="menuitemradio" data-groesse="${g}" aria-checked="false">${g} %</button>`).join('');
   menuAnmelden($('#kDatei'), $('#mDatei'));
   menuAnmelden($('#kMenue'), $('#mMenue'));
-  document.querySelectorAll<HTMLElement>('[data-farbschema]').forEach(b => {
-    b.onclick = () => { z.einstellungen = { ...z.einstellungen, farbschema: b.dataset.farbschema as Einstellungen['farbschema'] }; einstellungenAnwenden(); };
-  });
-  document.querySelectorAll<HTMLElement>('[data-groesse]').forEach(b => {
-    b.onclick = () => { z.einstellungen = { ...z.einstellungen, groesse: Number(b.dataset.groesse) as Einstellungen['groesse'] }; einstellungenAnwenden(); };
-  });
-  $('#mBewegung').onclick = () => { z.einstellungen = { ...z.einstellungen, wenigBewegung: !z.einstellungen.wenigBewegung }; einstellungenAnwenden(); };
   $('#mNeu').onclick = () => void neuesProjektDialog();
   $('#mOeffnen').onclick = () => void oeffnen();
   $('#mVorlage').onclick = () => void vorlageDialog();
   $('#mSpeichern').onclick = () => void speichern();
-  $('#mPaket').onclick = () => void alsPaketSpeichern();
+  $('#mSpeichernUnter').onclick = () => void speichernUnter();
   $('#mPdf').onclick = () => void pdfSpeichern();
   $('#mAbgabe').onclick = () => void abgeben();
   $('#mPraes').onclick = () => void praesentation();
@@ -2123,15 +2206,12 @@ function menusAufbauen() {
   $('#kSpeichern').onclick = () => void speichern();
   $('#kRueck').onclick = rueckgaengig;
   $('#kVor').onclick = wiederholen;
-  $('#mStart').onclick = () => void startbild();
   $('#mHilfe').onclick = () => hilfeUmschalten();
   $('#mRundgang').onclick = () => void rundgangStarten();
   $('#mUeber').onclick = () => void ueberDialog();
-  $('#mLehrkraft').onclick = () => void lehrkraftEinstellungen();
-  $('#mVorlagenEditor').onclick = () => void vorlagenEditor();
-  $('#mKlasse').onclick = () => void klassenuebersichtOeffnen();
-  $('#mSperren').onclick = () => { lehrkraftSperren(); lehrPrivat = null; meldung('Der Zugang der Lehrkraft ist wieder gesperrt.'); };
-  $('#mLaufwerk').onclick = () => void laufwerkTesten(PC_ID, z.person);
+  $('#mEinstellungen').onclick = () => void einstellungenDialog(z.einstellungen, teil => { z.einstellungen = { ...z.einstellungen, ...teil }; einstellungenAnwenden(); });
+  $('#mLehrkraft').onclick = () => void lehrkraftBereichOeffnen();
+  $('#kAbschluss').onclick = () => { if (z.projekt) void stundenabschlussDialog(kontext); };
   $('#stKonflikt').onclick = () => void ordnerSpeichern(false);
   $('#stCheck').onclick = () => { z.leisteOffen = true; z.hilfe = false; reiterWaehlen('check'); };
 }
@@ -2166,7 +2246,7 @@ function tastenAnmelden() {
       e.preventDefault();
       // Feld erst verlassen, damit seine Änderung mitgespeichert wird
       (document.activeElement as HTMLElement | null)?.blur();
-      setTimeout(() => void speichern(), 0); return;
+      setTimeout(() => void (e.shiftKey ? speichernUnter() : speichern()), 0); return;
     }
     // Rückgängig: im Textfeld zuerst das Feld selbst (wie überall), sonst das Projekt
     if (strg && (taste === 'z' || taste === 'y') && !inTextfeld(e)) {
@@ -2192,16 +2272,7 @@ async function schliessenAnmelden() {
     await fenster.onCloseRequested(async e => {
       if (!z.geaendert) return;
       e.preventDefault();
-      const w = await dialog({
-        titel: 'ProjektWerk schließen', abbruch: 'abbrechen', breite: 460,
-        inhalt: `<p>„${esc(z.projekt?.name ?? '')}“ hat Änderungen, die noch nicht gespeichert sind.</p>`,
-        fokus: 'footer .primaer',
-        knoepfe: [{ wert: 'abbrechen', text: 'Abbrechen' }, { wert: 'verwerfen', text: 'Nicht speichern', art: 'gefahr' }, { wert: 'speichern', text: 'Speichern', art: 'primaer' }],
-      });
-      if (w === 'abbrechen') return;
-      if (w === 'speichern' && !(await speichern())) return;
-      if (w === 'verwerfen') lsLoeschen(SPEICHER.notfall);
-      await fenster.destroy();
+      if (await ungespeichertOk()) await fenster.destroy();
     });
   } catch { /* ohne Fensterereignisse bleibt die Notfall-Sicherung */ }
 }
@@ -2223,7 +2294,6 @@ export async function appStarten(): Promise<void> {
   fl.addEventListener('click', e => {
     if (z.projekt && z.schritt === 'pruefen' && z.teile.pruefen === 'testplan' && !(e.target as HTMLElement).closest('button,input,select,textarea')) zeileGewaehlt(fl, kontext, e.target as HTMLElement);
   });
-  $('#stAbschluss').onclick = () => { if (z.projekt) void stundenabschlussDialog(kontext); };
 
   z.person = await anmeldename();
   z.schulText = await schulDatei();

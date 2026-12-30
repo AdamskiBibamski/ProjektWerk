@@ -57,6 +57,8 @@ jobs:
       # Code-Signatur ist vorbereitet: Sobald die Secrets WINDOWS_CERT_PFX (Zertifikat als Base64)
       # und WINDOWS_CERT_PASSWORD gesetzt sind, werden EXE, Installer und MSI signiert. Ohne sie bleibt alles unsigniert.
       HAS_CERT: ${{ secrets.WINDOWS_CERT_PFX != '' }}
+      # Standard-PIN für den Lehrkraft-Bereich, nur als Hash (docs/Schul-IT.md). Fehlt das Secret, legt die Lehrkraft die erste PIN fest.
+      VITE_STANDARD_PIN_HASH: ${{ secrets.STANDARD_PIN_HASH }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

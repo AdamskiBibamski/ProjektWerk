@@ -97,7 +97,7 @@ export async function keinLehrSchluessel(): Promise<void> {
   await dialog({
     titel: 'Noch kein Schlüssel der Lehrkraft', abbruch: 'ok', breite: 480,
     inhalt: `<p>Ein Passwort geht erst, wenn eure Lehrkraft einen Schlüssel eingerichtet hat. So kann sie geschützte Projekte immer öffnen, auch wenn ihr das Passwort vergesst.</p>
-      <p class="leer-text klein">Lehrkraft: Menü › Einstellungen für die Lehrkraft › Geschützte Projekte › Schlüssel anlegen. Er liegt dann als <span class="mono">projektwerk-lehrkraft.json</span> im Tauschordner der Klasse.</p>`,
+      <p class="leer-text klein">Lehrkraft: Menü › Lehrkraft-Bereich › Rechner › Geschützte Projekte › Schlüssel anlegen. Er liegt dann als <span class="mono">projektwerk-lehrkraft.json</span> im Tauschordner der Klasse.</p>`,
     knoepfe: [{ wert: 'ok', text: 'Verstanden', art: 'primaer' }],
   });
 }
@@ -107,7 +107,7 @@ export async function lehrPasswortFragen(fp: string, fehler: string): Promise<st
   let pw = '';
   const w = await dialog({
     titel: 'Schlüssel der Lehrkraft', abbruch: 'nein', breite: 440, fokus: '#swLk',
-    inhalt: `<p>Geschützte Projekte öffnest du mit deinem Schlüssel <span class="mono">${esc(fp)}</span>. Gib dein Schlüssel-Passwort ein. Bis zum Sperren des Lehrkraft-Zugangs bleibt er an diesem PC offen.</p>
+    inhalt: `<p>Geschützte Projekte öffnest du mit deinem Schlüssel <span class="mono">${esc(fp)}</span>. Gib dein Schlüssel-Passwort ein. Aus dem Lehrkraft-Bereich heraus bleibt er offen, bis du den Bereich schließt.</p>
       ${feld('swLk', 'Schlüssel-Passwort', 'current-password')}${fehlerZeile(fehler)}`,
     knoepfe: [{ wert: 'nein', text: 'Abbrechen' }, { wert: 'ja', text: 'Öffnen', art: 'primaer' }],
     pruefen: (w1, d) => { if (w1 !== 'ja') return true; pw = wert(d, 'swLk'); return zeigeFehler(d, pw ? '' : 'Gib das Schlüssel-Passwort ein.'); },

@@ -30,8 +30,7 @@ export function menuAnmelden(knopf: HTMLElement, menu: HTMLElement): void {
   knopf.addEventListener('keydown', e => { if (e.key === 'ArrowDown') { e.preventDefault(); oeffnen(true); } });
   menu.addEventListener('click', e => {
     const b = (e.target as HTMLElement).closest('[role^="menuitem"]') as HTMLButtonElement | null;
-    // Auswahl im Menü (Farbschema, Größe) lässt es offen, damit man vergleichen kann; Befehle schließen es
-    if (b && !b.disabled && b.getAttribute('role') === 'menuitem') alleMenusSchliessen();
+    if (b && !b.disabled) alleMenusSchliessen();
     e.stopPropagation();
   });
   menu.addEventListener('keydown', e => {

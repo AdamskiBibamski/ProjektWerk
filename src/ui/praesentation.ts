@@ -138,7 +138,7 @@ export function praesentieren(folien: readonly Folie[], notizen: Record<string, 
     const folie = d.querySelector<HTMLElement>('#prFolie')!; const nr = d.querySelector<HTMLElement>('.pr-nr')!;
     const notiz = d.querySelector<HTMLElement>('.pr-notiz')!; const leiste = d.querySelector<HTMLElement>('.pr-leiste')!;
     const anpassen = () => {
-      const s = Math.min(window.innerWidth / B, window.innerHeight / H);
+      const s = Math.min(d.clientWidth / B, d.clientHeight / H);
       folie.style.transform = `scale(${s})`;
     };
     const zeigen = () => {

@@ -2,7 +2,7 @@
  * Einstellungen der Lehrkraft (Konzept 3.2, 5.7, 6.3): Lern- oder Prüfungsmodus, PIN, Abgabe-Sperre, abgeschaltete
  * Prüfungen, Tauschordner der Klasse. Am PC gemerkt (hinter der PIN) oder von der Schul-IT in
  * `projektwerk-einstellungen.json` vorgegeben; mit `"festgelegt": true` gilt die Datei und die Lehrkraft ändert am PC
- * nichts. Wie in Maßwerk: gleiche Suchorte, PIN als SHA-256 mit Präfix. Rein, damit testbar.
+ * nichts. Wie in MaßWerk: gleiche Suchorte, PIN als SHA-256 mit Präfix. Rein, damit testbar.
  */
 import type { Befund } from './check';
 import type { Vorgehen } from './schritte';
@@ -111,10 +111,24 @@ export function wirksam(pc: LehrEinstellungen, dateiText: string | null): Wirksa
 export const sperreAktiv = (vorlageSperre: boolean | undefined, e: LehrEinstellungen): boolean =>
   !!vorlageSperre || e.abgabeSperre || e.modus === 'pruefen';
 
+/** PIN, die gerade gilt, und woher sie kommt; `keine`: Die Lehrkraft legt sie beim ersten Mal fest */
+export interface PinStand { hash: string; quelle: 'schulit' | 'eigen' | 'standard' | 'keine' }
+
+/**
+ * Welche PIN gilt? Zuerst die aus der Datei der Schul-IT, dann die an diesem PC festgelegte, dann die Standard-PIN.
+ * `standard`: Hash aus `VITE_STANDARD_PIN_HASH`, beim Bauen eingesetzt (steht nicht im Repository); leer = keine.
+ */
+export function pinStand(w: Wirksam, pc: LehrEinstellungen, standard: unknown): PinStand {
+  if (w.ausDatei.has('pinHash')) return { hash: w.e.pinHash, quelle: 'schulit' };
+  if (pc.pinHash) return { hash: pc.pinHash, quelle: 'eigen' };
+  const s = typeof standard === 'string' ? standard.trim() : '';
+  return PIN_HASH.test(s) ? { hash: s.toLowerCase(), quelle: 'standard' } : { hash: '', quelle: 'keine' };
+}
+
 /** PIN prüfen: 4 bis 8 Ziffern */
 export const pinGueltig = (pin: string): boolean => /^\d{4,8}$/.test(pin);
 
-/** SHA-256 von „projektwerk:“ + PIN als Hex (wie Maßwerk mit eigenem Präfix) */
+/** SHA-256 von „projektwerk:“ + PIN als Hex (wie MaßWerk mit eigenem Präfix) */
 export async function pinHash(pin: string): Promise<string> {
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('projektwerk:' + pin));
   return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, '0')).join('');

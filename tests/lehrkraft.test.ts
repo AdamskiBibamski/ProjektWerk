@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { belege, bewertungCsv, bewertungenLesen, bewertungSetzen, KOMPETENZEN, neueBewertung } from '../src/core/bewertung';
 import { pruefen, type Befund } from '../src/core/check';
 import { aktivitaet, LEHRKRAFT, meilensteinSpalten, teamStand } from '../src/core/klasse';
-import { befundeFiltern, LEHR_STANDARD, lehrLesen, pinGueltig, pinHash, sperreAktiv, wirksam } from '../src/core/lehrkraft';
+import { befundeFiltern, LEHR_STANDARD, lehrLesen, pinGueltig, pinHash, pinStand, sperreAktiv, wirksam } from '../src/core/lehrkraft';
 import { aktuellePhase, meilensteine, pruefungErfuellt } from '../src/core/meilensteine';
 import { leereKarte } from '../src/core/modell';
 import { dateienZuProjekt, schreibplan } from '../src/core/ordner';
@@ -37,6 +37,27 @@ describe('Einstellungen der Lehrkraft', () => {
     expect(pinGueltig('123')).toBe(false); expect(pinGueltig('4711')).toBe(true); expect(pinGueltig('12a4')).toBe(false);
     const h = await pinHash('4711');
     expect(h).toMatch(/^[0-9a-f]{64}$/); expect(await pinHash('4711')).toBe(h); expect(await pinHash('4712')).not.toBe(h);
+  });
+});
+
+describe('Geltende PIN', () => {
+  // erfundene PINs, nur für den Test
+  const pinAus = async (o: { datei?: string; eigen?: string; standard?: unknown }) => {
+    const pc = { ...LEHR_STANDARD, pinHash: o.eigen ?? '' };
+    return pinStand(wirksam(pc, o.datei ?? null), pc, o.standard);
+  };
+  it('Reihenfolge: Schul-IT, eigene PIN, Standard-PIN', async () => {
+    const [it, eigen, standard] = await Promise.all(['8101', '8202', '8303'].map(pinHash));
+    const datei = JSON.stringify({ pinHash: it });
+    expect(await pinAus({ datei, eigen, standard })).toEqual({ hash: it, quelle: 'schulit' });
+    expect(await pinAus({ eigen, standard })).toEqual({ hash: eigen, quelle: 'eigen' });
+    expect(await pinAus({ standard })).toEqual({ hash: standard, quelle: 'standard' });
+    expect(await pinAus({ standard: ` ${standard.toUpperCase()}\n` })).toEqual({ hash: standard, quelle: 'standard' });
+    // eine Datei ohne PIN ändert an der Reihenfolge nichts
+    expect(await pinAus({ datei: '{"modus":"pruefen"}', standard })).toEqual({ hash: standard, quelle: 'standard' });
+  });
+  it('ohne oder mit unbrauchbarem Hash beim Bauen gibt es keine Standard-PIN', async () => {
+    for (const standard of [undefined, '', '8303', 'xyz']) expect(await pinAus({ standard })).toEqual({ hash: '', quelle: 'keine' });
   });
 });
 

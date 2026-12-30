@@ -17,23 +17,21 @@
       <button class="still" id="kDatei" aria-haspopup="menu" aria-expanded="false" aria-controls="mDatei">Datei <span data-symbol="pfeilRunter" data-groesse="13"></span></button>
       <div class="menu" id="mDatei" role="menu" aria-label="Datei" hidden>
         <button role="menuitem" id="mNeu"><span data-symbol="plus" data-groesse="13"></span>Neues Projekt …<kbd>Strg+N</kbd></button>
-        <button role="menuitem" id="mOeffnen"><span data-symbol="oeffnen" data-groesse="13"></span>Projekt öffnen …<kbd>Strg+O</kbd></button>
         <button role="menuitem" id="mVorlage"><span data-symbol="vorlage" data-groesse="13"></span>Projektvorlage starten …</button>
+        <button role="menuitem" id="mOeffnen"><span data-symbol="oeffnen" data-groesse="13"></span>Projekt öffnen …<kbd>Strg+O</kbd></button>
+        <div id="mZuletzt" role="group" aria-label="Zuletzt geöffnet" hidden></div>
         <hr>
         <button role="menuitem" id="mSpeichern" disabled><span data-symbol="speichern" data-groesse="13"></span>Speichern<kbd>Strg+S</kbd></button>
-        <button role="menuitem" id="mPaket" disabled><span data-symbol="paket" data-groesse="13"></span>Als Paket speichern (.pwz) …</button>
-        <button role="menuitem" id="mPdf" disabled><span data-symbol="pdf" data-groesse="13"></span>Dokumentation als PDF …</button>
-        <button role="menuitem" id="mPraes" disabled><span data-symbol="praesentation" data-groesse="13"></span>Präsentation …<kbd>F5</kbd></button>
-        <button role="menuitem" id="mAbgabe" disabled><span data-symbol="abgeben" data-groesse="13"></span>Abgeben …</button>
-        <hr>
+        <button role="menuitem" id="mSpeichernUnter" disabled><span data-symbol="paket" data-groesse="13"></span>Speichern unter …<kbd>Strg+Umschalt+S</kbd></button>
         <button role="menuitem" id="mSchutz" disabled><span data-symbol="schloss" data-groesse="13"></span>Mit Passwort schützen …</button>
         <hr>
-        <button role="menuitem" id="mStart"><span data-symbol="auftrag" data-groesse="13"></span>Startbild zeigen …</button>
+        <button role="menuitem" id="mPdf" disabled><span data-symbol="pdf" data-groesse="13"></span>Als PDF speichern …</button>
+        <button role="menuitem" id="mPraes" disabled><span data-symbol="praesentation" data-groesse="13"></span>Präsentation …<kbd>F5</kbd></button>
+        <hr>
+        <button role="menuitem" id="mAbgabe" disabled><span data-symbol="abgeben" data-groesse="13"></span>Abgeben …</button>
       </div>
     </div>
     <button class="still" id="kSpeichern" disabled title="Speichern (Strg+S)">Speichern</button>
-    <button class="symbolknopf" id="kRueck" disabled title="Rückgängig (Strg+Z)" aria-label="Rückgängig"><span data-symbol="rueck"></span></button>
-    <button class="symbolknopf" id="kVor" disabled title="Wiederholen (Strg+Y)" aria-label="Wiederholen"><span data-symbol="vor"></span></button>
     <span class="vtrenn"></span>
     <div class="projkopf" id="projKopf">
       <b id="projName">Kein Projekt geöffnet</b>
@@ -46,23 +44,14 @@
     <div class="menuhuelle">
       <button class="knopf" id="kMenue" aria-haspopup="menu" aria-expanded="false" aria-controls="mMenue"><span data-symbol="menue"></span>Menü</button>
       <div class="menu rechts" id="mMenue" role="menu" aria-label="Menü" hidden>
-        <p class="mkopf">Farbschema</p>
-        <div id="mFarbschema" role="group" aria-label="Farbschema"></div>
-        <p class="mkopf">Größe der Oberfläche</p>
-        <div class="mreihe" id="mGroesse" role="group" aria-label="Größe der Oberfläche"></div>
+        <button role="menuitem" id="mRundgang">Rundgang …</button>
         <hr>
-        <button role="menuitemcheckbox" id="mBewegung" aria-checked="false">Bewegung reduzieren</button>
         <button role="menuitem" id="mHilfe">Hilfe<kbd>F1</kbd></button>
-        <button role="menuitem" id="mRundgang">Rundgang: Methode kennenlernen …</button>
         <hr>
-        <button role="menuitem" id="mLaufwerk" title="Prüft, ob Lesen und Schreiben im Tauschordner klappt und ob sich zwei PCs sehen">Laufwerk testen …</button>
+        <button role="menuitem" id="mEinstellungen">Einstellungen …</button>
+        <button role="menuitem" id="mLehrkraft">Lehrkraft-Bereich …</button>
         <hr>
-        <button role="menuitem" id="mLehrkraft">Einstellungen für die Lehrkraft …</button>
-        <button role="menuitem" id="mKlasse">Klassenübersicht …</button>
-        <button role="menuitem" id="mVorlagenEditor">Vorlagen-Editor …</button>
-        <button role="menuitem" id="mSperren" title="Nach der PIN bleibt der Zugang 15 Minuten offen. Hier schließt du ihn sofort.">Lehrkraft-Zugang sperren</button>
-        <hr>
-        <button role="menuitem" id="mUeber">Über ProjektWerk und verwendete Bibliotheken …</button>
+        <button role="menuitem" id="mUeber">Über ProjektWerk …</button>
       </div>
     </div>
   </header>
@@ -72,8 +61,12 @@
 
     <main class="haupt">
       <div class="flaechenkopf">
+        <button class="symbolknopf" id="kRueck" disabled title="Rückgängig (Strg+Z)" aria-label="Rückgängig"><span data-symbol="rueck"></span></button>
+        <button class="symbolknopf" id="kVor" disabled title="Wiederholen (Strg+Y)" aria-label="Wiederholen"><span data-symbol="vor"></span></button>
+        <span class="vtrenn"></span>
         <h1 class="schritttitel" id="schrittTitel"></h1>
         <span class="luecke"></span>
+        <button type="button" class="knopf" id="kAbschluss" title="Was habe ich heute gemacht? Eintrag ins Projekttagebuch" hidden>Stundenabschluss …</button>
         <div id="hauptaktion" role="group" aria-label="Hauptaktion"></div>
       </div>
       <div class="werkzeugleiste" id="werkzeuge" role="toolbar" aria-label="Werkzeuge"></div>
@@ -92,7 +85,6 @@
   <footer class="statuszeile" id="statuszeile">
     <span class="ampel" id="stCheck"></span>
     <span class="luecke"></span>
-    <button class="statusknopf" id="stAbschluss" type="button" title="Was habe ich heute gemacht? Eintrag ins Projekttagebuch" hidden>Stundenabschluss</button>
     <span id="stTeam" hidden></span>
     <button class="statusknopf rueckfrage" id="stKonflikt" type="button" title="Jemand hat dieselben Felder anders geändert. Klicken, um zu entscheiden." hidden></button>
     <span id="stOrt"></span>

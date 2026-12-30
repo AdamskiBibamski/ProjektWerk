@@ -5,6 +5,7 @@
  */
 import { ANHAENGE, EINSTIEG, ordnerName, type Dateien } from './core/ordner';
 import { entpackenAlles, packen, type Bilder } from './core/paket';
+import type { ZuletztEintrag } from './core/zuletzt';
 import { isTauri } from './platform';
 import { laufwerk, sicherSchreiben, testOrdner, verbinden, type Stand } from './laufwerk';
 
@@ -88,9 +89,20 @@ export async function oeffnenWaehlen(): Promise<string | null> {
   return typeof p === 'string' ? p : null;
 }
 
+/** Datei, mit der ein zuletzt geöffnetes Projekt aufgeht */
+export const zuletztDatei = (e: ZuletztEintrag): string => e.art === 'ordner' ? verbinden(e.pfad, EINSTIEG) : e.pfad;
+/**
+ * Gibt es ein zuletzt geöffnetes Projekt noch? `laufwerk`: Laufwerk gerade nicht erreichbar. Lässt sich das nicht
+ * feststellen, gilt es als da; dann meldet das Öffnen den Fehler.
+ */
+export async function projektSuchen(e: ZuletztEintrag): Promise<'da' | 'fehlt' | 'laufwerk'> {
+  if (!isTauri()) return testOrdner().includes(e.pfad) ? 'da' : 'fehlt';
+  try { return await befehl<'da' | 'fehlt' | 'laufwerk'>('projekt_suchen', { pfad: zuletztDatei(e) }); } catch { return 'da'; }
+}
+
 export async function paketZielWaehlen(name: string): Promise<string | null> {
   const { save } = await dlg();
-  const p = await save({ title: 'Als Paket speichern', defaultPath: ordnerName(name) + '.pwz', filters: [{ name: 'ProjektWerk-Paket', extensions: ['pwz'] }] });
+  const p = await save({ title: 'Speichern unter', defaultPath: ordnerName(name) + '.pwz', filters: [{ name: 'ProjektWerk-Paket', extensions: ['pwz'] }] });
   return p || null;
 }
 

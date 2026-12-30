@@ -13,8 +13,8 @@ const basis = block(':root');
 const SCHEMATA = [
   ['Dunkel', basis],
   ['Hell', { ...basis, ...block('body.theme-hell') }],
-  ['Hoher Kontrast (Beamer)', { ...basis, ...block('body.theme-kontrast') }],
-  ['Farbenblind (Okabe-Ito)', { ...basis, ...block('body.theme-farbenblind') }],
+  ['Hoher Kontrast', { ...basis, ...block('body.theme-kontrast') }],
+  ['Farbenblind', { ...basis, ...block('body.theme-farbenblind') }],
 ];
 
 function farbe(s) {
