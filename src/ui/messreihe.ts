@@ -31,7 +31,7 @@ export interface MessreiheOpt {
 
 export function messreiheAbschnitt(f: Formular, k: string, m: Messreihe | null, o: MessreiheOpt): string {
   const titel = o.titel ?? 'Messreihe';
-  const csv = !o.ausDatei ? '' : f.knopf(`${k}-mcsv`, `${symbolHtml('oeffnen', 15)}Aus Datei …`, o.ausDatei, { titel: 'Messwerte aus einer CSV-Datei übernehmen, zum Beispiel aus Maßwerk oder SteckWerk' });
+  const csv = !o.ausDatei ? '' : f.knopf(`${k}-mcsv`, `${symbolHtml('oeffnen', 15)}Aus Datei …`, o.ausDatei, { titel: 'Messwerte aus einer CSV-Datei übernehmen, zum Beispiel aus MaßWerk oder SteckWerk' });
   if (!m) return `<p class="zeilenknoepfe">${f.knopf(`${k}-mneu`, `${symbolHtml('messen', 15)}${esc(titel)} anlegen`, () => o.setzen(`${titel} angelegt`, leereMessreihe(), `${k}-mx`))}${csv}</p>`;
   const n = m.reihen.length; const name = (i: number) => m.reihen[i] || (n > 1 ? `Reihe ${i + 1}` : 'y');
   const kopf = `<tr><th class="zahl">${esc(m.x || 'x')}</th>${m.reihen.map((_, i) => `<th class="zahl"><span class="rmarke r${i}" aria-hidden="true"></span>${esc(name(i))}</th>`).join('')}<th class="aktion"></th></tr>`;

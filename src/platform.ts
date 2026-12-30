@@ -1,5 +1,5 @@
 /**
- * Plattform-Schicht nach dem Muster von Maßwerk (src/platform.ts): in der Windows-App über Tauri, im Browser
+ * Plattform-Schicht nach dem Muster von MaßWerk (src/platform.ts): in der Windows-App über Tauri, im Browser
  * (Entwicklung) mit einfachen Ersatzlösungen.
  */
 export const isTauri = (): boolean => typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;

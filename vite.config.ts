@@ -1,6 +1,6 @@
 import { defineConfig } from 'vitest/config';
 
-// Tauri erwartet einen festen Port im Entwicklungsmodus (wie Maßwerk).
+// Tauri erwartet einen festen Port im Entwicklungsmodus (wie MaßWerk).
 export default defineConfig({
   clearScreen: false,
   server: { port: 1420, strictPort: true },

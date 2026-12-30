@@ -78,7 +78,7 @@
         "text": "Steht mit Last und ohne Last sicher",
         "wert": "2",
         "einheit": "",
-        "pruefkriterium": "Standsicherheit S ≥ 2 in beiden Fällen gerechnet (Maßwerk: beide Ampeln grün); Kipplast gemessen ≥ 400 g bei 250 mm",
+        "pruefkriterium": "Standsicherheit S ≥ 2 in beiden Fällen gerechnet (MaßWerk: beide Ampeln grün); Kipplast gemessen ≥ 400 g bei 250 mm",
         "gesperrt": true
       },
       {
@@ -231,11 +231,11 @@
         "phase": 3
       },
       {
-        "titel": "Fuß und Turm in Maßwerk zeichnen",
+        "titel": "Fuß und Turm in MaßWerk zeichnen",
         "phase": 3
       },
       {
-        "titel": "Ausleger und Gegenausleger in Maßwerk zeichnen",
+        "titel": "Ausleger und Gegenausleger in MaßWerk zeichnen",
         "phase": 3
       },
       {

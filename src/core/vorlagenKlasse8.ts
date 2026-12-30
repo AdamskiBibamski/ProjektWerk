@@ -65,7 +65,7 @@ export const KRAN: Vorlage = {
   abgabe: { titel: 'Tafel und Dokumentation abgeben', tag: 56 },
   anforderungen: [
     { art: 'F', text: 'Hebt eine Last bei 250 mm Ausladung um 250 mm an', wert: '200', einheit: 'g', pruefkriterium: '200 g bei 250 mm einhängen, 250 mm hochkurbeln; der Kran kippt nicht', gesperrt: true },
-    { art: 'F', text: 'Steht mit Last und ohne Last sicher', wert: '2', einheit: '', pruefkriterium: 'Standsicherheit S ≥ 2 in beiden Fällen gerechnet (Maßwerk: beide Ampeln grün); Kipplast gemessen ≥ 400 g bei 250 mm', gesperrt: true },
+    { art: 'F', text: 'Steht mit Last und ohne Last sicher', wert: '2', einheit: '', pruefkriterium: 'Standsicherheit S ≥ 2 in beiden Fällen gerechnet (MaßWerk: beide Ampeln grün); Kipplast gemessen ≥ 400 g bei 250 mm', gesperrt: true },
     { art: 'F', text: 'Hält die Last, wenn man die Kurbel loslässt', wert: '30', einheit: 's', pruefkriterium: 'Kurbel loslassen, Stoppuhr; erfüllt, wenn die Last 30 s nicht sinkt', gesperrt: true },
     { art: 'F', text: 'Kraft an der Kurbel', wert: '2', einheit: 'N', pruefkriterium: 'Mit dem Federkraftmesser am Kurbelgriff messen; erfüllt bis 2 N', gesperrt: true },
     { art: 'F', text: 'Grundfläche höchstens 200 mm × 200 mm', wert: '200', einheit: 'mm', pruefkriterium: 'Fuß mit dem Lineal messen', gesperrt: true },
@@ -103,8 +103,8 @@ export const KRAN: Vorlage = {
   arbeitspakete: [
     { titel: 'Gegengewicht berechnen (mit und ohne Last)', phase: 3 },
     { titel: 'Winde: Kurbel, Trommel, Schnecke auslegen', phase: 3 },
-    { titel: 'Fuß und Turm in Maßwerk zeichnen', phase: 3 },
-    { titel: 'Ausleger und Gegenausleger in Maßwerk zeichnen', phase: 3 },
+    { titel: 'Fuß und Turm in MaßWerk zeichnen', phase: 3 },
+    { titel: 'Ausleger und Gegenausleger in MaßWerk zeichnen', phase: 3 },
     { titel: 'Stückliste mit Schrauben und Laserdatei prüfen', phase: 3 },
   ],
 };
@@ -172,7 +172,7 @@ export const SOLARFAHRZEUG_HEFT: Vorlage = {
   ],
   arbeitspakete: [
     { titel: 'Übersetzung berechnen', phase: 3 },
-    { titel: 'Zahnräder in Maßwerk erzeugen und lasern', phase: 3 },
+    { titel: 'Zahnräder in MaßWerk erzeugen und lasern', phase: 3 },
     { titel: 'Getriebe auf dem Prüfbrett testen', phase: 3 },
     { titel: 'Fahrwerk skizzieren und Stückliste anlegen', phase: 4 },
     { titel: 'Chassis, Räder, Lager zeichnen und lasern', phase: 4 },

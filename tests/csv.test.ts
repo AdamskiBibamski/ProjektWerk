@@ -4,7 +4,7 @@ import { datenreihen, messreiheDatei, messreiheLesen } from '../src/core/messrei
 import { naechsteId, type Teil } from '../src/core/modell';
 import { inStueckliste } from '../src/core/werkdateien';
 
-/* so schreibt Maßwerk (`messCsv` in core/hebel.ts); Werte wie im Musterprojekt Kran, als Gewichtskraft */
+/* so schreibt MaßWerk (`messCsv` in core/hebel.ts); Werte wie im Musterprojekt Kran, als Gewichtskraft */
 const KIPPEN = '\ufeff' + [
   'Ausladung in mm;Messung Nr.;Kipplast gemessen in N;Kipplast gerechnet in N;Mittelwert in N;Spannweite in N;Abweichung in %',
   '200,0;1;6,87;7,37;6,90;0,29;-6,4', '200,0;2;7,06;7,37;;;', '200,0;3;6,77;7,37;;;',
@@ -39,7 +39,7 @@ describe('CSV lesen', () => {
 });
 
 describe('Messreihe aus CSV', () => {
-  it('Kippversuch aus Maßwerk: drei Zeilen, drei Messungen und Rechnung in g', () => {
+  it('Kippversuch aus MaßWerk: drei Zeilen, drei Messungen und Rechnung in g', () => {
     const { m, hinweise } = auto(KIPPEN);
     expect(m).toEqual({
       x: 'Ausladung in mm', reihen: ['Messung 1 in g', 'Messung 2 in g', 'Messung 3 in g', 'Rechnung in g'],
@@ -59,7 +59,7 @@ describe('Messreihe aus CSV', () => {
     expect(r.m.reihen).toEqual(['Messung 1 in g', 'Messung 2 in g', 'Messung 3 in g', 'Messung 4 in g', 'Messung 5 in g', 'Rechnung in g']);
     expect(r.hinweise[0]).toContain('ersten 5');
   });
-  it('Rollen aus Maßwerk: Zugkraft über tragende Seilstücke, bleibt in N; Hinweis bei zwei veränderten Größen', () => {
+  it('Rollen aus MaßWerk: Zugkraft über tragende Seilstücke, bleibt in N; Hinweis bei zwei veränderten Größen', () => {
     const r = auto([ROLLEN_KOPF, '1;0;oben;1;200;ja;1;2,10;2,07;2,15;0,10;3,9', '1;0;oben;1;200;ja;2;2,20;2,07;;;', '1;1;oben;2;200;ja;1;1,15;1,09;1,15;0,00;5,5'].join('\n'));
     expect(r.m).toEqual({ x: 'Tragende Seilstücke n', reihen: ['Messung 1 in N', 'Messung 2 in N', 'Rechnung in N'], werte: [['1', '2,10', '2,20', '2,07'], ['2', '1,15', '', '1,09']] });
     expect(r.hinweise).toEqual([]);

@@ -1,6 +1,6 @@
 /**
  * Dateien aus der Werk-Familie an Arbeitspaketen und Tests (Etappe 6): anhängen (Kopie in den
- * Projektordner), mit dem Programm öffnen, bei Maßwerk die Teile ansehen und in die Stückliste der Doku übernehmen.
+ * Projektordner), mit dem Programm öffnen, bei MaßWerk die Teile ansehen und in die Stückliste der Doku übernehmen.
  */
 import { naechsteId, type Projekt } from '../core/modell';
 import { esc } from '../core/text';
@@ -49,7 +49,7 @@ export function werkdateienAbschnitt(f: Formular, k: Kontext, schluessel: string
     return `<li><span class="wd-zeichen ${pr ?? ''}" aria-hidden="true">${symbolHtml('anhang', 13)}</span>
       <span class="wd-text"><b title="${esc(name)}">${esc(name)}</b><small>${esc(unter)}</small></span>
       <span class="wd-knoepfe">${f.knopf(`${schluessel}-wo${i}`, 'Öffnen', () => k.dateiOeffnen(d.datei), { klasse: 'still klein', titel: pr ? `In ${PROGRAMME[pr].name} öffnen` : 'Öffnen' })}
-      ${pr === 'masswerk' ? f.knopf(`${schluessel}-wt${i}`, 'Teile …', () => void teileZeigen(k, d.datei), { klasse: 'still klein', titel: 'Teile aus dieser Maßwerk-Datei ansehen und in die Stückliste übernehmen' }) : ''}
+      ${pr === 'masswerk' ? f.knopf(`${schluessel}-wt${i}`, 'Teile …', () => void teileZeigen(k, d.datei), { klasse: 'still klein', titel: 'Teile aus dieser MaßWerk-Datei ansehen und in die Stückliste übernehmen' }) : ''}
       ${f.sym(`${schluessel}-ww${i}`, 'loeschen', 'Verweis entfernen (die Datei bleibt im Projektordner)', () => k.aendern(`Datei entfernt: ${name}`, q => { finde(q).dateien.splice(i, 1); }))}</span></li>`;
   }).join('');
   return `<div class="feld"><span>Dateien aus ${programmNamen('und')}</span>
@@ -97,7 +97,7 @@ export function abgleichSaetze({ zeilen, fehlt }: ReturnType<typeof stuecklisteA
   return { was, anders, text };
 }
 
-/** Teile einer Maßwerk-Datei zeigen, mit Vorschau, was sich in der Stückliste der Doku ändert; übernommen wird auf Knopfdruck */
+/** Teile einer MaßWerk-Datei zeigen, mit Vorschau, was sich in der Stückliste der Doku ändert; übernommen wird auf Knopfdruck */
 async function teileZeigen(k: Kontext, datei: string): Promise<void> {
   let teile: ReturnType<typeof masswerkTeile>;
   try { teile = masswerkTeile(await k.dateiText(datei)); } catch (e) { k.meldung(e instanceof Error ? e.message : String(e)); return; }

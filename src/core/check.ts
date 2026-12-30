@@ -1,5 +1,5 @@
 /**
- * Projektcheck (Konzept 5.7): das Gegenstück zu Maßwerks Prüfbericht. Befunde in Schülersprache mit „Warum?“ und
+ * Projektcheck (Konzept 5.7): das Gegenstück zu MaßWerks Prüfbericht. Befunde in Schülersprache mit „Warum?“ und
  * Sprungziel. Fehler (✕) halten die Abgabe auf, Hinweise (!) helfen. Rein, damit testbar.
  */
 import { ergebnis, gewichtSumme, nummer, tageDazu, varianteVollstaendig, type Machbar, type Projekt } from './modell';

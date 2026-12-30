@@ -1,5 +1,5 @@
 /**
- * Vorlagenfenster (Konzept 5.8, wie Maßwerks Aufgabenfenster): schwebt über der Fläche, einklappbar. Ziel-Kasten mit
+ * Vorlagenfenster (Konzept 5.8, wie MaßWerks Aufgabenfenster): schwebt über der Fläche, einklappbar. Ziel-Kasten mit
  * dem Auftrag der Lehrkraft, „Fertig, wenn …“ und die Meilensteine mit Häkchen aus dem Stand des Projekts. Meilensteine
  * mit Freigabe gibt die Lehrkraft hier mit ihrer PIN frei.
  */

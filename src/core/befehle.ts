@@ -1,5 +1,5 @@
 /**
- * Befehlsverwaltung, übernommen aus Maßwerk (src/core/befehle.ts, Bedienkonzept „Befehlsablauf“):
+ * Befehlsverwaltung, übernommen aus MaßWerk (src/core/befehle.ts, Bedienkonzept „Befehlsablauf“):
  * Jeder Befehl meldet sich hier mit seinem Zustand,
  * seiner Aufräumfunktion und seinen Werkzeugknöpfen an. Daraus folgt an einer Stelle:
  * - Wer einen Befehl startet, beendet alle anderen vollständig (Zustand, Vorschau, Mauszeiger, Optionsleiste).

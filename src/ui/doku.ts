@@ -161,7 +161,7 @@ function ergaenzenHtml(f: Formular, k: Kontext, p: Projekt): string {
   </div>`;
   const plaene = `<section class="abschnitt" id="ab-plaene" data-ziel="plaene">
     <h2>Zeichnungen und Pläne</h2>
-    ${lern ? '<p class="erklaerung">Fotografiert oder scannt eure Zeichnungen, Schaltpläne und Datenblätter. Aus Maßwerk könnt ihr ein Bildschirmfoto nehmen.</p>' : ''}
+    ${lern ? '<p class="erklaerung">Fotografiert oder scannt eure Zeichnungen, Schaltpläne und Datenblätter. Aus MaßWerk könnt ihr ein Bildschirmfoto nehmen.</p>' : ''}
     ${d.plaene.length ? `<div class="plaene">${d.plaene.map(plan).join('')}</div>` : '<p class="leer-text">Noch keine Zeichnungen oder Pläne.</p>'}
     <p class="zeilenknoepfe">${f.knopf('pl-neu', `${symbolHtml('foto', 15)}Zeichnung oder Plan hinzufügen`, () => void planDazu(k))}</p>
   </section>`;

@@ -1,5 +1,5 @@
 /**
- * Liste der verwendeten Bibliotheken mit Lizenz und Lizenztext (erzeugt von `npm run bibliotheken`, wie Maßwerk).
+ * Liste der verwendeten Bibliotheken mit Lizenz und Lizenztext (erzeugt von `npm run bibliotheken`, wie MaßWerk).
  */
 import { esc } from '../core/text';
 

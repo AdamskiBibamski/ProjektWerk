@@ -1,4 +1,4 @@
-/* Übernommen aus Maßwerk (src/ui/optschritt.ts). */
+/* Übernommen aus MaßWerk (src/ui/optschritt.ts). */
 /**
  * Nummerierte Schritte in der Optionsleiste (Bedienkonzept „Befehlsablauf“): Nummer und ein kurzes Wort bilden eine
  * Einheit („① Einspannen“). Der laufende Schritt ist hervorgehoben, erledigte lassen sich anklicken (zurück), kommende

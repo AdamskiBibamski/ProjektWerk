@@ -35,7 +35,7 @@ const BAUSATZ = JSON.stringify({
 });
 const neueId = (l: readonly Teil[]) => naechsteId('ST', l, 2);
 
-describe('Dateien aus Maßwerk, RoboWerk, SimWerk, SteckWerk', () => {
+describe('Dateien aus MaßWerk, RoboWerk, SimWerk, SteckWerk', () => {
   it('Namen im Projektordner: Kennung, sauberer Name, nur bekannte Endungen', () => {
     expect(werkdateiName('C:\\Daten\\Fahr:gestell.MWZ', 'ABCDEF0123')).toBe('abcdef01-Fahrgestell.mwz');
     expect(werkdateiName('bild.jpg', '12345678')).toBeNull();
@@ -47,9 +47,9 @@ describe('Dateien aus Maßwerk, RoboWerk, SimWerk, SteckWerk', () => {
     expect(anzeigeName('1a2b3c4d-Versuch.simwerk')).toBe('Versuch.simwerk');
     expect(programmVon('x.rcode')).toBe('robowerk'); expect(programmVon('x.mwfw')).toBe('masswerk'); expect(programmVon('x.doc')).toBeNull();
     expect(werkdateiName('Solarmotor.swz', '12345678')).toBe('12345678-Solarmotor.swz'); expect(programmVon('x.swz')).toBe('steckwerk'); expect(anhangnameOk('1a2b3c4d-Solarmotor.swz')).toBe(true);
-    expect(programmNamen('oder')).toBe('Maßwerk, RoboWerk, SimWerk oder SteckWerk');
+    expect(programmNamen('oder')).toBe('MaßWerk, RoboWerk, SimWerk oder SteckWerk');
   });
-  it('Teile aus einem Maßwerk-Projekt', () => {
+  it('Teile aus einem MaßWerk-Projekt', () => {
     const t = masswerkTeile('\ufeff' + MWZ);
     expect(t.length).toBe(3);
     expect(t[0]).toEqual({ name: 'Rennauto Klotz', anzahl: 1, werkstoff: 'PLA', dicke: '45', fertigung: '3D-Druck', mass: '200 × 65' });
@@ -71,7 +71,7 @@ describe('Dateien aus Maßwerk, RoboWerk, SimWerk, SteckWerk', () => {
       ['Achse', 1, '87,5', '3D-Druck', 'Ø 6,6'],
     ]);
   });
-  it('Standardteile: Kennung statt Dicke, gekaufte sind Kaufteile, auch wenn Maßwerk „druck“ stehen lässt (P14)', () => {
+  it('Standardteile: Kennung statt Dicke, gekaufte sind Kaufteile, auch wenn MaßWerk „druck“ stehen lässt (P14)', () => {
     const norm = (ben: string, dicke: number, art: string, kennung?: string, kauf?: true, ws = 'PLA') => ({ meta: { ben, ws, di: String(dicke) }, fertigung: 'druck', dicke, norm: { ...(kennung ? { kennung } : {}), art, ...(kauf ? { kauf } : {}), form: 'x1' }, feats: [{ id: 'P', type: 'hole', x: 0, y: 0, d: 12.5 }] });
     const datei = '1a2b3c4d-Kran.mwz'; const schraube = (kauf?: true) => norm('STEMFIE-Schraube 1,50', 3.125, 'schraube', 'SPN-SCR-0126', kauf);
     const nurKauf = [schraube(true), schraube(true), schraube(true), norm('Steckachse Ø 2 × 60', 60, 'steckachse', undefined, true, 'Stahl'), norm('STEMFIE-Balken 5', 12.5, 'balken', 'SPN-BEM-0804')];
@@ -88,7 +88,7 @@ describe('Dateien aus Maßwerk, RoboWerk, SimWerk, SteckWerk', () => {
     const teile = masswerkTeile(MWZ); const datei = '1a2b3c4d-Rennauto.mwz';
     const erst = inStueckliste([], teile, datei, neueId);
     expect(erst.map(t => t.id)).toEqual(['ST-01', 'ST-02', 'ST-03']);
-    expect(erst[1]).toMatchObject({ benennung: 'Rad', anzahl: '4', material: 'Pappel, 4 mm', quelle: 'Maßwerk: Rennauto.mwz', datei: 'Rennauto.mwz' });
+    expect(erst[1]).toMatchObject({ benennung: 'Rad', anzahl: '4', material: 'Pappel, 4 mm', quelle: 'MaßWerk: Rennauto.mwz', datei: 'Rennauto.mwz' });
     expect(inStueckliste(erst, teile, datei, neueId)).toEqual(erst);
     expect(inStueckliste(erst, teile, '99999999-Anders.mwz', neueId).length).toBe(6);
   });
@@ -112,6 +112,14 @@ describe('Dateien aus Maßwerk, RoboWerk, SimWerk, SteckWerk', () => {
     const zwei = alt(); zwei[0].warum = 'a'; zwei[1].warum = 'b';
     expect(stuecklisteAbgleichen(zwei, teile, datei).zeilen[0].art).toBe('pruefen');
     expect(inStueckliste(zwei, teile, datei, neueId)).toEqual(zwei);
+  });
+  it('erkennt alte Bezugsquellen „Maßwerk: …“ und neue „MaßWerk: …“', () => {
+    const teile = [{ name: 'Ring', anzahl: 3, werkstoff: 'Pappel', dicke: '3', fertigung: 'Laser', mass: '' }];
+    for (const name of ['Maßwerk', 'MaßWerk']) {
+      const alt: Teil[] = [{ id: 'ST-01', benennung: 'Ring', anzahl: '1', material: 'Pappel, 3 mm', quelle: `${name}: Kran.mwz`, kosten: '' }];
+      const r = inStueckliste(alt, teile, '1a2b3c4d-Kran.mwz', neueId);
+      expect(r.length).toBe(1); expect(r[0].anzahl).toBe('3');
+    }
   });
   it('die Herkunft einer Zeile übersteht den Projektordner', () => {
     const p = ausVorlage(SOLARFAHRZEUG, 'Team Blau', '2027-01-11');

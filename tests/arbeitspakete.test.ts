@@ -16,8 +16,8 @@ describe('Vorlagen mit Arbeitspaketen (P6)', () => {
   it('ohne Sprints liegen sie auf dem Board, nach Phasen geordnet', () => {
     const p = neu(KRAN);
     expect(p.backlog).toEqual([]);
-    expect(p.karten.map(k => k.titel)).toEqual(['Gegengewicht berechnen (mit und ohne Last)', 'Winde: Kurbel, Trommel, Schnecke auslegen', 'Fuß und Turm in Maßwerk zeichnen',
-      'Ausleger und Gegenausleger in Maßwerk zeichnen', 'Stückliste mit Schrauben und Laserdatei prüfen', 'Kippversuch']);
+    expect(p.karten.map(k => k.titel)).toEqual(['Gegengewicht berechnen (mit und ohne Last)', 'Winde: Kurbel, Trommel, Schnecke auslegen', 'Fuß und Turm in MaßWerk zeichnen',
+      'Ausleger und Gegenausleger in MaßWerk zeichnen', 'Stückliste mit Schrauben und Laserdatei prüfen', 'Kippversuch']);
     expect(p.karten[0].phase).toBe('Entwerfen');
     expect(p.karten[5].versuch?.heft).toBe('S. 44–47');
   });
@@ -25,7 +25,7 @@ describe('Vorlagen mit Arbeitspaketen (P6)', () => {
     const p = neu(SOLAR);
     expect(p.karten).toEqual([]);
     const s2 = p.backlog.filter(b => b.phase === 'Sprint 2: Antrieb');
-    expect(s2.map(b => b.text)).toEqual(['Übersetzung berechnen', 'Zahnräder in Maßwerk erzeugen und lasern', 'Getriebe auf dem Prüfbrett testen', 'Den Motor vermessen']);
+    expect(s2.map(b => b.text)).toEqual(['Übersetzung berechnen', 'Zahnräder in MaßWerk erzeugen und lasern', 'Getriebe auf dem Prüfbrett testen', 'Den Motor vermessen']);
     const tafel = p.backlog.find(b => b.text.startsWith('Tafel'))!;
     ausBacklog(p, 'S-1', [tafel.id, s2[3].id], '2027-01-12');
     const g = rund(p);

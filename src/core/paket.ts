@@ -1,6 +1,6 @@
 /**
  * Gepacktes Projekt `.pwz` (Konzept 6.2): derselbe Projektordner als ZIP, für Abgabe, Archiv und USB-Stick, wie
- * Maßwerks `.mwz`. Fotos liegen darin unter `anhaenge/`. Rein, damit testbar.
+ * MaßWerks `.mwz`. Fotos liegen darin unter `anhaenge/`. Rein, damit testbar.
  */
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { werkdateinameOk } from './werkdateien';

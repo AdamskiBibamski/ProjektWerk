@@ -1,5 +1,5 @@
 /**
- * Tabellen aus CSV-Dateien: Messreihen und Stücklisten aus Maßwerk, SteckWerk oder einer Tabellenkalkulation.
+ * Tabellen aus CSV-Dateien: Messreihen und Stücklisten aus MaßWerk, SteckWerk oder einer Tabellenkalkulation.
  * Semikolon, Tabulator oder Komma als Trenner, Dezimalkomma oder -punkt, UTF-8 (mit oder ohne BOM) oder Windows-1252.
  * Was übernommen wird, schlägt `messVorschlag` bzw. `stueckVorschlag` vor; das Team ändert es in der Vorschau (ui/csv.ts).
  * Rein und ohne Oberfläche, damit testbar.
@@ -9,7 +9,7 @@ import type { StueckTeil } from './werkdateien';
 
 export interface Tabelle { kopf: string[]; zeilen: string[][] }
 
-/** Fallbeschleunigung wie in Maßwerk, für Gewichtskraft in N → Masse in g */
+/** Fallbeschleunigung wie in MaßWerk, für Gewichtskraft in N → Masse in g */
 export const G_ERDE = 9.81;
 
 /* ───────── Lesen ───────── */
@@ -94,7 +94,7 @@ const inNewton = (t: Tabelle, i: number): boolean => kopfTeile(t.kopf[i]).einhei
 /** Kann für diese Auswahl umgerechnet werden? */
 export const grammMoeglich = (t: Tabelle, y: readonly number[]): boolean => y.some(i => inNewton(t, i));
 
-/** Vorauswahl: aus Maßwerk die gemessenen und gerechneten Werte, sonst die erste Zahlenspalte als x und alle folgenden mit gleicher Einheit */
+/** Vorauswahl: aus MaßWerk die gemessenen und gerechneten Werte, sonst die erste Zahlenspalte als x und alle folgenden mit gleicher Einheit */
 export function messVorschlag(t: Tabelle): MessWahl {
   const zs = zahlSpalten(t), nr = nummernSpalte(t); const andere = zs.filter(i => i !== nr);
   const y = andere.filter(i => /gemessen|gerechnet/i.test(t.kopf[i]));

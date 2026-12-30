@@ -1,5 +1,5 @@
 /**
- * Rechte Leiste mit Reitern, nach dem Muster von Maßwerk (src/core/seitenleiste.ts, Bedienkonzept „Orte und
+ * Rechte Leiste mit Reitern, nach dem Muster von MaßWerk (src/core/seitenleiste.ts, Bedienkonzept „Orte und
  * Zuständigkeiten“): eine einklappbare Leiste, Zustand je Schritt gemerkt, Hilfe nur zum Nachschlagen.
  * Rein und ohne Oberfläche, damit testbar.
  */
@@ -38,7 +38,7 @@ export function reiterImSchritt(s: Schritt, opt: { hilfe: boolean }): ReiterId[]
 export interface LeistenZustand { offen?: boolean; reiter?: ReiterId }
 export type LeistenMerk = Partial<Record<Schritt, LeistenZustand>>;
 
-/** Fensterbreite, ab der die Leiste ohne gemerkten Wunsch offen ist (wie Maßwerk) */
+/** Fensterbreite, ab der die Leiste ohne gemerkten Wunsch offen ist (wie MaßWerk) */
 export const BREIT_AB = 1280;
 
 /**

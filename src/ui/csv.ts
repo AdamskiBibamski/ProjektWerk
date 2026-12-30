@@ -78,7 +78,7 @@ export async function messreiheAusDatei(k: Kontext, bisher: Messreihe | null, se
   k.meldung(`${m.werte.length} ${m.werte.length === 1 ? 'Zeile' : 'Zeilen'} aus ${name} übernommen.`);
 }
 
-/** Teile aus einer CSV-Datei in die Stückliste der Doku, mit derselben Vorschau wie bei Maßwerk */
+/** Teile aus einer CSV-Datei in die Stückliste der Doku, mit derselben Vorschau wie bei MaßWerk */
 export async function stuecklisteAusDatei(k: Kontext): Promise<void> {
   const datei = await tabelleWaehlen(k); if (!datei) return;
   const { t, name } = datei; const w: StueckWahl = stueckVorschlag(t);
