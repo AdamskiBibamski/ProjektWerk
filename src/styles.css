@@ -149,7 +149,8 @@ kbd { font-family: var(--mono); font-size: var(--fs-1); color: var(--text3); }
 .schrittleiste { display: flex; flex-direction: column; gap: 6px; padding: 6px 4px; background: var(--rail-bg);
   border-right: 1px solid var(--border); overflow-y: auto; overflow-x: hidden; scrollbar-width: none; }
 .schrittleiste::-webkit-scrollbar { display: none; }
-.schritt { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 7px 2px 6px;
+/* alle Schritte gleich hoch */
+.schritt { position: relative; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 50px; padding: 7px 2px 6px;
   border: 0; border-radius: var(--radius-md); background: none; color: var(--text2); font-size: var(--fs-1); line-height: 1.2;
   text-align: center; cursor: pointer; min-width: 0; hyphens: manual; overflow-wrap: break-word; }
 .schritt:hover:not(:disabled) { background: var(--surf2); color: var(--text); }
@@ -158,14 +159,13 @@ kbd { font-family: var(--mono); font-size: var(--fs-1); color: var(--text3); }
 .schrittnr { position: absolute; top: 4px; left: 7px; font-family: var(--mono); font-size: var(--fs-1); color: var(--text3); }
 .schritt[aria-pressed="true"] .schrittnr { color: var(--accent-text); }
 .schrittleiste hr { border: 0; border-top: 1px solid var(--border); margin: 4px 8px; }
-/* Phasen der Leiste: je ein Kasten mit kleiner Überschrift (Start, Sprints, Abschluss), die Dokumentation ohne */
+/* Phasen der Leiste: je ein Kasten mit kleiner Überschrift (Start, Sprints, Abschluss) */
 .phase { flex: none; display: flex; flex-direction: column; gap: 2px; padding: 2px; border: 1px solid var(--border);
   border-radius: var(--radius-lg); background: var(--surf); }
 .phase[hidden] { display: none; }
 .phasekopf { padding: 5px 0 3px; font: 600 10px var(--sans); letter-spacing: .05em; text-transform: uppercase; color: var(--text2);
   text-align: center; white-space: nowrap; overflow: hidden; text-overflow: clip; border-bottom: 1px solid var(--border); margin: 0 4px 2px; }
-.phase.ohne-kopf .phasekopf { display: none; }
-@media (max-height: 760px) { .schritt { padding: 5px 2px 4px; gap: 2px; } .schrittleiste { gap: 4px; } .phasekopf { padding: 3px 0 2px; } }
+@media (max-height: 760px) { .schritt { min-height: 44px; padding: 5px 2px 4px; gap: 2px; } .schrittleiste { gap: 4px; } .phasekopf { padding: 3px 0 2px; } }
 /* niedrige Fenster (1024 × 640): nur die Kästen trennen die Phasen, damit alle Schritte ohne Rollen passen */
 @media (max-height: 700px) { .phasekopf { display: none; } .schrittleiste { padding-top: 4px; } }
 .schrittleiste hr + .schritt { margin-top: auto; }
@@ -1246,13 +1246,17 @@ dialog.pv .dlg-inhalt { max-height: min(68vh, 640px); }
 .versuch-abschnitt .vs-schritt { font-size: var(--fs-1); font-weight: 600; color: var(--accent-text); text-transform: uppercase; letter-spacing: .04em; margin-top: 4px; }
 
 /* Aufgaben im Team: mehrere je Person */
-.aufgaben-zelle { min-width: 150px; }
+.aufgaben-zelle { min-width: 284px; }
 #ab-team td:first-child input { min-width: 110px; }
 #ab-team td select { min-width: 128px; }
 #ab-team td:nth-child(5) input { min-width: 96px; }
-.aufgabenwahl { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
-.aufgabenwahl .chip.waehlbar { height: 24px; padding: 0 8px; font-size: var(--fs-1); }
-.aufgabenwahl input.aufgabe-neu { width: 96px; height: 24px; padding: 0 6px; font-size: var(--fs-1); }
+/* alle gleich breit und so hoch wie die Eingabefelder daneben; lange eigene Aufgaben brechen um */
+.aufgabenwahl { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 4px; }
+.aufgabenwahl .chip.waehlbar { width: 100%; min-width: 0; height: auto; min-height: 30px; padding: 2px 4px; justify-content: center; text-align: center; font-size: var(--fs-1); line-height: 1.2; white-space: normal; overflow-wrap: anywhere; }
+.aufgabenwahl .chip.waehlbar[aria-pressed="true"]::before { margin-right: 3px; }
+.aufgabenwahl .chip.breit { grid-column: span 2; }
+#ab-team td.aktion .knopf.klein { height: 30px; }
+#ab-team .aufgabenwahl input.aufgabe-neu { width: 100%; min-width: 0; height: 100%; min-height: 30px; padding: 0 6px; font-size: var(--fs-1); }
 
 /* Burndown im Board (offen je Tag gegen die Ideallinie) */
 .burndown { display: flex; flex-direction: column; gap: 2px; margin: 0; }

@@ -100,7 +100,7 @@ export function auftragZeichnen(ziel: HTMLElement, k: Kontext): void {
     const alle = [...AUFGABEN, ...hat.filter(a => !AUFGABEN.some(x => x.toLowerCase() === a.toLowerCase()))];
     const umschalten = (t: string) => k.aendern(`Aufgabe ${t}`, q => { pers(q, m.id).aufgabe = aufgabeUmschalten(pers(q, m.id).aufgabe, t); });
     return `<span class="aufgabenwahl" role="group" aria-label="Aufgaben im Team von ${esc(m.name || 'dieser Person')}">${alle.map((a, i) => f.knopf(`p-${m.id}-auf-${i}`, esc(a),
-      () => umschalten(a), { klasse: 'chip waehlbar', gedrueckt: hat.some(x => x.toLowerCase() === a.toLowerCase()) })).join('')}`
+      () => umschalten(a), { klasse: 'chip waehlbar' + (a.length > 13 ? ' breit' : ''), gedrueckt: hat.some(x => x.toLowerCase() === a.toLowerCase()) })).join('')}`
       + `${f.inp(`p-${m.id}-aufneu`, '', v => { const neu = aufgabenListe(v).filter(n => !hat.some(x => x.toLowerCase() === n.toLowerCase())); if (neu.length) umschalten(neu.join(', ')); }, { max: 40, label: 'Eigene Aufgabe dazu', ph: '+ eigene', klasse: 'aufgabe-neu' })}</span>`;
   };
   const team = `<section class="abschnitt" id="ab-team" data-ziel="team">

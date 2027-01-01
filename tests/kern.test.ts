@@ -9,10 +9,10 @@ import { esc } from '../src/core/text';
 describe('Schritte', () => {
   it('acht Schritte in vier Phasen', () => {
     expect(SCHRITTE.map(s => s.id)).toEqual(['auftrag', 'anforderungen', 'loesung', 'planen', 'umsetzung', 'sprintende', 'pruefen', 'doku']);
-    expect(SCHRITTE.map(s => s.phase)).toEqual(['start', 'start', 'start', 'mitte', 'mitte', 'mitte', 'abschluss', 'doku']);
+    expect(SCHRITTE.map(s => s.phase)).toEqual(['start', 'start', 'start', 'mitte', 'mitte', 'mitte', 'abschluss', 'abschluss']);
     expect(phaseName('mitte', 'kombiniert')).toBe('Sprints');
     expect(phaseName('mitte', 'vdi')).toBe('Umsetzung');
-    expect(phaseName('doku', 'kombiniert')).toBeNull();
+    expect(phaseName('abschluss', 'kombiniert')).toBe('Abschluss');
   });
   it('genau eine Hauptaktion je Schritt oder keine', () => {
     for (const s of SCHRITTE) expect(s.hauptaktion === null || s.hauptaktion.length > 0).toBe(true);

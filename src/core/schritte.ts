@@ -9,7 +9,7 @@
 export type Schritt = 'auftrag' | 'anforderungen' | 'loesung' | 'planen' | 'umsetzung' | 'sprintende' | 'pruefen' | 'doku';
 
 /** Phase des Projekts: Gruppe in der Leiste */
-export type Phase = 'start' | 'mitte' | 'abschluss' | 'doku';
+export type Phase = 'start' | 'mitte' | 'abschluss';
 
 /** Vorgehensmodell: VDI 2222 mit Scrum-Grundzügen (Standard), nur VDI 2222, nur Scrum (Konzept 1.2), Forschungsvorhaben (BP 3.2.1 (4)) */
 export type Vorgehen = 'kombiniert' | 'vdi' | 'scrum' | 'forschen';
@@ -47,7 +47,7 @@ export const SCHRITTE: readonly SchrittInfo[] = [
     inhalt: 'Hier schließt ihr den Sprint ab, zeigt eurer Lehrkraft, was fertig ist, und schaut auf eure Zusammenarbeit zurück.' },
   { id: 'pruefen', nr: 7, phase: 'abschluss', name: 'Prüfen', titel: 'Prüfen: Tests gegen die Anforderungen, Produktbewertung, Präsentation, Reflexion', hauptaktion: 'Test eintragen',
     inhalt: 'Hier prüft ihr euer Produkt gegen die Anforderungen, bewertet es, bereitet die Präsentation vor und schreibt eure Reflexion.' },
-  { id: 'doku', nr: 8, phase: 'doku', name: 'Dokumentation', titel: 'Dokumentation: alles für die Abgabe als PDF', hauptaktion: 'PDF speichern',
+  { id: 'doku', nr: 8, phase: 'abschluss', name: 'Dokumentation', titel: 'Dokumentation: alles für die Abgabe als PDF', hauptaktion: 'PDF speichern',
     inhalt: 'Hier entsteht aus eurer Arbeit die Projektdokumentation als PDF.' },
 ];
 
@@ -79,12 +79,11 @@ export function schrittIm(id: Schritt, vorgehen: Vorgehen): SchrittInfo {
   return { ...s, ...(!mitSprints(vorgehen) ? OHNE_SPRINTS[id] : {}), ...(vorgehen === 'forschen' ? FORSCHEN[id] : {}), nr };
 }
 
-/** Überschrift der Phase in der Leiste; die Dokumentation steht für sich (null) */
-export function phaseName(ph: Phase, vorgehen: Vorgehen): string | null {
+/** Überschrift der Phase in der Leiste */
+export function phaseName(ph: Phase, vorgehen: Vorgehen): string {
   if (ph === 'start') return 'Start';
   if (ph === 'mitte') return mitSprints(vorgehen) ? 'Sprints' : vorgehen === 'forschen' ? 'Forschen' : 'Umsetzung';
-  if (ph === 'abschluss') return 'Abschluss';
-  return null;
+  return 'Abschluss';
 }
 
 /** Arbeitet das Vorgehen mit Sprints, Board-Sprintleiste, Stand-up, Vorführen und Rückblick? */

@@ -373,7 +373,7 @@ function schrittleisteAufbauen() {
   nav.innerHTML = '';
   let phase = ''; let gruppe: HTMLElement = nav;
   for (const s of SCHRITTE) {
-    // Jede Phase ist ein eigener Kasten mit kleiner Überschrift (Start, Sprints, Abschluss); die Dokumentation ohne Überschrift
+    // Jede Phase ist ein eigener Kasten mit kleiner Überschrift (Start, Sprints, Abschluss)
     if (s.phase !== phase) {
       phase = s.phase;
       gruppe = document.createElement('div');
@@ -416,8 +416,7 @@ function schrittleisteZeichnen() {
   const rm = ungelesen();
   document.querySelectorAll<HTMLElement>('#schrittleiste [data-phase]').forEach(el => {
     const ph = el.dataset.phase as Phase; const name = phaseName(ph, vorgehen());
-    const kopf = el.querySelector('.phasekopf'); if (kopf) kopf.textContent = name ?? '';
-    el.classList.toggle('ohne-kopf', !name);
+    const kopf = el.querySelector('.phasekopf'); if (kopf) kopf.textContent = name;
     el.hidden = !SCHRITTE.some(x => x.phase === ph && schrittSichtbar(x.id, vorgehen()));
   });
   document.querySelectorAll<HTMLButtonElement>('#schrittleiste [data-schritt]').forEach(b => {
